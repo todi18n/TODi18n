@@ -4,6 +4,7 @@
 
 namespace game {
 void StartTypingReport(World::Impl& world, bool cleared);
+void StartTypingBossResult(World::Impl& world);
 void TypingReportFrame(World::Impl& world);
 bool TypingReportActive(World::Impl& world);
 bool TypingReportNameActive(World::Impl& world);

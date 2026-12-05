@@ -1,12 +1,17 @@
 // Port-native typing simulation. Target handles are task serials plus damage-window
 // tokens. Completions resolve live actors and validate native damage windows.
+#include "game/config_editor.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <map>
 #include <set>
 #include <string_view>
 
+#include "game/key_layout.h"
+#include "game/world_nightshift.h"
 #include "game/mstack.h"
 #include "game/world_held.h"
 #include "game/world_internal.h"
@@ -132,6 +137,10 @@ bool Describe(World::Impl& w, ActorTask& a, TypingTargetSpec& s, bool complete) 
     if (a.typingStrike && a.typingPlayer != w.typingPlayer) return false;
     if (complete) a.typingPlayer = w.typingPlayer;
     if (w.typingReferenceActive && a.typingOriginType != 0xFFFFFFFFu && a.typingFlags == 0) return false;
+    // The original gives words only to actors made with a word post. An enemy without one (origin type 0xFFFFFFFF, no
+    // flags) is registered by the lock-on table too, e.g. the far zombie behind the first wave in Arcade stage 1,
+    // and must not get a box of its own (TOD-DIFFERENCES #2: three boxes, not four).
+    if (w.typingReferenceActive && a.typingOriginType == 0xFFFFFFFFu && a.typingFlags == 0 && dynamic_cast<const EnemyTask*>(&a)) return false;
     // Source4B16F2..1743 always routes both prop styles through4B26F0,
     // while flag200 explicitly bypasses that projection/script gate.
     if (w.typingReferenceActive) {
@@ -148,7 +157,7 @@ bool Describe(World::Impl& w, ActorTask& a, TypingTargetSpec& s, bool complete) 
         if (!adapter(w, a, s, false)) continue;
         if (s.boss && !s.retain) return false; // private creature descriptor / defeated boss
         if (!w.typingReferenceActive && (a.typingFlags & 0x00400000u) && !PropVisible(w, s.view)) return false;
-        if (s.node >= 0 && !Visible(w, s.view)) s.node = -1;
+        if (s.node >= 0 && !s.offscreenOk && !Visible(w, s.view)) s.node = -1;
         if (!s.retain && s.node < 0) return false;
         if (complete) {
             if (s.node < 0) return false;
@@ -169,8 +178,29 @@ bool Describe(World::Impl& w, ActorTask& a, TypingTargetSpec& s, bool complete) 
         }
         return true;
     }
+    // The reference game's leaping monkey (actor 0x31) keeps its word box while it jumps toward the player (behaviours
+    // 14 / 15 / 17 set the 0x100 flag for the flight, which hid the box for ~20 frames each time). The box is only absent while
+    // the monkey is hit and down: after a finished word it falls (behaviours 1 / 2), gets up, and the next box appears once
+    // it walks on.
+    uint32_t hiddenMask = 0x04008100u;
+    if (w.typingReferenceActive && a.typingOriginType == 0x31)
+        if (const auto* leaper = dynamic_cast<const EnemyTask*>(&a)) {
+          if (leaper->anim.kind == 0x16) {
+            // Skeleton 0x16 is the two-knife man (Arcade chapter 2, the roof before the first mission and the ground before the gate
+            // key), not the chapter 1 storm-drain monkey (skeleton 0x19). The original keeps his box from the moment he appears,
+            // through the drop, the leaps, the attack and the stagger: none of the monkey's hiding below applies.
+            hiddenMask &= ~0x100u;
+          } else {
+            if (leaper->behaviour == 1 || leaper->behaviour == 2) return false;
+            if (leaper->behaviour == 14 || leaper->behaviour == 15 || leaper->behaviour == 17) hiddenMask &= ~0x100u;
+            // The attack jump (behaviours 9 / 12 / 13, flag 0x10000000 from take-off to landing) takes the box away once, for the
+            // whole attack. Without this the box vanished only for the take-off (flag 0x100 until the take-off motion ended),
+            // came back while the monkey was in the air and so flickered right before the hit.
+            if ((leaper->behaviour == 9 || leaper->behaviour == 12 || leaper->behaviour == 13) && (a.flags34 & 0x10000000u)) return false;
+          }
+        }
     // Native hidden/death flags precede the actor-specific eligibility below.
-    if (a.flags34 & 0x04008100u) return false;
+    if (a.flags34 & hiddenMask) return false;
     if (auto* e = dynamic_cast<EnemyTask*>(&a)) {
         // These native sphere targets have one-hit callbacks and no HP or
         // EnemyAnim draw-state contract (birds, fish and flying weapons).
@@ -179,7 +209,13 @@ bool Describe(World::Impl& w, ActorTask& a, TypingTargetSpec& s, bool complete) 
                                   e->fn == 0x00431000 || e->fn == 0x00438730 || e->fn == 0x004460C0 || e->fn == 0x0043E880 ||
                                   e->fn == 0x0045A4F0 || e->fn == 0x00450780;
         if (sphereThreat) {
-            if (e->typingRevision != 0 || !Visible(w, e->viewPos)) return false;
+            // Special Keys drills 1 / 3: a zombie close to the camera throws from a hand that is outside the screen, and the
+            // weapon only flies in after ~1 s. Its letter is there from the moment of the throw (the position is clamped
+            // to the screen where the prompts are placed), not only once the axe is on screen.
+            const bool earlyLetter = e->fn == 0x0045A4F0 && w.TypingDrillKeepsClaim();
+            if (earlyLetter ? (e->typingRevision != 0 || !std::isfinite(e->viewPos[0]) || !std::isfinite(e->viewPos[1]) ||
+                               !std::isfinite(e->viewPos[2]) || e->viewPos[2] >= -0.1f)
+                            : (e->typingRevision != 0 || !Visible(w, e->viewPos))) return false;
             s.node = 1;
             s.danger = true;
             s.projectile = e->fn == 0x0045A4F0 || e->fn == 0x00450780 || e->fn == 0x0043E880;
@@ -207,15 +243,47 @@ bool Describe(World::Impl& w, ActorTask& a, TypingTargetSpec& s, bool complete) 
         if (!choose(2) && !choose(1)) {
             for (int i = 3; i < 32 && s.node < 0; ++i) choose(i);
         }
+        // The original's word post has no screen test for an enemy (Todus 0x004B2C80 tests only the typing flags, hp +0x11C, the
+        // targetable bit +0x34 & 1 and the scene state 0xA377C8): a zombie still outside the picture already carries its box, which
+        // the poster spread clamps to the screen edge and which follows the zombie in. Chapter 1: the zombie chasing the woman at the
+        // first pick-up shows its box from its spawn, 0.4 s before the pick-up's own. The box tracks the enemy's body point.
+        bool outsideBox = false;
+        if (s.node < 0 && w.typingReferenceActive && std::isfinite(e->viewPos[0]) && std::isfinite(e->viewPos[1]) &&
+            std::isfinite(e->viewPos[2]) && e->viewPos[2] < -0.1f && !w.OnScreen(e->viewPos)) {
+            for (int i : {2, 1}) {
+                const EnemyNode* n = e->Node(i);
+                if (!n || n->model == 0 || !(n->flags & 0x20) || (n->radius <= 0.0f && n->mesh == -1)) continue;
+                s.node = i;
+                memcpy(s.view, e->viewPos, 12);
+                outsideBox = true;
+                break;
+            }
+        }
         if (s.node < 0 && !(a.flags34 & 0x80)) {
             s.node = 1;
             memcpy(s.view, a.viewPos, 12);
         }
-        if (s.node < 0 || !Visible(w, s.view)) return false;
+        // The zombie that jumps down from above (behaviour 26, Arcade chapter 1 after the monkey) is out of view while it lands,
+        // below the camera; the original keeps its box up and typable all the way (the box sits on the screen edge).
+        // Once its box has been shown, the first still-living, in-front node stands in for the off-screen hit node.
+        if (w.typingReferenceActive && e->behaviour == 26 && a.typingBoxShown && (s.node < 0 || !Visible(w, s.view))) {
+            for (int i : {2, 1}) {
+                const EnemyNode* n = e->Node(i);
+                if (n && n->model != 0 && (n->flags & 0x20) && std::isfinite(n->hit[0]) && std::isfinite(n->hit[1]) &&
+                    std::isfinite(n->hit[2]) && n->hit[2] < -0.1f) {
+                    s.node = i;
+                    memcpy(s.view, n->hit, 12);
+                    s.offscreenOk = true;
+                    break;
+                }
+            }
+        }
+        if (s.node < 0 || (!outsideBox && !s.offscreenOk && !Visible(w, s.view))) return false;
         if (complete) {
             // Custom birds/fish/throwables use their own one-hit HP handler.
             // Ordinary zombies consume typingStrike inside EnemyCollectShots.
-            const bool drillLeaper=w.cfg.portTyping&&w.cfg.eventMode==7&&w.cfg.gameType==2&&e->typingOriginType==0x31;
+            const bool drillLeaper=w.cfg.portTyping&&e->typingOriginType==0x31&&
+                ((w.cfg.eventMode==7&&w.cfg.gameType==2)||w.typingReferenceActive);
             if (!drillLeaper && e->fn != fn::kEnemy && e->fn != 0x00453290 && e->fn != 0x0045CD60) e->hp = 1;
             TypingDeliver(a, s.node);
         }
@@ -273,14 +341,28 @@ void World::Impl::SetTypingSpawnOrigin(ActorTask& actor, const SpawnRecord& reco
         if (source->op == 0x0A) actor.typingWordStyle = static_cast<int16_t>(record.flags);
     if (record.type == 0x41) {
         actor.typingPickupItem = record.ParamS8(0);
+        if (actor.typingPickupItem == kTypingOriginalRandomItem && cfg.typingOriginal) {
+            // The lowest life count of the players in game (state 5), at most 5: Todus.exe 0x004674F0 reads the word at +0x06 of
+            // every player (0xA12746 + 0x208 * i, beside the state at +0x02), not the stage's difficulty rank.
+            int lowest = 5;
+            for (const auto& p : player) if (p.state == 5) lowest = std::min<int>(lowest, p.lives);
+            actor.typingPickupItem = TypingOriginalRollItem(cfg.eventMode, record.rot[0], lowest, Rand(0x004674F0) % 100);
+        }
+        if (static const bool log = std::getenv("HOTD2_PICKUPLOG") != nullptr; log)  // debug: komono spawns and their pickup item
+            std::fprintf(stderr, "PICKUP f=%d stage=%d section=%d kind=%d item=%d fn=%X rot0=%d\n", int(frame), int(cfg.eventMode), section,
+                         int(actor.typingOriginKind), int(actor.typingPickupItem), unsigned(actor.fn), int(record.rot[0]));
         // Reference tables 0x005B00D8 (word flags), 0x005AFF98
         // (generic task), and the constructor's source P0 != 0 check.
         // Kinds 0 and 37 have per-member conditions in their own constructors.
-        if (record.ParamS8(0) == 0) return;
+        // Kinds 19 (the pub door's route sign, P0 == 0), 25 and 56 create their word post in their own ctor case (Todus 0x455088 /
+        // 0x45512B / 0x45562D: flags table 0x5B4070 and the game-type test, no P0 check); only the shared prologue (0x454D9E:
+        // `cmp WORD [spawn task + 0x1F8], 0`, the sign-extended P0) skips records without an item. The original typed the pub door
+        // sign in every run (Todus object flags 0x8400000A, route 0x00A395E4 = 1, scene 7 -> 25).
+        if (record.ParamS8(0) == 0 && actor.typingOriginKind != 19 && actor.typingOriginKind != 25 && actor.typingOriginKind != 56) return;
         switch (actor.typingOriginKind) {
         case 4:  if (actor.fn == fn::kBreakable) actor.typingFlags = 0x00400018u; break;
-        case 14: if (actor.fn == 0x00468180) actor.typingFlags = 8; break;
-        case 19: if (actor.fn == 0x00468F00) actor.typingFlags = 8; break;
+        case 14: if (actor.fn == 0x00468180) { actor.typingFlags = 8; actor.typingWordStyle = 0; } break;  // the key / route sign: flags table 0x5B4070 = 8 (plain word, NOT the prop-style 0x10 one-key word); 0x200 is added by the key's own task at frame 0x81 (Todus 0x45AB40)
+        case 19: if (actor.fn == 0x00468F00) actor.typingFlags = 0x208; break;  // the original shows its word in scene 7's door shot (camera mode 1): flag 0x200 bypasses the event-camera gate
         case 25: if (actor.fn == 0x00469AE0) actor.typingFlags = 8; break;
         case 34: if (actor.fn == 0x0046A580) actor.typingFlags = 0x00400018u; break;
         case 43: if (actor.fn == 0x0046CEA0) actor.typingFlags = 0x00400018u; break;
@@ -301,7 +383,7 @@ void World::Impl::SetTypingSpawnOrigin(ActorTask& actor, const SpawnRecord& reco
     case 0x22: actor.typingFlags = 0x04000804; break;
     case 0x2D: actor.typingFlags = 0x04000C04; break;
     case 0x32: actor.typingFlags = 0x04204004; break;
-    case 0x42: case 0x46: actor.typingFlags = 0x18; break;
+    case 0x42: case 0x46: case 0x51: actor.typingFlags = 0x18; break;
     case 0x45: actor.typingFlags = 0x04080004; break;
     default: break;
     }
@@ -347,6 +429,7 @@ void World::Impl::TypingAttackTimer(int operation) {
         if (cfg.gameType != 3 && cfg.eventMode == 1) rank = std::min(rank, 14);
         const int difficulty = cfg.gameType == 2 || cfg.gameType == 3 ? 2 : std::clamp(cfg.difficulty, 0, 4);
         typingAttackDelay = delays[difficulty][std::clamp(rank, 0, 15)];
+        if (std::getenv("HOTD2_ATKLOG")) std::fprintf(stderr, "atkdelay f%d rank %d difficulty %d gameType %d eventMode %d ref %d -> %d\n", int(frame), int(rank), difficulty, int(cfg.gameType), int(cfg.eventMode), int(typingReferenceActive), typingAttackDelay);
         break;
     }
     case 3: typingAttackDelay = std::max(120, typingAttackDelay); break;
@@ -355,15 +438,21 @@ void World::Impl::TypingAttackTimer(int operation) {
 }
 
 void World::Impl::ResetTyping() {
-    typingSkipProgress = {};
     typing.setProfilePath(cfg.portNetworkRoom || cfg.networkStartedAt || cfg.savePath.empty() ? std::string{} : cfg.savePath+".typing.profile");
+    typing.setPasswordUnlocks(uint8_t(TodRewardFlags(*this)));
     typing.reset();
-    typing.setOriginalMode(cfg.typingOriginal);
+    typing.setOriginalMode(cfg.typingOriginal,OriginalInventory());
     typing2.setProfilePath(cfg.portNetworkRoom || cfg.networkStartedAt || cfg.savePath.empty() ? std::string{} : cfg.savePath+".typing.p2.profile");
+    typing2.setPasswordUnlocks(uint8_t(TodRewardFlags(*this)));
     typing2.reset();
-    typing2.setOriginalMode(cfg.typingOriginal);
+    typing2.setOriginalMode(cfg.typingOriginal,OriginalInventory(),OriginalInventory()?int(typing.originalProgress().unlocks()):-1);
     typingItemKeys[0] = typingItemKeys[1] = 0;
     typingCharacters2.clear(); typingCancel2 = typingWasReady2 = false;
+    vsCpu.reset();
+    vsCpuBossBarFrame = -1;
+    vsCpuScene = -1;
+    vsCpuBase[0] = vsCpuBase[1] = 0;
+    vsCpuOutcome = 0;
     typingPositions2.clear(); typingCachedTargets2.clear(); typingPendingBoss2.clear();
     typingHud2 = {}; typingGradeProgress2 = 0; typingPlayer = 0;
     typingCharacters.clear();
@@ -397,6 +486,7 @@ void World::Impl::RestoreTypingGameOptions() {
 void World::Impl::TypingStep() {
     if (!cfg.portTyping) return;
     if (gameMode == 6 && !paused) TypingAttackTimer(1);
+    VsCpuFrame();
     TypingPlayerStep();
     const bool stepSecond = player[1].state != 9 || typingWasReady2;
     if (stepSecond) {
@@ -440,7 +530,8 @@ void World::Impl::TypingPlayerStep() {
         typingCancel = false;
     }
     typingWasReady = ready;
-    typing.setDynamicRank(std::min(rank, cfg.eventMode == 0 ? 12 : cfg.eventMode == 1 ? 14 : 15));
+    // 0x004376D0 caps the rank of chapters 1 and 2 only outside boss mode (game type 3)
+    typing.setDynamicRank(std::min(rank, cfg.gameType == 3 ? 15 : cfg.eventMode == 0 ? 12 : cfg.eventMode == 1 ? 14 : 15));
     if (!ready) {
         typingItemKeys[typingPlayer] = 0;
         typingPositions.clear();
@@ -523,6 +614,7 @@ void World::Impl::TypingPlayerStep() {
                 if (actor.typingWordStyle == 1) actor.typingFlags |= 0x14u;
                 if (actor.typingWordStyle == 2) actor.typingFlags |= 0x24u;
             }
+            actor.typingBoxShown = true;
             target.projectile = (actor.typingFlags & 0x10u) != 0;
             target.flags = actor.typingFlags;
             target.forcedWord = spec.word;
@@ -534,8 +626,12 @@ void World::Impl::TypingPlayerStep() {
                 if (typingCachedTargets.size() >= 14) continue;
                 cached = typingCachedTargets.emplace(serial, std::make_pair(target, spec)).first;
             } else cached->second = std::make_pair(target, spec);
-            const float x = 320.0f - focal * spec.view[0] / spec.view[2];
-            const float y = 240.0f + focal * spec.view[1] / spec.view[2];
+            float x = 320.0f - focal * spec.view[0] / spec.view[2];
+            float y = 240.0f + focal * spec.view[1] / spec.view[2];
+            if ((spec.token & 0xFFFF0000u) == 0x730000u && TypingDrillKeepsClaim()) {  // thrown weapon still off screen
+                x = std::clamp(x, 40.0f, 600.0f);
+                y = std::clamp(y, 40.0f, 440.0f);
+            }
             typingPositions.emplace(std::make_pair(serial, target.token), std::array<float,2>{x, y});
         } else if (cached != typingCachedTargets.end()) cached->second.first.enabled = false;
         if (cached != typingCachedTargets.end()) snapshot.push_back(cached->second.first);
@@ -587,6 +683,7 @@ void World::Impl::TypingPlayerStep() {
         // Completion removes its prompt from the controller. Preserve the
         // authored word width for40A150's glass grid before accepting input.
         const auto priorPrompts=typingReferenceActive?typing.prompts():std::vector<TypingPrompt>{};
+        typing.setForeignSelection(hasPartner && cfg.vsCpuOpponent < 0 ? typing2.selectedSerial() : 0);   // VS CPU: both slots may hold one word
         const auto completed = typing.typeCharacters(text, true);
         if (typing.lastMistypeSerial()) {
             const auto target = typingCachedTargets.find(typing.lastMistypeSerial());
@@ -598,6 +695,10 @@ void World::Impl::TypingPlayerStep() {
             TypingDrillGameMistype(*this,typing.lastMistypeSerial());
             TypingBoss5Mistype(*this, typing.lastMistypeSerial(), typingPlayer);
             TypingWordMistakeHud(*this, typing.lastMistypeSerial());
+        }
+        if (static const bool tour = std::getenv("HOTD2_ITEMTOUR") != nullptr; tour) {  // debug: show every pickup card in turn, one per 200 frames (HOTD2_ITEMTOUR=2: alternate the players)
+            static int shown = 0, last = -1000;
+            if (int(frame) - last >= 200) { last = int(frame); { static const bool both = std::getenv("HOTD2_ITEMTOUR")[0] == '2'; const int item = 1 + shown++ % 21; TypingOriginalPickup(*this, both ? item & 1 : typingPlayer, item); } }
         }
         for (const TypingCompletion& done : completed) {
             const auto found = bySerial.find(done.serial);
@@ -619,7 +720,13 @@ void World::Impl::TypingPlayerStep() {
                 TypingOriginalPickup(*this,typingPlayer,actor.typingPickupItem);
                 actor.typingPickupItem = 0;
             }
-            AddScore(typingPlayer, static_cast<int>(std::min<uint64_t>(done.points, 100000)));
+            if (cfg.vsCpuOpponent >= 0) {
+                const int bonus = int(TypingRankBonus(done.rank));
+                const int total = static_cast<int>(std::min<uint64_t>(done.points, 100000));
+                VsCpuAddWord(typingPlayer, std::max(0, total - bonus), std::min(bonus, total));
+            } else {
+                AddScore(typingPlayer, static_cast<int>(std::min<uint64_t>(done.points, 100000)));
+            }
             constexpr unsigned rankProgress[] = {40,30,20,20,20};
             const unsigned grade = static_cast<unsigned>(done.rank);
             if (grade < 5) {
@@ -659,7 +766,84 @@ void World::Impl::TypingPlayerStep() {
     typingCharacters.clear();
 }
 
+// Boss words in the shared cache that carry no authored phrase (quiz answers keep theirs).
+static std::vector<uint32_t> TypingBossWords(const std::map<uint32_t, std::pair<TypingTarget, TypingTargetSpec>>& cache) {
+    std::vector<uint32_t> serials;
+    for (const auto& entry : cache) if (entry.second.second.boss && !entry.second.first.forcedWord) serials.push_back(entry.first);
+    return serials;
+}
+
+// Original (observed on the Todus.exe Arcade run): a boss that hits the player loses its word box (it staggers back) and shows
+// a NEW word when it attacks again; with the port's shared cache the old word came back unchanged. Ordinary enemies (the monkey
+// included) keep their word box after a hit; only a continue clears it.
+void World::Impl::TypingPlayerHit(int p, uint32_t attackerSerial) {
+    typingLastAttacker[p] = attackerSerial;
+    if (!typingReferenceActive || p < 0 || p > 1) return;
+    const bool swap = p != typingPlayer;
+    if (swap) SwapTypingPlayer();
+    // An ordinary enemy with a word box of its own hits: the bosses keep their words. A boss's mount / bat / rider is no such target.
+    const auto cached = attackerSerial ? typingCachedTargets.find(attackerSerial) : typingCachedTargets.end();
+    const bool zombie = cached != typingCachedTargets.end() && !cached->second.second.boss;
+    if (!zombie) for (uint32_t serial : TypingBossWords(typingCachedTargets)) typing.discardWord(serial);
+    if (swap) SwapTypingPlayer();
+}
+
+// Original: accepting a continue kills the zombie that dealt the last hit, with no word typed and no points; a boss is not
+// damaged, its word box is only cleared.
+void World::Impl::TypingContinue(int p) {
+    const uint32_t attackerSerial = typingLastAttacker[p];
+    typingLastAttacker[p] = 0;
+    if (!typingReferenceActive || p < 0 || p > 1) return;
+    const bool swap = p != typingPlayer;
+    if (swap) SwapTypingPlayer();
+    for (uint32_t serial : TypingBossWords(typingCachedTargets)) typing.discardWord(serial);
+    if (attackerSerial) {
+        const auto cached = typingCachedTargets.find(attackerSerial);
+        const bool cachedBoss = cached != typingCachedTargets.end() && cached->second.second.boss;
+        for (Task* t : ts.Live()) {
+            if (!t->alive || t->serial != attackerSerial || !t->data) continue;
+            auto* actor = dynamic_cast<ActorTask*>(t->data.get());
+            auto* enemy = dynamic_cast<EnemyTask*>(actor);
+            // The word cache drops a boss's entry while its word box is hidden (e.g. right after its landing hit), so ask the
+            // actor itself: a boss must never get the zombie's free word strike.
+            bool boss = cachedBoss;
+            if (actor && !boss)
+                for (Adapter adapter : kBossAdapters) {   // Describe() says "no" for a boss with a hidden box, so ask the adapters
+                    TypingTargetSpec probe;
+                    if (adapter(*this, *actor, probe, false) && probe.boss) { boss = true; break; }
+                }
+            if (!actor || !enemy || boss || enemy->civilian || enemy->hp < 1) break;
+            // The chapter 1 storm-drain monkey is actor 0x31 with skeleton 0x19 (the two-knife man, skeleton 0x16, is another actor).
+            const bool monkey = actor->typingOriginType == 0x31 && enemy->anim.kind == 0x19;
+            // A zombie that dies from the continue must not get a replacement word for the frames before its death; the
+            // leaping monkey (several hit points) staggers back and keeps its box slot for a new word.
+            if (!monkey) typing.retireWord(attackerSerial); else typing.discardWord(attackerSerial);
+            TypingTargetSpec spec;
+            if (!Describe(*this, *actor, spec, true)) {   // no visible node (it stands at the camera): strike its body node
+                // The storm-drain monkey has several hit points: the continue only clears its word box (it staggers back and attacks
+                // again); every other zombie has one and simply dies.
+                if (!monkey) enemy->hp = 1;
+                TypingDeliver(*actor, 1);
+            }
+            break;
+        }
+    }
+    typingCharacters.clear();
+    if (swap) SwapTypingPlayer();
+}
+
 bool World::PortTypingActive() const { return impl_->cfg.portTyping && impl_->gameMode == 6; }
+bool World::PortSelectScreenActive() const { return impl_->gameMode == 6 && impl_->subState == 2 && (impl_->flags5900 & 0x18) == 0x18; }
+bool World::PortTutorialActive() const { return impl_->cfg.portTyping && impl_->cfg.eventMode == 8 && impl_->gameMode == 6; }
+bool World::PortTutorialIsoKey() const { return PortTutorialActive() && KeyLayoutHasIsoKey(KeyLayout(impl_->tutorial.layout)); }
+void World::SetKeyLayout(int layout) { impl_->tutorial.layout = layout; }
+void World::TodDemoAbort() {
+    if (!TodDemoActive()) return;
+    impl_->Sound(0x121A9);
+    impl_->front.todDemo = false;
+    impl_->front.modeRequest = 3;
+}
+bool World::TodDemoActive() const { return impl_->front.todDemo && impl_->gameMode == 6 && impl_->subState == 2; }
 
 bool World::Impl::CanTypeCutsceneSkip() const {
     const bool story = (cfg.eventMode >= 0 && cfg.eventMode < 6) || cfg.eventMode == 9;
@@ -689,31 +873,43 @@ bool World::StartTypingAttract(int demoIndex, std::string* error) {
     impl_->sounds.clear(); impl_->Sound(music[index]|kTypingSoundFlag);
     return true;
 }
-bool World::PortTypingNameActive() const { return TypingReportNameActive(*impl_)||TypingDrillNameActive(*impl_); }
+bool World::KeyboardSetupScreen() const { return impl_->front.todScreen == TodScreen::kKeyboardSetup && impl_->front.kbSetup.doneFrames == 0; }
+void World::SetKeyboardSetupView(const KeyboardSetupView& v) {
+    auto& k = impl_->front.kbSetup;
+    k.step = v.step; k.note = v.note; k.canForget = v.canForget;
+}
+void World::KeyboardSetupFinished(bool completed) {
+    auto& f = impl_->front;
+    if (completed) { f.kbSetup.step = 3; f.kbSetup.doneFrames = 1; impl_->Sound(0x1316A9); }
+    else { f.todScreen = TodScreen::kOptions; f.todSel = 10; impl_->Sound(0x500A9); }
+}
+bool World::PortConfigEditorEntryView() const { return impl_->tutorial.config&&impl_->tutorial.config->State()==EditorState::EntryView; }
+bool World::PortConfigEditorActive() const { return impl_->tutorial.config!=nullptr; }
+bool World::PortTypingNameActive() const { return TypingReportNameActive(*impl_)||TypingDrillNameActive(*impl_)||impl_->tutorial.config!=nullptr; }  // Configuration Mode takes UTF-8 text and Escape like a record name
 bool World::PortTypingReportActive() const { return TypingReportActive(*impl_); }
 bool World::PortTypingDrillActive() const { return TypingDrillInputActive(*impl_); }
+std::pair<std::string, size_t> World::PortTypingDrillPrompt() const {
+    const auto& drill = impl_->typingDrill;
+    if (impl_->gameMode == 4 && impl_->front.nightShiftPage == 12 && drill.game) {   // the zombie exercises run in a World of their own
+        const PortTypingPrompt* pick = nullptr;
+        const auto prompts = drill.game->PortTypingPrompts(0);
+        for (const auto& p : prompts)
+            if (p.progress < p.text.size() && !p.waiting && (!pick || p.selected)) pick = &p;
+        return pick ? std::pair<std::string, size_t>{pick->text, pick->progress} : std::pair<std::string, size_t>{};
+    }
+    if (impl_->gameMode != 4 || impl_->front.nightShiftPage != 12 || drill.view != 1 || !drill.controller.running()) return {};
+    return {std::string(drill.controller.prompt()), size_t(drill.controller.progress())};
+}
 
 void World::PortTypingInput(const std::string& text, bool cancel, int player) {
     if (player < 0 || player > 1) return;
+    if (player == 1 && impl_->cfg.vsCpuOpponent >= 0) return;   // VS CPU: the CPU slot ignores the keyboard (0x4B2D32)
     if (player == 0 && QueueTypingDrillText(*impl_,text,cancel)) return;
     if (player == 1) impl_->SwapTypingPlayer();
     struct Restore { Impl* w; int player; ~Restore() { if (player == 1) w->SwapTypingPlayer(); } } restore{impl_.get(),player};
     if (player == 0 && QueueTypingReportText(*impl_, text)) return;
-    if (impl_->CanTypeCutsceneSkip()) {
-        auto& progress = impl_->typingSkipProgress[player];
-        const auto word = Impl::kTypingSkipWord;
-        if (cancel || impl_->player[player].state == 9) {
-            progress = 0;
-        } else {
-            for (char c : text) {
-                if (progress == word.size()) break;
-                if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
-                if (c == word[progress]) ++progress;
-                else progress = c == word.front() ? 1 : 0;
-            }
-        }
-        return;
-    }
+    // Cut scene skipping is Enter (see play.cpp), as in the original; typed letters do nothing meanwhile.
+    if (impl_->CanTypeCutsceneSkip()) return;
     if (PortTypingActive() && (cancel || !text.empty())) impl_->typingChallenge.keyActivity = true;
     if (cancel) {
         impl_->typingCharacters.clear();
@@ -742,7 +938,10 @@ void World::PortTypingInput(const std::string& text, bool cancel, int player) {
     impl_->typingCharacters.append(text, 0, std::min(room, text.size()));
 }
 
+int World::VsCpuOutcome() const { return impl_->vsCpuOutcome; }
+
 std::vector<PortTypingPrompt> World::PortTypingPrompts(int player) const {
+    if (impl_->typingDrill.view == 1 && impl_->typingDrill.game) return impl_->typingDrill.game->PortTypingPrompts(player);  // the drill runs in its own World (ctl state / autotype)
     std::vector<PortTypingPrompt> result;
     if (player < 0 || player > 1 || !PortTypingActive() || impl_->player[player].state != 5 || impl_->paused) return result;
     const bool currentPlayer = player == impl_->typingPlayer;
@@ -767,6 +966,9 @@ std::vector<PortTypingPrompt> World::PortTypingPrompts(int player) const {
         static_cast<TypingPrompt&>(view) = p;
         view.x = at->second[0];
         view.y = at->second[1];
+        if (const auto task = live.find(p.serial); task != live.end()) view.civilian = dynamic_cast<CivTask*>(task->second) != nullptr;
+        if (p.source && impl_->typingQuizCorrect)
+            for (const char* answer : impl_->typingQuizAnswers) if (answer == p.source) { view.quizAnswer = true; view.quizCorrect = p.source == impl_->typingQuizCorrect; }
         result.push_back(std::move(view));
     }
     for (const auto& pending : pendingBoss) {
@@ -820,6 +1022,15 @@ bool World::Impl::SpawnTypingFlow(Task& task, SpawnTask& spawn) {
         TaskTypingFlow(task);
         return true;
     }
+    if (record.type == 0x61 && cfg.vsCpuOpponent >= 0) {
+        // VS CPU has no result screen: the score compare (winner's life, chapter bit, save), then back to the opponent select
+        VsCpuChapterEnd();
+        front.vsSel.returning = true;
+        SoundStopAll();
+        front.modeRequest = 4;
+        ts.KillCurrent();
+        return true;
+    }
     if (record.type == 0x61) {
         auto result = std::make_unique<TypingResultTask>();
         result->rec = record;
@@ -830,6 +1041,7 @@ bool World::Impl::SpawnTypingFlow(Task& task, SpawnTask& spawn) {
                              static_cast<uint32_t>(std::max<int>(0, rescueCount[chapter])));
         if (player[1].state != 9) typing2.finishChapter(static_cast<TypingDifficulty>(std::clamp(cfg.difficulty,0,4)),
                              static_cast<uint32_t>(std::max<int>(0,rescueCount[chapter])));
+        VsCpuChapterEnd();
         typingResultsActive = true;
         stageResults.shown = true;
         typing.syncTargets({});

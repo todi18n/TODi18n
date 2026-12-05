@@ -4,6 +4,7 @@
 
 #include "game/world_modes.h"
 #include "game/world_nightshift.h"
+#include "game/typing_report.h"
 
 namespace game {
 
@@ -23,6 +24,10 @@ bool ModesStageEnd(World::Impl& w) {
     // just won. A rush records only after Emperor, using its accumulated timer.
     if(m.a2bbc==0||(m.a2bbc==1&&m.bossIndex==8))
         PortLeaderboardComplete(w,m.a2bbc==1?12:3+m.bossIndex,m.bossTime,m.bossDiff);
+    if (w.cfg.portTyping && w.typingReferenceActive && m.a2bbc == 0) {  // Typing of the Dead: its own result page
+        StartTypingBossResult(w);
+        return true;
+    }
     if (m.a2bbc == 0 || (m.a2bbc == 1 && m.bossIndex == 8)) {
         if (BossRankCheck(w, 0) != -1 || BossRankCheck(w, 1) != -1) {
             if (m.a2bbc == 1) ++m.bossIndex;
@@ -35,7 +40,7 @@ bool ModesStageEnd(World::Impl& w) {
         ++m.bossIndex;
         const uint32_t e = 0x0055CBBC + static_cast<uint32_t>(m.bossIndex) * 4;
         w.nextEventMode = w.exe.S16(e);
-        w.runner->scene = w.exe.S16(e + 2);
+        w.runner->scene = BossTableScene(w, m.bossIndex);
     } else {
         w.nextEventMode = 0;
         w.runner->scene = 0x10;  // the boss select

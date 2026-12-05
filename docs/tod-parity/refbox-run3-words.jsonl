@@ -1,0 +1,95 @@
+{"t": 0.08, "scene": 6, "words": []}
+{"t": 34.31, "scene": 6, "words": [["0", "He", "He"], ["1", "DB", "DB"], ["2", "3D", "3D"]]}
+{"t": 36.05, "scene": 6, "words": [["0", "DB", "DB"], ["1", "3D", "3D"]]}
+{"t": 36.99, "scene": 6, "words": [["0", "3D", "3D"]]}
+{"t": 37.89, "scene": 6, "words": []}
+{"t": 44.55, "scene": 6, "words": [["0", "LA", "LA"], ["1", "RB", "RB"]]}
+{"t": 45.49, "scene": 6, "words": [["0", "RB", "RB"]]}
+{"t": 46.43, "scene": 6, "words": []}
+{"t": 51.54, "scene": 6, "words": [["0", "Blub", "Blub"]]}
+{"t": 52.69, "scene": 6, "words": []}
+{"t": 54.8, "scene": 6, "words": [["0", "Fret", "Fret"]]}
+{"t": 55.95, "scene": 6, "words": [["0", "Royal", "Royal"]]}
+{"t": 57.7, "scene": 6, "words": []}
+{"t": 73.14, "scene": 6, "words": [["0", "Foul", "Foul"], ["1", "Rave", "Rave"]]}
+{"t": 74.28, "scene": 6, "words": [["0", "Rave", "Rave"]]}
+{"t": 75.74, "scene": 6, "words": []}
+{"t": 87.96, "scene": 6, "words": [["0", "Silly", "Silly"]]}
+{"t": 89.28, "scene": 6, "words": []}
+{"t": 96.01, "scene": 6, "words": [["0", "Go", "mad", "Go", "mad"]]}
+{"t": 98.15, "scene": 6, "words": []}
+{"t": 104.95, "scene": 6, "words": [["0", "Fairy", "Fairy"], ["1", "Item", "Item"]]}
+{"t": 106.23, "scene": 6, "words": [["0", "Item", "Item"]]}
+{"t": 107.44, "scene": 6, "words": []}
+{"t": 113.79, "scene": 6, "words": [["0", "Palace", "Palace"], ["1", "Throat", "Throat"]]}
+{"t": 115.43, "scene": 6, "words": [["0", "Throat", "Throat"]]}
+{"t": 116.81, "scene": 6, "words": []}
+{"t": 119.76, "scene": 6, "words": [["0", "C", "C"], ["1", "B", "B"], ["2", "A", "A"]]}
+{"t": 120.93, "scene": 6, "words": [["0", "B", "B"], ["1", "A", "A"]]}
+{"t": 121.67, "scene": 6, "words": [["0", "A", "A"]]}
+{"t": 122.41, "scene": 6, "words": []}
+{"t": 124.6, "scene": 6, "words": [["0", "Bowwow", "Bowwow"], ["1", "Say", "when", "Say", "when"]]}
+{"t": 126.06, "scene": 6, "words": [["0", "Say", "when", "Say", "when"]]}
+{"t": 128.16, "scene": 6, "words": []}
+{"t": 132.6, "scene": 6, "words": [["0", "O", "O"], ["1", "R", "R"]]}
+{"t": 133.39, "scene": 6, "words": [["0", "R", "R"], ["1", "Z", "Z"], ["2", "W", "W"]]}
+{"t": 134.19, "scene": 6, "words": [["0", "Z", "Z"], ["1", "W", "W"]]}
+{"t": 134.94, "scene": 6, "words": [["0", "W", "W"]]}
+{"t": 136.17, "scene": 6, "words": []}
+{"t": 139.16, "scene": 6, "words": [["0", "Time", "out", "Time", "out"]]}
+{"t": 140.85, "scene": 6, "words": []}
+{"t": 143.39, "scene": 6, "words": [["0", "Snappy", "Snappy"]]}
+{"t": 144.82, "scene": 6, "words": []}
+{"t": 146.75, "scene": 6, "words": [["0", "Travel", "Travel"], ["1", "Collar", "Collar"]]}
+{"t": 148.14, "scene": 6, "words": [["0", "Collar", "Collar"], ["1", "Y", "Y"]]}
+{"t": 149.97, "scene": 6, "words": [["0", "M", "M"]]}
+{"t": 150.7, "scene": 6, "words": []}
+{"t": 152.33, "scene": 6, "words": [["0", "E", "E"]]}
+{"t": 153.08, "scene": 6, "words": []}
+{"t": 160.73, "scene": 6, "words": [["0", "Prostate", "Prostate"]]}
+{"t": 162.41, "scene": 6, "words": [["0", "Thyroid", "Thyroid"]]}
+{"t": 163.95, "scene": 6, "words": []}
+{"t": 164.75, "scene": 6, "words": [["0", "Intestine", "Intestine"], ["1", "Duodenum", "Duodenum"]]}
+{"t": 166.56, "scene": 6, "words": [["0", "Duodenum", "Duodenum"], ["1", "Kidney", "Kidney"]]}
+{"t": 168.2, "scene": 6, "words": [["0", "Kidney", "Kidney"], ["1", "Spleen", "Spleen"]]}
+{"t": 170.02, "scene": 6, "words": [["0", "Spleen", "Spleen"], ["1", "Cerebellum", "Cerebellum"]]}
+{"t": 171.44, "scene": 6, "words": [["0", "Cerebellum", "Cerebellum"], ["1", "Pancreas", "Pancreas"]]}
+{"t": 173.79, "scene": 6, "words": [["0", "Pancreas", "Pancreas"], ["1", "Tongue", "Tongue"]]}
+{"t": 175.48, "scene": 6, "words": [["0", "Tongue", "Tongue"], ["1", "Esophagus", "Esophagus"]]}
+{"t": 177.28, "scene": 6, "words": [["0", "Esophagus", "Esophagus"]]}
+{"t": 179.07, "scene": 6, "words": []}
+{"t": 185.01, "scene": 6, "words": [["0", "Hangman", "Hangman"]]}
+{"t": 186.54, "scene": 6, "words": []}
+{"t": 188.28, "scene": 6, "words": [["0", "Ark", "look", "Ark", "look"]]}
+{"t": 189.99, "scene": 6, "words": []}
+{"t": 191.64, "scene": 6, "words": [["0", "Expert", "Expert"]]}
+{"t": 193.08, "scene": 6, "words": []}
+{"t": 194.22, "scene": 6, "words": [["0", "Tatami", "mat", "Tatami", "mat"], ["1", "Hot", "pants", "Hot", "pants"]]}
+{"t": 196.15, "scene": 6, "words": [["0", "Hot", "pants", "Hot", "pants"]]}
+{"t": 198.47, "scene": 6, "words": []}
+{"t": 199.11, "scene": 6, "words": [["0", "Small", "world", "Small", "world"]]}
+{"t": 201.15, "scene": 6, "words": []}
+{"t": 203.37, "scene": 6, "words": [["0", "A", "A"]]}
+{"t": 204.18, "scene": 6, "words": []}
+{"t": 205.45, "scene": 6, "words": [["0", "PC", "PC"]]}
+{"t": 206.39, "scene": 6, "words": []}
+{"t": 213.94, "scene": 6, "words": [["0", "Sea", "anemone", "Sea", "anemone"]]}
+{"t": 215.91, "scene": 6, "words": []}
+{"t": 246.05, "scene": 6, "words": [["0", "Disappearing", "ink", "Disappearing", "ink"]]}
+{"t": 248.8, "scene": 6, "words": []}
+{"t": 254.15, "scene": 6, "words": [["0", "I'm", "a", "bad", "doctor", "I'm", "a", "bad", "doctor"]]}
+{"t": 256.91, "scene": 6, "words": []}
+{"t": 262.64, "scene": 6, "words": [["0", "Www.sega.com", "Www.sega.com"]]}
+{"t": 264.85, "scene": 6, "words": []}
+{"t": 270.44, "scene": 6, "words": [["0", "The", "door", "is", "that", "way", "The", "door", "is", "that", "way"]]}
+{"t": 273.68, "scene": 6, "words": []}
+{"t": 280.48, "scene": 6, "words": [["0", "Frontal", "lobotomy", "Frontal", "lobotomy"]]}
+{"t": 283.22, "scene": 6, "words": []}
+{"t": 290.0, "scene": 6, "words": [["0", "Charming", "young", "lad", "Charming", "young", "lad"]]}
+{"t": 293.01, "scene": 6, "words": []}
+{"t": 300.69, "scene": 6, "words": [["0", "Sit", "in", "your", "lap", "Sit", "in", "your", "lap"]]}
+{"t": 303.3, "scene": 6, "words": []}
+{"t": 308.36, "scene": 6, "words": [["0", "Ask", "your", "father", "Ask", "your", "father"]]}
+{"t": 310.91, "scene": 6, "words": []}
+{"t": 316.27, "scene": 6, "words": [["0", "Delicate", "judge", "Delicate", "judge"]]}
+{"t": 318.71, "scene": 6, "words": []}

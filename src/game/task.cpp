@@ -72,8 +72,10 @@ void TaskSystem::Run(Task* t) {
             t->word32 &= 0xFF00;
         } else {
             try {
+                if (onRun) onRun(*t);
                 t->fn(*t);
             } catch (const TaskEnded&) {
+                // (TaskEnded: the task ended itself; nothing left to run for it this frame)
             }
         }
     }

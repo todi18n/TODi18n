@@ -521,6 +521,7 @@ bool World::Impl::SpawnFishSchool(Task& t, SpawnTask& s) {
     sc.cur = static_cast<int8_t>(variant == 1 ? r0 : (n > 0 ? r0 % n : 0));
     if (variant == 1) {
         FishTask* f = NewTask<FishTask>(TaskFish1, 0x00431000);
+        SetTypingSpawnOrigin(*f, r);  // word post of actor type 0x42 (reference table 0x0059D4F8)
         f->flags34 = 1;
         memcpy(f->pos, r.pos, 12);
         f->rot[1] = r.rot[1];
@@ -531,6 +532,7 @@ bool World::Impl::SpawnFishSchool(Task& t, SpawnTask& s) {
     }
     for (int i = 0; i < n; ++i) {
         FishTask* f = NewTask<FishTask>(TaskFish, 0x0042FCA0);
+        SetTypingSpawnOrigin(*f, r);  // word post of actor type 0x42 (reference table 0x0059D4F8)
         f->flags34 = 1;
         f->hp = 1;
         f->idx = static_cast<int8_t>(i);

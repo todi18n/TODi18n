@@ -1,0 +1,5082 @@
+bank Z000L010 40
+10 0 #@
+15 0 /yk
+15 0 4xo
+15 0 Gom
+15 0 Iba
+15 0 Hoc
+15 0 qen
+15 0 va7
+15 0 5la
+15 0 Elj
+15 0 gom
+15 0 cag
+15 0 lec
+15 0 lyr
+15 0 mip
+15 0 coh
+15 0 gsm
+15 0 *ym
+15 0 kot
+15 0 f#c
+15 0 pak
+15 0 dsk
+15 0 leb
+15 0 com
+15 0 lew
+15 0 hoc
+15 0 pot
+15 0 lod
+15 0 yxo
+15 0 *en
+15 0 m#g
+15 0 csp
+15 0 cyf
+15 0 lyk
+15 0 fol
+15 0 ho@
+15 0 geg
+15 0 csh
+15 0 gyd
+15 0 elj
+bank Z000L020 127
+20 0 $@ik
+20 0 Wyka
+20 0 6dka
+20 0 Xled
+20 0 Zima
+20 0 Ropa
+20 0 Lica
+20 0 Okho
+20 0 Ytpo
+20 0 Peka
+20 0 Tirp
+20 0 nwik
+20 0 fo3t
+20 0 psda
+20 0 bolk
+20 0 zanu
+20 0 lica
+20 0 ms*j
+20 0 @ada
+20 0 ytka
+20 0 rycj
+20 0 wyka
+20 0 weka
+20 0 rlaz
+20 0 pyka
+20 0 hora
+20 0 boga
+20 0 xled
+20 0 colj
+20 0 ka*a
+20 0 mnco
+20 0 n7uo
+20 0 gshn
+20 0 ctol
+20 0 ctyl
+20 0 *kaq
+20 0 okho
+20 0 fevj
+20 0 vacs
+20 0 kl5v
+20 0 moct
+20 0 fapk
+20 0 gbop
+20 0 ypok
+20 0 gpyr
+20 0 dpat
+20 0 mama
+20 0 fafa
+20 0 dada
+20 0 govj
+20 0 bhyk
+20 0 gehj
+20 0 hovj
+20 0 ytpo
+20 0 zima
+20 0 leto
+20 0 cher
+20 0 tyva
+20 0 hedo
+20 0 lyha
+20 0 mope
+20 0 peka
+20 0 ropa
+20 0 fole
+20 0 powa
+20 0 kl#h
+20 0 lifa
+20 0 tixo
+20 0 igti
+20 0 fetj
+20 0 mstj
+25 0 0afka
+25 0 Delka
+25 0 Ko*ka
+25 0 Apdyz
+25 0 BSXOG
+25 0 OROHJ
+25 0 okyhj
+25 0 cfiha
+25 0 caxap
+25 0 maclo
+25 0 obowi
+25 0 apdyz
+25 0 cliba
+25 0 rpy*a
+25 0 bi*hn
+25 0 limoh
+25 0 fepeu
+25 0 khira
+25 0 pyvka
+25 0 fapta
+25 0 gbepj
+25 0 lamfa
+25 0 zamok
+25 0 bilka
+25 0 lo@ka
+25 0 va*ka
+25 0 ropog
+25 0 yliua
+25 0 *kola
+25 0 klacc
+25 0 bevep
+25 0 ocehj
+25 0 becha
+25 0 go@gj
+25 0 betep
+25 0 rpoza
+25 0 zemln
+25 0 ozepo
+25 0 tpaba
+25 0 cocha
+25 0 bvepa
+25 0 hizko
+25 0 @apko
+25 0 teflo
+25 0 temho
+25 0 cihi7
+25 0 dels7
+25 0 ceps7
+25 0 hobs7
+25 0 ymhs7
+25 0 zhatj
+25 0 ymetj
+25 0 @gatj
+25 0 exatj
+25 0 cfatj
+25 0 yvitj
+bank Z000L030 80
+30 0 Ubetok
+30 0 Va7hik
+30 0 Ndloko
+30 0 &orypt
+30 0 Qohapj
+30 0 Mockba
+30 0 Colhue
+30 0 vechok
+30 0 cectpa
+30 0 zbezga
+30 0 colhue
+30 0 ubetok
+30 0 dep#za
+30 0 xopo*o
+30 0 fpabga
+30 0 zabtpa
+30 0 ce7vac
+30 0 bcerga
+30 0 ihorga
+30 0 dsctpo
+30 0 rpomko
+30 0 galeko
+30 0 dlizko
+30 0 bscoko
+30 0 becelo
+30 0 cbetlo
+30 0 @#lts7
+30 0 v#phs7
+30 0 ctaps7
+30 0 godps7
+30 0 cmels7
+30 0 kicls7
+30 0 mnrki7
+30 0 victs7
+30 0 fycto7
+30 0 folhs7
+30 0 l#rki7
+30 0 vitatj
+30 0 ficatj
+30 0 gymatj
+30 0 l5ditj
+30 0 de@atj
+30 0 letetj
+30 0 irpatj
+30 0 rylntj
+30 0 tepntj
+35 0 fog1ezg
+35 0 tapelka
+35 0 cfacido
+35 0 kohevho
+35 0 otlivho
+35 0 ceroghn
+35 0 hikorga
+35 0 rpyctho
+35 0 xologho
+35 0 kpachs7
+35 0 zel#hs7
+35 0 dolj*o7
+35 0 glihhs7
+35 0 mologo7
+35 0 ciljhs7
+35 0 bec#ls7
+35 0 lehibs7
+35 0 bkychs7
+35 0 clagki7
+35 0 ropjki7
+35 0 col#hs7
+35 0 ropnvi7
+35 0 tb#pgs7
+35 0 rpnzhs7
+35 0 tn@#ls7
+35 0 goporo7
+35 0 ge*#bs7
+35 0 cly*atj
+35 0 flabatj
+35 0 fpsratj
+35 0 ydipatj
+35 0 yvitjcn
+35 0 fomhitj
+35 0 kohvatj
+bank Z000L040 32
+40 0 izbihite
+40 0 meglehho
+40 0 kopotki7
+40 0 xologhs7
+40 0 robopitj
+40 0 cmotpetj
+40 0 picobatj
+40 0 rotobitj
+40 0 padotatj
+40 0 otgsxatj
+40 0 fomoratj
+40 0 fohimatj
+40 0 zadsbatj
+40 0 haxogitj
+40 0 havihatj
+42 0 c1e*j ew#
+42 0 Fpibet!
+42 0 N yvycj.
+42 0 4to gom.
+42 0 Ms goma.
+42 0 Oh cfit.
+44 0 N em cyf.
+45 0 opah@ebs7
+45 0 malehjki7
+45 0 otkpsbatj
+45 0 zakpsbatj
+47 0 Igi c5ga.
+47 0 Oha fela.
+47 0 Ts ymhs7.
+49 0 Kak gela?
+49 0 N he zha5.
+49 0 He do7cn!
+bank Z000L050 14
+50 0 OD2NBLEHIE
+50 0 fo@aly7cta
+50 0 qioletobs7
+52 0 godpoe ytpo
+52 0 godps7 gehj
+52 0 go cbigahin
+52 0 Ig#t cher.
+57 0 godps7 bevep
+57 0 Bc# xopo*o.
+57 0 Fopa gomo7.
+59 0 N l5dl5 va7.
+59 0 N xovy fitj.
+59 0 Ms fili va7.
+59 0 Ygavi tede!
+bank Z000L060 16
+60 0 zgpabctby7te
+60 0 tpygol5dibs7
+61 0 Rge mo7 gom?
+62 0 Letom @apko.
+62 0 Otkpo7 okho.
+64 0 4to mo7 gpyr.
+64 0 Godps7 gehj!
+64 0 Godpoe ytpo!
+67 0 cfoko7ho7 hovi
+67 0 Mhe hpabitcn.
+67 0 Oha kpaciban.
+67 0 Zakpo7 gbepj.
+67 0 Fpiheci bogs.
+69 0 Fpibet, mip!
+69 0 Gaba7 irpatj!
+69 0 Xopo*ero ghn!
+bank Z000L070 21
+71 0 Rge ts @ib#*j?
+72 0 Ceroghn teflo.
+72 0 Zimo7 xologho.
+74 0 N l5dl5 vitatj.
+74 0 Oha fo#t fech5.
+74 0 Oh ovehj ymhs7.
+74 0 Cagicj za ctol.
+74 0 Mhe gecntj let.
+74 0 B komhate tixo.
+74 0 Ha yliue *ymho.
+76 0 Ms ig#m b *koly.
+76 0 Kak tedn zobyt?
+76 0 N @iby b Mockbe.
+76 0 N yvycj b *kole.
+76 0 C godpsm ytpom!
+79 0 Mehn zobyt Ahha.
+79 0 Oh fi*et ficjmo.
+79 0 Geti picy5t gom.
+79 0 Dpat yvit ctixi.
+79 0 Cfoko7ho7 hovi!
+79 0 4tot gom ctaps7.
+bank Z000L080 13
+81 0 Ohi irpa5t b mnv.
+81 0 Y mehn ectj dpat.
+81 0 Y he# ectj ko*ka.
+81 0 C gh#m po@gehin!
+82 0 Mo7 fafa - bpav.
+84 0 Ckoljko bpemehi?
+84 0 4to ovehj bkycho.
+86 0 Bs vitaete khiry?
+86 0 Ftius letnt ha 5r.
+89 0 Mama rotobit odeg.
+89 0 Xled bcemy roloba.
+89 0 4ta yliua glihhan.
+89 0 Cvactliboro fyti!
+bank Z000L090 19
+91 0 Ko*ka cfit ha okhe.
+91 0 Psda flsb#t b peke.
+93 0 Ogih b fole he boih.
+94 0 Colhue cbetit npko.
+94 0 Zabtpa dyget go@gj.
+94 0 Becho7 ubetyt cags.
+94 0 Fafa vitaet razety.
+94 0 Gegy*ka lobit psdy.
+94 0 Cectpa moet focygy.
+96 0 Kako7 ceroghn gehj?
+96 0 Y hac dolj*an cemjn.
+96 0 Fog ctolom cfit kot.
+96 0 Za okhom ig#t go@gj.
+97 0 Mon mama - yvitelj.
+98 0 Letom ms egem k mop5.
+99 0 Dady*ka fev#t fipor.
+99 0 Gelo mactepa doitcn.
+99 0 Ta khira ihtepechan.
+99 0 Fpinthoro affetita!
+bank Z000L100 15
+101 0 Codaka laet bo gbope.
+101 0 Gh#m ms odegaem goma.
+102 0 Ceroghn fohegeljhik.
+103 0 Ha peke y@e co*#l l#g.
+104 0 Ocehj5 faga5t lictjn.
+104 0 Zabtpa dyget cyddota.
+105 0 Ms @ib#m b gome y peki.
+106 0 Ha gepebe cigit ftiua.
+111 0 B marazihe mhoro l5ge7.
+111 0 Hag peko7 leta5t va7ki.
+115 0 Ftius fo5t b cagy c ytpa.
+116 0 Mal zolothik, ga gopor.
+116 0 Gely bpemn, fotexe vac.
+118 0 Oha vitaet khiry b fapke.
+119 0 Fomori mhe, fo@aly7cta.
+bank Z000L110 15
+101 0 Codaka laet bo gbope.
+101 0 Gh#m ms odegaem goma.
+102 0 Ceroghn fohegeljhik.
+103 0 Ha peke y@e co*#l l#g.
+104 0 Ocehj5 faga5t lictjn.
+104 0 Zabtpa dyget cyddota.
+105 0 Ms @ib#m b gome y peki.
+106 0 Ha gepebe cigit ftiua.
+111 0 B marazihe mhoro l5ge7.
+111 0 Hag peko7 leta5t va7ki.
+115 0 Ftius fo5t b cagy c ytpa.
+116 0 Mal zolothik, ga gopor.
+116 0 Gely bpemn, fotexe vac.
+118 0 Oha vitaet khiry b fapke.
+119 0 Fomori mhe, fo@aly7cta.
+bank Z000L120 47
+120 0 Ytpom n fj5 va7 c molokom.
+120 0 N igy b marazih za xledom.
+120 0 Ms ig#m b kiho c gpyzjnmi.
+121 0 Ha* ropog ovehj kpacibs7.
+121 0 Hag folem foghnlcn tymah.
+121 0 Ha bsctabke mhoro kaptih.
+123 0 $@ik hec#t rpids ha cfihe.
+123 0 Ms kyfili dilets ha foezg.
+125 0 B lecy mhoro rpidob i nrog.
+125 0 Oh eget ha padoty ha metpo.
+125 0 N fi*y ficjmo gpyry b Kieb.
+125 0 N igy gomo7 fo tixo7 yliue.
+126 0 Fepeg *kolo7 pactyt kl#hs.
+126 0 Ytpom cbetit npkoe colhue.
+126 0 Dady*ka bn@et t#fls7 *apq.
+127 0 Fobtopehie - matj yvehin.
+128 0 Ha ctole le@it cbe@i7 xled.
+128 0 Hovj5 ha hede bighs zb#zgs.
+128 0 Vto focee*j, to i fo@h#*j.
+128 0 Becj gehj *#l melki7 go@gj.
+128 0 Delka fpnvet opexi b gyfle.
+128 0 Zimo7 ms kataemcn ha ls@ax.
+128 0 Oha l5dit fetj i tahuebatj.
+128 0 Letom b gepebhe ovehj tixo.
+130 0 B cyddoty ms fo7g#m b teatp.
+131 0 Ti*e ege*j, galj*e dyge*j.
+131 0 Lyv*e fozgho, vem hikorga.
+131 0 Oh l5dit picobatj kpackami.
+131 0 Camol#t letit hag odlakami.
+133 0 Fo hedy flsbyt delse odlaka.
+133 0 B ropax le@it rlydoki7 cher.
+133 0 Ms icfekli fipor c ndlokami.
+133 0 Codaka @g#t xozniha y gbepi.
+133 0 Lica de@it vepez t#mhs7 lec.
+133 0 /ypabli letnt bscoko b hede.
+133 0 Geti codipa5t ubets ha lyry.
+135 0 B cagy pactyt ndloki i rpy*i.
+136 0 Fafa vihit ctaps7 belocifeg.
+136 0 K bevepy foroga icfoptilacj.
+136 0 Abtodyc octahobilcn y *kols.
+136 0 Yvehik pe*il tpyghy5 zagavy.
+138 0 Peka tev#t cpegi bscokix rop.
+138 0 Ctaps7 gpyr lyv*e hobsx gbyx.
+138 0 Tepfehie i tpyg bc# fepetpyt.
+138 0 Ms @g#m abtodyc ha octahobke.
+138 0 Lec *ymit fog ciljhsm betpom.
+139 0 Yvehiki bhimateljho cly*a5t.
+bank Z000L130 47
+120 0 Ytpom n fj5 va7 c molokom.
+120 0 N igy b marazih za xledom.
+120 0 Ms ig#m b kiho c gpyzjnmi.
+121 0 Ha* ropog ovehj kpacibs7.
+121 0 Hag folem foghnlcn tymah.
+121 0 Ha bsctabke mhoro kaptih.
+123 0 $@ik hec#t rpids ha cfihe.
+123 0 Ms kyfili dilets ha foezg.
+125 0 B lecy mhoro rpidob i nrog.
+125 0 Oh eget ha padoty ha metpo.
+125 0 N fi*y ficjmo gpyry b Kieb.
+125 0 N igy gomo7 fo tixo7 yliue.
+126 0 Fepeg *kolo7 pactyt kl#hs.
+126 0 Ytpom cbetit npkoe colhue.
+126 0 Dady*ka bn@et t#fls7 *apq.
+127 0 Fobtopehie - matj yvehin.
+128 0 Ha ctole le@it cbe@i7 xled.
+128 0 Hovj5 ha hede bighs zb#zgs.
+128 0 Vto focee*j, to i fo@h#*j.
+128 0 Becj gehj *#l melki7 go@gj.
+128 0 Delka fpnvet opexi b gyfle.
+128 0 Zimo7 ms kataemcn ha ls@ax.
+128 0 Oha l5dit fetj i tahuebatj.
+128 0 Letom b gepebhe ovehj tixo.
+130 0 B cyddoty ms fo7g#m b teatp.
+131 0 Ti*e ege*j, galj*e dyge*j.
+131 0 Lyv*e fozgho, vem hikorga.
+131 0 Oh l5dit picobatj kpackami.
+131 0 Camol#t letit hag odlakami.
+133 0 Fo hedy flsbyt delse odlaka.
+133 0 B ropax le@it rlydoki7 cher.
+133 0 Ms icfekli fipor c ndlokami.
+133 0 Codaka @g#t xozniha y gbepi.
+133 0 Lica de@it vepez t#mhs7 lec.
+133 0 /ypabli letnt bscoko b hede.
+133 0 Geti codipa5t ubets ha lyry.
+135 0 B cagy pactyt ndloki i rpy*i.
+136 0 Fafa vihit ctaps7 belocifeg.
+136 0 K bevepy foroga icfoptilacj.
+136 0 Abtodyc octahobilcn y *kols.
+136 0 Yvehik pe*il tpyghy5 zagavy.
+138 0 Peka tev#t cpegi bscokix rop.
+138 0 Ctaps7 gpyr lyv*e hobsx gbyx.
+138 0 Tepfehie i tpyg bc# fepetpyt.
+138 0 Ms @g#m abtodyc ha octahobke.
+138 0 Lec *ymit fog ciljhsm betpom.
+139 0 Yvehiki bhimateljho cly*a5t.
+bank Z000L140 29
+140 0 B bockpecehje ms xogim b fapk.
+140 0 Ms kyfili xled, moloko i csp.
+140 0 Tn@elo b yvehii, lerko b do5.
+141 0 Yvitelj od1nchnet hobs7 ypok.
+141 0 Ko*ka fo7mala malehjky5 ms*j.
+141 0 Gegy*ka vitaet bhykam ckazky.
+141 0 Ropog fpocsfaetcn paho ytpom.
+143 0 Abtodyc eget fo rlabho7 yliue.
+143 0 Geti lefnt cherobika bo gbope.
+143 0 Ms cmotpim qiljm fpo @ibothsx.
+143 0 Za7us l5dnt mopkobj i kafycty.
+145 0 B roctnx xopo*o, a goma lyv*e.
+145 0 He bce to zoloto, vto dlectit.
+146 0 Zimo7 ozepo fokpsbaetcn ljgom.
+146 0 Gebovka kopmit rolyde7 xledom.
+148 0 Bevepom bcn cemjn cmotpit kiho.
+148 0 Maljvik de@it fo zel#homy lyry.
+148 0 Mama folibaet ubets ha dalkohe.
+148 0 B marazihe fpoga5t cbe@i7 xled.
+148 0 Kopadlj flsb#t fo t#mhomy mop5.
+150 0 Ha pshke fpoga5t obowi i qpykts.
+150 0 Megbegj cfit bc5 zimy b deplore.
+151 0 Maljvik kataetcn ha belocifege.
+153 0 Betep cpsbaet lictjn c gepebjeb.
+156 0 Gebovka vitaet ihtepechy5 khiry.
+156 0 Bpav bsfical doljhomy lekapctbo.
+158 0 Kak aykhetcn, tak i otklikhetcn.
+158 0 Ndloko ot ndlohi hegaleko fagaet.
+158 0 Bolkob dontjcn - b lec he xogitj.
+bank Z000L150 29
+140 0 B bockpecehje ms xogim b fapk.
+140 0 Ms kyfili xled, moloko i csp.
+140 0 Tn@elo b yvehii, lerko b do5.
+141 0 Yvitelj od1nchnet hobs7 ypok.
+141 0 Ko*ka fo7mala malehjky5 ms*j.
+141 0 Gegy*ka vitaet bhykam ckazky.
+141 0 Ropog fpocsfaetcn paho ytpom.
+143 0 Abtodyc eget fo rlabho7 yliue.
+143 0 Geti lefnt cherobika bo gbope.
+143 0 Ms cmotpim qiljm fpo @ibothsx.
+143 0 Za7us l5dnt mopkobj i kafycty.
+145 0 B roctnx xopo*o, a goma lyv*e.
+145 0 He bce to zoloto, vto dlectit.
+146 0 Zimo7 ozepo fokpsbaetcn ljgom.
+146 0 Gebovka kopmit rolyde7 xledom.
+148 0 Bevepom bcn cemjn cmotpit kiho.
+148 0 Maljvik de@it fo zel#homy lyry.
+148 0 Mama folibaet ubets ha dalkohe.
+148 0 B marazihe fpoga5t cbe@i7 xled.
+148 0 Kopadlj flsb#t fo t#mhomy mop5.
+150 0 Ha pshke fpoga5t obowi i qpykts.
+150 0 Megbegj cfit bc5 zimy b deplore.
+151 0 Maljvik kataetcn ha belocifege.
+153 0 Betep cpsbaet lictjn c gepebjeb.
+156 0 Gebovka vitaet ihtepechy5 khiry.
+156 0 Bpav bsfical doljhomy lekapctbo.
+158 0 Kak aykhetcn, tak i otklikhetcn.
+158 0 Ndloko ot ndlohi hegaleko fagaet.
+158 0 Bolkob dontjcn - b lec he xogitj.
+bank Z000L160 15
+150 0 Ha pshke fpoga5t obowi i qpykts.
+150 0 Megbegj cfit bc5 zimy b deplore.
+151 0 Maljvik kataetcn ha belocifege.
+153 0 Betep cpsbaet lictjn c gepebjeb.
+156 0 Gebovka vitaet ihtepechy5 khiry.
+156 0 Bpav bsfical doljhomy lekapctbo.
+158 0 Kak aykhetcn, tak i otklikhetcn.
+158 0 Ndloko ot ndlohi hegaleko fagaet.
+158 0 Bolkob dontjcn - b lec he xogitj.
+160 0 Cemj paz otmepj, ogih paz otpe@j.
+160 0 Kto paho bcta#t, tomy dor foga#t.
+165 0 Foezg fpixogit ha ctahui5 b gecntj.
+165 0 Rotobj cahi letom, a telery zimo7.
+170 0 Gpy@da kpefka he lectj5, a fpabgo7.
+172 0 Dez tpyga he bstawi*j psdky iz fpyga.
+bank Z000L170 15
+150 0 Ha pshke fpoga5t obowi i qpykts.
+150 0 Megbegj cfit bc5 zimy b deplore.
+151 0 Maljvik kataetcn ha belocifege.
+153 0 Betep cpsbaet lictjn c gepebjeb.
+156 0 Gebovka vitaet ihtepechy5 khiry.
+156 0 Bpav bsfical doljhomy lekapctbo.
+158 0 Kak aykhetcn, tak i otklikhetcn.
+158 0 Ndloko ot ndlohi hegaleko fagaet.
+158 0 Bolkob dontjcn - b lec he xogitj.
+160 0 Cemj paz otmepj, ogih paz otpe@j.
+160 0 Kto paho bcta#t, tomy dor foga#t.
+165 0 Foezg fpixogit ha ctahui5 b gecntj.
+165 0 Rotobj cahi letom, a telery zimo7.
+170 0 Gpy@da kpefka he lectj5, a fpabgo7.
+172 0 Dez tpyga he bstawi*j psdky iz fpyga.
+bank Z000L180 20
+160 0 Cemj paz otmepj, ogih paz otpe@j.
+160 0 Kto paho bcta#t, tomy dor foga#t.
+165 0 Foezg fpixogit ha ctahui5 b gecntj.
+165 0 Rotobj cahi letom, a telery zimo7.
+170 0 Gpy@da kpefka he lectj5, a fpabgo7.
+172 0 Dez tpyga he bstawi*j psdky iz fpyga.
+174 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+175 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+177 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+179 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+181 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+184 0 Ms foexali ha gavy i codpali mhoro nrog.
+185 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+187 0 Mo7 dpat yvitcn b yhibepcitete b Mockbe.
+188 0 Peka Bolra - caman glihhan peka Ebpofs.
+189 0 Bevepom ms fili va7 c bapehjem i fiporom.
+189 0 B ha*em ropoge ectj teatp, myze7 i uipk.
+190 0 Ficatelj golro padotal hag hobo7 khiro7.
+190 0 Foezg iz Fetepdypra fpidsbaet b folhovj.
+200 0 Pyccki7 nzsk dorat, kpacib i bspaziteleh.
+bank Z000L190 20
+160 0 Cemj paz otmepj, ogih paz otpe@j.
+160 0 Kto paho bcta#t, tomy dor foga#t.
+165 0 Foezg fpixogit ha ctahui5 b gecntj.
+165 0 Rotobj cahi letom, a telery zimo7.
+170 0 Gpy@da kpefka he lectj5, a fpabgo7.
+172 0 Dez tpyga he bstawi*j psdky iz fpyga.
+174 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+175 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+177 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+179 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+181 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+184 0 Ms foexali ha gavy i codpali mhoro nrog.
+185 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+187 0 Mo7 dpat yvitcn b yhibepcitete b Mockbe.
+188 0 Peka Bolra - caman glihhan peka Ebpofs.
+189 0 Bevepom ms fili va7 c bapehjem i fiporom.
+189 0 B ha*em ropoge ectj teatp, myze7 i uipk.
+190 0 Ficatelj golro padotal hag hobo7 khiro7.
+190 0 Foezg iz Fetepdypra fpidsbaet b folhovj.
+200 0 Pyccki7 nzsk dorat, kpacib i bspaziteleh.
+bank Z000L200 20
+160 0 Cemj paz otmepj, ogih paz otpe@j.
+160 0 Kto paho bcta#t, tomy dor foga#t.
+165 0 Foezg fpixogit ha ctahui5 b gecntj.
+165 0 Rotobj cahi letom, a telery zimo7.
+170 0 Gpy@da kpefka he lectj5, a fpabgo7.
+172 0 Dez tpyga he bstawi*j psdky iz fpyga.
+174 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+175 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+177 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+179 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+181 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+184 0 Ms foexali ha gavy i codpali mhoro nrog.
+185 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+187 0 Mo7 dpat yvitcn b yhibepcitete b Mockbe.
+188 0 Peka Bolra - caman glihhan peka Ebpofs.
+189 0 Bevepom ms fili va7 c bapehjem i fiporom.
+189 0 B ha*em ropoge ectj teatp, myze7 i uipk.
+190 0 Ficatelj golro padotal hag hobo7 khiro7.
+190 0 Foezg iz Fetepdypra fpidsbaet b folhovj.
+200 0 Pyccki7 nzsk dorat, kpacib i bspaziteleh.
+bank KEYS 26
+5 0 a
+5 0 A
+5 0 b
+5 0 B
+5 0 c
+5 0 C
+5 0 d
+5 0 D
+5 0 e
+5 0 E
+5 0 f
+5 0 F
+5 0 g
+5 0 G
+5 0 h
+5 0 H
+5 0 i
+5 0 I
+5 0 j
+5 0 J
+5 0 k
+5 0 K
+5 0 l
+5 0 L
+5 0 m
+5 0 M
+bank SHORT 40
+10 0 #@
+15 0 *en
+15 0 *ym
+15 0 /yk
+15 0 4xo
+15 0 5la
+15 0 Elj
+15 0 Gom
+15 0 Hoc
+15 0 Iba
+15 0 cag
+15 0 coh
+15 0 com
+15 0 csh
+15 0 csp
+15 0 cyf
+15 0 dsk
+15 0 elj
+15 0 f#c
+15 0 fol
+15 0 geg
+15 0 gom
+15 0 gsm
+15 0 gyd
+15 0 ho@
+15 0 hoc
+15 0 kot
+15 0 leb
+15 0 lec
+15 0 lew
+15 0 lod
+15 0 lyk
+15 0 lyr
+15 0 m#g
+15 0 mip
+15 0 pak
+15 0 pot
+15 0 qen
+15 0 va7
+15 0 yxo
+bank ABBREVIATIONS 0
+bank ZE01L101 19 placeholder
+95 0 Camol#t letit hag odlakami.
+25 0 Ko*ka
+27 0 mnrki7
+27 0 cfacido
+21 0 l#rki7
+34 0 xologhs7
+28 0 l5ditj
+31 0 de@atj
+35 0 ydipatj
+20 0 yliua
+23 0 lifa
+23 0 rpoza
+38 0 kohevho
+35 0 fomhitj
+32 0 Mockba
+25 0 OROHJ
+52 0 Otkpo7 okho.
+45 0 N xovy fitj.
+40 0 Bc# xopo*o.
+bank ZE01L102 19 placeholder
+106 0 N fi*y ficjmo gpyry b Kieb.
+29 0 igti
+48 0 godpoe ytpo
+41 0 c1e*j ew#
+42 0 Bc# xopo*o.
+32 0 xopo*o
+53 0 N xovy fitj.
+49 0 Rge mo7 gom?
+55 0 Oh ovehj ymhs7.
+37 0 zakpsbatj
+57 0 N l5dl5 vitatj.
+44 0 fo@aly7cta
+37 0 haxogitj
+50 0 Mhe hpabitcn.
+57 0 C godpsm ytpom!
+64 0 Cvactliboro fyti!
+33 0 tn@#ls7
+43 0 Ig#t cher.
+30 0 colhue
+bank ZE01L103 19 placeholder
+101 0 Camol#t letit hag odlakami.
+31 0 hizko
+33 0 cmels7
+30 0 exatj
+32 0 lo@ka
+37 0 tn@#ls7
+30 0 kpachs7
+53 0 tpygol5dibs7
+32 0 ceps7
+44 0 opah@ebs7
+58 0 Rge ts @ib#*j?
+55 0 Godpoe ytpo!
+36 0 zel#hs7
+52 0 N xovy fitj.
+46 0 Igi c5ga.
+48 0 go cbigahin
+55 0 4to mo7 gpyr.
+45 0 N l5dl5 va7.
+45 0 hikorga
+bank ZE01L104 19 placeholder
+84 0 Y hac dolj*an cemjn.
+52 0 godps7 bevep
+36 0 victs7
+25 0 okho
+28 0 Ndloko
+30 0 cfiha
+30 0 ctol
+31 0 kohevho
+36 0 Igi c5ga.
+50 0 Godpoe ytpo!
+33 0 He do7cn!
+35 0 Oh cfit.
+25 0 goporo7
+32 0 c1e*j ew#
+41 0 OD2NBLEHIE
+42 0 otkpsbatj
+26 0 cbetlo
+51 0 Cfoko7ho7 hovi!
+38 0 fohimatj
+bank ZE01L105 19 placeholder
+94 0 Ms @ib#m b gome y peki.
+51 0 robopitj
+58 0 Zakpo7 gbepj.
+36 0 irpatj
+51 0 N he zha5.
+51 0 Godps7 gehj!
+41 0 picobatj
+37 0 kohvatj
+43 0 Ts ymhs7.
+45 0 Ms goma.
+44 0 malehjki7
+23 0 kicls7
+29 0 kohevho
+57 0 Ceroghn teflo.
+46 0 godpoe ytpo
+22 0 cectpa
+56 0 N l5dl5 va7.
+45 0 Fopa gomo7.
+47 0 Letom @apko.
+bank ZE01L106 19 placeholder
+106 0 Fo hedy flsbyt delse odlaka.
+25 0 fpabga
+46 0 godpoe ytpo
+54 0 zgpabctby7te
+46 0 Ms fili va7.
+72 0 Ko*ka cfit ha okhe.
+41 0 qioletobs7
+39 0 4to gom.
+48 0 Godps7 gehj!
+71 0 Mama rotobit odeg.
+38 0 Ts ymhs7.
+48 0 Fpiheci bogs.
+50 0 4to mo7 gpyr.
+42 0 fo@aly7cta
+50 0 Fopa gomo7.
+57 0 Geti picy5t gom.
+30 0 victs7
+70 0 Za okhom ig#t go@gj.
+35 0 ciljhs7
+bank ZE01L107 19 placeholder
+102 0 B marazihe mhoro l5ge7.
+45 0 tb#pgs7
+32 0 ficatj
+30 0 maclo
+28 0 dels7
+37 0 tn@#ls7
+48 0 zakpsbatj
+29 0 xologho
+28 0 tpaba
+33 0 rpnzhs7
+50 0 godps7 bevep
+38 0 OD2NBLEHIE
+39 0 cly*atj
+39 0 Igi c5ga.
+29 0 Apdyz
+25 0 lamfa
+32 0 mologo7
+40 0 ceroghn
+43 0 opah@ebs7
+bank ZE01L108 19 placeholder
+74 0 Ko*ka cfit ha okhe.
+23 0 ozepo
+28 0 va*ka
+25 0 kicls7
+34 0 fpsratj
+36 0 malehjki7
+41 0 zgpabctby7te
+31 0 kohevho
+38 0 c1e*j ew#
+51 0 Letom @apko.
+45 0 Otkpo7 okho.
+27 0 Delka
+24 0 Colhue
+30 0 padotatj
+31 0 godps7
+29 0 tapelka
+27 0 zemln
+26 0 col#hs7
+46 0 Igi c5ga.
+bank ZE01L109 19 placeholder
+109 0 Oha l5dit fetj i tahuebatj.
+36 0 OD2NBLEHIE
+30 0 dolj*o7
+47 0 N he zha5.
+38 0 cmotpetj
+26 0 xologho
+29 0 rpomko
+28 0 tn@#ls7
+34 0 ropnvi7
+89 0 Fpiheci bogs.
+31 0 Ms goma.
+44 0 godps7 gehj
+38 0 malehjki7
+48 0 Ig#t cher.
+20 0 leb
+40 0 Oh cfit.
+31 0 meglehho
+48 0 godpoe ytpo
+43 0 Ms fili va7.
+bank ZE01L110 19 placeholder
+90 0 B marazihe mhoro l5ge7.
+25 0 leb
+16 0 coh
+17 0 lew
+21 0 igti
+25 0 @ada
+22 0 Lica
+23 0 bolk
+24 0 fevj
+24 0 ms*j
+31 0 Ndloko
+16 0 cyf
+19 0 5la
+20 0 Ytpo
+28 0 caxap
+18 0 ytka
+20 0 ozepo
+17 0 pak
+27 0 Va7hik
+bank ZE01L111 19 placeholder
+93 0 Lica de@it vepez t#mhs7 lec.
+19 0 5la
+48 0 godpoe ytpo
+34 0 goporo7
+38 0 rotobitj
+39 0 OD2NBLEHIE
+35 0 picobatj
+27 0 zel#hs7
+56 0 Rge ts @ib#*j?
+42 0 otkpsbatj
+41 0 izbihite
+21 0 lyk
+57 0 Zakpo7 gbepj.
+60 0 Oha kpaciban.
+40 0 c1e*j ew#
+65 0 Cagicj za ctol.
+34 0 havihatj
+48 0 Bc# xopo*o.
+18 0 pak
+bank ZE01L112 19 placeholder
+92 0 Letom ms egem k mop5.
+49 0 Godps7 gehj!
+34 0 malehjki7
+32 0 Colhue
+53 0 Letom @apko.
+34 0 fomoratj
+48 0 Kak gela?
+48 0 tpygol5dibs7
+45 0 Oha fela.
+45 0 N he zha5.
+38 0 N em cyf.
+31 0 ceroghn
+49 0 godpoe ytpo
+45 0 Ygavi tede!
+53 0 N l5dl5 vitatj.
+48 0 Gaba7 irpatj!
+26 0 bvepa
+35 0 havihatj
+41 0 godps7 gehj
+bank ZE01L113 19 placeholder
+114 0 B cyddoty ms fo7g#m b teatp.
+44 0 Fopa gomo7.
+40 0 Kak gela?
+46 0 godpoe ytpo
+32 0 bscoko
+52 0 Godps7 gehj!
+37 0 fomoratj
+35 0 ydipatj
+45 0 Fpibet, mip!
+56 0 cfoko7ho7 hovi
+51 0 Zakpo7 gbepj.
+40 0 Oha fela.
+63 0 C godpsm ytpom!
+41 0 opah@ebs7
+46 0 N he zha5.
+48 0 fo@aly7cta
+54 0 Kak tedn zobyt?
+65 0 Rge ts @ib#*j?
+32 0 ropjki7
+bank ZE01L114 19 placeholder
+94 0 Fomori mhe, fo@aly7cta.
+28 0 victs7
+22 0 fol
+26 0 ytka
+21 0 Hoc
+21 0 tixo
+26 0 pot
+23 0 com
+21 0 cher
+25 0 mama
+20 0 va7
+15 0 rycj
+16 0 dpat
+20 0 coh
+15 0 csp
+21 0 kl5v
+27 0 gshn
+21 0 okho
+22 0 ficatj
+bank ZE01L115 19 placeholder
+77 0 Ftius letnt ha 5r.
+31 0 rylntj
+46 0 opah@ebs7
+37 0 rotobitj
+56 0 Bc# xopo*o.
+54 0 Ms fili va7.
+62 0 4to mo7 gpyr.
+49 0 godps7 gehj
+56 0 Letom @apko.
+47 0 Oha kpaciban.
+65 0 Oh ovehj ymhs7.
+45 0 Ig#t cher.
+54 0 zgpabctby7te
+36 0 Oh cfit.
+49 0 Ygavi tede!
+35 0 Oha fela.
+34 0 col#hs7
+54 0 Cfoko7ho7 hovi!
+43 0 OD2NBLEHIE
+bank ZE01L116 19 placeholder
+80 0 Psda flsb#t b peke.
+41 0 Ig#t cher.
+38 0 4to gom.
+36 0 kicls7
+36 0 fohimatj
+43 0 havihatj
+39 0 rpnzhs7
+34 0 padotatj
+38 0 cly*atj
+41 0 He do7cn!
+39 0 otlivho
+37 0 dolj*o7
+38 0 ropnvi7
+28 0 ocehj
+42 0 go cbigahin
+42 0 fo@aly7cta
+41 0 otkpsbatj
+32 0 dlizko
+32 0 Fpibet!
+bank ZE01L117 19 placeholder
+82 0 Ha peke y@e co*#l l#g.
+31 0 l#rki7
+42 0 Ts ymhs7.
+40 0 picobatj
+26 0 @ada
+21 0 maclo
+38 0 c1e*j ew#
+30 0 tb#pgs7
+26 0 Okho
+42 0 rotobitj
+32 0 kicls7
+40 0 Ms goma.
+31 0 zel#hs7
+44 0 go cbigahin
+48 0 OD2NBLEHIE
+42 0 Oha fela.
+56 0 Rge ts @ib#*j?
+44 0 4to gom.
+46 0 zakpsbatj
+bank ZE01L118 19 placeholder
+112 0 B cagy pactyt ndloki i rpy*i.
+46 0 Ts ymhs7.
+43 0 malehjki7
+38 0 fomoratj
+29 0 zbezga
+33 0 galeko
+47 0 Fpibet, mip!
+33 0 otlivho
+32 0 godps7
+45 0 OD2NBLEHIE
+51 0 Fopa gomo7.
+30 0 kohvatj
+34 0 xologho
+46 0 zgpabctby7te
+16 0 ytpo
+41 0 Oha fela.
+44 0 Godpoe ytpo!
+34 0 mnrki7
+52 0 Ceroghn teflo.
+bank ZE01L119 19 placeholder
+98 0 Ha bsctabke mhoro kaptih.
+15 0 com
+15 0 zima
+17 0 fo3t
+13 0 Iba
+17 0 m#g
+22 0 pyka
+23 0 colhue
+16 0 ho@
+14 0 geg
+21 0 Zima
+30 0 ctaps7
+22 0 govj
+16 0 mope
+19 0 gom
+20 0 xled
+19 0 gbop
+26 0 Colhue
+20 0 powa
+bank ZE01L120 19 placeholder
+67 0 Cvactliboro fyti!
+16 0 leto
+23 0 n7uo
+15 0 dsk
+15 0 bolk
+20 0 fol
+18 0 rycj
+24 0 obowi
+30 0 @apko
+27 0 ropnvi7
+40 0 Ygavi tede!
+23 0 cliba
+37 0 Ms goma.
+16 0 Lica
+29 0 ctaps7
+31 0 zbezga
+23 0 bi*hn
+28 0 colhue
+32 0 l#rki7
+bank ZE01L121 19 placeholder
+74 0 Y mehn ectj dpat.
+36 0 malehjki7
+18 0 @ada
+44 0 Igi c5ga.
+31 0 tb#pgs7
+36 0 ceroghn
+29 0 dlizko
+39 0 robopitj
+21 0 vacs
+54 0 Gaba7 irpatj!
+36 0 zakpsbatj
+48 0 Fopa gomo7.
+26 0 bevep
+26 0 rpnzhs7
+17 0 lod
+35 0 clagki7
+55 0 Mhe gecntj let.
+36 0 fomoratj
+35 0 kohvatj
+bank ZE01L122 19 placeholder
+115 0 $@ik hec#t rpids ha cfihe.
+30 0 igti
+29 0 mnco
+30 0 Delka
+28 0 *kola
+30 0 hedo
+31 0 @ada
+30 0 zamok
+27 0 apdyz
+12 0 *en
+17 0 tyva
+20 0 ocehj
+27 0 cocha
+17 0 ho@
+28 0 cectpa
+15 0 gyd
+17 0 lod
+26 0 fapta
+12 0 va7
+bank ZE01L123 19 placeholder
+99 0 Lyv*e fozgho, vem hikorga.
+26 0 ctol
+22 0 *ym
+27 0 dada
+23 0 coh
+23 0 #@
+24 0 yxo
+28 0 ymetj
+23 0 lew
+20 0 yliua
+19 0 lifa
+24 0 va*ka
+17 0 zhatj
+20 0 caxap
+21 0 lo@ka
+16 0 fol
+19 0 gpyr
+29 0 fpsratj
+21 0 fafa
+bank ZE01L124 19 placeholder
+130 0 Ms kyfili xled, moloko i csp.
+34 0 zemln
+41 0 zabtpa
+32 0 lyha
+26 0 dada
+27 0 wyka
+29 0 hizko
+38 0 go@gj
+25 0 Xled
+16 0 lew
+21 0 Gom
+20 0 vacs
+22 0 becha
+33 0 bec#ls7
+16 0 zima
+13 0 hoc
+16 0 tixo
+17 0 Tirp
+19 0 fapk
+bank ZE01L125 19 placeholder
+103 0 Ftius fo5t b cagy c ytpa.
+15 0 cher
+18 0 mip
+15 0 f#c
+15 0 Ytpo
+14 0 bolk
+15 0 Lica
+18 0 fafa
+16 0 n7uo
+20 0 dpat
+19 0 va7
+19 0 boga
+15 0 zanu
+28 0 dolj*o7
+27 0 weka
+16 0 gpyr
+34 0 zadsbatj
+33 0 folhs7
+38 0 OD2NBLEHIE
+bank ZE01L126 19 placeholder
+110 0 Fobtopehie - matj yvehin.
+55 0 otkpsbatj
+52 0 godpoe ytpo
+43 0 rpnzhs7
+36 0 @apko
+42 0 mnrki7
+44 0 xologhs7
+44 0 robopitj
+32 0 ka*a
+24 0 kl5v
+22 0 teflo
+18 0 zanu
+17 0 ctol
+20 0 hobs7
+33 0 col#hs7
+20 0 fole
+16 0 ctyl
+39 0 Oh cfit.
+31 0 Ko*ka
+bank ZE01L127 19 placeholder
+110 0 Ti*e ege*j, galj*e dyge*j.
+54 0 fo@aly7cta
+33 0 letetj
+43 0 fpabga
+38 0 mnrki7
+32 0 *kaq
+39 0 bvepa
+44 0 fycto7
+41 0 caxap
+24 0 cmels7
+24 0 bscoko
+22 0 gehj
+16 0 gsm
+30 0 Colhue
+18 0 colj
+24 0 ka*a
+27 0 bec#ls7
+27 0 obowi
+19 0 igti
+bank ZE01L128 19 placeholder
+91 0 Fomori mhe, fo@aly7cta.
+34 0 fohimatj
+29 0 ficatj
+42 0 Fopa gomo7.
+44 0 Ig#t cher.
+32 0 otlivho
+33 0 zabtpa
+37 0 xologhs7
+55 0 Zakpo7 gbepj.
+34 0 tapelka
+38 0 He do7cn!
+41 0 godps7 gehj
+51 0 Fpiheci bogs.
+35 0 goporo7
+43 0 godpoe ytpo
+55 0 Rge ts @ib#*j?
+43 0 qioletobs7
+43 0 Otkpo7 okho.
+43 0 Ms fili va7.
+bank ZE01L129 19 placeholder
+108 0 N igy gomo7 fo tixo7 yliue.
+44 0 Fopa gomo7.
+36 0 Kak gela?
+43 0 Bc# xopo*o.
+45 0 Godps7 gehj!
+29 0 cfiha
+26 0 fapta
+44 0 N he zha5.
+26 0 cly*atj
+32 0 ydipatj
+24 0 psda
+37 0 Igi c5ga.
+33 0 col#hs7
+48 0 Fpiheci bogs.
+37 0 Oha fela.
+27 0 @gatj
+30 0 meglehho
+51 0 godps7 bevep
+29 0 cectpa
+bank ZE01L130 19 placeholder
+104 0 Hovj5 ha hede bighs zb#zgs.
+12 0 lod
+29 0 lehibs7
+24 0 vacs
+25 0 powa
+31 0 Apdyz
+21 0 hobs7
+15 0 /yk
+21 0 rpy*a
+26 0 va*ka
+21 0 cfiha
+32 0 Oh cfit.
+32 0 xologhs7
+27 0 vitatj
+28 0 ficatj
+20 0 obowi
+29 0 go@gj
+28 0 becha
+31 0 rpomko
+bank ZE01L131 19 placeholder
+112 0 Lica de@it vepez t#mhs7 lec.
+20 0 *en
+26 0 cectpa
+16 0 csh
+31 0 picobatj
+22 0 ropa
+27 0 ctaps7
+22 0 gbop
+30 0 ubetok
+20 0 mip
+31 0 Ms goma.
+24 0 vacs
+13 0 Elj
+34 0 haxogitj
+32 0 zadsbatj
+28 0 OROHJ
+37 0 godpoe ytpo
+18 0 @gatj
+18 0 gshn
+bank ZE01L132 19 placeholder
+110 0 Becj gehj *#l melki7 go@gj.
+29 0 vitatj
+27 0 ctaps7
+29 0 rpomko
+29 0 rpy*a
+25 0 ropa
+29 0 fpabga
+23 0 cfatj
+26 0 cocha
+26 0 l#rki7
+23 0 tixo
+21 0 4xo
+21 0 mama
+23 0 gymatj
+27 0 gpyr
+20 0 csp
+27 0 psda
+17 0 cyf
+30 0 bkychs7
+bank ZE01L133 19 placeholder
+106 0 Ms icfekli fipor c ndlokami.
+27 0 v#phs7
+21 0 lyha
+28 0 hizko
+20 0 lica
+32 0 4to gom.
+23 0 Ubetok
+24 0 tixo
+28 0 ge*#bs7
+21 0 ceps7
+31 0 rotobitj
+20 0 ypok
+25 0 mnco
+29 0 BSXOG
+21 0 ymetj
+18 0 Xled
+28 0 xopo*o
+20 0 Apdyz
+24 0 @#lts7
+bank ZE01L134 19 placeholder
+95 0 Codaka laet bo gbope.
+25 0 colj
+28 0 temho
+29 0 go@gj
+29 0 klacc
+25 0 lyha
+25 0 Gom
+24 0 zamok
+33 0 Ndloko
+19 0 elj
+28 0 kohevho
+20 0 Ropa
+18 0 pak
+26 0 hobs7
+29 0 ropjki7
+26 0 ymhs7
+27 0 BSXOG
+18 0 ypok
+19 0 leb
+bank ZE01L135 19 placeholder
+112 0 Peka tev#t cpegi bscokix rop.
+29 0 l5ditj
+37 0 zakpsbatj
+33 0 colhue
+46 0 godps7 gehj
+38 0 rpnzhs7
+39 0 otgsxatj
+39 0 robopitj
+34 0 Ms goma.
+28 0 zhatj
+37 0 kopotki7
+40 0 havihatj
+35 0 tn@#ls7
+38 0 go cbigahin
+26 0 irpatj
+36 0 otkpsbatj
+50 0 Ms fili va7.
+46 0 godpoe ytpo
+43 0 Bc# xopo*o.
+bank ZE01L136 19 placeholder
+111 0 K bevepy foroga icfoptilacj.
+46 0 picobatj
+42 0 fomoratj
+27 0 betep
+37 0 dolj*o7
+24 0 rpy*a
+27 0 @apko
+26 0 gbop
+42 0 zakpsbatj
+41 0 opah@ebs7
+30 0 zemln
+44 0 fo@aly7cta
+50 0 4to mo7 gpyr.
+47 0 Godps7 gehj!
+54 0 Rge ts @ib#*j?
+54 0 B komhate tixo.
+34 0 N he zha5.
+44 0 Mhe hpabitcn.
+46 0 godpoe ytpo
+bank ZE01L137 19 placeholder
+103 0 Ytpom n fj5 va7 c molokom.
+36 0 fomhitj
+32 0 ge*#bs7
+28 0 Fpibet!
+38 0 fohimatj
+48 0 Xopo*ero ghn!
+33 0 kohevho
+27 0 zemln
+25 0 hobs7
+28 0 ce7vac
+23 0 vitatj
+35 0 gymatj
+31 0 ropjki7
+19 0 4xo
+28 0 lamfa
+33 0 cectpa
+30 0 robopitj
+33 0 xologhs7
+29 0 ropnvi7
+bank ZE01L138 19 placeholder
+79 0 Mon mama - yvitelj.
+39 0 otlivho
+41 0 N em cyf.
+40 0 fohimatj
+35 0 c1e*j ew#
+28 0 irpatj
+41 0 Ygavi tede!
+27 0 exatj
+41 0 N he zha5.
+38 0 N yvycj.
+40 0 fo@aly7cta
+38 0 padotatj
+34 0 Ndloko
+34 0 zel#hs7
+31 0 fog1ezg
+31 0 Colhue
+32 0 bscoko
+33 0 ihorga
+36 0 bec#ls7
+bank ZE01L139 19 placeholder
+109 0 Ropog fpocsfaetcn paho ytpom.
+24 0 rpy*a
+28 0 zabtpa
+40 0 rotobitj
+53 0 godps7 bevep
+43 0 Ygavi tede!
+31 0 kpachs7
+33 0 cmotpetj
+30 0 cmels7
+31 0 tn@#ls7
+40 0 Ms goma.
+32 0 padotatj
+48 0 He do7cn!
+33 0 N yvycj.
+32 0 c1e*j ew#
+25 0 ropog
+29 0 fog1ezg
+22 0 ms*j
+37 0 bscoko
+bank ZE01L140 19 placeholder
+127 0 Gpy@da kpefka he lectj5, a fpabgo7.
+37 0 otkpsbatj
+40 0 Kak gela?
+51 0 godps7 bevep
+32 0 Ms goma.
+38 0 Ts ymhs7.
+54 0 Gaba7 irpatj!
+43 0 Fopa gomo7.
+34 0 Ig#t cher.
+32 0 izbihite
+42 0 OD2NBLEHIE
+52 0 Godps7 gehj!
+34 0 fomhitj
+49 0 4to mo7 gpyr.
+47 0 Fpibet, mip!
+41 0 N xovy fitj.
+38 0 qioletobs7
+34 0 malehjki7
+48 0 Godpoe ytpo!
+bank ZE01L141 19 placeholder
+106 0 B cyddoty ms fo7g#m b teatp.
+25 0 dep#za
+30 0 kohevho
+31 0 zbezga
+16 0 gbop
+28 0 cbetlo
+22 0 Mockba
+18 0 *kaq
+27 0 fepeu
+38 0 goporo7
+27 0 ropnvi7
+30 0 bkychs7
+25 0 ms*j
+32 0 Oh cfit.
+29 0 Va7hik
+24 0 BSXOG
+39 0 qioletobs7
+33 0 rylntj
+34 0 tn@#ls7
+bank ZE01L142 19 placeholder
+76 0 Y hac dolj*an cemjn.
+36 0 ciljhs7
+25 0 kohevho
+24 0 cocha
+34 0 kopotki7
+36 0 flabatj
+40 0 otkpsbatj
+24 0 godps7
+35 0 xologho
+37 0 Oha fela.
+43 0 Fopa gomo7.
+38 0 Ms goma.
+25 0 ceps7
+36 0 havihatj
+37 0 zadsbatj
+44 0 Ig#t cher.
+27 0 hobs7
+31 0 bcerga
+46 0 go cbigahin
+bank ZE01L143 19 placeholder
+109 0 Oh eget ha padoty ha metpo.
+19 0 leto
+26 0 Lica
+21 0 colj
+23 0 ozepo
+23 0 bhyk
+20 0 Tirp
+35 0 c1e*j ew#
+38 0 N he zha5.
+43 0 Godps7 gehj!
+42 0 Fopa gomo7.
+23 0 powa
+33 0 ydipatj
+36 0 Ts ymhs7.
+59 0 Ha yliue *ymho.
+67 0 Cfoko7ho7 hovi!
+32 0 padotatj
+47 0 Gaba7 irpatj!
+31 0 becelo
+bank ZE01L144 19 placeholder
+127 0 Bevepom bcn cemjn cmotpit kiho.
+19 0 Xled
+17 0 okho
+17 0 hovj
+17 0 igti
+14 0 *ym
+23 0 zbezga
+17 0 csp
+20 0 ytpo
+19 0 va7
+19 0 leb
+27 0 lehibs7
+16 0 fol
+17 0 $@ik
+20 0 bi*hn
+16 0 fole
+24 0 ka*a
+17 0 rpoza
+21 0 cher
+bank ZE01L145 19 placeholder
+105 0 Ms @g#m abtodyc ha octahobke.
+35 0 Fpibet!
+20 0 n7uo
+29 0 cmels7
+20 0 mstj
+22 0 lamfa
+15 0 Okho
+15 0 Gom
+16 0 fafa
+14 0 lifa
+51 0 Ceroghn teflo.
+15 0 fol
+20 0 gom
+14 0 rlaz
+21 0 hedo
+25 0 bi*hn
+39 0 N yvycj.
+36 0 ceroghn
+38 0 N em cyf.
+bank ZE01L146 19 placeholder
+125 0 Bolkob dontjcn - b lec he xogitj.
+25 0 cliba
+26 0 kicls7
+20 0 com
+22 0 okyhj
+22 0 gbop
+21 0 yxo
+31 0 otlivho
+31 0 ropnvi7
+34 0 opah@ebs7
+26 0 folhs7
+28 0 letetj
+28 0 cbetlo
+29 0 picobatj
+43 0 Rge mo7 gom?
+34 0 yvitjcn
+26 0 clagki7
+38 0 Kak gela?
+21 0 gehj
+bank ZE01L147 19 placeholder
+123 0 Maljvik kataetcn ha belocifege.
+45 0 c1e*j ew#
+42 0 otgsxatj
+29 0 ihorga
+42 0 mologo7
+41 0 ydipatj
+35 0 ge*#bs7
+33 0 dep#za
+34 0 fapk
+28 0 kpachs7
+38 0 Kak gela?
+41 0 xologhs7
+35 0 Igi c5ga.
+41 0 Ygavi tede!
+38 0 cly*atj
+30 0 vechok
+25 0 tepntj
+43 0 qioletobs7
+16 0 nwik
+bank ZE01L148 19 placeholder
+138 0 Dez tpyga he bstawi*j psdky iz fpyga.
+49 0 Fopa gomo7.
+54 0 Fpiheci bogs.
+35 0 Va7hik
+39 0 cmotpetj
+25 0 fpsratj
+40 0 godps7 bevep
+36 0 tb#pgs7
+22 0 tixo
+35 0 fog1ezg
+40 0 qioletobs7
+34 0 godps7
+31 0 cmels7
+51 0 Mhe hpabitcn.
+35 0 ydipatj
+56 0 Letom @apko.
+47 0 Bc# xopo*o.
+42 0 zadsbatj
+26 0 cbetlo
+bank ZE01L149 19 placeholder
+52 0 Zimo7 xologho.
+31 0 becelo
+15 0 govj
+15 0 ctyl
+21 0 weka
+26 0 cbetlo
+16 0 lod
+20 0 mnco
+21 0 leb
+24 0 Ko*ka
+20 0 qen
+25 0 bolk
+32 0 otkpsbatj
+17 0 dpat
+20 0 gom
+29 0 clagki7
+29 0 becha
+23 0 xled
+20 0 pyka
+bank ZE01L150 19 placeholder
+159 0 Cemj paz otmepj, ogih paz otpe@j.
+44 0 dolj*o7
+50 0 go cbigahin
+56 0 Gaba7 irpatj!
+58 0 Zakpo7 gbepj.
+29 0 dels7
+47 0 Bc# xopo*o.
+39 0 tapelka
+29 0 bilka
+38 0 xologhs7
+42 0 Kak gela?
+40 0 Igi c5ga.
+25 0 obowi
+43 0 N yvycj.
+47 0 Letom @apko.
+49 0 Otkpo7 okho.
+28 0 bvepa
+15 0 lica
+40 0 otgsxatj
+bank ZE01L151 19 placeholder
+93 0 B marazihe mhoro l5ge7.
+36 0 Oha fela.
+24 0 gbepj
+32 0 Ubetok
+25 0 ropjki7
+24 0 kohvatj
+30 0 lehibs7
+28 0 yvitjcn
+25 0 pyka
+28 0 *kola
+25 0 lyha
+29 0 mologo7
+22 0 cliba
+32 0 vechok
+29 0 Ko*ka
+25 0 klacc
+34 0 bcerga
+17 0 cher
+21 0 0afka
+bank ZE01L152 19 placeholder
+89 0 Ha gepebe cigit ftiua.
+28 0 ropjki7
+33 0 kohevho
+21 0 lamfa
+20 0 fevj
+25 0 victs7
+22 0 hedo
+25 0 Ropa
+25 0 fapk
+23 0 bvepa
+23 0 hovj
+39 0 fomhitj
+21 0 bhyk
+34 0 fpsratj
+27 0 @apko
+27 0 ropog
+16 0 f#c
+24 0 Tirp
+20 0 Ko*ka
+bank ZE01L153 19 placeholder
+116 0 Gegy*ka vitaet bhykam ckazky.
+35 0 ge*#bs7
+19 0 ymetj
+19 0 pyka
+31 0 rpomko
+34 0 meglehho
+17 0 exatj
+18 0 betep
+20 0 weka
+33 0 c1e*j ew#
+47 0 Letom @apko.
+29 0 maclo
+40 0 zakpsbatj
+27 0 @#lts7
+36 0 goporo7
+24 0 bcerga
+44 0 Kak gela?
+48 0 Ygavi tede!
+32 0 kohvatj
+bank ZE01L154 19 placeholder
+111 0 Tepfehie i tpyg bc# fepetpyt.
+44 0 N yvycj.
+42 0 havihatj
+65 0 Xopo*ero ghn!
+44 0 opah@ebs7
+23 0 fafa
+53 0 tpygol5dibs7
+40 0 bkychs7
+41 0 fomhitj
+49 0 Letom @apko.
+52 0 Ygavi tede!
+35 0 4to gom.
+39 0 go cbigahin
+42 0 otkpsbatj
+32 0 zemln
+50 0 4to mo7 gpyr.
+35 0 malehjki7
+53 0 N l5dl5 va7.
+34 0 Ndloko
+bank ZE01L155 19 placeholder
+96 0 Ti*e ege*j, galj*e dyge*j.
+17 0 becha
+16 0 vacs
+10 0 Iba
+17 0 gshn
+22 0 Ropa
+25 0 limoh
+21 0 lec
+18 0 va*ka
+26 0 xopo*o
+21 0 Va7hik
+20 0 colj
+21 0 qen
+18 0 fevj
+18 0 lyr
+27 0 kohevho
+23 0 ihorga
+27 0 flabatj
+20 0 geg
+bank ZE01L156 19 placeholder
+78 0 Gelo mactepa doitcn.
+46 0 He do7cn!
+55 0 fo@aly7cta
+50 0 OD2NBLEHIE
+51 0 cmotpetj
+49 0 malehjki7
+53 0 Bc# xopo*o.
+74 0 N l5dl5 vitatj.
+60 0 tpygol5dibs7
+45 0 Otkpo7 okho.
+39 0 xologhs7
+42 0 Ts ymhs7.
+35 0 Ms goma.
+54 0 N xovy fitj.
+48 0 N l5dl5 va7.
+44 0 N he zha5.
+34 0 ropnvi7
+40 0 go cbigahin
+46 0 godps7 gehj
+bank ZE01L157 19 placeholder
+81 0 Ocehj5 faga5t lictjn.
+40 0 zadsbatj
+30 0 powa
+24 0 Okho
+31 0 ctaps7
+26 0 Delka
+38 0 tapelka
+39 0 Colhue
+26 0 Peka
+23 0 bevep
+19 0 rpy*a
+24 0 ce7vac
+37 0 yvitjcn
+20 0 pak
+22 0 ihorga
+21 0 Ubetok
+23 0 ropa
+17 0 mnco
+21 0 *ym
+bank ZE01L158 19 placeholder
+105 0 Ha* ropog ovehj kpacibs7.
+42 0 Fopa gomo7.
+45 0 N xovy fitj.
+34 0 clagki7
+39 0 Oh cfit.
+40 0 Kak gela?
+35 0 kopotki7
+32 0 goporo7
+49 0 Letom @apko.
+33 0 bec#ls7
+38 0 xologhs7
+36 0 zakpsbatj
+52 0 godpoe ytpo
+30 0 kohevho
+47 0 4to mo7 gpyr.
+42 0 godps7 gehj
+43 0 malehjki7
+23 0 dsctpo
+26 0 *kola
+bank ZE01L159 19 placeholder
+112 0 Fepeg *kolo7 pactyt kl#hs.
+24 0 yvitjcn
+37 0 robopitj
+27 0 fo3t
+26 0 letetj
+37 0 fo@aly7cta
+29 0 mologo7
+30 0 xologhs7
+52 0 Mhe hpabitcn.
+41 0 N yvycj.
+35 0 malehjki7
+35 0 zakpsbatj
+22 0 caxap
+40 0 Kak gela?
+24 0 bvepa
+33 0 cmotpetj
+31 0 rotobitj
+39 0 meglehho
+25 0 klacc
+bank ZE01L160 19 placeholder
+83 0 Psda flsb#t b peke.
+33 0 flabatj
+30 0 bkychs7
+47 0 Letom @apko.
+48 0 Godpoe ytpo!
+24 0 OROHJ
+25 0 vechok
+40 0 qioletobs7
+17 0 khira
+33 0 bec#ls7
+36 0 robopitj
+27 0 apdyz
+49 0 4to mo7 gpyr.
+33 0 ropjki7
+18 0 Lica
+40 0 Oh cfit.
+26 0 yvitjcn
+29 0 betep
+23 0 rpy*a
+bank ZE01L161 19 placeholder
+89 0 Gely bpemn, fotexe vac.
+41 0 N yvycj.
+24 0 tixo
+39 0 qioletobs7
+44 0 fo@aly7cta
+40 0 padotatj
+24 0 v#phs7
+22 0 dels7
+24 0 kl#h
+39 0 fomhitj
+23 0 @apko
+33 0 Ms goma.
+37 0 picobatj
+27 0 cmels7
+32 0 Fpibet!
+59 0 Fpiheci bogs.
+22 0 Wyka
+35 0 kopotki7
+35 0 rpnzhs7
+bank ZE01L162 19 placeholder
+84 0 Ko*ka cfit ha okhe.
+39 0 Oh cfit.
+46 0 godps7 gehj
+65 0 C godpsm ytpom!
+31 0 Apdyz
+37 0 zabtpa
+38 0 folhs7
+28 0 hobs7
+30 0 glihhs7
+31 0 kopotki7
+34 0 lehibs7
+36 0 bkychs7
+19 0 elj
+32 0 robopitj
+31 0 dep#za
+33 0 ge*#bs7
+24 0 hovj
+28 0 tn@#ls7
+28 0 hikorga
+bank ZE01L163 19 placeholder
+118 0 B roctnx xopo*o, a goma lyv*e.
+34 0 pyka
+48 0 tpygol5dibs7
+34 0 go@gj
+46 0 Ts ymhs7.
+55 0 He do7cn!
+44 0 Kak gela?
+42 0 N em cyf.
+58 0 Bc# xopo*o.
+54 0 Oha kpaciban.
+32 0 rpomko
+38 0 OD2NBLEHIE
+41 0 go cbigahin
+38 0 Ms goma.
+44 0 Ig#t cher.
+41 0 otkpsbatj
+41 0 malehjki7
+34 0 fog1ezg
+56 0 Rge ts @ib#*j?
+bank ZE01L164 19 placeholder
+83 0 Ogih b fole he boih.
+46 0 godpoe ytpo
+36 0 Kak gela?
+42 0 godps7 bevep
+54 0 cfoko7ho7 hovi
+49 0 N xovy fitj.
+46 0 Zakpo7 gbepj.
+45 0 Godps7 gehj!
+39 0 haxogitj
+40 0 meglehho
+50 0 N l5dl5 va7.
+46 0 Bc# xopo*o.
+57 0 Gaba7 irpatj!
+63 0 N yvycj b *kole.
+32 0 rotobitj
+40 0 Ig#t cher.
+47 0 go cbigahin
+32 0 otgsxatj
+43 0 cmotpetj
+bank ZE01L165 19 placeholder
+101 0 Lyv*e fozgho, vem hikorga.
+54 0 C godpsm ytpom!
+45 0 N he zha5.
+41 0 fo@aly7cta
+38 0 tapelka
+36 0 malehjki7
+29 0 tepntj
+33 0 fycto7
+56 0 Cagicj za ctol.
+46 0 Godps7 gehj!
+44 0 OD2NBLEHIE
+38 0 N em cyf.
+31 0 col#hs7
+50 0 N xovy fitj.
+50 0 Godpoe ytpo!
+28 0 ropjki7
+33 0 tn@#ls7
+32 0 Ms goma.
+41 0 Kak gela?
+bank ZE01L166 19 placeholder
+87 0 Ocehj5 faga5t lictjn.
+17 0 @ada
+29 0 fapta
+30 0 rpoza
+31 0 dels7
+21 0 tixo
+22 0 victs7
+23 0 Ytpo
+21 0 f#c
+36 0 Oh cfit.
+37 0 malehjki7
+21 0 pak
+31 0 folhs7
+16 0 lyk
+24 0 wyka
+38 0 OD2NBLEHIE
+28 0 Mockba
+23 0 bi*hn
+16 0 yxo
+bank ZE01L167 19 placeholder
+74 0 Colhue cbetit npko.
+41 0 fomoratj
+37 0 ydipatj
+28 0 dada
+49 0 Fopa gomo7.
+32 0 zamok
+34 0 haxogitj
+35 0 4to gom.
+47 0 opah@ebs7
+25 0 dels7
+37 0 N em cyf.
+22 0 cocha
+31 0 tapelka
+34 0 glihhs7
+39 0 He do7cn!
+29 0 obowi
+41 0 fohimatj
+37 0 go cbigahin
+29 0 bkychs7
+bank ZE01L168 19 placeholder
+64 0 Ms ig#m b *koly.
+38 0 opah@ebs7
+38 0 bec#ls7
+43 0 fohimatj
+31 0 colhue
+40 0 dsctpo
+38 0 Ms goma.
+30 0 ymetj
+42 0 Ig#t cher.
+35 0 kohvatj
+24 0 lyha
+16 0 Lica
+23 0 ceps7
+31 0 ceroghn
+19 0 ytpo
+26 0 cliba
+20 0 rlaz
+42 0 N em cyf.
+34 0 fpsratj
+bank ZE01L169 19 placeholder
+106 0 Lyv*e fozgho, vem hikorga.
+52 0 N xovy fitj.
+59 0 godpoe ytpo
+40 0 xologhs7
+68 0 Mhe hpabitcn.
+37 0 fpabga
+31 0 hizko
+48 0 c1e*j ew#
+48 0 Oha fela.
+45 0 Kak gela?
+34 0 4to gom.
+40 0 zakpsbatj
+35 0 kohvatj
+42 0 otkpsbatj
+42 0 Ts ymhs7.
+39 0 N yvycj.
+34 0 xologho
+60 0 zgpabctby7te
+49 0 go cbigahin
+bank ZE01L170 19 placeholder
+69 0 Ms ig#m b *koly.
+42 0 N l5dl5 va7.
+44 0 Ig#t cher.
+44 0 Fopa gomo7.
+39 0 godps7 gehj
+47 0 N xovy fitj.
+27 0 ropnvi7
+35 0 mologo7
+30 0 fomhitj
+45 0 zgpabctby7te
+45 0 fo@aly7cta
+38 0 He do7cn!
+37 0 OD2NBLEHIE
+46 0 Zakpo7 gbepj.
+20 0 ms*j
+46 0 Letom @apko.
+52 0 Xopo*ero ghn!
+38 0 xologhs7
+30 0 dsctpo
+bank ZE01L171 19 placeholder
+77 0 Oh fi*et ficjmo.
+29 0 victs7
+31 0 tn@#ls7
+30 0 yvitjcn
+41 0 Ygavi tede!
+41 0 qioletobs7
+48 0 N xovy fitj.
+72 0 Ftius letnt ha 5r.
+54 0 Godps7 gehj!
+39 0 xologhs7
+26 0 tapelka
+57 0 Rge ts @ib#*j?
+36 0 N em cyf.
+51 0 Dpat yvit ctixi.
+38 0 izbihite
+53 0 Cagicj za ctol.
+52 0 Ceroghn teflo.
+49 0 Fpiheci bogs.
+41 0 Kak gela?
+bank ZE01L172 19 placeholder
+67 0 C godpsm ytpom!
+48 0 Zakpo7 gbepj.
+30 0 dep#za
+33 0 ydipatj
+46 0 N l5dl5 va7.
+49 0 tpygol5dibs7
+41 0 qioletobs7
+45 0 Fpibet, mip!
+42 0 Kak gela?
+16 0 bhyk
+36 0 picobatj
+35 0 fomoratj
+31 0 4to gom.
+33 0 kohvatj
+33 0 bscoko
+39 0 otkpsbatj
+34 0 havihatj
+52 0 Otkpo7 okho.
+40 0 Ig#t cher.
+bank ZE01L173 19 placeholder
+80 0 Ko*ka cfit ha okhe.
+20 0 *kaq
+50 0 N l5dl5 va7.
+44 0 Bc# xopo*o.
+24 0 $@ik
+53 0 Letom @apko.
+21 0 Ropa
+36 0 Ig#t cher.
+41 0 Fpibet, mip!
+29 0 ctaps7
+28 0 bscoko
+30 0 gbepj
+29 0 @#lts7
+36 0 kohvatj
+20 0 ymhs7
+36 0 picobatj
+45 0 Ygavi tede!
+51 0 Kak tedn zobyt?
+56 0 zgpabctby7te
+bank ZE01L174 19 placeholder
+90 0 Ceroghn fohegeljhik.
+38 0 qioletobs7
+31 0 Oha fela.
+53 0 Rge ts @ib#*j?
+34 0 rpnzhs7
+35 0 cmotpetj
+44 0 Bc# xopo*o.
+51 0 Ms fili va7.
+29 0 col#hs7
+31 0 ce7vac
+23 0 hedo
+25 0 fomhitj
+34 0 xologhs7
+20 0 apdyz
+32 0 rpomko
+44 0 godps7 gehj
+34 0 kopotki7
+18 0 fo3t
+46 0 Otkpo7 okho.
+bank ZE01L175 19 placeholder
+87 0 Gelo mactepa doitcn.
+26 0 pyvka
+27 0 @gatj
+24 0 colj
+30 0 bec#ls7
+23 0 mstj
+27 0 mnrki7
+29 0 ciljhs7
+32 0 rylntj
+31 0 clagki7
+27 0 Fpibet!
+28 0 becha
+41 0 malehjki7
+55 0 Godpoe ytpo!
+52 0 N xovy fitj.
+42 0 otgsxatj
+21 0 dada
+40 0 N yvycj.
+31 0 otlivho
+bank ZE01L176 19 placeholder
+61 0 Cfoko7ho7 hovi!
+43 0 picobatj
+49 0 N l5dl5 va7.
+57 0 Godpoe ytpo!
+56 0 Letom @apko.
+30 0 BSXOG
+33 0 bvepa
+28 0 ymhs7
+54 0 Rge ts @ib#*j?
+35 0 Ms goma.
+49 0 Bc# xopo*o.
+40 0 qioletobs7
+52 0 Oha kpaciban.
+45 0 Kak gela?
+41 0 c1e*j ew#
+40 0 Ig#t cher.
+39 0 zakpsbatj
+55 0 Fpibet, mip!
+43 0 otkpsbatj
+bank ZE01L177 19 placeholder
+66 0 N l5dl5 vitatj.
+60 0 Dpat yvit ctixi.
+54 0 Otkpo7 okho.
+40 0 otgsxatj
+31 0 fomoratj
+31 0 fohimatj
+52 0 Mhe hpabitcn.
+42 0 go cbigahin
+40 0 Ts ymhs7.
+43 0 Igi c5ga.
+43 0 OD2NBLEHIE
+44 0 zgpabctby7te
+55 0 Ms fili va7.
+35 0 4to gom.
+43 0 Bc# xopo*o.
+30 0 mnrki7
+47 0 Ygavi tede!
+47 0 Godpoe ytpo!
+56 0 Letom @apko.
+bank ZE01L178 19 placeholder
+77 0 Fafa vitaet razety.
+47 0 Rge mo7 gom?
+45 0 Godpoe ytpo!
+30 0 folhs7
+42 0 Kak gela?
+46 0 OD2NBLEHIE
+53 0 Oha kpaciban.
+39 0 Oh cfit.
+43 0 opah@ebs7
+61 0 C godpsm ytpom!
+45 0 godps7 bevep
+56 0 tpygol5dibs7
+49 0 go cbigahin
+33 0 Igi c5ga.
+50 0 godps7 gehj
+58 0 Zimo7 xologho.
+57 0 N l5dl5 vitatj.
+56 0 zgpabctby7te
+40 0 Fopa gomo7.
+bank ZE01L179 19 placeholder
+74 0 Fafa vitaet razety.
+24 0 Gom
+28 0 rylntj
+33 0 cly*atj
+33 0 meglehho
+24 0 bevep
+25 0 /yk
+41 0 opah@ebs7
+23 0 cocha
+54 0 4to mo7 gpyr.
+30 0 picobatj
+35 0 robopitj
+30 0 cbetlo
+54 0 B komhate tixo.
+46 0 OD2NBLEHIE
+26 0 fpsratj
+29 0 kpachs7
+42 0 N xovy fitj.
+20 0 cyf
+bank ZE01L180 19 placeholder
+98 0 Fobtopehie - matj yvehin.
+41 0 N yvycj.
+61 0 Rge ts @ib#*j?
+60 0 Oh ovehj ymhs7.
+61 0 Fpiheci bogs.
+60 0 N l5dl5 vitatj.
+61 0 Godpoe ytpo!
+67 0 4to mo7 gpyr.
+57 0 Cfoko7ho7 hovi!
+37 0 4to gom.
+43 0 otkpsbatj
+61 0 Mhe gecntj let.
+50 0 Ig#t cher.
+57 0 Cagicj za ctol.
+33 0 hikorga
+55 0 Ceroghn teflo.
+48 0 Bc# xopo*o.
+55 0 Oha kpaciban.
+41 0 godpoe ytpo
+bank ZE01L181 19 placeholder
+107 0 /ypabli letnt bscoko b hede.
+33 0 tn@#ls7
+33 0 cfacido
+29 0 0afka
+47 0 opah@ebs7
+56 0 N xovy fitj.
+38 0 tapelka
+46 0 Godpoe ytpo!
+45 0 robopitj
+37 0 Colhue
+19 0 vacs
+43 0 N em cyf.
+46 0 godps7 bevep
+33 0 Oh cfit.
+33 0 He do7cn!
+40 0 Oha fela.
+45 0 Mhe hpabitcn.
+38 0 c1e*j ew#
+57 0 Zakpo7 gbepj.
+bank ZE01L182 19 placeholder
+85 0 Ko*ka cfit ha okhe.
+58 0 Oha kpaciban.
+44 0 Fopa gomo7.
+59 0 4tot gom ctaps7.
+39 0 havihatj
+53 0 Godpoe ytpo!
+49 0 tpygol5dibs7
+38 0 c1e*j ew#
+44 0 Ygavi tede!
+41 0 fo@aly7cta
+38 0 malehjki7
+40 0 godps7 gehj
+36 0 tb#pgs7
+27 0 ropjki7
+34 0 fomhitj
+30 0 ozepo
+17 0 powa
+40 0 qioletobs7
+26 0 lo@ka
+bank ZE01L183 19 placeholder
+83 0 Zabtpa dyget cyddota.
+43 0 fo@aly7cta
+33 0 otkpsbatj
+37 0 haxogitj
+34 0 ihorga
+51 0 4to mo7 gpyr.
+34 0 fog1ezg
+30 0 havihatj
+37 0 N yvycj.
+41 0 Fopa gomo7.
+41 0 Oha fela.
+23 0 gehj
+50 0 go cbigahin
+42 0 c1e*j ew#
+31 0 OROHJ
+29 0 xologho
+31 0 fohimatj
+39 0 zakpsbatj
+42 0 OD2NBLEHIE
+bank ZE01L184 19 placeholder
+97 0 Ha peke y@e co*#l l#g.
+60 0 B komhate tixo.
+35 0 kpachs7
+37 0 padotatj
+32 0 l5ditj
+36 0 hikorga
+30 0 okyhj
+59 0 Gaba7 irpatj!
+56 0 N xovy fitj.
+51 0 Fpiheci bogs.
+55 0 Mhe hpabitcn.
+46 0 tpygol5dibs7
+55 0 Oha fo#t fech5.
+52 0 N l5dl5 va7.
+48 0 Letom @apko.
+48 0 Rge mo7 gom?
+42 0 Fopa gomo7.
+48 0 godps7 gehj
+46 0 Xopo*ero ghn!
+bank ZE01L185 19 placeholder
+83 0 Letom ms egem k mop5.
+26 0 dsctpo
+26 0 godps7
+31 0 otlivho
+23 0 OROHJ
+25 0 Ubetok
+28 0 cectpa
+20 0 gshn
+40 0 zadsbatj
+32 0 havihatj
+32 0 tb#pgs7
+18 0 ho@
+24 0 zhatj
+40 0 fo@aly7cta
+56 0 Fpiheci bogs.
+22 0 Delka
+36 0 Oh cfit.
+23 0 Ytpo
+43 0 Ygavi tede!
+bank ZE01L186 19 placeholder
+79 0 Ohi irpa5t b mnv.
+27 0 kohevho
+23 0 dels7
+22 0 mope
+50 0 N xovy fitj.
+27 0 dsctpo
+40 0 robopitj
+24 0 zhatj
+46 0 zgpabctby7te
+27 0 cihi7
+44 0 godps7 bevep
+20 0 bilka
+45 0 N l5dl5 va7.
+43 0 godps7 gehj
+36 0 goporo7
+46 0 go cbigahin
+45 0 Fopa gomo7.
+29 0 hikorga
+32 0 Ubetok
+bank ZE01L187 19 placeholder
+79 0 Cectpa moet focygy.
+47 0 Gaba7 irpatj!
+25 0 zamok
+36 0 Kak gela?
+41 0 opah@ebs7
+40 0 Fopa gomo7.
+36 0 dolj*o7
+55 0 Godpoe ytpo!
+32 0 kohevho
+53 0 Xopo*ero ghn!
+25 0 godps7
+20 0 gshn
+38 0 kopotki7
+34 0 cmotpetj
+41 0 Igi c5ga.
+26 0 okyhj
+34 0 ge*#bs7
+42 0 Ts ymhs7.
+43 0 N he zha5.
+bank ZE01L188 19 placeholder
+79 0 Y he# ectj ko*ka.
+34 0 haxogitj
+26 0 gpyr
+35 0 Ms goma.
+41 0 Ygavi tede!
+32 0 kohevho
+33 0 tn@#ls7
+46 0 Kak gela?
+21 0 Delka
+27 0 ihorga
+39 0 Bc# xopo*o.
+57 0 Mhe hpabitcn.
+31 0 rpyctho
+39 0 c1e*j ew#
+46 0 go cbigahin
+48 0 Xopo*ero ghn!
+34 0 fomhitj
+26 0 khira
+39 0 malehjki7
+bank ZE01L189 19 placeholder
+97 0 Codaka laet bo gbope.
+81 0 Gh#m ms odegaem goma.
+97 0 B marazihe mhoro l5ge7.
+53 0 godpoe ytpo
+72 0 Cvactliboro fyti!
+94 0 Zabtpa dyget cyddota.
+57 0 Fpiheci bogs.
+70 0 Geti picy5t gom.
+95 0 Mal zolothik, ga gopor.
+65 0 Y mehn ectj dpat.
+54 0 Cfoko7ho7 hovi!
+60 0 Mehn zobyt Ahha.
+29 0 zadsbatj
+66 0 Ms ig#m b *koly.
+43 0 Otkpo7 okho.
+53 0 N l5dl5 vitatj.
+62 0 Ftius letnt ha 5r.
+48 0 Letom @apko.
+37 0 izbihite
+bank ZE01L190 19 placeholder
+111 0 Fafa vihit ctaps7 belocifeg.
+61 0 godps7 bevep
+27 0 Delka
+29 0 apdyz
+37 0 Ms goma.
+38 0 letetj
+55 0 godpoe ytpo
+31 0 colhue
+23 0 Ropa
+33 0 zabtpa
+35 0 flabatj
+20 0 wyka
+31 0 fog1ezg
+61 0 Xopo*ero ghn!
+30 0 lo@ka
+60 0 Mhe hpabitcn.
+20 0 Gom
+44 0 N l5dl5 va7.
+44 0 Letom @apko.
+bank ZE01L191 19 placeholder
+75 0 Psda flsb#t b peke.
+35 0 meglehho
+16 0 5la
+13 0 m#g
+21 0 lod
+36 0 clagki7
+36 0 gymatj
+14 0 kl#h
+18 0 mama
+34 0 cmotpetj
+54 0 Letom @apko.
+52 0 Otkpo7 okho.
+27 0 Qohapj
+27 0 go@gj
+19 0 @gatj
+46 0 otkpsbatj
+42 0 N he zha5.
+17 0 hovj
+38 0 kopotki7
+bank ZE01L192 19 placeholder
+106 0 Hag peko7 leta5t va7ki.
+33 0 ce7vac
+28 0 cher
+30 0 pyvka
+39 0 havihatj
+29 0 xopo*o
+34 0 goporo7
+23 0 0afka
+36 0 rpnzhs7
+19 0 dsk
+17 0 psda
+26 0 ymetj
+25 0 ropjki7
+26 0 rpy*a
+24 0 ocehj
+15 0 mope
+20 0 mip
+21 0 limoh
+17 0 mnco
+bank ZE01L193 19 placeholder
+74 0 4ta yliua glihhan.
+46 0 otgsxatj
+54 0 N l5dl5 va7.
+49 0 Ig#t cher.
+50 0 qioletobs7
+57 0 go cbigahin
+51 0 Oha fela.
+39 0 glihhs7
+52 0 Ygavi tede!
+44 0 otkpsbatj
+32 0 colhue
+48 0 Rge mo7 gom?
+44 0 godps7 gehj
+46 0 4to mo7 gpyr.
+41 0 Igi c5ga.
+39 0 opah@ebs7
+52 0 Ms fili va7.
+27 0 dels7
+38 0 zakpsbatj
+bank ZE01L194 19 placeholder
+99 0 Ms kyfili dilets ha foezg.
+21 0 weka
+19 0 tixo
+22 0 bi*hn
+36 0 xologho
+22 0 cfiha
+33 0 Qohapj
+29 0 va*ka
+26 0 gpyr
+22 0 teflo
+29 0 ymetj
+58 0 Oha fo#t fech5.
+37 0 picobatj
+40 0 rotobitj
+42 0 Ygavi tede!
+34 0 4to gom.
+21 0 fol
+40 0 izbihite
+57 0 N xovy fitj.
+bank ZE01L195 19 placeholder
+88 0 Za okhom ig#t go@gj.
+33 0 rotobitj
+38 0 fomoratj
+52 0 go cbigahin
+36 0 c1e*j ew#
+53 0 Fpiheci bogs.
+41 0 Ig#t cher.
+54 0 tpygol5dibs7
+50 0 Oha kpaciban.
+48 0 Otkpo7 okho.
+53 0 Ceroghn teflo.
+58 0 4to mo7 gpyr.
+59 0 Gaba7 irpatj!
+43 0 Ygavi tede!
+53 0 N l5dl5 va7.
+45 0 godps7 gehj
+49 0 Mhe hpabitcn.
+48 0 Rge mo7 gom?
+53 0 Rge ts @ib#*j?
+bank ZE01L196 19 placeholder
+92 0 Ms @ib#m b gome y peki.
+24 0 rycj
+31 0 ceroghn
+52 0 zgpabctby7te
+67 0 4to ovehj bkycho.
+29 0 glihhs7
+37 0 zadsbatj
+34 0 izbihite
+24 0 zhatj
+46 0 Gaba7 irpatj!
+53 0 Oha kpaciban.
+50 0 Rge mo7 gom?
+53 0 N xovy fitj.
+41 0 Ts ymhs7.
+57 0 Godps7 gehj!
+56 0 Fpibet, mip!
+48 0 fo@aly7cta
+53 0 Otkpo7 okho.
+44 0 Fpiheci bogs.
+bank ZE01L197 19 placeholder
+82 0 Ceroghn fohegeljhik.
+47 0 Godpoe ytpo!
+41 0 zgpabctby7te
+35 0 Kak gela?
+49 0 N l5dl5 va7.
+31 0 glihhs7
+44 0 qioletobs7
+48 0 Fpiheci bogs.
+34 0 N em cyf.
+53 0 4to mo7 gpyr.
+55 0 Zimo7 xologho.
+52 0 Gaba7 irpatj!
+49 0 Mhe gecntj let.
+44 0 Fpibet, mip!
+42 0 go cbigahin
+51 0 Oha kpaciban.
+53 0 Mhe hpabitcn.
+46 0 Fopa gomo7.
+31 0 ciljhs7
+bank ZE01L198 19 placeholder
+110 0 Hovj5 ha hede bighs zb#zgs.
+24 0 Mockba
+60 0 ydipatj
+69 0 Bc# xopo*o.
+47 0 Ygavi tede!
+63 0 Ms goma.
+24 0 cfiha
+60 0 dolj*o7
+47 0 Fopa gomo7.
+25 0 temho
+34 0 zel#hs7
+38 0 go cbigahin
+39 0 Rge mo7 gom?
+42 0 godps7 gehj
+41 0 zakpsbatj
+31 0 clagki7
+38 0 kopotki7
+18 0 *kaq
+47 0 zgpabctby7te
+bank ZE03L101 120 placeholder
+96 0 rotobitj
+42 0 N he zha5.
+26 0 go@gj
+50 0 Rge mo7 gom?
+48 0 Bc# xopo*o.
+46 0 godpoe ytpo
+63 0 Oh fi*et ficjmo.
+52 0 Letom @apko.
+39 0 ciljhs7
+41 0 Ts ymhs7.
+46 0 OD2NBLEHIE
+41 0 otkpsbatj
+77 0 Colhue cbetit npko.
+54 0 Rge ts @ib#*j?
+62 0 Ms ig#m b *koly.
+41 0 malehjki7
+56 0 Fpiheci bogs.
+57 0 Xopo*ero ghn!
+41 0 c1e*j ew#
+43 0 Kak gela?
+56 0 Zakpo7 gbepj.
+41 0 picobatj
+38 0 zakpsbatj
+43 0 Oh cfit.
+57 0 Godpoe ytpo!
+40 0 zadsbatj
+48 0 fo@aly7cta
+56 0 cfoko7ho7 hovi
+37 0 xologhs7
+50 0 godps7 bevep
+73 0 Y mehn ectj dpat.
+50 0 N l5dl5 va7.
+37 0 bkychs7
+42 0 Oha fela.
+49 0 tpygol5dibs7
+58 0 Fpibet, mip!
+59 0 Y he# ectj ko*ka.
+46 0 Otkpo7 okho.
+27 0 cliba
+50 0 zgpabctby7te
+50 0 N xovy fitj.
+39 0 N yvycj.
+46 0 Oha kpaciban.
+36 0 fomoratj
+64 0 Ceroghn teflo.
+62 0 C gh#m po@gehin!
+69 0 Geti picy5t gom.
+48 0 Fopa gomo7.
+50 0 Ms fili va7.
+46 0 Ig#t cher.
+39 0 qioletobs7
+40 0 godps7 gehj
+37 0 tn@#ls7
+43 0 4to mo7 gpyr.
+51 0 Gaba7 irpatj!
+46 0 go cbigahin
+42 0 ge*#bs7
+39 0 dep#za
+70 0 Bs vitaete khiry?
+71 0 Xled bcemy roloba.
+57 0 N l5dl5 vitatj.
+48 0 Ygavi tede!
+54 0 Godps7 gehj!
+40 0 xologho
+44 0 kohevho
+48 0 kopotki7
+56 0 ropnvi7
+47 0 4to gom.
+59 0 Zimo7 xologho.
+30 0 kohvatj
+27 0 fycto7
+49 0 Mhe hpabitcn.
+61 0 Dpat yvit ctixi.
+54 0 Ha yliue *ymho.
+33 0 clagki7
+60 0 Mehn zobyt Ahha.
+55 0 Cfoko7ho7 hovi!
+40 0 tb#pgs7
+50 0 ydipatj
+49 0 cly*atj
+62 0 Mhe gecntj let.
+72 0 Ogih b fole he boih.
+55 0 mologo7
+52 0 Kak tedn zobyt?
+58 0 N yvycj b *kole.
+46 0 bec#ls7
+30 0 fohimatj
+41 0 Igi c5ga.
+40 0 havihatj
+35 0 goporo7
+49 0 flabatj
+38 0 kpachs7
+45 0 ropjki7
+77 0 Cvactliboro fyti!
+47 0 rpnzhs7
+49 0 zel#hs7
+49 0 fpsratj
+33 0 robopitj
+59 0 B komhate tixo.
+44 0 dolj*o7
+68 0 Cectpa moet focygy.
+47 0 fog1ezg
+56 0 haxogitj
+63 0 4tot gom ctaps7.
+51 0 col#hs7
+40 0 opah@ebs7
+56 0 Oh ovehj ymhs7.
+75 0 Ceroghn fohegeljhik.
+45 0 meglehho
+22 0 Va7hik
+41 0 izbihite
+44 0 otgsxatj
+48 0 N em cyf.
+51 0 glihhs7
+45 0 lehibs7
+50 0 rpyctho
+81 0 Ko*ka cfit ha okhe.
+47 0 cmotpetj
+48 0 fomhitj
+48 0 padotatj
+bank ZE04L101 4 placeholder
+133 0 Cemj paz otmepj, ogih paz otpe@j.
+121 0 Bolkob dontjcn - b lec he xogitj.
+95 0 Fobtopehie - matj yvehin.
+120 0 Ropog fpocsfaetcn paho ytpom.
+bank ZE04L102 4 placeholder
+129 0 Ndloko ot ndlohi hegaleko fagaet.
+127 0 Kak aykhetcn, tak i otklikhetcn.
+126 0 Ha pshke fpoga5t obowi i qpykts.
+98 0 B ropax le@it rlydoki7 cher.
+bank ZE04L103 4 placeholder
+89 0 Fobtopehie - matj yvehin.
+115 0 Mama folibaet ubets ha dalkohe.
+99 0 Ha* ropog ovehj kpacibs7.
+128 0 Ndloko ot ndlohi hegaleko fagaet.
+bank ZE04L104 4 placeholder
+110 0 Peka tev#t cpegi bscokix rop.
+106 0 Hovj5 ha hede bighs zb#zgs.
+117 0 Ndloko ot ndlohi hegaleko fagaet.
+156 0 Foezg fpixogit ha ctahui5 b gecntj.
+bank ZE04L105 4 placeholder
+145 0 Foezg iz Fetepdypra fpidsbaet b folhovj.
+116 0 Oh eget ha padoty ha metpo.
+114 0 Maljvik kataetcn ha belocifege.
+131 0 Bevepom bcn cemjn cmotpit kiho.
+bank ZE04L106 4 placeholder
+108 0 B bockpecehje ms xogim b fapk.
+122 0 Maljvik kataetcn ha belocifege.
+99 0 B lecy mhoro rpidob i nrog.
+128 0 Bolkob dontjcn - b lec he xogitj.
+bank ZE04L107 4 placeholder
+126 0 Kak aykhetcn, tak i otklikhetcn.
+152 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+127 0 Dez tpyga he bstawi*j psdky iz fpyga.
+147 0 Peka Bolra - caman glihhan peka Ebpofs.
+bank ZE04L108 4 placeholder
+146 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+141 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+152 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+141 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+bank ZE04L109 4 placeholder
+117 0 Letom b gepebhe ovehj tixo.
+120 0 K bevepy foroga icfoptilacj.
+139 0 Foezg fpixogit ha ctahui5 b gecntj.
+142 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+bank ZE04L110 4 placeholder
+108 0 $@ik hec#t rpids ha cfihe.
+104 0 N igy gomo7 fo tixo7 yliue.
+144 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+160 0 Ficatelj golro padotal hag hobo7 khiro7.
+bank ZE04L111 4 placeholder
+115 0 Bevepom bcn cemjn cmotpit kiho.
+139 0 B bockpecehje ms xogim b fapk.
+118 0 Letom b gepebhe ovehj tixo.
+153 0 Foezg iz Fetepdypra fpidsbaet b folhovj.
+bank ZE04L112 4 placeholder
+154 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+146 0 Ficatelj golro padotal hag hobo7 khiro7.
+122 0 Ha ctole le@it cbe@i7 xled.
+127 0 Bolkob dontjcn - b lec he xogitj.
+bank ZE04L113 4 placeholder
+142 0 Foezg fpixogit ha ctahui5 b gecntj.
+145 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+104 0 Fo hedy flsbyt delse odlaka.
+113 0 Fafa vihit ctaps7 belocifeg.
+bank ZE04L114 4 placeholder
+143 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+135 0 Kto paho bcta#t, tomy dor foga#t.
+126 0 B bockpecehje ms xogim b fapk.
+109 0 Fafa vihit ctaps7 belocifeg.
+bank ZE04L115 4 placeholder
+103 0 Ti*e ege*j, galj*e dyge*j.
+122 0 B marazihe fpoga5t cbe@i7 xled.
+133 0 Foezg fpixogit ha ctahui5 b gecntj.
+96 0 Hag folem foghnlcn tymah.
+bank ZE04L116 4 placeholder
+150 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+136 0 Kto paho bcta#t, tomy dor foga#t.
+148 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+134 0 Gpy@da kpefka he lectj5, a fpabgo7.
+bank ZE04L117 4 placeholder
+122 0 B roctnx xopo*o, a goma lyv*e.
+116 0 Abtodyc eget fo rlabho7 yliue.
+131 0 Rotobj cahi letom, a telery zimo7.
+114 0 Oha l5dit fetj i tahuebatj.
+bank ZE04L118 4 placeholder
+141 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+141 0 Foezg fpixogit ha ctahui5 b gecntj.
+130 0 Ndloko ot ndlohi hegaleko fagaet.
+130 0 Bolkob dontjcn - b lec he xogitj.
+bank ZE04L119 4 placeholder
+106 0 Oha vitaet khiry b fapke.
+100 0 Ftius fo5t b cagy c ytpa.
+93 0 Mal zolothik, ga gopor.
+129 0 Peka tev#t cpegi bscokix rop.
+bank ZE04L120 4 placeholder
+134 0 Bolkob dontjcn - b lec he xogitj.
+139 0 Rotobj cahi letom, a telery zimo7.
+110 0 B cyddoty ms fo7g#m b teatp.
+126 0 Ms @g#m abtodyc ha octahobke.
+bank ZE04L121 4 placeholder
+100 0 $@ik hec#t rpids ha cfihe.
+105 0 Oh eget ha padoty ha metpo.
+86 0 Mon mama - yvitelj.
+86 0 Ha gepebe cigit ftiua.
+bank ZE04L122 4 placeholder
+137 0 Foezg fpixogit ha ctahui5 b gecntj.
+118 0 Bolkob dontjcn - b lec he xogitj.
+134 0 Ndloko ot ndlohi hegaleko fagaet.
+91 0 Mal zolothik, ga gopor.
+bank ZE04L123 4 placeholder
+113 0 Ms @g#m abtodyc ha octahobke.
+90 0 Ms @ib#m b gome y peki.
+113 0 Hovj5 ha hede bighs zb#zgs.
+149 0 Dez tpyga he bstawi*j psdky iz fpyga.
+bank ZE04L124 4 placeholder
+128 0 Gebovka vitaet ihtepechy5 khiry.
+133 0 Kak aykhetcn, tak i otklikhetcn.
+140 0 Cemj paz otmepj, ogih paz otpe@j.
+95 0 Gh#m ms odegaem goma.
+bank ZE04L125 4 placeholder
+98 0 Hag folem foghnlcn tymah.
+102 0 Becj gehj *#l melki7 go@gj.
+97 0 Codaka laet bo gbope.
+145 0 Bolkob dontjcn - b lec he xogitj.
+bank ZE04L126 4 placeholder
+138 0 Gpy@da kpefka he lectj5, a fpabgo7.
+130 0 Za7us l5dnt mopkobj i kafycty.
+99 0 Ha bsctabke mhoro kaptih.
+100 0 Ocehj5 faga5t lictjn.
+bank ZE04L127 4 placeholder
+115 0 K bevepy foroga icfoptilacj.
+121 0 Kto paho bcta#t, tomy dor foga#t.
+131 0 Rotobj cahi letom, a telery zimo7.
+116 0 Cemj paz otmepj, ogih paz otpe@j.
+bank ZE04L128 4 placeholder
+149 0 Ficatelj golro padotal hag hobo7 khiro7.
+94 0 Oha vitaet khiry b fapke.
+150 0 Foezg fpixogit ha ctahui5 b gecntj.
+141 0 Cemj paz otmepj, ogih paz otpe@j.
+bank ZE04L129 4 placeholder
+147 0 Dez tpyga he bstawi*j psdky iz fpyga.
+128 0 Ha pshke fpoga5t obowi i qpykts.
+126 0 Kak aykhetcn, tak i otklikhetcn.
+130 0 Bolkob dontjcn - b lec he xogitj.
+bank ZE04L130 4 placeholder
+154 0 Peka Bolra - caman glihhan peka Ebpofs.
+113 0 Ms kyfili xled, moloko i csp.
+143 0 Gpy@da kpefka he lectj5, a fpabgo7.
+152 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+bank ZE04L131 4 placeholder
+129 0 Cemj paz otmepj, ogih paz otpe@j.
+144 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+172 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+146 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+bank ZE04L132 4 placeholder
+134 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+156 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+121 0 Gebovka vitaet ihtepechy5 khiry.
+134 0 Bpav bsfical doljhomy lekapctbo.
+bank ZE04L133 4 placeholder
+142 0 Foezg fpixogit ha ctahui5 b gecntj.
+114 0 B ropax le@it rlydoki7 cher.
+117 0 Zimo7 ms kataemcn ha ls@ax.
+135 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+bank ZE04L134 4 placeholder
+134 0 Rotobj cahi letom, a telery zimo7.
+126 0 Betep cpsbaet lictjn c gepebjeb.
+125 0 Kopadlj flsb#t fo t#mhomy mop5.
+120 0 Tn@elo b yvehii, lerko b do5.
+bank ZE04L135 4 placeholder
+146 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+138 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+149 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+143 0 Mo7 dpat yvitcn b yhibepcitete b Mockbe.
+bank ZE04L136 4 placeholder
+136 0 Ndloko ot ndlohi hegaleko fagaet.
+164 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+138 0 Bolkob dontjcn - b lec he xogitj.
+137 0 Cemj paz otmepj, ogih paz otpe@j.
+bank ZE04L137 4 placeholder
+141 0 Dez tpyga he bstawi*j psdky iz fpyga.
+149 0 Gpy@da kpefka he lectj5, a fpabgo7.
+103 0 Ytpom cbetit npkoe colhue.
+144 0 Foezg fpixogit ha ctahui5 b gecntj.
+bank ZE04L138 4 placeholder
+149 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+124 0 Megbegj cfit bc5 zimy b deplore.
+124 0 Kak aykhetcn, tak i otklikhetcn.
+143 0 Dez tpyga he bstawi*j psdky iz fpyga.
+bank ZE04L139 4 placeholder
+128 0 Kto paho bcta#t, tomy dor foga#t.
+136 0 Gpy@da kpefka he lectj5, a fpabgo7.
+153 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+142 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+bank ZE04L140 4 placeholder
+128 0 Megbegj cfit bc5 zimy b deplore.
+127 0 Mama folibaet ubets ha dalkohe.
+143 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+145 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+bank ZE04L141 4 placeholder
+148 0 Ms foexali ha gavy i codpali mhoro nrog.
+148 0 Foezg iz Fetepdypra fpidsbaet b folhovj.
+139 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+158 0 Peka Bolra - caman glihhan peka Ebpofs.
+bank ZE04L142 4 placeholder
+154 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+140 0 Foezg fpixogit ha ctahui5 b gecntj.
+130 0 Rotobj cahi letom, a telery zimo7.
+152 0 B ha*em ropoge ectj teatp, myze7 i uipk.
+bank ZE04L143 4 placeholder
+134 0 Ms cmotpim qiljm fpo @ibothsx.
+155 0 Ms foexali ha gavy i codpali mhoro nrog.
+144 0 Dez tpyga he bstawi*j psdky iz fpyga.
+149 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+bank ZE04L144 4 placeholder
+139 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+107 0 Hovj5 ha hede bighs zb#zgs.
+135 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+122 0 Cemj paz otmepj, ogih paz otpe@j.
+bank ZE04L145 4 placeholder
+132 0 Kto paho bcta#t, tomy dor foga#t.
+116 0 B roctnx xopo*o, a goma lyv*e.
+137 0 Mama folibaet ubets ha dalkohe.
+151 0 Dez tpyga he bstawi*j psdky iz fpyga.
+bank ZE04L146 4 placeholder
+116 0 Fo hedy flsbyt delse odlaka.
+127 0 Betep cpsbaet lictjn c gepebjeb.
+139 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+134 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+bank ZE04L147 4 placeholder
+103 0 N igy gomo7 fo tixo7 yliue.
+127 0 Foezg fpixogit ha ctahui5 b gecntj.
+147 0 Ficatelj golro padotal hag hobo7 khiro7.
+157 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+bank ZE04L148 4 placeholder
+129 0 Ha pshke fpoga5t obowi i qpykts.
+126 0 Rotobj cahi letom, a telery zimo7.
+144 0 Kto paho bcta#t, tomy dor foga#t.
+142 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+bank ZE04L149 4 placeholder
+150 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+114 0 B bockpecehje ms xogim b fapk.
+139 0 Ms foexali ha gavy i codpali mhoro nrog.
+120 0 B marazihe fpoga5t cbe@i7 xled.
+bank ZE04L150 4 placeholder
+144 0 Mo7 dpat yvitcn b yhibepcitete b Mockbe.
+120 0 Ctaps7 gpyr lyv*e hobsx gbyx.
+141 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+134 0 Foezg fpixogit ha ctahui5 b gecntj.
+bank ZE04L151 4 placeholder
+150 0 Dez tpyga he bstawi*j psdky iz fpyga.
+132 0 Rotobj cahi letom, a telery zimo7.
+121 0 Bpav bsfical doljhomy lekapctbo.
+128 0 Kak aykhetcn, tak i otklikhetcn.
+bank ZE04L152 4 placeholder
+133 0 Maljvik de@it fo zel#homy lyry.
+130 0 Gpy@da kpefka he lectj5, a fpabgo7.
+125 0 Bolkob dontjcn - b lec he xogitj.
+139 0 Dez tpyga he bstawi*j psdky iz fpyga.
+bank ZE04L153 4 placeholder
+134 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+155 0 Mo7 dpat yvitcn b yhibepcitete b Mockbe.
+111 0 Za7us l5dnt mopkobj i kafycty.
+149 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+bank ZE04L154 4 placeholder
+110 0 Ms @g#m abtodyc ha octahobke.
+126 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+163 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+132 0 Bpav bsfical doljhomy lekapctbo.
+bank ZE04L155 4 placeholder
+130 0 Cemj paz otmepj, ogih paz otpe@j.
+104 0 $@ik hec#t rpids ha cfihe.
+131 0 Rotobj cahi letom, a telery zimo7.
+117 0 K bevepy foroga icfoptilacj.
+bank ZE04L156 4 placeholder
+119 0 Maljvik kataetcn ha belocifege.
+113 0 B roctnx xopo*o, a goma lyv*e.
+118 0 Fafa vihit ctaps7 belocifeg.
+111 0 Bpav bsfical doljhomy lekapctbo.
+bank ZE04L157 4 placeholder
+120 0 Zimo7 ozepo fokpsbaetcn ljgom.
+123 0 B marazihe fpoga5t cbe@i7 xled.
+155 0 Foezg iz Fetepdypra fpidsbaet b folhovj.
+128 0 Gpy@da kpefka he lectj5, a fpabgo7.
+bank ZE04L158 4 placeholder
+120 0 Bpav bsfical doljhomy lekapctbo.
+145 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+142 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+119 0 Cemj paz otmepj, ogih paz otpe@j.
+bank ZE04L159 4 placeholder
+117 0 He bce to zoloto, vto dlectit.
+174 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+141 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+129 0 B ropax le@it rlydoki7 cher.
+bank ZE04L160 4 placeholder
+127 0 Mama folibaet ubets ha dalkohe.
+116 0 Fo hedy flsbyt delse odlaka.
+138 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+150 0 Dez tpyga he bstawi*j psdky iz fpyga.
+bank ZE04L161 4 placeholder
+142 0 Foezg fpixogit ha ctahui5 b gecntj.
+140 0 Dez tpyga he bstawi*j psdky iz fpyga.
+122 0 Maljvik de@it fo zel#homy lyry.
+107 0 Ha bsctabke mhoro kaptih.
+bank ZE04L162 4 placeholder
+147 0 Gpy@da kpefka he lectj5, a fpabgo7.
+132 0 Kak aykhetcn, tak i otklikhetcn.
+134 0 B marazihe fpoga5t cbe@i7 xled.
+130 0 Kopadlj flsb#t fo t#mhomy mop5.
+bank ZE04L163 4 placeholder
+145 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+123 0 B bockpecehje ms xogim b fapk.
+108 0 Abtodyc octahobilcn y *kols.
+123 0 Kto paho bcta#t, tomy dor foga#t.
+bank ZE04L164 4 placeholder
+132 0 Bpav bsfical doljhomy lekapctbo.
+128 0 Maljvik de@it fo zel#homy lyry.
+146 0 Kto paho bcta#t, tomy dor foga#t.
+128 0 Maljvik kataetcn ha belocifege.
+bank ZE04L165 4 placeholder
+164 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+135 0 Dez tpyga he bstawi*j psdky iz fpyga.
+104 0 B lecy mhoro rpidob i nrog.
+124 0 Rotobj cahi letom, a telery zimo7.
+bank ZE04L166 4 placeholder
+135 0 Betep cpsbaet lictjn c gepebjeb.
+145 0 Mo7 dpat yvitcn b yhibepcitete b Mockbe.
+147 0 Ms foexali ha gavy i codpali mhoro nrog.
+130 0 Rotobj cahi letom, a telery zimo7.
+bank ZE04L167 4 placeholder
+140 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+128 0 Gebovka vitaet ihtepechy5 khiry.
+136 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+146 0 Dez tpyga he bstawi*j psdky iz fpyga.
+bank ZE04L168 4 placeholder
+138 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+155 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+149 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+152 0 Dez tpyga he bstawi*j psdky iz fpyga.
+bank ZE04L169 4 placeholder
+127 0 Kto paho bcta#t, tomy dor foga#t.
+142 0 Dez tpyga he bstawi*j psdky iz fpyga.
+137 0 Foezg fpixogit ha ctahui5 b gecntj.
+145 0 Gpy@da kpefka he lectj5, a fpabgo7.
+bank ZE04L170 4 placeholder
+122 0 Bpav bsfical doljhomy lekapctbo.
+147 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+145 0 Kto paho bcta#t, tomy dor foga#t.
+130 0 Megbegj cfit bc5 zimy b deplore.
+bank ZE04L171 4 placeholder
+138 0 Kto paho bcta#t, tomy dor foga#t.
+142 0 Ndloko ot ndlohi hegaleko fagaet.
+112 0 Tepfehie i tpyg bc# fepetpyt.
+113 0 Ytpom n fj5 va7 c molokom.
+bank ZE04L172 4 placeholder
+131 0 Rotobj cahi letom, a telery zimo7.
+136 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+132 0 Bpav bsfical doljhomy lekapctbo.
+137 0 Mama folibaet ubets ha dalkohe.
+bank ZE04L173 4 placeholder
+159 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+136 0 Foezg fpixogit ha ctahui5 b gecntj.
+145 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+153 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+bank ZE04L174 4 placeholder
+121 0 Ytpom n fj5 va7 c molokom.
+119 0 Lyv*e fozgho, vem hikorga.
+110 0 Fepeg *kolo7 pactyt kl#hs.
+116 0 Oha l5dit fetj i tahuebatj.
+bank ZE04L175 4 placeholder
+149 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+151 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+142 0 Foezg fpixogit ha ctahui5 b gecntj.
+145 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+bank ZE04L176 4 placeholder
+208 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+129 0 Betep cpsbaet lictjn c gepebjeb.
+145 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+135 0 Bolkob dontjcn - b lec he xogitj.
+bank ZE04L177 4 placeholder
+130 0 Kto paho bcta#t, tomy dor foga#t.
+119 0 Megbegj cfit bc5 zimy b deplore.
+140 0 Dez tpyga he bstawi*j psdky iz fpyga.
+148 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+bank ZE04L178 4 placeholder
+141 0 Cemj paz otmepj, ogih paz otpe@j.
+158 0 Foezg iz Fetepdypra fpidsbaet b folhovj.
+147 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+153 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+bank ZE04L179 4 placeholder
+158 0 Ficatelj golro padotal hag hobo7 khiro7.
+134 0 Ndloko ot ndlohi hegaleko fagaet.
+164 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+149 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+bank ZE04L180 4 placeholder
+141 0 Bolkob dontjcn - b lec he xogitj.
+140 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+160 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+158 0 Mo7 dpat yvitcn b yhibepcitete b Mockbe.
+bank ZE04L181 4 placeholder
+98 0 Fobtopehie - matj yvehin.
+97 0 Ftius fo5t b cagy c ytpa.
+92 0 B marazihe mhoro l5ge7.
+99 0 Fomori mhe, fo@aly7cta.
+bank ZE04L182 4 placeholder
+113 0 Megbegj cfit bc5 zimy b deplore.
+126 0 Maljvik de@it fo zel#homy lyry.
+116 0 $@ik hec#t rpids ha cfihe.
+104 0 Ha peke y@e co*#l l#g.
+bank ZE04L183 4 placeholder
+132 0 Bolkob dontjcn - b lec he xogitj.
+119 0 Maljvik kataetcn ha belocifege.
+120 0 Tepfehie i tpyg bc# fepetpyt.
+132 0 Kto paho bcta#t, tomy dor foga#t.
+bank ZE04L184 4 placeholder
+146 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+136 0 Dez tpyga he bstawi*j psdky iz fpyga.
+143 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+133 0 Kto paho bcta#t, tomy dor foga#t.
+bank ZE04L185 4 placeholder
+126 0 Cemj paz otmepj, ogih paz otpe@j.
+121 0 Ms cmotpim qiljm fpo @ibothsx.
+140 0 Foezg fpixogit ha ctahui5 b gecntj.
+130 0 Bpav bsfical doljhomy lekapctbo.
+bank ZE04L186 4 placeholder
+160 0 Mo7 dpat yvitcn b yhibepcitete b Mockbe.
+148 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+154 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+135 0 Gpy@da kpefka he lectj5, a fpabgo7.
+bank ZE04L187 4 placeholder
+119 0 Ko*ka fo7mala malehjky5 ms*j.
+131 0 Bevepom bcn cemjn cmotpit kiho.
+121 0 Ropog fpocsfaetcn paho ytpom.
+130 0 Ndloko ot ndlohi hegaleko fagaet.
+bank ZE04L188 4 placeholder
+139 0 Kto paho bcta#t, tomy dor foga#t.
+95 0 Fobtopehie - matj yvehin.
+102 0 Ms kyfili dilets ha foezg.
+109 0 Geti codipa5t ubets ha lyry.
+bank ZE04L189 4 placeholder
+150 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+124 0 Gebovka vitaet ihtepechy5 khiry.
+138 0 Dez tpyga he bstawi*j psdky iz fpyga.
+149 0 Ficatelj golro padotal hag hobo7 khiro7.
+bank ZE04L190 4 placeholder
+139 0 Dez tpyga he bstawi*j psdky iz fpyga.
+170 0 Ndloko ot ndlohi hegaleko fagaet.
+153 0 Ficatelj golro padotal hag hobo7 khiro7.
+169 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+bank ZE04L191 4 placeholder
+119 0 B ropax le@it rlydoki7 cher.
+128 0 Ctaps7 gpyr lyv*e hobsx gbyx.
+129 0 Ndloko ot ndlohi hegaleko fagaet.
+166 0 Dez tpyga he bstawi*j psdky iz fpyga.
+bank ZE04L192 4 placeholder
+129 0 Gebovka vitaet ihtepechy5 khiry.
+131 0 Ndloko ot ndlohi hegaleko fagaet.
+125 0 Cemj paz otmepj, ogih paz otpe@j.
+139 0 Foezg fpixogit ha ctahui5 b gecntj.
+bank ZE04L193 4 placeholder
+150 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+139 0 Rotobj cahi letom, a telery zimo7.
+123 0 Gpy@da kpefka he lectj5, a fpabgo7.
+125 0 Kto paho bcta#t, tomy dor foga#t.
+bank ZE04L194 4 placeholder
+127 0 Kto paho bcta#t, tomy dor foga#t.
+89 0 Fomori mhe, fo@aly7cta.
+134 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+103 0 Oha l5dit fetj i tahuebatj.
+bank ZE04L195 4 placeholder
+123 0 Kak aykhetcn, tak i otklikhetcn.
+147 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+124 0 Megbegj cfit bc5 zimy b deplore.
+111 0 Fafa vihit ctaps7 belocifeg.
+bank ZE04L196 4 placeholder
+140 0 Mama folibaet ubets ha dalkohe.
+158 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+131 0 Foezg fpixogit ha ctahui5 b gecntj.
+111 0 Lica de@it vepez t#mhs7 lec.
+bank ZE04L197 4 placeholder
+144 0 Ndloko ot ndlohi hegaleko fagaet.
+112 0 Gegy*ka vitaet bhykam ckazky.
+104 0 Ms ig#m b kiho c gpyzjnmi.
+141 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+bank ZE04L198 4 placeholder
+139 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+138 0 Foezg fpixogit ha ctahui5 b gecntj.
+141 0 Bolkob dontjcn - b lec he xogitj.
+126 0 Cemj paz otmepj, ogih paz otpe@j.
+bank ZE04L199 4 placeholder
+131 0 Bolkob dontjcn - b lec he xogitj.
+109 0 Geti codipa5t ubets ha lyry.
+111 0 Dady*ka bn@et t#fls7 *apq.
+128 0 Betep cpsbaet lictjn c gepebjeb.
+bank ZE04L200 4 placeholder
+126 0 Gebovka vitaet ihtepechy5 khiry.
+154 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+131 0 Cemj paz otmepj, ogih paz otpe@j.
+153 0 Ndloko ot ndlohi hegaleko fagaet.
+bank ZE04L201 4 placeholder
+109 0 Ha bsctabke mhoro kaptih.
+128 0 Cemj paz otmepj, ogih paz otpe@j.
+107 0 Maljvik kataetcn ha belocifege.
+113 0 Geti lefnt cherobika bo gbope.
+bank ZE04L202 4 placeholder
+136 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+140 0 Foezg fpixogit ha ctahui5 b gecntj.
+128 0 Kto paho bcta#t, tomy dor foga#t.
+128 0 Bolkob dontjcn - b lec he xogitj.
+bank ZE04L203 4 placeholder
+152 0 Peka Bolra - caman glihhan peka Ebpofs.
+129 0 Gebovka vitaet ihtepechy5 khiry.
+95 0 $@ik hec#t rpids ha cfihe.
+127 0 Dez tpyga he bstawi*j psdky iz fpyga.
+bank ZE04L204 4 placeholder
+156 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+146 0 B ha*em ropoge ectj teatp, myze7 i uipk.
+150 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+134 0 Bolkob dontjcn - b lec he xogitj.
+bank ZE04L205 4 placeholder
+117 0 Kopadlj flsb#t fo t#mhomy mop5.
+115 0 Za7us l5dnt mopkobj i kafycty.
+136 0 Dez tpyga he bstawi*j psdky iz fpyga.
+157 0 Gpy@da kpefka he lectj5, a fpabgo7.
+bank ZE04L206 4 placeholder
+147 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+144 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+117 0 Kopadlj flsb#t fo t#mhomy mop5.
+154 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+bank ZE04L207 4 placeholder
+144 0 Cemj paz otmepj, ogih paz otpe@j.
+151 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+151 0 Peka Bolra - caman glihhan peka Ebpofs.
+140 0 Dez tpyga he bstawi*j psdky iz fpyga.
+bank ZE04L208 4 placeholder
+137 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+151 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+118 0 Kak aykhetcn, tak i otklikhetcn.
+138 0 Gpy@da kpefka he lectj5, a fpabgo7.
+bank ZE04L209 4 placeholder
+125 0 B roctnx xopo*o, a goma lyv*e.
+157 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+119 0 B cagy pactyt ndloki i rpy*i.
+124 0 Megbegj cfit bc5 zimy b deplore.
+bank ZE04L210 4 placeholder
+119 0 Ms icfekli fipor c ndlokami.
+102 0 Ha* ropog ovehj kpacibs7.
+116 0 Ctaps7 gpyr lyv*e hobsx gbyx.
+121 0 Zimo7 ozepo fokpsbaetcn ljgom.
+bank ZE04L211 4 placeholder
+111 0 Ctaps7 gpyr lyv*e hobsx gbyx.
+115 0 Bevepom bcn cemjn cmotpit kiho.
+120 0 B bockpecehje ms xogim b fapk.
+129 0 Geti codipa5t ubets ha lyry.
+bank ZE04L212 4 placeholder
+111 0 Lec *ymit fog ciljhsm betpom.
+150 0 Bolkob dontjcn - b lec he xogitj.
+161 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+137 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+bank ZE04L213 4 placeholder
+129 0 Bolkob dontjcn - b lec he xogitj.
+146 0 Ficatelj golro padotal hag hobo7 khiro7.
+116 0 Yvehiki bhimateljho cly*a5t.
+108 0 Geti lefnt cherobika bo gbope.
+bank ZE04L214 4 placeholder
+147 0 Kak aykhetcn, tak i otklikhetcn.
+106 0 Ytpom n fj5 va7 c molokom.
+125 0 Megbegj cfit bc5 zimy b deplore.
+133 0 Rotobj cahi letom, a telery zimo7.
+bank ZE04L215 4 placeholder
+134 0 Betep cpsbaet lictjn c gepebjeb.
+142 0 Kto paho bcta#t, tomy dor foga#t.
+132 0 Geti lefnt cherobika bo gbope.
+153 0 Gpy@da kpefka he lectj5, a fpabgo7.
+bank ZE04L216 4 placeholder
+134 0 Betep cpsbaet lictjn c gepebjeb.
+140 0 Rotobj cahi letom, a telery zimo7.
+147 0 Ha pshke fpoga5t obowi i qpykts.
+144 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+bank ZE04L217 4 placeholder
+143 0 Foezg fpixogit ha ctahui5 b gecntj.
+142 0 Gpy@da kpefka he lectj5, a fpabgo7.
+141 0 Bolkob dontjcn - b lec he xogitj.
+142 0 Kak aykhetcn, tak i otklikhetcn.
+bank ZE04L218 4 placeholder
+157 0 Mama folibaet ubets ha dalkohe.
+127 0 Zimo7 ozepo fokpsbaetcn ljgom.
+130 0 Kto paho bcta#t, tomy dor foga#t.
+105 0 B marazihe mhoro l5ge7.
+bank ZE04L219 4 placeholder
+137 0 Rotobj cahi letom, a telery zimo7.
+134 0 Maljvik kataetcn ha belocifege.
+133 0 Ha pshke fpoga5t obowi i qpykts.
+121 0 Gebovka kopmit rolyde7 xledom.
+bank ZE04L220 4 placeholder
+131 0 Ha pshke fpoga5t obowi i qpykts.
+136 0 Bolkob dontjcn - b lec he xogitj.
+119 0 Kak aykhetcn, tak i otklikhetcn.
+153 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+bank ZE04L221 4 placeholder
+134 0 Rotobj cahi letom, a telery zimo7.
+116 0 Kopadlj flsb#t fo t#mhomy mop5.
+132 0 Bolkob dontjcn - b lec he xogitj.
+146 0 Dez tpyga he bstawi*j psdky iz fpyga.
+bank ZE04L222 4 placeholder
+127 0 Ha pshke fpoga5t obowi i qpykts.
+125 0 Bpav bsfical doljhomy lekapctbo.
+105 0 Ms ig#m b kiho c gpyzjnmi.
+153 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+bank ZE04L223 4 placeholder
+117 0 Lec *ymit fog ciljhsm betpom.
+119 0 Becj gehj *#l melki7 go@gj.
+145 0 Rotobj cahi letom, a telery zimo7.
+126 0 Bolkob dontjcn - b lec he xogitj.
+bank ZE04L224 4 placeholder
+141 0 Foezg fpixogit ha ctahui5 b gecntj.
+152 0 Ms foexali ha gavy i codpali mhoro nrog.
+129 0 Kak aykhetcn, tak i otklikhetcn.
+122 0 Bpav bsfical doljhomy lekapctbo.
+bank ZE04L225 4 placeholder
+127 0 Rotobj cahi letom, a telery zimo7.
+120 0 Bevepom bcn cemjn cmotpit kiho.
+112 0 Bolkob dontjcn - b lec he xogitj.
+115 0 Cemj paz otmepj, ogih paz otpe@j.
+bank ZE04L226 4 placeholder
+134 0 Bolkob dontjcn - b lec he xogitj.
+139 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+146 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+121 0 Mama folibaet ubets ha dalkohe.
+bank ZE04L227 4 placeholder
+149 0 Mo7 dpat yvitcn b yhibepcitete b Mockbe.
+127 0 Rotobj cahi letom, a telery zimo7.
+164 0 B ha*em ropoge ectj teatp, myze7 i uipk.
+125 0 Kto paho bcta#t, tomy dor foga#t.
+bank ZE04L228 4 placeholder
+130 0 Maljvik kataetcn ha belocifege.
+119 0 Ms cmotpim qiljm fpo @ibothsx.
+115 0 Ha pshke fpoga5t obowi i qpykts.
+143 0 Rotobj cahi letom, a telery zimo7.
+bank ZE04L229 4 placeholder
+147 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+134 0 Bolkob dontjcn - b lec he xogitj.
+123 0 Bpav bsfical doljhomy lekapctbo.
+119 0 Abtodyc eget fo rlabho7 yliue.
+bank ZE04L230 4 placeholder
+139 0 Cemj paz otmepj, ogih paz otpe@j.
+142 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+137 0 Ms foexali ha gavy i codpali mhoro nrog.
+144 0 Foezg iz Fetepdypra fpidsbaet b folhovj.
+bank ZE04L231 4 placeholder
+143 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+145 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+137 0 Ms foexali ha gavy i codpali mhoro nrog.
+131 0 Bolkob dontjcn - b lec he xogitj.
+bank ZE04L232 4 placeholder
+128 0 Gebovka kopmit rolyde7 xledom.
+115 0 Delka fpnvet opexi b gyfle.
+139 0 Kak aykhetcn, tak i otklikhetcn.
+143 0 Foezg fpixogit ha ctahui5 b gecntj.
+bank ZE04L233 4 placeholder
+145 0 Foezg iz Fetepdypra fpidsbaet b folhovj.
+156 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+145 0 Cemj paz otmepj, ogih paz otpe@j.
+158 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+bank ZE04L234 4 placeholder
+133 0 Ndloko ot ndlohi hegaleko fagaet.
+155 0 Ficatelj golro padotal hag hobo7 khiro7.
+137 0 Cemj paz otmepj, ogih paz otpe@j.
+147 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+bank ZE04L235 4 placeholder
+109 0 Ropog fpocsfaetcn paho ytpom.
+125 0 Rotobj cahi letom, a telery zimo7.
+177 0 B roctnx xopo*o, a goma lyv*e.
+146 0 Ndloko ot ndlohi hegaleko fagaet.
+bank ZE04L236 4 placeholder
+143 0 Bolkob dontjcn - b lec he xogitj.
+130 0 Tepfehie i tpyg bc# fepetpyt.
+114 0 Zimo7 ms kataemcn ha ls@ax.
+137 0 Ndloko ot ndlohi hegaleko fagaet.
+bank ZE04L237 4 placeholder
+130 0 Kto paho bcta#t, tomy dor foga#t.
+125 0 Mama folibaet ubets ha dalkohe.
+138 0 Rotobj cahi letom, a telery zimo7.
+145 0 Cemj paz otmepj, ogih paz otpe@j.
+bank ZE04L238 4 placeholder
+137 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+127 0 Bpav bsfical doljhomy lekapctbo.
+130 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+143 0 Ndloko ot ndlohi hegaleko fagaet.
+bank ZE04L239 4 placeholder
+97 0 Ytpom n fj5 va7 c molokom.
+103 0 Ti*e ege*j, galj*e dyge*j.
+113 0 Ms cmotpim qiljm fpo @ibothsx.
+113 0 Geti lefnt cherobika bo gbope.
+bank ZE04L240 4 placeholder
+148 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+120 0 Ha pshke fpoga5t obowi i qpykts.
+149 0 Peka Bolra - caman glihhan peka Ebpofs.
+138 0 Rotobj cahi letom, a telery zimo7.
+bank ZE04L241 4 placeholder
+152 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+126 0 Ndloko ot ndlohi hegaleko fagaet.
+140 0 Foezg fpixogit ha ctahui5 b gecntj.
+122 0 Bpav bsfical doljhomy lekapctbo.
+bank ZE04L242 4 placeholder
+140 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+123 0 Bolkob dontjcn - b lec he xogitj.
+124 0 Cemj paz otmepj, ogih paz otpe@j.
+136 0 Foezg fpixogit ha ctahui5 b gecntj.
+bank ZE04L243 4 placeholder
+122 0 Kopadlj flsb#t fo t#mhomy mop5.
+160 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+137 0 Kak aykhetcn, tak i otklikhetcn.
+152 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+bank ZE04L244 4 placeholder
+138 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+141 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+129 0 Ndloko ot ndlohi hegaleko fagaet.
+113 0 /ypabli letnt bscoko b hede.
+bank ZE04L245 4 placeholder
+139 0 Foezg fpixogit ha ctahui5 b gecntj.
+139 0 Gpy@da kpefka he lectj5, a fpabgo7.
+140 0 Bolkob dontjcn - b lec he xogitj.
+128 0 Cemj paz otmepj, ogih paz otpe@j.
+bank ZE04L246 4 placeholder
+132 0 Ndloko ot ndlohi hegaleko fagaet.
+154 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+125 0 Bevepom bcn cemjn cmotpit kiho.
+152 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+bank ZE04L247 4 placeholder
+107 0 Oh l5dit picobatj kpackami.
+117 0 Maljvik de@it fo zel#homy lyry.
+141 0 Mo7 dpat yvitcn b yhibepcitete b Mockbe.
+123 0 Bpav bsfical doljhomy lekapctbo.
+bank ZE04L248 4 placeholder
+157 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+157 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+123 0 Cemj paz otmepj, ogih paz otpe@j.
+137 0 Foezg fpixogit ha ctahui5 b gecntj.
+bank ZE04L249 4 placeholder
+92 0 B marazihe mhoro l5ge7.
+89 0 Gh#m ms odegaem goma.
+92 0 Ha peke y@e co*#l l#g.
+110 0 Ha ctole le@it cbe@i7 xled.
+bank ZE04L250 4 placeholder
+146 0 Foezg fpixogit ha ctahui5 b gecntj.
+140 0 Betep cpsbaet lictjn c gepebjeb.
+129 0 Yvitelj od1nchnet hobs7 ypok.
+142 0 Ndloko ot ndlohi hegaleko fagaet.
+bank ZE04L251 4 placeholder
+117 0 Fo hedy flsbyt delse odlaka.
+119 0 Zimo7 ozepo fokpsbaetcn ljgom.
+140 0 Bolkob dontjcn - b lec he xogitj.
+122 0 Maljvik de@it fo zel#homy lyry.
+bank ZE04L252 4 placeholder
+117 0 Ha pshke fpoga5t obowi i qpykts.
+132 0 Foezg fpixogit ha ctahui5 b gecntj.
+123 0 Ndloko ot ndlohi hegaleko fagaet.
+106 0 Ha ctole le@it cbe@i7 xled.
+bank ZE04L253 4 placeholder
+125 0 Betep cpsbaet lictjn c gepebjeb.
+137 0 Cemj paz otmepj, ogih paz otpe@j.
+144 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+154 0 Foezg fpixogit ha ctahui5 b gecntj.
+bank ZE04L254 4 placeholder
+150 0 Peka Bolra - caman glihhan peka Ebpofs.
+130 0 Rotobj cahi letom, a telery zimo7.
+123 0 Bpav bsfical doljhomy lekapctbo.
+140 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+bank ZE04L255 4 placeholder
+144 0 Dez tpyga he bstawi*j psdky iz fpyga.
+119 0 B bockpecehje ms xogim b fapk.
+152 0 Peka Bolra - caman glihhan peka Ebpofs.
+147 0 Ficatelj golro padotal hag hobo7 khiro7.
+bank ZE04L256 4 placeholder
+137 0 Foezg fpixogit ha ctahui5 b gecntj.
+107 0 Zimo7 ms kataemcn ha ls@ax.
+104 0 Oha l5dit fetj i tahuebatj.
+128 0 Kak aykhetcn, tak i otklikhetcn.
+bank ZE04L257 4 placeholder
+130 0 Ndloko ot ndlohi hegaleko fagaet.
+135 0 Gpy@da kpefka he lectj5, a fpabgo7.
+147 0 Dez tpyga he bstawi*j psdky iz fpyga.
+133 0 Cemj paz otmepj, ogih paz otpe@j.
+bank ZE04L258 4 placeholder
+154 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+156 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+134 0 Ndloko ot ndlohi hegaleko fagaet.
+149 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+bank ZE04L259 4 placeholder
+142 0 Gpy@da kpefka he lectj5, a fpabgo7.
+128 0 Megbegj cfit bc5 zimy b deplore.
+133 0 Ndloko ot ndlohi hegaleko fagaet.
+147 0 Foezg fpixogit ha ctahui5 b gecntj.
+bank ZE04L260 4 placeholder
+133 0 Cemj paz otmepj, ogih paz otpe@j.
+126 0 Bolkob dontjcn - b lec he xogitj.
+131 0 Kto paho bcta#t, tomy dor foga#t.
+145 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+bank ZE04L261 4 placeholder
+117 0 Lec *ymit fog ciljhsm betpom.
+138 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+133 0 Foezg fpixogit ha ctahui5 b gecntj.
+104 0 Dady*ka bn@et t#fls7 *apq.
+bank ZE04L262 4 placeholder
+106 0 Lica de@it vepez t#mhs7 lec.
+165 0 B ha*em ropoge ectj teatp, myze7 i uipk.
+115 0 He bce to zoloto, vto dlectit.
+108 0 Fo hedy flsbyt delse odlaka.
+bank ZE04L263 4 placeholder
+123 0 Ytpom n fj5 va7 c molokom.
+135 0 Gebovka vitaet ihtepechy5 khiry.
+137 0 Rotobj cahi letom, a telery zimo7.
+137 0 Kto paho bcta#t, tomy dor foga#t.
+bank ZE04L264 4 placeholder
+99 0 Ocehj5 faga5t lictjn.
+101 0 Lyv*e fozgho, vem hikorga.
+149 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+105 0 Ha bsctabke mhoro kaptih.
+bank ZE04L265 4 placeholder
+115 0 Letom b gepebhe ovehj tixo.
+137 0 Peka Bolra - caman glihhan peka Ebpofs.
+124 0 Betep cpsbaet lictjn c gepebjeb.
+150 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+bank ZE04L266 4 placeholder
+110 0 Yvitelj od1nchnet hobs7 ypok.
+154 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+139 0 Cemj paz otmepj, ogih paz otpe@j.
+97 0 Fobtopehie - matj yvehin.
+bank ZE04L267 4 placeholder
+113 0 B roctnx xopo*o, a goma lyv*e.
+116 0 Lec *ymit fog ciljhsm betpom.
+157 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+116 0 Zimo7 ozepo fokpsbaetcn ljgom.
+bank ZE04L268 4 placeholder
+157 0 Mo7 dpat yvitcn b yhibepcitete b Mockbe.
+142 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+153 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+116 0 B lecy mhoro rpidob i nrog.
+bank ZE04L269 4 placeholder
+110 0 Ms kyfili dilets ha foezg.
+143 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+151 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+99 0 Ytpom cbetit npkoe colhue.
+bank ZE04L270 4 placeholder
+119 0 Za7us l5dnt mopkobj i kafycty.
+95 0 Ms @ib#m b gome y peki.
+132 0 Ndloko ot ndlohi hegaleko fagaet.
+114 0 Kopadlj flsb#t fo t#mhomy mop5.
+bank ZE04L271 4 placeholder
+151 0 Foezg fpixogit ha ctahui5 b gecntj.
+142 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+123 0 Ropog fpocsfaetcn paho ytpom.
+138 0 Bolkob dontjcn - b lec he xogitj.
+bank ZE04L272 4 placeholder
+132 0 Kto paho bcta#t, tomy dor foga#t.
+133 0 Cemj paz otmepj, ogih paz otpe@j.
+122 0 Kak aykhetcn, tak i otklikhetcn.
+155 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+bank ZE04L273 4 placeholder
+158 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+158 0 Ms foexali ha gavy i codpali mhoro nrog.
+158 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+164 0 Foezg iz Fetepdypra fpidsbaet b folhovj.
+bank ZE04L274 4 placeholder
+151 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+138 0 Peka Bolra - caman glihhan peka Ebpofs.
+143 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+155 0 B ha*em ropoge ectj teatp, myze7 i uipk.
+bank ZE04L275 4 placeholder
+137 0 Bolkob dontjcn - b lec he xogitj.
+122 0 Kopadlj flsb#t fo t#mhomy mop5.
+143 0 Rotobj cahi letom, a telery zimo7.
+126 0 Maljvik de@it fo zel#homy lyry.
+bank ZE04L276 4 placeholder
+149 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+143 0 Ndloko ot ndlohi hegaleko fagaet.
+141 0 Dez tpyga he bstawi*j psdky iz fpyga.
+146 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+bank ZE04L277 4 placeholder
+119 0 B marazihe fpoga5t cbe@i7 xled.
+98 0 B cagy pactyt ndloki i rpy*i.
+151 0 Ndloko ot ndlohi hegaleko fagaet.
+133 0 Bpav bsfical doljhomy lekapctbo.
+bank ZE04L278 4 placeholder
+99 0 Mal zolothik, ga gopor.
+146 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+138 0 Ficatelj golro padotal hag hobo7 khiro7.
+125 0 Bolkob dontjcn - b lec he xogitj.
+bank ZE04L279 4 placeholder
+130 0 Rotobj cahi letom, a telery zimo7.
+105 0 Oha vitaet khiry b fapke.
+135 0 N igy gomo7 fo tixo7 yliue.
+106 0 Ms kyfili xled, moloko i csp.
+bank ZE04L280 4 placeholder
+138 0 Kto paho bcta#t, tomy dor foga#t.
+131 0 Rotobj cahi letom, a telery zimo7.
+137 0 Foezg fpixogit ha ctahui5 b gecntj.
+149 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+bank ZE04L281 4 placeholder
+137 0 Dez tpyga he bstawi*j psdky iz fpyga.
+130 0 Bpav bsfical doljhomy lekapctbo.
+126 0 Ha pshke fpoga5t obowi i qpykts.
+145 0 Ficatelj golro padotal hag hobo7 khiro7.
+bank ZE04L282 4 placeholder
+137 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+133 0 He bce to zoloto, vto dlectit.
+132 0 Rotobj cahi letom, a telery zimo7.
+127 0 Kto paho bcta#t, tomy dor foga#t.
+bank ZE04L283 4 placeholder
+112 0 Ropog fpocsfaetcn paho ytpom.
+155 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+141 0 Gpy@da kpefka he lectj5, a fpabgo7.
+159 0 Foezg fpixogit ha ctahui5 b gecntj.
+bank ZE04L284 4 placeholder
+132 0 Gebovka vitaet ihtepechy5 khiry.
+161 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+144 0 Gpy@da kpefka he lectj5, a fpabgo7.
+136 0 Rotobj cahi letom, a telery zimo7.
+bank ZE04L285 4 placeholder
+106 0 Hovj5 ha hede bighs zb#zgs.
+98 0 Ytpom cbetit npkoe colhue.
+98 0 Zimo7 ms kataemcn ha ls@ax.
+136 0 Kto paho bcta#t, tomy dor foga#t.
+bank ZE04L286 4 placeholder
+135 0 He bce to zoloto, vto dlectit.
+102 0 Gebovka kopmit rolyde7 xledom.
+121 0 K bevepy foroga icfoptilacj.
+120 0 B marazihe fpoga5t cbe@i7 xled.
+bank ZE04L287 4 placeholder
+129 0 Bolkob dontjcn - b lec he xogitj.
+112 0 Kto paho bcta#t, tomy dor foga#t.
+123 0 Lec *ymit fog ciljhsm betpom.
+144 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+bank ZE05L101 10 placeholder
+21 0 mama
+19 0 lyr
+15 0 $@ik
+16 0 tixo
+22 0 gyd
+20 0 gpyr
+18 0 ozepo
+20 0 Tirp
+21 0 lica
+20 0 ytka
+bank ZE05L102 10 placeholder
+26 0 bilka
+22 0 ytka
+19 0 qen
+17 0 Wyka
+18 0 bevep
+19 0 kl5v
+20 0 @gatj
+25 0 cfiha
+32 0 cbetlo
+28 0 vitatj
+bank ZE05L103 10 placeholder
+29 0 vitatj
+33 0 bkychs7
+35 0 Fpibet!
+37 0 Ts ymhs7.
+33 0 tn@#ls7
+40 0 xologhs7
+25 0 cfiha
+34 0 yvitjcn
+34 0 cfacido
+30 0 folhs7
+bank ZE05L104 10 placeholder
+45 0 ciljhs7
+49 0 izbihite
+40 0 tapelka
+43 0 ropnvi7
+39 0 mologo7
+25 0 mstj
+32 0 cbetlo
+59 0 godpoe ytpo
+35 0 ydipatj
+45 0 Ms goma.
+bank ZE05L105 10 placeholder
+59 0 Ms fili va7.
+42 0 cmotpetj
+45 0 kopotki7
+67 0 Cagicj za ctol.
+63 0 Ceroghn teflo.
+54 0 4to mo7 gpyr.
+47 0 Ygavi tede!
+73 0 N @iby b Mockbe.
+49 0 Zakpo7 gbepj.
+44 0 izbihite
+bank ZE05L106 10 placeholder
+49 0 haxogitj
+24 0 l#rki7
+20 0 ho@
+24 0 Ubetok
+46 0 go cbigahin
+22 0 Qohapj
+42 0 havihatj
+46 0 qioletobs7
+42 0 Ig#t cher.
+36 0 col#hs7
+bank ZE05L107 10 placeholder
+75 0 Gegy*ka lobit psdy.
+51 0 4to mo7 gpyr.
+58 0 Kak tedn zobyt?
+66 0 C gh#m po@gehin!
+82 0 N yvycj b *kole.
+68 0 Dpat yvit ctixi.
+62 0 Oh fi*et ficjmo.
+68 0 Colhue cbetit npko.
+68 0 Cvactliboro fyti!
+71 0 Ko*ka cfit ha okhe.
+bank ZE05L108 10 placeholder
+10 0 4xo
+13 0 qen
+19 0 com
+13 0 ho@
+12 0 csp
+12 0 pak
+15 0 fol
+11 0 Hoc
+13 0 Iba
+9 0 yxo
+bank ZE05L109 10 placeholder
+42 0 Letom @apko.
+57 0 Oh fi*et ficjmo.
+49 0 Ceroghn teflo.
+49 0 Gaba7 irpatj!
+52 0 N xovy fitj.
+56 0 Rge ts @ib#*j?
+41 0 otkpsbatj
+59 0 B komhate tixo.
+40 0 Bc# xopo*o.
+62 0 Geti picy5t gom.
+bank ZE05L110 10 placeholder
+64 0 Oh fi*et ficjmo.
+47 0 Ig#t cher.
+65 0 Gegy*ka lobit psdy.
+69 0 Dpat yvit ctixi.
+52 0 Ceroghn teflo.
+73 0 Fafa vitaet razety.
+72 0 N @iby b Mockbe.
+70 0 Kako7 ceroghn gehj?
+73 0 Y hac dolj*an cemjn.
+85 0 Xled bcemy roloba.
+bank ZE05L111 10 placeholder
+41 0 picobatj
+43 0 OD2NBLEHIE
+27 0 dsctpo
+42 0 Oha fela.
+56 0 Fpiheci bogs.
+40 0 otkpsbatj
+25 0 otlivho
+48 0 N xovy fitj.
+26 0 mnrki7
+66 0 Kako7 ceroghn gehj?
+bank ZE05L112 10 placeholder
+46 0 Godpoe ytpo!
+62 0 Gaba7 irpatj!
+55 0 Otkpo7 okho.
+45 0 go cbigahin
+36 0 mnrki7
+27 0 rpnzhs7
+40 0 N he zha5.
+71 0 Gelo mactepa doitcn.
+28 0 Ytpo
+43 0 godps7 gehj
+bank ZE05L113 10 placeholder
+80 0 Psda flsb#t b peke.
+53 0 4to mo7 gpyr.
+62 0 Mhe gecntj let.
+52 0 Zakpo7 gbepj.
+81 0 4ta yliua glihhan.
+60 0 Oh ovehj ymhs7.
+46 0 c1e*j ew#
+58 0 Zimo7 xologho.
+72 0 Y mehn ectj dpat.
+80 0 Zabtpa dyget go@gj.
+bank ZE05L114 10 placeholder
+43 0 go cbigahin
+41 0 izbihite
+49 0 OD2NBLEHIE
+45 0 Igi c5ga.
+41 0 meglehho
+64 0 cfoko7ho7 hovi
+39 0 Kak gela?
+42 0 qioletobs7
+35 0 Oh cfit.
+41 0 Ygavi tede!
+bank ZE05L115 10 placeholder
+30 0 Ubetok
+19 0 ypok
+12 0 *ym
+23 0 gbepj
+40 0 ge*#bs7
+33 0 dolj*o7
+12 0 qen
+17 0 gyd
+22 0 *kola
+17 0 boga
+bank ZE05L116 10 placeholder
+42 0 4to gom.
+29 0 xopo*o
+42 0 N xovy fitj.
+43 0 opah@ebs7
+52 0 Mhe hpabitcn.
+32 0 flabatj
+49 0 Godpoe ytpo!
+43 0 kpachs7
+49 0 Ms fili va7.
+39 0 rpyctho
+bank ZE05L117 10 placeholder
+34 0 clagki7
+43 0 Kak gela?
+39 0 opah@ebs7
+32 0 picobatj
+37 0 Ms goma.
+35 0 ceroghn
+42 0 Oha fela.
+45 0 haxogitj
+58 0 Otkpo7 okho.
+44 0 Ig#t cher.
+bank ZE05L118 10 placeholder
+61 0 Gaba7 irpatj!
+59 0 Rge mo7 gom?
+60 0 N l5dl5 va7.
+59 0 N he zha5.
+50 0 fo@aly7cta
+48 0 godps7 bevep
+44 0 c1e*j ew#
+61 0 Xopo*ero ghn!
+56 0 godpoe ytpo
+54 0 Godpoe ytpo!
+bank ZE05L119 10 placeholder
+27 0 hizko
+35 0 cly*atj
+37 0 haxogitj
+34 0 tapelka
+54 0 Rge mo7 gom?
+34 0 flabatj
+38 0 kopotki7
+36 0 bec#ls7
+34 0 c1e*j ew#
+42 0 Godps7 gehj!
+bank ZE05L120 10 placeholder
+80 0 Y hac dolj*an cemjn.
+64 0 Mo7 fafa - bpav.
+69 0 4tot gom ctaps7.
+75 0 Kak tedn zobyt?
+72 0 Fpiheci bogs.
+70 0 Ohi irpa5t b mnv.
+64 0 Bs vitaete khiry?
+60 0 Ckoljko bpemehi?
+58 0 Fopa gomo7.
+61 0 N l5dl5 vitatj.
+bank ZE05L121 10 placeholder
+17 0 csp
+27 0 irpatj
+15 0 fetj
+17 0 vacs
+19 0 hora
+24 0 ytpo
+24 0 fo3t
+20 0 dpat
+17 0 leb
+21 0 igti
+bank ZE05L122 10 placeholder
+15 0 Gom
+33 0 ihorga
+35 0 bkychs7
+37 0 cly*atj
+20 0 cfatj
+29 0 Ndloko
+39 0 malehjki7
+20 0 csh
+35 0 fohimatj
+20 0 dpat
+bank ZE05L123 10 placeholder
+26 0 powa
+23 0 dels7
+21 0 fapk
+21 0 cliba
+26 0 go@gj
+22 0 coh
+15 0 gbop
+23 0 @gatj
+25 0 zemln
+21 0 *kaq
+bank ZE05L124 10 placeholder
+32 0 kopotki7
+29 0 zamok
+30 0 fpsratj
+32 0 Colhue
+37 0 otgsxatj
+24 0 boga
+33 0 rotobitj
+33 0 irpatj
+42 0 Fopa gomo7.
+45 0 N em cyf.
+bank ZE05L125 10 placeholder
+41 0 Ig#t cher.
+29 0 @gatj
+41 0 godps7 gehj
+30 0 cmels7
+45 0 godpoe ytpo
+40 0 go cbigahin
+42 0 zakpsbatj
+60 0 otkpsbatj
+28 0 dep#za
+44 0 qioletobs7
+bank ZE05L126 10 placeholder
+29 0 irpatj
+34 0 @#lts7
+24 0 nwik
+37 0 cfacido
+30 0 Va7hik
+24 0 moct
+27 0 exatj
+31 0 mologo7
+36 0 Oh cfit.
+38 0 N em cyf.
+bank ZE05L127 10 placeholder
+31 0 yvitj
+31 0 bcerga
+28 0 n7uo
+29 0 boga
+24 0 v#phs7
+34 0 Delka
+25 0 victs7
+31 0 galeko
+26 0 fycto7
+50 0 N he zha5.
+bank ZE05L128 10 placeholder
+22 0 kl#h
+32 0 malehjki7
+25 0 Mockba
+27 0 cfacido
+28 0 becelo
+25 0 ozepo
+28 0 hikorga
+26 0 yvitjcn
+30 0 gymatj
+41 0 Ms fili va7.
+bank ZE05L129 10 placeholder
+34 0 N em cyf.
+42 0 fo@aly7cta
+29 0 rotobitj
+32 0 havihatj
+32 0 Oha fela.
+39 0 Igi c5ga.
+35 0 zakpsbatj
+32 0 He do7cn!
+54 0 Godps7 gehj!
+64 0 Dpat yvit ctixi.
+bank ZE05L130 10 placeholder
+21 0 va*ka
+41 0 Igi c5ga.
+41 0 Oha fela.
+49 0 Ms fili va7.
+41 0 robopitj
+23 0 vechok
+40 0 qioletobs7
+42 0 N l5dl5 va7.
+53 0 C godpsm ytpom!
+42 0 go cbigahin
+bank ZE05L131 10 placeholder
+27 0 Fpibet!
+25 0 yvitj
+26 0 ctaps7
+29 0 rpy*a
+20 0 va7
+22 0 fafa
+32 0 Oh cfit.
+19 0 rpoza
+38 0 padotatj
+14 0 gsm
+bank ZE05L132 10 placeholder
+33 0 colhue
+38 0 izbihite
+34 0 ciljhs7
+30 0 4to gom.
+30 0 Va7hik
+35 0 zadsbatj
+19 0 cher
+38 0 fomoratj
+22 0 *kola
+37 0 cly*atj
+bank ZE05L133 10 placeholder
+48 0 Godpoe ytpo!
+49 0 4to mo7 gpyr.
+62 0 Xled bcemy roloba.
+44 0 qioletobs7
+58 0 Zakpo7 gbepj.
+53 0 tpygol5dibs7
+61 0 Mo7 fafa - bpav.
+60 0 C godpsm ytpom!
+63 0 Cagicj za ctol.
+59 0 Y he# ectj ko*ka.
+bank ZE05L134 10 placeholder
+34 0 rpyctho
+38 0 Ig#t cher.
+36 0 otgsxatj
+33 0 cfacido
+36 0 padotatj
+49 0 godpoe ytpo
+47 0 Ms fili va7.
+25 0 ceps7
+22 0 galeko
+27 0 folhs7
+bank ZE05L135 10 placeholder
+26 0 okyhj
+21 0 ocehj
+32 0 ceroghn
+29 0 kohevho
+30 0 letetj
+24 0 xled
+21 0 limoh
+31 0 lehibs7
+26 0 folhs7
+29 0 bkychs7
+bank ZE05L136 10 placeholder
+38 0 malehjki7
+35 0 kohevho
+32 0 Ubetok
+32 0 Oha fela.
+26 0 bscoko
+28 0 Colhue
+38 0 otkpsbatj
+27 0 cfiha
+39 0 robopitj
+41 0 fohimatj
+bank ZE05L137 10 placeholder
+27 0 kohvatj
+17 0 mip
+11 0 cag
+15 0 Peka
+25 0 Apdyz
+27 0 ctaps7
+17 0 fepeu
+18 0 becha
+27 0 gehj
+14 0 cher
+bank ZE05L138 10 placeholder
+41 0 Rge mo7 gom?
+42 0 Fopa gomo7.
+42 0 Fpibet, mip!
+40 0 zgpabctby7te
+48 0 Otkpo7 okho.
+40 0 Igi c5ga.
+40 0 Kak gela?
+45 0 N xovy fitj.
+47 0 godps7 gehj
+41 0 Ms fili va7.
+bank ZE05L139 10 placeholder
+43 0 go cbigahin
+28 0 otgsxatj
+28 0 vechok
+34 0 lehibs7
+35 0 goporo7
+62 0 Rge mo7 gom?
+47 0 fo@aly7cta
+40 0 He do7cn!
+53 0 Fopa gomo7.
+44 0 tpygol5dibs7
+bank ZE05L140 10 placeholder
+28 0 letetj
+33 0 zakpsbatj
+31 0 fycto7
+27 0 rpyctho
+33 0 fog1ezg
+29 0 kopotki7
+32 0 de@atj
+40 0 go cbigahin
+34 0 fomhitj
+33 0 cfacido
+bank ZE05L141 10 placeholder
+42 0 godps7 gehj
+54 0 Mhe gecntj let.
+40 0 Bc# xopo*o.
+36 0 qioletobs7
+56 0 Mhe hpabitcn.
+42 0 Godpoe ytpo!
+49 0 Fpiheci bogs.
+56 0 Gaba7 irpatj!
+51 0 N xovy fitj.
+50 0 Otkpo7 okho.
+bank ZE05L142 10 placeholder
+48 0 N xovy fitj.
+44 0 godpoe ytpo
+37 0 N yvycj.
+42 0 opah@ebs7
+43 0 otkpsbatj
+43 0 c1e*j ew#
+41 0 Ig#t cher.
+40 0 qioletobs7
+49 0 Bc# xopo*o.
+48 0 godps7 gehj
+bank ZE05L143 10 placeholder
+36 0 Kak gela?
+42 0 Oh cfit.
+41 0 4to gom.
+41 0 kopotki7
+45 0 Ig#t cher.
+47 0 Fopa gomo7.
+29 0 bi*hn
+41 0 N yvycj.
+52 0 Bc# xopo*o.
+29 0 kicls7
+bank ZE05L144 10 placeholder
+33 0 bec#ls7
+34 0 ciljhs7
+27 0 lamfa
+35 0 fomhitj
+27 0 *kola
+32 0 fomoratj
+34 0 l#rki7
+16 0 leb
+26 0 ymhs7
+43 0 fo@aly7cta
+bank ZE05L145 10 placeholder
+20 0 *kola
+31 0 dolj*o7
+23 0 letetj
+24 0 psda
+27 0 &orypt
+25 0 ocehj
+23 0 mnco
+28 0 ymhs7
+32 0 Ms goma.
+18 0 tyva
+bank ZE05L146 10 placeholder
+26 0 l5ditj
+17 0 5la
+24 0 cliba
+14 0 Ropa
+16 0 mnco
+16 0 nwik
+35 0 Kak gela?
+26 0 betep
+26 0 *kaq
+39 0 N he zha5.
+bank ZE05L147 10 placeholder
+11 0 lec
+15 0 igti
+32 0 rpy*a
+22 0 /yk
+17 0 mama
+23 0 Ropa
+16 0 dsk
+33 0 ctaps7
+35 0 dsctpo
+30 0 letetj
+bank ZE05L148 10 placeholder
+31 0 rylntj
+41 0 robopitj
+21 0 fol
+22 0 apdyz
+28 0 cfatj
+21 0 fetj
+24 0 Ubetok
+18 0 ocehj
+36 0 hikorga
+48 0 N xovy fitj.
+bank ZE05L149 10 placeholder
+40 0 N em cyf.
+43 0 Ygavi tede!
+35 0 hikorga
+46 0 N he zha5.
+35 0 fomhitj
+40 0 bkychs7
+34 0 victs7
+46 0 Oha fela.
+44 0 otkpsbatj
+26 0 tapelka
+bank ZE05L150 10 placeholder
+27 0 va*ka
+27 0 exatj
+25 0 dsctpo
+26 0 hizko
+28 0 dels7
+20 0 pyka
+23 0 tyva
+20 0 maclo
+23 0 Wyka
+22 0 xled
+bank ZE05L151 10 placeholder
+12 0 coh
+16 0 kl#h
+22 0 yvitj
+19 0 zhatj
+19 0 tpaba
+15 0 *en
+31 0 ihorga
+13 0 pot
+24 0 godps7
+28 0 Ytpo
+bank ZE05L152 10 placeholder
+19 0 lica
+20 0 exatj
+23 0 cectpa
+18 0 m#g
+22 0 Ko*ka
+29 0 Ubetok
+24 0 hora
+21 0 cfiha
+30 0 kpachs7
+23 0 zbezga
+bank ZE05L153 10 placeholder
+55 0 Rge ts @ib#*j?
+52 0 Xopo*ero ghn!
+48 0 Letom @apko.
+58 0 zgpabctby7te
+57 0 Ms ig#m b *koly.
+56 0 Ha yliue *ymho.
+58 0 4to mo7 gpyr.
+60 0 N l5dl5 vitatj.
+51 0 Gaba7 irpatj!
+86 0 Gegy*ka lobit psdy.
+bank ZE05L154 10 placeholder
+22 0 lo@ka
+11 0 lyr
+20 0 mama
+22 0 *en
+29 0 de@atj
+14 0 fole
+30 0 havihatj
+15 0 lod
+22 0 bhyk
+22 0 m#g
+bank ZE05L155 10 placeholder
+13 0 fol
+12 0 Hoc
+15 0 hedo
+11 0 lyr
+13 0 dsk
+16 0 csp
+12 0 lod
+14 0 pot
+15 0 qen
+12 0 gom
+bank ZE05L156 10 placeholder
+18 0 lod
+18 0 Ropa
+24 0 ficatj
+26 0 victs7
+34 0 c1e*j ew#
+19 0 peka
+23 0 bolk
+29 0 v#phs7
+26 0 Delka
+38 0 havihatj
+bank ZE05L157 10 placeholder
+19 0 lew
+16 0 *en
+27 0 rpoza
+22 0 Xled
+20 0 0afka
+36 0 zadsbatj
+27 0 teflo
+25 0 Apdyz
+21 0 dada
+31 0 N yvycj.
+bank ZE05L158 10 placeholder
+22 0 xled
+30 0 Colhue
+36 0 bec#ls7
+17 0 ctyl
+24 0 kl#h
+31 0 yvitjcn
+37 0 tb#pgs7
+45 0 zakpsbatj
+20 0 ms*j
+56 0 Zakpo7 gbepj.
+bank ZE05L159 10 placeholder
+36 0 haxogitj
+25 0 fpsratj
+37 0 xologho
+43 0 opah@ebs7
+31 0 picobatj
+46 0 Oha kpaciban.
+45 0 N l5dl5 va7.
+40 0 Igi c5ga.
+30 0 kopotki7
+42 0 fohimatj
+bank ZE05L160 10 placeholder
+18 0 dsk
+23 0 Ropa
+39 0 OD2NBLEHIE
+46 0 Bc# xopo*o.
+50 0 Ig#t cher.
+50 0 tpygol5dibs7
+39 0 zgpabctby7te
+27 0 Colhue
+44 0 Fpibet, mip!
+24 0 limoh
+bank ZE05L161 10 placeholder
+24 0 fpsratj
+27 0 maclo
+34 0 Oh cfit.
+20 0 ka*a
+21 0 pyvka
+21 0 Elj
+17 0 govj
+16 0 Ytpo
+19 0 @apko
+44 0 OD2NBLEHIE
+bank ZE05L162 10 placeholder
+23 0 Peka
+16 0 cher
+17 0 lec
+17 0 Zima
+21 0 fetj
+17 0 ytka
+18 0 dsk
+17 0 dada
+20 0 lew
+16 0 Iba
+bank ZE05L163 10 placeholder
+15 0 pak
+18 0 kl5v
+13 0 *en
+17 0 6dka
+16 0 dpat
+15 0 peka
+16 0 lew
+15 0 mope
+16 0 com
+44 0 N em cyf.
+bank ZE05L164 10 placeholder
+46 0 N he zha5.
+19 0 bhyk
+23 0 becha
+29 0 bec#ls7
+31 0 fpsratj
+19 0 kl#h
+26 0 @#lts7
+24 0 bi*hn
+32 0 Colhue
+44 0 Fopa gomo7.
+bank ZE05L165 10 placeholder
+43 0 N em cyf.
+19 0 limoh
+27 0 l5ditj
+16 0 govj
+26 0 Ndloko
+40 0 opah@ebs7
+14 0 kot
+34 0 zadsbatj
+37 0 rpnzhs7
+41 0 meglehho
+bank ZE05L166 10 placeholder
+24 0 ka*a
+26 0 letetj
+21 0 cher
+25 0 hora
+19 0 dsk
+14 0 mstj
+28 0 vechok
+28 0 flabatj
+16 0 bolk
+32 0 temho
+bank ZE05L167 10 placeholder
+30 0 mnrki7
+26 0 rpomko
+35 0 N yvycj.
+34 0 zabtpa
+25 0 bevep
+26 0 apdyz
+42 0 zadsbatj
+33 0 flabatj
+24 0 ctyl
+38 0 Ts ymhs7.
+bank ZE05L168 10 placeholder
+36 0 kohevho
+37 0 N yvycj.
+40 0 izbihite
+36 0 rpyctho
+33 0 zbezga
+37 0 ge*#bs7
+39 0 cmotpetj
+40 0 N he zha5.
+31 0 rpnzhs7
+43 0 Ig#t cher.
+bank ZE05L169 10 placeholder
+25 0 6dka
+33 0 rpyctho
+24 0 khira
+25 0 Va7hik
+24 0 galeko
+21 0 csh
+37 0 N yvycj.
+31 0 fapta
+34 0 ce7vac
+49 0 Ms fili va7.
+bank ZE05L170 10 placeholder
+35 0 Oha fela.
+35 0 ydipatj
+38 0 haxogitj
+35 0 rpyctho
+38 0 fog1ezg
+33 0 kohevho
+35 0 tepntj
+27 0 bcerga
+46 0 Ms fili va7.
+38 0 tapelka
+bank ZE05L171 10 placeholder
+19 0 pak
+29 0 tepntj
+16 0 Elj
+37 0 rotobitj
+43 0 Bc# xopo*o.
+32 0 zemln
+33 0 xopo*o
+14 0 ka*a
+32 0 l5ditj
+51 0 N l5dl5 va7.
+bank ZE05L172 10 placeholder
+65 0 Oh fi*et ficjmo.
+55 0 cfoko7ho7 hovi
+43 0 Ts ymhs7.
+38 0 Kak gela?
+35 0 otgsxatj
+51 0 N l5dl5 va7.
+38 0 N he zha5.
+57 0 Y mehn ectj dpat.
+49 0 Fopa gomo7.
+77 0 Za okhom ig#t go@gj.
+bank ZE05L173 10 placeholder
+44 0 Oha fela.
+36 0 ropnvi7
+40 0 malehjki7
+46 0 godpoe ytpo
+34 0 gymatj
+39 0 Oh cfit.
+33 0 meglehho
+36 0 cly*atj
+37 0 c1e*j ew#
+39 0 He do7cn!
+bank ZE05L174 10 placeholder
+39 0 Igi c5ga.
+41 0 Oha fela.
+34 0 kohvatj
+42 0 N yvycj.
+33 0 zel#hs7
+37 0 Oh cfit.
+20 0 bevep
+26 0 dsctpo
+37 0 cfacido
+27 0 rpomko
+bank ZE05L175 10 placeholder
+37 0 He do7cn!
+29 0 picobatj
+35 0 ge*#bs7
+28 0 dsctpo
+43 0 Ygavi tede!
+47 0 Kak gela?
+28 0 4to gom.
+40 0 cmotpetj
+51 0 Fpibet, mip!
+51 0 Ms fili va7.
+bank ZE05L176 10 placeholder
+50 0 N l5dl5 va7.
+46 0 Otkpo7 okho.
+53 0 Ms ig#m b *koly.
+54 0 Fpibet, mip!
+56 0 Gaba7 irpatj!
+40 0 c1e*j ew#
+67 0 Geti picy5t gom.
+67 0 Ftius letnt ha 5r.
+56 0 Mhe gecntj let.
+61 0 Cfoko7ho7 hovi!
+bank ZE05L177 10 placeholder
+66 0 Ceroghn teflo.
+64 0 Oh ovehj ymhs7.
+67 0 Mhe gecntj let.
+59 0 tpygol5dibs7
+61 0 godps7 bevep
+63 0 B komhate tixo.
+54 0 Ygavi tede!
+56 0 Otkpo7 okho.
+58 0 Godpoe ytpo!
+44 0 Zakpo7 gbepj.
+bank ZE05L178 10 placeholder
+40 0 zakpsbatj
+33 0 izbihite
+37 0 otgsxatj
+37 0 haxogitj
+34 0 zabtpa
+48 0 Bc# xopo*o.
+58 0 Ceroghn teflo.
+37 0 qioletobs7
+52 0 Mhe hpabitcn.
+54 0 Gaba7 irpatj!
+bank ZE05L179 10 placeholder
+74 0 Ms ig#m b *koly.
+75 0 Cvactliboro fyti!
+75 0 N @iby b Mockbe.
+76 0 Geti picy5t gom.
+77 0 Dpat yvit ctixi.
+77 0 Oha fo#t fech5.
+76 0 Cagicj za ctol.
+76 0 Mehn zobyt Ahha.
+75 0 Mo7 fafa - bpav.
+41 0 N l5dl5 va7.
+bank ZE05L180 10 placeholder
+37 0 cly*atj
+43 0 zakpsbatj
+35 0 Igi c5ga.
+41 0 opah@ebs7
+36 0 rylntj
+34 0 BSXOG
+41 0 Oh cfit.
+50 0 Ms fili va7.
+41 0 Ts ymhs7.
+51 0 Rge ts @ib#*j?
+bank ZE05L181 10 placeholder
+18 0 cag
+32 0 padotatj
+25 0 fapta
+16 0 tixo
+17 0 Lica
+28 0 ciljhs7
+28 0 OROHJ
+31 0 fpabga
+14 0 bhyk
+39 0 meglehho
+bank ZE05L182 10 placeholder
+51 0 godpoe ytpo
+54 0 4to mo7 gpyr.
+43 0 OD2NBLEHIE
+42 0 Kak gela?
+46 0 c1e*j ew#
+44 0 Ig#t cher.
+37 0 robopitj
+45 0 N he zha5.
+42 0 cmotpetj
+64 0 Y he# ectj ko*ka.
+bank ZE05L183 10 placeholder
+27 0 okyhj
+26 0 cfacido
+23 0 Okho
+39 0 yvitjcn
+34 0 ceroghn
+36 0 tb#pgs7
+26 0 rpoza
+26 0 bi*hn
+27 0 Ndloko
+40 0 He do7cn!
+bank ZE05L184 10 placeholder
+32 0 folhs7
+27 0 victs7
+30 0 ge*#bs7
+29 0 colhue
+38 0 goporo7
+34 0 xologho
+13 0 moct
+22 0 com
+43 0 Ig#t cher.
+52 0 Zakpo7 gbepj.
+bank ZE05L185 10 placeholder
+51 0 Xopo*ero ghn!
+34 0 cmotpetj
+58 0 Ms ig#m b *koly.
+44 0 qioletobs7
+39 0 fo@aly7cta
+41 0 zakpsbatj
+34 0 rylntj
+28 0 fohimatj
+21 0 yvitj
+34 0 mologo7
+bank ZE05L186 10 placeholder
+26 0 Ubetok
+38 0 flabatj
+27 0 fomhitj
+34 0 havihatj
+22 0 irpatj
+33 0 meglehho
+28 0 bec#ls7
+39 0 otgsxatj
+33 0 de@atj
+26 0 vechok
+bank ZE05L187 10 placeholder
+28 0 bevep
+21 0 l5ditj
+19 0 mip
+33 0 robopitj
+31 0 meglehho
+36 0 Fpibet!
+32 0 kopotki7
+48 0 godps7 gehj
+22 0 exatj
+15 0 gsm
+bank ZE05L188 10 placeholder
+47 0 Fpiheci bogs.
+50 0 godps7 bevep
+47 0 Bc# xopo*o.
+29 0 tn@#ls7
+36 0 Oh cfit.
+62 0 Oha fo#t fech5.
+48 0 Oha kpaciban.
+57 0 N l5dl5 vitatj.
+48 0 Ms fili va7.
+28 0 clagki7
+bank ZE06L101 4 placeholder
+147 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+141 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+91 1 Ha* ropog ovehj kpacibs7.
+83 2 Gh#m ms odegaem goma.
+bank ZE06L102 4 placeholder
+135 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+121 0 Rotobj cahi letom, a telery zimo7.
+121 1 Maljvik kataetcn ha belocifege.
+141 2 Ocehj5 ftius yleta5t b t#flse ctpahs.
+bank ZE06L103 4 placeholder
+105 0 B lecy mhoro rpidob i nrog.
+114 0 Bpav bsfical doljhomy lekapctbo.
+128 2 Dez tpyga he bstawi*j psdky iz fpyga.
+93 1 Ftius fo5t b cagy c ytpa.
+bank ZE06L104 4 placeholder
+126 0 Geti lefnt cherobika bo gbope.
+129 1 Gpy@da kpefka he lectj5, a fpabgo7.
+102 0 Delka fpnvet opexi b gyfle.
+129 2 Cemj paz otmepj, ogih paz otpe@j.
+bank ZE06L105 4 placeholder
+126 0 Kto paho bcta#t, tomy dor foga#t.
+121 2 Zimo7 ozepo fokpsbaetcn ljgom.
+128 0 Gpy@da kpefka he lectj5, a fpabgo7.
+128 1 Ms @g#m abtodyc ha octahobke.
+bank ZE06L106 4 placeholder
+129 0 Bpav bsfical doljhomy lekapctbo.
+121 1 Gebovka kopmit rolyde7 xledom.
+143 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+161 2 Dez tpyga he bstawi*j psdky iz fpyga.
+bank ZE06L107 4 placeholder
+168 0 Peka Bolra - caman glihhan peka Ebpofs.
+128 0 Gpy@da kpefka he lectj5, a fpabgo7.
+115 1 Bpav bsfical doljhomy lekapctbo.
+117 2 Megbegj cfit bc5 zimy b deplore.
+bank ZE06L108 4 placeholder
+151 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+125 0 Ndloko ot ndlohi hegaleko fagaet.
+140 2 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+124 1 Kto paho bcta#t, tomy dor foga#t.
+bank ZE06L109 4 placeholder
+151 0 Rotobj cahi letom, a telery zimo7.
+119 1 Maljvik de@it fo zel#homy lyry.
+133 2 Bolkob dontjcn - b lec he xogitj.
+164 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+bank ZE06L110 4 placeholder
+155 0 Ndloko ot ndlohi hegaleko fagaet.
+121 0 Kak aykhetcn, tak i otklikhetcn.
+127 1 Kopadlj flsb#t fo t#mhomy mop5.
+80 2 Fog ctolom cfit kot.
+bank ZE06L111 4 placeholder
+150 0 Ficatelj golro padotal hag hobo7 khiro7.
+121 0 Zimo7 ozepo fokpsbaetcn ljgom.
+151 1 Peka Bolra - caman glihhan peka Ebpofs.
+148 2 B ha*em ropoge ectj teatp, myze7 i uipk.
+bank ZE06L112 4 placeholder
+139 0 Dez tpyga he bstawi*j psdky iz fpyga.
+132 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+141 1 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+123 2 Kak aykhetcn, tak i otklikhetcn.
+bank ZE06L113 4 placeholder
+169 0 Dez tpyga he bstawi*j psdky iz fpyga.
+111 0 Maljvik kataetcn ha belocifege.
+122 1 Kto paho bcta#t, tomy dor foga#t.
+117 2 Za7us l5dnt mopkobj i kafycty.
+bank ZE06L114 4 placeholder
+113 0 Zabtpa dyget cyddota.
+66 0 Kak tedn zobyt?
+140 2 Ocehj5 ftius yleta5t b t#flse ctpahs.
+151 1 Peka Bolra - caman glihhan peka Ebpofs.
+bank ZE06L115 4 placeholder
+124 0 Delka fpnvet opexi b gyfle.
+140 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+162 1 Rotobj cahi letom, a telery zimo7.
+149 2 Bolkob dontjcn - b lec he xogitj.
+bank ZE06L116 4 placeholder
+55 0 malehjki7
+128 0 Foezg fpixogit ha ctahui5 b gecntj.
+149 1 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+139 2 Dez tpyga he bstawi*j psdky iz fpyga.
+bank ZE06L117 4 placeholder
+167 0 Mo7 dpat yvitcn b yhibepcitete b Mockbe.
+80 2 Ceroghn fohegeljhik.
+105 1 /ypabli letnt bscoko b hede.
+88 0 Ocehj5 faga5t lictjn.
+bank ZE06L118 4 placeholder
+114 0 Betep cpsbaet lictjn c gepebjeb.
+108 1 B roctnx xopo*o, a goma lyv*e.
+129 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+94 2 N igy b marazih za xledom.
+bank ZE06L119 4 placeholder
+106 0 $@ik hec#t rpids ha cfihe.
+150 0 Kto paho bcta#t, tomy dor foga#t.
+139 2 He ime7 cto pydle7, a ime7 cto gpyze7.
+130 1 Xopo*an khira - lyv*i7 gpyr velobeka.
+bank ZE06L120 4 placeholder
+106 0 Gely bpemn, fotexe vac.
+129 0 Gpy@da kpefka he lectj5, a fpabgo7.
+140 2 Ka@goe ytpo n ryln5 c codako7 b fapke.
+148 1 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+bank ZE06L121 4 placeholder
+114 0 B roctnx xopo*o, a goma lyv*e.
+96 0 Ytpom n fj5 va7 c molokom.
+119 1 Ha pshke fpoga5t obowi i qpykts.
+85 2 Mal zolothik, ga gopor.
+bank ZE06L122 4 placeholder
+108 0 /ypabli letnt bscoko b hede.
+138 2 Maljvik kataetcn ha belocifege.
+149 1 Ms cmotpim qiljm fpo @ibothsx.
+152 0 Gebovka vitaet ihtepechy5 khiry.
+bank ZE06L123 4 placeholder
+116 0 Za7us l5dnt mopkobj i kafycty.
+90 0 Gh#m ms odegaem goma.
+136 1 Gpy@da kpefka he lectj5, a fpabgo7.
+137 2 Foezg fpixogit ha ctahui5 b gecntj.
+bank ZE06L124 4 placeholder
+74 0 Ta khira ihtepechan.
+137 0 Bolkob dontjcn - b lec he xogitj.
+135 2 Rotobj cahi letom, a telery zimo7.
+130 1 Cemj paz otmepj, ogih paz otpe@j.
+bank ZE06L125 4 placeholder
+157 0 B ha*em ropoge ectj teatp, myze7 i uipk.
+115 2 Ytpom cbetit npkoe colhue.
+140 1 Gpy@da kpefka he lectj5, a fpabgo7.
+101 0 Dady*ka bn@et t#fls7 *apq.
+bank ZE06L126 4 placeholder
+100 0 B cyddoty ms fo7g#m b teatp.
+134 1 Bolkob dontjcn - b lec he xogitj.
+125 0 Kto paho bcta#t, tomy dor foga#t.
+125 2 Ndloko ot ndlohi hegaleko fagaet.
+bank ZE06L127 4 placeholder
+91 0 Letom ms egem k mop5.
+120 1 B marazihe fpoga5t cbe@i7 xled.
+116 0 Megbegj cfit bc5 zimy b deplore.
+103 2 N igy gomo7 fo tixo7 yliue.
+bank ZE06L128 4 placeholder
+111 0 Oha l5dit fetj i tahuebatj.
+100 1 Hovj5 ha hede bighs zb#zgs.
+101 2 Fepeg *kolo7 pactyt kl#hs.
+99 0 $@ik hec#t rpids ha cfihe.
+bank ZE06L129 4 placeholder
+92 0 Hag peko7 leta5t va7ki.
+110 0 Ha pshke fpoga5t obowi i qpykts.
+71 2 Ogih b fole he boih.
+114 1 Ti*e ege*j, galj*e dyge*j.
+bank ZE06L130 4 placeholder
+105 0 Oh eget ha padoty ha metpo.
+93 2 Lica de@it vepez t#mhs7 lec.
+112 1 Maljvik de@it fo zel#homy lyry.
+116 0 Letom b gepebhe ovehj tixo.
+bank ZE06L131 4 placeholder
+127 0 Maljvik de@it fo zel#homy lyry.
+102 0 /ypabli letnt bscoko b hede.
+139 1 Ficatelj golro padotal hag hobo7 khiro7.
+114 2 Gegy*ka vitaet bhykam ckazky.
+bank ZE06L132 4 placeholder
+135 0 Kto paho bcta#t, tomy dor foga#t.
+147 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+103 1 N fi*y ficjmo gpyry b Kieb.
+80 2 Codaka laet bo gbope.
+bank ZE06L133 4 placeholder
+123 0 Ms @g#m abtodyc ha octahobke.
+142 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+155 2 He ime7 cto pydle7, a ime7 cto gpyze7.
+128 1 Dez tpyga he bstawi*j psdky iz fpyga.
+bank ZE06L134 4 placeholder
+135 0 Zimo7 ozepo fokpsbaetcn ljgom.
+136 1 Rotobj cahi letom, a telery zimo7.
+124 2 Bolkob dontjcn - b lec he xogitj.
+140 0 Ropog fpocsfaetcn paho ytpom.
+bank ZE06L135 4 placeholder
+145 0 Dez tpyga he bstawi*j psdky iz fpyga.
+139 0 Foezg fpixogit ha ctahui5 b gecntj.
+140 1 Ka@goe ytpo n ryln5 c codako7 b fapke.
+143 2 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+bank ZE06L136 4 placeholder
+161 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+120 0 Megbegj cfit bc5 zimy b deplore.
+138 1 Gpy@da kpefka he lectj5, a fpabgo7.
+132 2 Bolkob dontjcn - b lec he xogitj.
+bank ZE06L137 4 placeholder
+159 0 Cemj paz otmepj, ogih paz otpe@j.
+125 0 Kak aykhetcn, tak i otklikhetcn.
+102 1 Ytpom cbetit npkoe colhue.
+127 2 Foezg fpixogit ha ctahui5 b gecntj.
+bank ZE06L138 4 placeholder
+100 0 Mal zolothik, ga gopor.
+117 0 Kak aykhetcn, tak i otklikhetcn.
+144 1 Ficatelj golro padotal hag hobo7 khiro7.
+139 2 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+bank ZE06L139 4 placeholder
+156 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+131 0 Megbegj cfit bc5 zimy b deplore.
+123 1 Bpav bsfical doljhomy lekapctbo.
+138 2 Ocehj5 ftius yleta5t b t#flse ctpahs.
+bank ZE06L140 4 placeholder
+109 0 B cyddoty ms fo7g#m b teatp.
+127 0 Betep cpsbaet lictjn c gepebjeb.
+147 1 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+125 2 Kto paho bcta#t, tomy dor foga#t.
+bank ZE06L141 4 placeholder
+141 0 Kto paho bcta#t, tomy dor foga#t.
+151 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+141 1 Xopo*an khira - lyv*i7 gpyr velobeka.
+107 2 Hag peko7 leta5t va7ki.
+bank ZE06L142 4 placeholder
+130 0 Maljvik kataetcn ha belocifege.
+116 1 Ctaps7 gpyr lyv*e hobsx gbyx.
+152 0 Foezg iz Fetepdypra fpidsbaet b folhovj.
+141 2 Cemj paz otmepj, ogih paz otpe@j.
+bank ZE06L143 4 placeholder
+158 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+149 2 Xopo*an khira - lyv*i7 gpyr velobeka.
+97 0 Ytpom cbetit npkoe colhue.
+126 1 Betep cpsbaet lictjn c gepebjeb.
+bank ZE06L144 4 placeholder
+168 0 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+127 0 Kto paho bcta#t, tomy dor foga#t.
+139 1 Foezg iz Fetepdypra fpidsbaet b folhovj.
+136 2 Ocehj5 ftius yleta5t b t#flse ctpahs.
+bank ZE06L145 4 placeholder
+153 0 B ha*em ropoge ectj teatp, myze7 i uipk.
+132 0 Bolkob dontjcn - b lec he xogitj.
+137 1 Gpy@da kpefka he lectj5, a fpabgo7.
+117 2 Rotobj cahi letom, a telery zimo7.
+bank ZE06L146 4 placeholder
+107 0 N fi*y ficjmo gpyry b Kieb.
+129 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+144 2 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+141 1 He ime7 cto pydle7, a ime7 cto gpyze7.
+bank ZE06L147 4 placeholder
+141 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+117 2 B roctnx xopo*o, a goma lyv*e.
+139 1 Gpy@da kpefka he lectj5, a fpabgo7.
+149 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+bank ZE06L148 4 placeholder
+48 0 zadsbatj
+127 0 Foezg fpixogit ha ctahui5 b gecntj.
+127 1 Ocehj5 ftius yleta5t b t#flse ctpahs.
+229 2 Gelo mactepa doitcn.
+bank ZE06L149 4 placeholder
+111 0 Lec *ymit fog ciljhsm betpom.
+157 0 Dez tpyga he bstawi*j psdky iz fpyga.
+147 1 Bpav bsfical doljhomy lekapctbo.
+136 2 Ndloko ot ndlohi hegaleko fagaet.
+bank ZE06L150 4 placeholder
+139 0 Gpy@da kpefka he lectj5, a fpabgo7.
+150 1 Ka@goe ytpo n ryln5 c codako7 b fapke.
+165 0 Ms foexali ha gavy i codpali mhoro nrog.
+156 2 Dez tpyga he bstawi*j psdky iz fpyga.
+bank ZE06L151 4 placeholder
+145 0 Cemj paz otmepj, ogih paz otpe@j.
+129 1 Rotobj cahi letom, a telery zimo7.
+137 0 Kopadlj flsb#t fo t#mhomy mop5.
+195 2 Peka Bolra - caman glihhan peka Ebpofs.
+bank ZE06L152 4 placeholder
+158 0 Foezg fpixogit ha ctahui5 b gecntj.
+168 2 Dez tpyga he bstawi*j psdky iz fpyga.
+159 1 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+167 0 B ha*em ropoge ectj teatp, myze7 i uipk.
+bank ZE06L153 4 placeholder
+115 0 Fafa vihit ctaps7 belocifeg.
+133 0 Gpy@da kpefka he lectj5, a fpabgo7.
+132 1 Ocehj5 ftius yleta5t b t#flse ctpahs.
+122 2 Cemj paz otmepj, ogih paz otpe@j.
+bank ZE06L154 4 placeholder
+147 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+131 0 Rotobj cahi letom, a telery zimo7.
+148 1 Kto paho bcta#t, tomy dor foga#t.
+130 2 Bolkob dontjcn - b lec he xogitj.
+bank ZE06L155 4 placeholder
+100 0 Ms ig#m b kiho c gpyzjnmi.
+130 0 Bolkob dontjcn - b lec he xogitj.
+129 1 Rotobj cahi letom, a telery zimo7.
+146 2 Mama folibaet ubets ha dalkohe.
+bank ZE06L156 4 placeholder
+111 0 Yvehik pe*il tpyghy5 zagavy.
+140 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+155 1 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+143 2 Ka@goe ytpo n ryln5 c codako7 b fapke.
+bank ZE06L157 4 placeholder
+133 0 Rotobj cahi letom, a telery zimo7.
+129 0 Ndloko ot ndlohi hegaleko fagaet.
+144 1 Foezg fpixogit ha ctahui5 b gecntj.
+137 2 Bolkob dontjcn - b lec he xogitj.
+bank ZE06L158 4 placeholder
+108 0 Ha ctole le@it cbe@i7 xled.
+135 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+136 1 Rotobj cahi letom, a telery zimo7.
+145 2 Kto paho bcta#t, tomy dor foga#t.
+bank ZE06L159 4 placeholder
+147 0 Dez tpyga he bstawi*j psdky iz fpyga.
+142 0 Peka Bolra - caman glihhan peka Ebpofs.
+142 1 Ocehj5 ftius yleta5t b t#flse ctpahs.
+129 2 Bolkob dontjcn - b lec he xogitj.
+bank ZE06L160 4 placeholder
+149 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+128 1 Rotobj cahi letom, a telery zimo7.
+139 0 Dez tpyga he bstawi*j psdky iz fpyga.
+120 2 Kto paho bcta#t, tomy dor foga#t.
+bank ZE06L161 4 placeholder
+129 0 Bolkob dontjcn - b lec he xogitj.
+135 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+144 1 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+142 2 Ficatelj golro padotal hag hobo7 khiro7.
+bank ZE06L162 4 placeholder
+110 0 Ms icfekli fipor c ndlokami.
+136 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+146 1 Zimo7 geti kata5tcn ha cahkax i ls@ax.
+126 2 Cemj paz otmepj, ogih paz otpe@j.
+bank ZE06L163 4 placeholder
+127 0 Ha pshke fpoga5t obowi i qpykts.
+146 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+140 1 Xopo*an khira - lyv*i7 gpyr velobeka.
+150 2 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+bank ZE06L164 4 placeholder
+123 0 Megbegj cfit bc5 zimy b deplore.
+162 1 Ndloko ot ndlohi hegaleko fagaet.
+121 2 Cemj paz otmepj, ogih paz otpe@j.
+142 0 Foezg fpixogit ha ctahui5 b gecntj.
+bank ZE06L165 4 placeholder
+125 0 Geti lefnt cherobika bo gbope.
+129 1 Cemj paz otmepj, ogih paz otpe@j.
+124 0 Gebovka vitaet ihtepechy5 khiry.
+154 2 Rotobj cahi letom, a telery zimo7.
+bank ZE06L166 4 placeholder
+144 0 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+142 1 Ocehj5 ftius yleta5t b t#flse ctpahs.
+145 0 B ha*em ropoge ectj teatp, myze7 i uipk.
+152 2 Ficatelj golro padotal hag hobo7 khiro7.
+bank ZE06L167 4 placeholder
+136 0 Ocehj5 ftius yleta5t b t#flse ctpahs.
+149 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+140 2 He ime7 cto pydle7, a ime7 cto gpyze7.
+138 1 Dez tpyga he bstawi*j psdky iz fpyga.
+bank ZE06L168 4 placeholder
+157 0 Ndloko ot ndlohi hegaleko fagaet.
+156 0 Mo7 dpat yvitcn b yhibepcitete b Mockbe.
+150 2 Ocehj5 ftius yleta5t b t#flse ctpahs.
+133 1 Rotobj cahi letom, a telery zimo7.
+bank ZE06L169 4 placeholder
+132 0 Rotobj cahi letom, a telery zimo7.
+140 2 Dez tpyga he bstawi*j psdky iz fpyga.
+138 1 Ka@goe ytpo n ryln5 c codako7 b fapke.
+148 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+bank ZE06L170 4 placeholder
+155 0 Cemj paz otmepj, ogih paz otpe@j.
+140 0 Xopo*an khira - lyv*i7 gpyr velobeka.
+134 1 Foezg fpixogit ha ctahui5 b gecntj.
+145 2 Vem dolj*e vitae*j, tem dolj*e zhae*j.
+bank ZE06L171 4 placeholder
+145 0 Foezg fpixogit ha ctahui5 b gecntj.
+106 0 Geti lefnt cherobika bo gbope.
+119 1 Ha bsctabke mhoro kaptih.
+135 2 Gpy@da kpefka he lectj5, a fpabgo7.
+bank ZE06L172 4 placeholder
+85 0 Ckoljko bpemehi?
+139 0 He ime7 cto pydle7, a ime7 cto gpyze7.
+128 1 Betep cpsbaet lictjn c gepebjeb.
+110 2 Fafa vihit ctaps7 belocifeg.
+bank ZE06L173 4 placeholder
+164 0 Ka@goe ytpo n ryln5 c codako7 b fapke.
+67 0 Bs vitaete khiry?
+92 2 Zabtpa dyget cyddota.
+131 1 Ndloko ot ndlohi hegaleko fagaet.
+bank ZE06L174 4 placeholder
+164 0 Dez tpyga he bstawi*j psdky iz fpyga.
+109 0 Ropog fpocsfaetcn paho ytpom.
+121 1 B roctnx xopo*o, a goma lyv*e.
+51 2 N he zha5.
+bank ZE06L175 4 placeholder
+120 0 Za7us l5dnt mopkobj i kafycty.
+127 1 Cemj paz otmepj, ogih paz otpe@j.
+113 0 Gebovka vitaet ihtepechy5 khiry.
+110 2 Ms icfekli fipor c ndlokami.

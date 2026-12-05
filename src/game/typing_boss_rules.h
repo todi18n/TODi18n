@@ -46,6 +46,8 @@ public:
     TypingQuizOutcome outcome() const { return outcome_; }
     void revealComplete(int adaptiveRank);
     TypingQuizOutcome answer(size_t choice);
+    // The correct answer finished after the time ran out but before the head's attack landed still counts.
+    TypingQuizOutcome answerLate(size_t choice);
     TypingQuizOutcome tick(unsigned activeFrames = 1);
 
 private:

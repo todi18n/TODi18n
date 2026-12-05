@@ -31,16 +31,18 @@ struct Settings {
     // "fullscreen=0|1", "scale=1|2|3|fit", "aspect=4:3|stretch", "crt=0..3", "render=1..4"
     // (display_menu.h)
     DisplaySettings display;
-    // "assets=<dir>": an optional asset pack (port::SetAssetDir; HOTD2_ASSET_DIR wins). notes/agents/remaster.md.
-    std::string assets;
     // "lobby=<host:port>": the online lobby server (play.cpp kDefaultLobby when absent; HOTD2_LOBBY / --lobby win).
     std::string lobby;
     // Public leaderboard display name. Empty means first-launch setup is required.
     std::string username;
+    // Typing mode, two players: OS names of the keyboards chosen for player 1 / 2 ("2 Player keyboard setup").
+    // Empty = not set up: the first keyboard that types is player 1, a second one player 2.
+    std::string typingKeyboard[2];
     bool Load(const std::string& path);   // a missing file or key keeps the default
-    bool Save(const std::string& path) const;  // writes input= / assets= only when set
+    bool Save(const std::string& path) const;  // writes input= only when set
     bool operator==(const Settings& o) const {
-        return music == o.music && guns == o.guns && sfx == o.sfx && master == o.master && attraction == o.attraction && display == o.display && username == o.username;
+        return music == o.music && guns == o.guns && sfx == o.sfx && master == o.master && attraction == o.attraction && display == o.display && username == o.username &&
+               typingKeyboard[0] == o.typingKeyboard[0] && typingKeyboard[1] == o.typingKeyboard[1];
     }
     bool operator!=(const Settings& o) const { return !(*this == o); }
 };
@@ -77,7 +79,11 @@ public:
     bool Confirming() const { return confirm_; }
     bool ConfirmYes() const { return confirmYes_; }
     bool DisplayOpen() const { return display_.IsOpen(); }
+    #ifdef HOTD2_TOD_BUILD
+    void SetNetworkRoom(bool) {}  // the TOD build has no online rooms (the lobby wording is compiled out)
+#else
     void SetNetworkRoom(bool on) { networkRoom_ = on; }
+#endif
     const DisplayMenu& Display() const { return display_; }
     DisplayMenu& Display() { return display_; }
     // The three main actions are shown, rather than the confirmation or the options page.
@@ -95,7 +101,11 @@ public:
 private:
     bool open_ = false;
     bool modern_ = false;
+#ifdef HOTD2_TOD_BUILD
+    static constexpr bool networkRoom_ = false;
+#else
     bool networkRoom_ = false;
+#endif
     int cursor_ = kResume;
     bool confirm_ = false, confirmYes_ = false;
     game::MenuPointerFocus pointer_;

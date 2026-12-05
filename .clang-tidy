@@ -1,0 +1,36 @@
+# Conservative baseline: real-bug finders only. Widen deliberately, one group at a time.
+# (No '#' comments inside Checks: in a folded block they become part of the string.)
+# Triaged 2026-11-26, no bugs: bugprone-integer-division is grid layout (i % cols, i / cols) and integer maths mirrored from the
+# original; bugprone-incorrect-roundings only sees non-negative values (clamped alpha, counts), where int(x + .5) is right and
+# lround can differ by 1.
+# Triaged 2026-11-26: bugprone-signed-char-misuse (173 to int, 43 to int16_t, 2 to uint32_t) is the original's movsx of signed record bytes /
+# int8_t fields with -1 sentinels; casting through unsigned char as the check suggests would break them. bugprone-inc-dec-in-conditions
+# is the frame-countdown idiom (if (t > 0 && --t == 0)) whose evaluation order mirrors the original.
+# Triaged 2026-11-26: bugprone-suspicious-string-compare is only memcmp(...) || ... header / signature checks (nonzero = mismatch);
+# bugprone-suspicious-memory-comparison is bytewise change detection (cameras, uniforms, UVs), where a false 'changed' is harmless.
+# DeadStores is off for src/port/tools/ only (see the .clang-tidy there): play.cpp's 4000-line main with [&] lambdas confuses it.
+Checks: >
+  -*,
+  clang-analyzer-*,
+  -clang-analyzer-optin.performance.Padding,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  -bugprone-implicit-widening-of-multiplication-result,
+  -bugprone-reserved-identifier,
+  -bugprone-macro-parentheses,
+  -bugprone-branch-clone,
+  -bugprone-integer-division,
+  -bugprone-incorrect-roundings,
+  -bugprone-signed-char-misuse,
+  -bugprone-inc-dec-in-conditions,
+  -bugprone-suspicious-string-compare,
+  -bugprone-suspicious-memory-comparison,
+  performance-*,
+  -performance-no-int-to-ptr,
+  -performance-enum-size
+WarningsAsErrors: ''
+HeaderFilterRegex: '.*/hotd2-re[^/]*/src/.*'
+CheckOptions:
+  # TaskSystem::TaskEnded is the task-exit unwind (thrown by a task to end itself); catching it and doing nothing is the point.
+  bugprone-empty-catch.AllowEmptyCatchForExceptions: 'game::TaskSystem::TaskEnded'

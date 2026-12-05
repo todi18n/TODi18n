@@ -34,6 +34,8 @@ struct TypingPrompt {
     bool selected = false, boss = false;
     bool projectile = false;
     uint16_t measure = 0, flags = 0;
+    const char* source = nullptr; // Text storage of the dictionary record the word came from (TypingLanguageAksharas tells records of one text apart).
+    uint32_t ownerFlags = 0; // The owner actor's typing flags (target.flags, full width; `flags` above is the dictionary word's).
 };
 
 struct TypingCompletion {
@@ -65,12 +67,18 @@ public:
     size_t syncTargets(const std::vector<TypingTarget>& targets,
                        const TypingModeController* partner = nullptr, bool chooseNewWords = true);
     void discardActiveWords();
+    // Drops one target's word and progress; the next sync assigns it a fresh one (a hit boss, a continue).
+    void discardWord(uint32_t serial);
+    void retireWord(uint32_t serial);   // marks the word done without a replacement (the owner is about to die)
     bool retireTarget(uint32_t serial, uint32_t token); // true if the partner had it selected
     void update(double seconds, bool ready);
     std::vector<TypingCompletion> typeCharacters(std::string_view characters, bool ready = true);
     // expected is zero for a first key that matches none of the available words.
     void setKeyObserver(std::function<void(unsigned char,bool)> observer) {keyObserver_=std::move(observer);}
     void cancelSelection();
+    bool hasWord() const;   // any word entry with text that is not complete, enabled or not (VS CPU gameRunning(), 0x4AE410)
+    bool canLock(uint32_t serial) const; // enabled, visible (flag 0x10000 clear), owner flag 0x800000 clear, not complete
+    bool selectSerial(uint32_t serial); // lock a word without typing its first letter (the VS CPU opponent)
     void setWordSelection(int group, int selector);
     void setWordLimits(int maximum, int minimum);
     // Source4B0610: mode1 prefers words containing an exact character from
@@ -88,6 +96,8 @@ public:
     TypingFinalEvaluation finalEvaluation(unsigned totalCivilians, unsigned rescuedCivilians, bool cleared) const;
     const auto& chapterRecords() const { return chapters_; }
     const TypingChapterChoice& chapterChoice() const { return choice_; }
+    void resetChapterChoice() { choice_ = TypingChapterChoice{}; }   // VS CPU: every chapter 1-5 is playable again after each one
+    void openChapterSix() { if (choice_.status[5] == 2) choice_.status[5] = 0; }   // Password Entry reward flag 0x20 (Original mode)
     unsigned chapterOrdinal() const;
     unsigned chapterBest() const;
     float chapterMean() const;
@@ -99,12 +109,23 @@ public:
     uint64_t runPoints(unsigned rescuedCivilians) const {
         return stats_.points-std::min(stats_.points,chapterStats_.points)+currentChapterPoints(rescuedCivilians);
     }
-    void setOriginalMode(bool enabled);
+    // inventory: the F-key boxes, the coin unlocks that prefill them and the coin awards belong to the Original mode only;
+    // Arcade keeps the immediate pickup effects (meat, dictionaries, rank pills, life) without them.
+    // sharedUnlocks >= 0: this controller (player 2) uses the first player's unlock mask and earns no coins of its own - the original keeps
+    // one coin table (0xA3CCCC) for both players, judged by player 1 (0x4A0EF0: 0xA37C40 & 1).
+    void setOriginalMode(bool enabled, bool inventory = true, int sharedUnlocks = -1);
+    bool inventory() const { return inventory_; }
+    // Original mode: store the coins a chapter earned (rows 0..4 as bits) and remember which ones are new for the coin screen.
+    void awardOriginalCoins(int chapter, uint8_t earned);
+    // Reward flags set by Password Entry (0xA3C948 & 0xFF); OR-ed into the coin-derived unlocks (start items 0x08 / 0x10).
+    void setPasswordUnlocks(uint8_t flags) { passwordUnlocks_ = flags; }
     bool originalMode() const { return originalMode_; }
     TypingOriginalState& original() { return original_; }
     const TypingOriginalState& original() const { return original_; }
     const TypingOriginalProgress& originalProgress() const { return profile_.originalProgress(); }
     bool collectOriginalItem(int item);
+    void resetOriginalCoins();   // Password Entry F10 reset: no chapter coins (scores and rankings stay), saved
+    void grantAllOriginalCoins();   // Password Entry KIKMAHP: 0xA3C94C[0..5] = 0x1F (five coins in each of the six chapters), saved
     void originalSceneClear() { original_.sceneClear(); }
     int scoreRank(const TypingScoreRecord& record, bool original = false) const { return profile_.scoreRank(record,original); }
     int storeScore(const TypingScoreRecord& record, bool original = false);
@@ -128,6 +149,9 @@ public:
     const TypingChapterScore& chapterScore() const { return chapterScore_; }
     bool chapterFinished() const { return chapterFinished_; }
     uint32_t selectedSerial() const { return selectedSerial_; }
+    // Two players: the word the other player has started. It is theirs until it is finished or cancelled, so this player
+    // can neither select nor type it (the original assigns a word to whoever types its first letter).
+    void setForeignSelection(uint32_t serial) { foreignSelectedSerial_ = serial; }
     uint32_t lastMistypeSerial() const { return lastMistypeSerial_; }
 
 private:
@@ -137,9 +161,11 @@ private:
         size_t progress = 0;
         bool complete = false;
         uint16_t measure = 0, flags = 0;
+        const char* source = nullptr;
         uint32_t selectedFrames = 0;
         double frameRemainder = 0;
         bool hadMistake = false;
+        uint8_t asciiStep = 0;  // keys of a language letter's ASCII spelling typed so far (ae for a-umlaut)
     };
     std::vector<Entry> entries_;
     TypingStats stats_;
@@ -147,7 +173,7 @@ private:
     TypingChapterScore chapterScore_;
     bool chapterFinished_ = false;
     uint32_t random_ = kDefaultSeed;
-    uint32_t selectedSerial_ = 0;
+    uint32_t selectedSerial_ = 0, foreignSelectedSerial_ = 0, pinnedSerial_ = 0;
     uint32_t lastMistypeSerial_ = 0;
     int wordGroup_ = 0, wordSelector_ = 100, dynamicRank_ = 1;
     bool fixedWordLevel_ = false;
@@ -179,6 +205,8 @@ private:
     std::string profilePath_;
     TypingDifficulty difficulty_ = TypingDifficulty::Normal;
     bool originalMode_ = false;
+    bool inventory_ = true, coinsShared_ = false;
+    uint8_t passwordUnlocks_ = 0;
     TypingOriginalState original_;
     const TypingWordBank* originalGenreBank_ = nullptr;
     size_t originalGenreIndex_ = 0;

@@ -1,0 +1,39 @@
+name Türkçe
+menu Turkish
+glyphcell 64 0
+glyphcell 47 1
+glyphcell 35 2
+glyphcell 36 3
+glyphcell 120 4
+glyphcell 88 5
+glyphcell 119 6
+glyphcell 87 7
+glyphcell 113 8
+glyphcell 81 9
+glyphcell 37 10
+glyphcell 38 11
+overlay 18 18 18 1
+letter 246 64 111 214 0 diaeresis
+letter 214 47 79 246 1 diaeresis
+letter 252 35 117 220 0 diaeresis
+letter 220 36 85 252 1 diaeresis
+letter 351 120 115 350 0 cedilla
+letter 350 88 83 351 1 cedilla
+letter 231 119 99 199 0 cedilla
+letter 199 87 67 231 1 cedilla
+letter 287 113 103 286 0 breve
+letter 286 81 71 287 1 breve
+letter 305 37 105 73 0 dotless
+letter 304 38 73 105 1 dot_above
+ascii 246 o
+ascii 214 O
+ascii 252 u
+ascii 220 U
+ascii 351 s
+ascii 350 S
+ascii 231 c
+ascii 199 C
+ascii 287 g
+ascii 286 G
+ascii 305 i
+ascii 304 I

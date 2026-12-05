@@ -57,7 +57,7 @@ int main(int argc, char** argv) {
             const int64_t d = static_cast<int64_t>(ev[i + 1].addr) - ev[i].addr;
             if (d > 0 && d <= 64) {
                 if (d == op.length) ++lenOk;
-                else if (++lenBad <= 5) printf("length mismatch %s at %08X: %u vs %lld\n", op.name, ev[i].addr, op.length, d);
+                else if (++lenBad <= 5) printf("length mismatch %s at %08X: %u vs %lld\n", op.name, ev[i].addr, op.length, static_cast<long long>(d));
             }
         }
     }

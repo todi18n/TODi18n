@@ -3,7 +3,10 @@
 // 0x00459D20). A weapon flies at a point in front of its target player's view, hits the player on arrival
 // (Player_TakeHit 0x00415300, kinds 4 / 6) and can be shot down on the way (a non-skeleton target, radius 2).
 
+#include <algorithm>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 
 #include "game/mstack.h"
@@ -53,6 +56,24 @@ bool InRange(uint32_t v, uint32_t centre, int range) {
     return v <= hi;
 }
 
+// TOTD 0x00437C90 (the rank, capped by the chapter table: 12 / 14, not in game type 4) indexes the speed table at
+// 0x005E94F0 that TOTD 0x004499B0 (the throw, 0x0045A240 in the arcade exe) stores in +0x1374 (our `speed`): 0.15 per
+// frame at rank 0..2 up to 0.5 at rank 15, x1.5 for variant 7 (x1.5 more in boss mode scene 0xF). Both flights divide
+// the distance by it (0x00448D3F, 0x00449270), the arc too (the arcade passes a constant 1.0), so a thrown weapon takes
+// 4 s and more to arrive instead of well under a second.
+float TypingThrowSpeed(World::Impl& w, bool variant7) {
+    static constexpr float kSpeed[16] = {0.15f, 0.15f, 0.15f, 0.2f, 0.2f, 0.25f, 0.25f, 0.3f,
+                                         0.3f,  0.35f, 0.35f, 0.4f, 0.4f, 0.45f, 0.45f, 0.5f};
+    if (w.cfg.gameType != 4) {
+        if (w.cfg.eventMode == 0) w.rank = std::min(w.rank, 12);
+        else if (w.cfg.eventMode == 1) w.rank = std::min(w.rank, 14);
+    }
+    float v = kSpeed[std::clamp(w.rank, 0, 15)];
+    if (variant7) v *= 1.5f;
+    if (w.cfg.gameType == 3 && w.cfg.scene == 0xF) v *= 1.5f;
+    return v;
+}
+
 // rand() & 1 with the compiler's signed-modulo fix-up (rand is never negative: plain & 1)
 int RandBit(World::Impl& w, uint32_t site) { return w.Rand(site) & 1; }
 
@@ -74,6 +95,7 @@ void AimPoint(World::Impl& w, ThrownTask& k) {
 
 // the arrival: the target player's life (Player_TakeHit), or in the Horde mode the barrel's hp
 void ThrownHit(World::Impl& w, ThrownTask& k, int kind) {
+    if (std::getenv("HOTD2_THROWLOG")) fprintf(stderr, "throw: hit at frame %d (kind %d, target %d)\n", w.frame, kind, k.target);
     if (w.horde) HordeThrowStrike(w, k.target, k.hand);
     else w.PlayerTakeHit(k.target, 1, kind);
 }
@@ -134,7 +156,7 @@ void Arrive(World::Impl& w, ThrownTask& k, uint32_t site1, uint32_t site2) {
         if ((k.counter1330 & 1) == 0) k.anim.drawFlags |= 1;
         else k.anim.drawFlags &= ~1u;
         if (0 < --k.counter1330) return;
-        w.EnemyReleaseTarget(k);  // 0x00456520
+        if (!w.TypingDrillKeepsClaim()) w.EnemyReleaseTarget(k);  // 0x00456520
         w.EnemyDestroy(k);        // Actor_Destroy 0x00409CC0
     }
 }
@@ -165,7 +187,8 @@ void State1(World::Impl& w, ThrownTask& k) {
 // 0x004598F0: arc
 void State2(World::Impl& w, ThrownTask& k) {
     if (k.sub == 0) {
-        Ballistic(w, k, k.pos, k.aim, k.hand != 5 ? -Bits(0x3C1374BC) : Bits(0x3C1374BC), 1.0f);
+        Ballistic(w, k, k.pos, k.aim, k.hand != 5 ? -Bits(0x3C1374BC) : Bits(0x3C1374BC),
+                  w.cfg.portTyping ? k.speed : 1.0f);
         w.Sound(0x4F17A9);
         ++k.sub;
     }
@@ -186,7 +209,7 @@ void State3(World::Impl& w, ThrownTask& k) {
     if (k.sub == 0) {
         w.SpawnEffectAt(k.pos, 0, 0, 0x52, 1, -1);  // 0x00407340
         k.flags34 |= 0x4008000;
-        w.EnemyReleaseTarget(k);
+        if (!w.TypingDrillKeepsClaim()) w.EnemyReleaseTarget(k);
         ++k.sub;
     }
     if (k.sub == 1) {
@@ -282,6 +305,14 @@ void World::Impl::TaskThrown(Task& t) {
     }
 }
 
+int ThrownWeaponsInFlight(World::Impl& w) {
+    int count = 0;
+    for (Task* task : w.ts.Live())
+        if (auto* k = dynamic_cast<ThrownTask*>(task->data.get()))
+            if ((k->behaviour == 1 || k->behaviour == 2) && k->sub < 2) ++count;  // flight states, before the arrival
+    return count;
+}
+
 // 0x0045A240(thrower, hand): the weapon in node slot `hand` (5 / 8) leaves the hand (the slot shows the empty hand)
 // and flies at its target player
 void World::Impl::SpawnThrownWeapon(EnemyTask& e, int hand) {
@@ -340,8 +371,9 @@ void World::Impl::SpawnThrownWeapon(EnemyTask& e, int hand) {
         k->behaviour = 2;
     }
     k->sub = 0;
-    k->speed = e.variant == 7 ? 1.5f : 1.0f;
+    k->speed = cfg.portTyping ? TypingThrowSpeed(*this, e.variant == 7) : (e.variant == 7 ? 1.5f : 1.0f);
     k->route = route;  // 0x009C8E84
+    if (std::getenv("HOTD2_THROWLOG")) fprintf(stderr, "throw: spawn at frame %d (model 0x%X, speed %.3f, rank %d)\n", frame, k->model, k->speed, rank);
     AimPoint(*this, *k);
     mx::DirToAngles(k->aim[0] - k->pos[0], 0.0f, k->aim[2] - k->pos[2], &k->rot[0], &k->rot[1]);
     k->rot[2] = 0x800;

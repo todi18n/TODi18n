@@ -10,6 +10,7 @@
 #include "game/world_nightshift.h"
 #include "game/world_st6.h"
 #include "game/typing_report.h"
+#include "game/credits_roll.h"
 
 namespace game {
 
@@ -930,8 +931,22 @@ void World::Impl::EndingFrame() {
         flags5900 = (keep5900 & ~2u) | 0x10;
         front.modeFrames = 0;  // 0x009A5C44
         subState = 8;
+        if (cfg.portTyping && typingReferenceActive) StartCreditsRoll(*this);  // 0x0041EA80 / 0x0041EBA0: the typed roll
         ts.RunFrame();  // Task_RunFrom(root)
         EndingCheck(*this);
+        return;
+    }
+    if (subState == 8 && credits && cfg.portTyping && typingReferenceActive) {
+        if (CreditsRollFrame(*this)) {  // the roll ended: the exit of the skip below
+            credits.reset();
+            EndingState& e = ES(*this);
+            for (int p = 0; p < 2; ++p) e.cls[p] = static_cast<int16_t>(ScoreClass(*this, p));
+            projCenter[0] = 320.0f;
+            projCenter[1] = 240.0f;
+            SoundStopAll();
+            StageEnd();
+            EndingCheck(*this);
+        }
         return;
     }
     if (subState == 8) {  // 0x00431660

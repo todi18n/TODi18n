@@ -10,6 +10,9 @@
 
 #include "game/mstack.h"
 #include "game/world_internal.h"
+#include "game/credits_roll.h"
+#include <cstdlib>
+#include "game/world_typing_pause.h"
 #include "game/world_typing_original.h"
 #include "game/world_modes.h"
 #include "game/world_nightshift.h"
@@ -17,6 +20,8 @@
 namespace game {
 
 bool TypingChapterChoiceFrame(World::Impl& world);
+bool StartTypingChapterChoice(World::Impl& world);
+bool TypingCoinScreenFrame(World::Impl& world);
 
 namespace {
 
@@ -177,7 +182,11 @@ void World::Impl::PauseFrame() {
             if (gameMode == 6 && subState == 2 && ((flags5900 & 0x1C) == 0 || typingGameplayPause)) {
                 // Escape must also pause a typing intro before its automatic
                 // player join, or while a story card hides the shooting HUD.
-                if ((pressed & 8) && (player[0].state == 5 || typingGameplayPause)) {
+                // (not for a player on the continue prompt, GAME OVER or out of the game: their start bit is continue / join - with the
+                // partner still playing, the sub state stays 2 and the same Enter used to open the pause screen instead)
+                const int state0 = player[0].state;
+                const bool startContinues = state0 == 4 || state0 == 6 || state0 == 9;
+                if ((pressed & 8) && (state0 == 5 || (typingGameplayPause && !startContinues))) {
                     pausePlayer = 0;
                     toggle = true;
                 } else if ((pressed & 0x80000) && player[1].state == 5) {
@@ -204,7 +213,18 @@ void World::Impl::PauseFrame() {
     // while paused: the dark overlay (near plane 1e-5 0x004194C0, identity view-space matrix, T(0, 0, -0.0005),
     // model 0x93E through the alpha path 0x004185A0 with 0.5, near plane back to 0.001; no task) and the "PAUSE" sprite
     // 0x8E7 (P1) / 0x8E8 (P2) at x 160 / 480, y 240 (HUD, WorldHud::paused)
-    if (paused) {
+    // The typing build shows its own pause screen instead (world_typing_pause.cpp): the wall hides the scene, so no overlay.
+    // (The drill's nested world is paused by the drill front end, which draws the screen itself.)
+    const bool typingPauseScreen = paused && cfg.portTyping && !TypingDrillGameActive(*this);
+    if (typingPauseScreen) {
+        const bool twoPlayers = (player[0].state == 4 || player[0].state == 5) && (player[1].state == 4 || player[1].state == 5);
+        const auto result = TypingPauseFrame(*this, TypingActivityName(*this), twoPlayers, pausePlayer);
+        if (result == TypingPauseResult::Resume) {
+            paused = false;
+            SoundCall(World::kCommand, 0x3A0);
+        }
+    }
+    if (paused && !typingPauseScreen && !cfg.portTyping) {
         Mat4 m = Mat4::Identity();
         mx::Translate(m, 0.0f, 0.0f, -0.0005f);  // 0xBA03126F
         Draw(0x93E, m, 8, 0.5f, false, -1, true);
@@ -230,14 +250,25 @@ int World::Impl::CreditOf(int) const { return cfg.credits; }  // 0x00406780 (sha
 
 // 0x00406ED0 (0x00406F00): free play, or enough credits to start or continue
 bool World::Impl::CanContinue() const {
+    if (cfg.portFeatures && !cfg.portNetworkRoom && cfg.gameType == 3) return false;
     if (cfg.freePlay) return true;
     return !(cfg.credits < cfg.coinsStart && cfg.credits < cfg.coinsContinue);
 }
 
 // 0x00406DC0 -> 0x00406E10: take the credits of a start / continue
-bool World::Impl::UseCredit(int, bool cont) {
+bool World::Impl::UseCredit(int p, bool cont) {
     // mode 4: only in the frame the mode select confirmed a game (0x009A21C0, world_front.cpp)
     if (gameMode != 6 && !(gameMode == 4 && front.menuConfirmed)) return false;
+    if (cfg.portFeatures && !cfg.portNetworkRoom && modes &&
+        (gameMode == 4 ? front.gameType : cfg.gameType) == 3) {
+        // The original's single shared credit lets the first player consume
+        // the second player's entry. Reserve one start each, without granting
+        // continues or letting an eliminated player rejoin the same attempt.
+        if (p < 0 || p > 1 || cont || (gameMode == 6 && subState != 2) ||
+            (modes->bossJoinedPlayers & (1u << p))) return false;
+        modes->bossJoinedPlayers |= static_cast<uint8_t>(1u << p);
+        return true;
+    }
     if (cfg.freePlay) return true;
     const int cost = cont ? cfg.coinsContinue : cfg.coinsStart;
     if (cfg.credits < cost) return false;
@@ -245,11 +276,13 @@ bool World::Impl::UseCredit(int, bool cont) {
     return true;
 }
 
-// 0x007DCCA4 (top of Evt_Run 0x0045ECC0): a player in state 5 with lives, or a non-interactive mode
+// 0x007DCCA4 (top of Evt_Run 0x0045ECC0): Training tests playing state alone;
+// other game types require lives, or a non-interactive mode.
 bool World::Impl::GameRunning() {
-    // PC44E000's training branch tests playing state alone. Cleanup attacks
-    // may exhaust lives after the result has latched without stopping its VM.
-    if(TypingDrillGameActive(*this))return player[0].state==5||player[1].state==5;
+    // Failed lessons retain state 5 at zero lives. Their results script must
+    // finish restoring character lighting and process Retry / Quit / Back.
+    if ((runner && runner->cfg.gameType == 2) || TypingDrillGameActive(*this))
+        return player[0].state == 5 || player[1].state == 5;
     if ((player[0].lives >= 1 && player[0].state == 5) || (player[1].lives >= 1 && player[1].state == 5)) return true;
     return NonInteractive();
 }
@@ -264,6 +297,7 @@ bool World::Impl::PlayersReady() {
 // Player_AddScore 0x004156C0 (mode 1 doubling for weapon 2 not modelled: game type 0)
 void World::Impl::AddScore(int p, int points) {
     if (p < 0 || p > 1) return;
+    if (cfg.vsCpuOpponent >= 0 && !vsCpuScoreOpen) return;   // VS CPU (game type 5): the score is only word points and damage
     const int before = player[p].score;
     player[p].score += points;
     if (player[p].score < 0) player[p].score = 0;
@@ -280,6 +314,13 @@ void World::Impl::PlayerTakeHit(int p, int flag, int kind) {
     if (P.hitTimer != 0 || gameMode == 5) return;
     if (cfg.portTyping && cfg.typingOriginal && TypingController(p).original().invulnerable()) return;
     // 0x009C9FD8 + p * 0x7C: infinite lives (Hod2.ini cheat) assumed off
+    if (static const bool hitLog = std::getenv("HOTD2_HITLOG") != nullptr; hitLog) {  // debug: who takes a life, and when
+        const Task* a = ts.Current();
+        const auto* actor = a ? dynamic_cast<const ActorTask*>(a->data.get()) : nullptr;
+        std::fprintf(stderr, "HIT f=%d player %d flag %d kind %d lives %d->%d scene %d tick %d attacker serial %d fn %p originType %d originKind %d pos %.1f %.1f %.1f flags %X\n", int(frame), p, flag, kind, P.lives, P.lives - 1,
+                     runner ? runner->scene : -1, runner ? int(runner->camera.tick) : -1, a ? int(a->serial) : -1, a ? reinterpret_cast<void*>(a->fn) : nullptr, actor ? int(actor->typingOriginType) : -1, actor ? int(actor->typingOriginKind) : -1,
+                     actor ? actor->viewPos[0] : 0.f, actor ? actor->viewPos[1] : 0.f, actor ? actor->viewPos[2] : 0.f, actor ? unsigned(actor->flags34) : 0u);
+    }
     --P.lives;
     if (gameMode == 6 && demoFlag != 1) feedback.damage[p] = true;
     TypingDrillGameDamage(*this,p);
@@ -294,13 +335,15 @@ void World::Impl::PlayerTakeHit(int p, int flag, int kind) {
             auto& controller = TypingController(p);
             controller.noteDamage(actor && (actor->typingFlags & 0x10u),
                               !attacker || attacker->serial != controller.selectedSerial());
+            TypingPlayerHit(p, actor && attacker ? attacker->serial : 0);
         }
         TypingAttackTimer(2);
         // Source 0x00483C58 fails a live wave on the hit itself. Comparing lives
         // with the starting value misses hits after an earned extra life.
         if (typingChallenge.active && typingChallenge.state <= 1) typingChallenge.shared = 0;
     }
-    AddScore(p, -100);
+    if (cfg.vsCpuOpponent >= 0) VsCpuDamage(p);
+    else AddScore(p, -100);
     if (flag != 0) {
         P.hitShake = 1;
         P.hitKind = static_cast<int16_t>(kind);
@@ -357,7 +400,9 @@ void World::Impl::UpdateRank() {
 
 // 0x004606D0: one stage frame (task run, rank, rank timer, per-player hit timers)
 void World::Impl::StageFrame() {
+    AdvanceNativeVisualEffects();
     ts.RunFrame();  // Task_RunFrom 0x004A7240
+    UpdateNativeDeathBlood();  // Follow this frame's posed nodes, including a new lethal hit.
     UpdateRank();
     if (rankTimerOn) ++rankTimer;
     for (Player& P : player)
@@ -366,6 +411,8 @@ void World::Impl::StageFrame() {
 
 // Game_SetState 0x0040E850 (0x007C17A0) applied at the end of the frame by Game_ApplyState 0x0040E860
 void World::Impl::SetGameMode(int m) {
+    nativeVisualEffects.clear();
+    nativeBloodEmitters.clear();
     if (m != 6 && prototype) { prototype.reset(); animLight = 1; }
     if (m == 3 || m == 4 || m == 15) RandomizerBegin(*this, false);
     stageResults = {};
@@ -386,13 +433,51 @@ void World::Impl::SetGameMode(int m) {
 
 // 0x0045FEE0: game mode 6, sub-state table 0x005679A8
 void World::Impl::Mode6Frame() {
-    if (TypingChapterChoiceFrame(*this)) return;
+    if (todFrozen && (front.todSelect == 1 || front.todBackdrop) && subState == 2) {
+        // The select screens draw the original's static library hall themselves (DrawTypingSelectBackdrop: model 0x1289 from
+        // camera preset 0, as Todus does), not a captured frame of the running scene: the scene's own draws are dropped.
+        draws.clear();
+        letterbox = letterboxCounter = 0;
+    }
+    if (front.todSelect == 1 && subState == 2 && cfg.portTyping) {
+        const int choice = cfg.portSkipModeSelect && todFrozen ? 1 : TodModeSelectFrame(*this);  // --arcade: Story at once
+        if (choice == 1) {
+            front.todSelect = 0;
+            front.todBackdrop = true;
+            attackers = 0;
+            typingStartChooser = true;  // the Chapter Select opens next (same frame, below)
+        } else if (choice < 0) {
+            front.todSelect = 0;
+            typingResultsActive = false;
+            attackers = 0;
+            Sound(0x500A9);
+            front.modeRequest = 4;
+            return;
+        }
+    }
+    if (front.todSelect == 1 && todFrozen && subState == 2) return;  // Mode Select: nothing else runs
+    if (typingStartChooser && subState == 2 && cfg.portTyping && cfg.gameType == 0) {
+        typingStartChooser = false;
+        if (StartTypingChapterChoice(*this)) return;
+    }
+    if (TypingCoinScreenFrame(*this)) return;
+    if (TypingChapterChoiceFrame(*this)) {
+        if (front.todBackdrop && !typingChapterChooser.active) { front.todBackdrop = false; todFrozen = false; }
+        return;
+    }
     if (StageResultsFrame()) return;
     auto notPlaying = [&](int p) { return exe.U32(kStateTable + 4 + 0x14 * static_cast<uint32_t>(player[p].state)) != 0; };
+    {   // test shortcut (HOTD2_JUMP_CREDITS=1): HOTD2_JUMP_CREDITS=N: N (default 240) stage frames into the first chapter, jump to the ending sub-state 7 = the typed roll
+        static int jumpFrames = 0;
+        static const char* jumpEnv = getenv("HOTD2_JUMP_CREDITS");
+        static const bool jump = jumpEnv != nullptr;
+        static const int jumpAt = jumpEnv && atoi(jumpEnv) > 1 ? atoi(jumpEnv) : 240;
+        if (jump && subState == 2 && !todFrozen && ++jumpFrames > jumpAt) { jumpFrames = -1000000; subState = 7; }
+    }
     switch (subState) {
     case 2:  // 0x004601D0
         if (notPlaying(0) && notPlaying(1)) {
-            if (CanContinue()) subState = 3;  // game type 0 (types 2 / 3 go to 0xB)
+            if (CanContinue() && (cfg.gameType < 2 || 3 < cfg.gameType)) subState = 3;  // types 2 (training) / 3 (boss mode) go to 0xB: no continue
             else subState = 0xB;
         }
         StageFrame();
@@ -434,6 +519,9 @@ void World::Impl::Mode6Frame() {
     }
     case 5: case 6: case 1:  // stage end (world_st1b_boss.cpp)
         Mode6StageEnd();
+        return;
+    case 0xD:  // Boss mode STAFF ROLL (credits_roll.cpp)
+        StaffRollFrame(*this);
         return;
     case 7: case 8: case 9: case 0xA:  // the ending, name entry (world_ending.cpp)
         EndingFrame();
@@ -477,6 +565,8 @@ void World::Impl::PlayerInit(Task& t, int row) {
     const uint32_t r = kRowTable + 0x18 * static_cast<uint32_t>(row);
     const uint32_t flags = exe.U32(r);
     const int gt = runner ? runner->cfg.gameType : 0;
+    if (gt == 3 && modes && cfg.portFeatures && !cfg.portNetworkRoom)
+        modes->bossJoinedPlayers |= static_cast<uint8_t>(1u << p);
     if ((flags & 1) || (1 < gt && gt < 4)) {  // game types 0 / 1 by the row (types 2 / 3 always)
         P.lives = static_cast<int16_t>(cfg.livesSetting);
         P.livesShown = P.lives;
@@ -546,7 +636,7 @@ void World::Impl::TaskPlayer(Task& t) {
         PlayerContinue(t);
         return;
     case fn::kPlayerRejoin:  // 0x00413DE0: continue accepted
-        if (cfg.portTyping) TypingController(p).continueGame();
+        if (cfg.portTyping) { TypingController(p).continueGame(); TypingContinue(p); }
         if (cfg.portStageResults && !stageResults.shown) ++stageResults.player[p].continues;
         if (P.overlay.active != 0) {  // 0x004172E0
             P.overlay.active = 0;
@@ -648,8 +738,26 @@ void World::Impl::PlayerBodyInit(int p) {
         const int c = modes->pitems[p].character;
         b->anim.kind = static_cast<int16_t>(c <= 7 ? 0x39 + c : c == 8 ? 0x21 : 0x34);
     }
+    if (p == 1 && cfg.vsCpuOpponent >= 0) {
+        // VS CPU (game type 5, Todus.exe 0x4784AE): the CPU slot's agent (kind [0xA0FBE0] = slot + 0x39) takes the opponent's skeleton,
+        // table 0x58CED0 + 8 * opponent
+        static constexpr int16_t kOpponentKind[5] = {0x34, 0x3B, 0x07, 0x3C, 0x3F};
+        b->anim.kind = kOpponentKind[std::min(cfg.vsCpuOpponent, 4)];
+    }
     b->anim.motion[0] = static_cast<int>(exe.U32(0x004EC8A4 + static_cast<uint32_t>(p) * 4));
     EnemyInitPose(*b);  // 0x00410440 (+ an actor slot, released at once by 0x00416450)
+    if (p == 1 && cfg.vsCpuOpponent >= 0 && cfg.portTyping && typingReferenceActive)   // the opponent's character is not in the stage's resident set: load its skeleton models (0x496300(0xC4) in the original)
+        for (int n = 0; n < int(b->anim.nodes.size()); ++n) {
+            const int model = b->anim.nodes[n].model;
+            if (model > 0) LoadTypingModel(typingReference.NativeEnemyModel(b->anim.kind, n, model));
+        }
+    if (p == 1 && cfg.vsCpuOpponent >= 0 && cfg.portTyping && typingReferenceActive) {
+        // Todus 0x479790 (called by the actor setups 0x479840 / 0x4873C0 when the type is the CPU's): node 1 (anim +0x108 = 0x90 * 1 + 0x78)
+        // gets the opponent's torso model: kind 7 (David) 0x1CFB (clothed, not the zombie's bare chest), 8: 0x1CFC, 0x21: 0x1BA1, 0x34: 0x1BA2
+        const int raw = b->anim.kind == 7 ? 0x1CFB : b->anim.kind == 8 ? 0x1CFC : b->anim.kind == 0x21 ? 0x1BA1 : b->anim.kind == 0x34 ? 0x1BA2 : 0;
+        const int model = raw ? typingReference.SourceModel(raw) : 0;
+        if (model > 0 && b->anim.nodes.size() > 1) b->anim.nodes[1].model = LoadTypingModel(model);
+    }
     if (b->actorSlot >= 0 && b->actorSlot < 14) actorSlots[b->actorSlot] = nullptr;
     b->actorSlot = 14 + p;
     b->anim.rotOrder = 1;
@@ -928,6 +1036,9 @@ void World::Impl::PlayerTrigger(Task& t) {
     if (cfg.portTyping && gameMode == 6) {
         P.pending = 0;
         P.firedThisFrame = false;
+        // Cut scene skip (Typing of the Dead: the Enter key, which play.cpp delivers as the reload bit): the same
+        // request the gun game raises below, read by the skip watcher actor 0x00435F40.
+        if (canShoot == 0 && runner->skippable && (pressed & (p == 0 ? 2u : 0x20000u))) skipRequest = true;
         return;
     }
     if (demoFlag == 1) {
@@ -980,7 +1091,7 @@ void World::Impl::PlayerTrigger(Task& t) {
                 tr.type = 0;
                 if (++P.ring > 5) P.ring = 0;
             }
-            if (!(cfg.portTyping && (TypingOriginalSharedFlags(*this)&32))) Sound(exe.U32(0x004EC8BC + 4 * p));
+            if (!(cfg.portTyping && (TypingOriginalSharedFlags(*this)&TypingItemFlag::Hamburger))) Sound(exe.U32(0x004EC8BC + 4 * p));
         }
     }
     // pad reload button (0x009C9028 & 0x009C9F6C[p][kind]) for input kind 0: pads are not driven
@@ -1236,10 +1347,13 @@ void World::Impl::FillHud() {
     hud.skippable = runner && runner->skippable;
     hud.skipping = runner && runner->skipping;
     hud.typingCanSkip = CanTypeCutsceneSkip();
-    if (!hud.typingCanSkip) typingSkipProgress = {};
+    // The original's hint: sprite 0x20F of scr_common ("Press the Enter key to skip", orange, 256x32) in the top letterbox
+    // bar; the text spans x 392..632, y 22..44 of 640x480. Enter skips (play.cpp), typed letters do nothing.
+    if (hud.typingCanSkip) TypingSprite(0x20F, 511.5f, 34.5f, 1, .1f, 0xA, 0);
     hud.frameCounter = seedCounter;
     hud.flags5900 = flags5900;
     hud.paused = paused;
+    hud.typingPauseScreen = paused && cfg.portTyping && !TypingDrillGameActive(*this);
     hud.pausePlayer = pausePlayer;
     for (int k = 0; k < 5; ++k) hud.portVolumes[k] = modes && modes->optPortRows ? modes->optVolume[k] : -1;  // port only
     hud.portDisplayRequests = modes ? modes->optDisplayRequests : 0;
@@ -1262,6 +1376,38 @@ void World::Impl::FillHud() {
     hud.subtitles = hudSubtitles;
     hud.titleSerial = hudTitleSerial;
     hud.titleChapter = cfg.eventMode;
+    hud.stage = cfg.eventMode;
+    hud.section = section;
+    hud.pickupSerial = typingPickupSerial;
+    if (runner) {  // ctl `state` "stall": why the event script may not advance
+        const CameraDirector& cam = runner->camera;
+        hud.dbgScript = static_cast<int>(runner->script);
+        hud.dbgLiveEnemies = liveEnemies; hud.dbgAttackers = attackers; hud.dbgCountA0E8 = countA0E8;
+        hud.dbgPlayers = players; hud.dbgShake = shakeTimer; hud.dbgRunning = GameRunning() ? 1 : 0;
+        hud.dbgSettled = cam.settled; hud.dbgAimedOnce = cam.aimedOnce; hud.dbgCamState = cam.state; hud.dbgCamStyle = cam.style;
+        hud.dbgCamMode = cam.modeCur; hud.dbgTicksRemaining = cam.ticksRemaining;
+        hud.dbgSlotMask = 0;
+        for (int k = 0; k < 4; ++k) if (lockOn.on[k]) hud.dbgSlotMask |= 1 << k;
+        hud.dbgLives[0] = player[0].lives; hud.dbgLives[1] = player[1].lives;
+        hud.dbgCiv.clear();
+        { char sb[48]; snprintf(sb, sizeof(sb), "sc %d v %d ", int(runner->scene), int(runner->variant)); hud.dbgCiv = sb; }
+        for (Task* t : ts.Live()) {
+            if (!t->alive || !t->data) continue;
+            if (const auto* cv = dynamic_cast<const CivTask*>(t->data.get())) {
+                char b[256];
+                snprintf(b, sizeof(b), "[kind %X script %X flags %X delay %d waitPath %d waitTime %d cnt %d/%d/%d loops %d slot %d] ", int(cv->anim.kind), cv->c.script, cv->c.flags,
+                         int(cv->c.delay), int(cv->c.waitPath), int(cv->c.waitTime), int(cv->c.cnt20), int(cv->c.cnt22), int(cv->c.cnt24), int(cv->c.loops), cv->lock ? cv->lock->slot : -9);
+                hud.dbgCiv += b;
+            }
+        }
+        char b[64];
+        snprintf(b, sizeof(b), "camId %X camTick %d", cam.camId, cam.tick);
+        hud.dbgCiv += b;
+        snprintf(b, sizeof(b), " chal %d/%d/%d", typingChallenge.active ? 1 : 0, typingChallenge.state, typingChallenge.timer);
+        hud.dbgCiv += b;
+    }
+    hud.pickupItem = typingPickupItem;
+    hud.railTick = runner ? runner->camera.railTick : 0;
     hud.routeMapScroll = routeMapScroll;
     for (int p = 0; p < 2; ++p) {
         const Player& P = player[p];

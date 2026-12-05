@@ -153,7 +153,9 @@ void TaskCar5(Task& t) {
         w.ts.KillCurrent();
         return;
     }
-    const int cam = w.runner->camera.camId, tick = w.runner->camera.tick;
+    // Todus.exe 0x00486140: cameras 0xCC..0xD2 are TOD's 0xDE..0xE4, the paths 0x17A..0x17D are 0x19C..0x19F
+    const int cam = NativeCam(w.runner->camera.camId, { {0xDE, 0xCC}, {0xDF, 0xCD}, {0xE0, 0xCE}, {0xE1, 0xCF}, {0xE2, 0xD0}, {0xE3, 0xD1}, {0xE4, 0xD2} });
+    const int tick = w.runner->camera.tick;
     int path = -1;
     switch (cam) {
     case 0xCC:
@@ -207,7 +209,7 @@ void TaskCar5(Task& t) {
         if (tick <= end) end = tick;
         float p[3];
         int ang[3];
-        if (EvalPath(w, path, static_cast<float>(end), p, ang)) {
+        if (EvalPath(w, PathKey(w.typingReferenceActive, path), static_cast<float>(end), p, ang)) {
             memcpy(c.pos, p, 12);
             c.rot[0] = ang[0];
             if (c.faceCam == 0) c.rot[1] = ang[1];

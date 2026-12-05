@@ -1,0 +1,738 @@
+bank Z000L010 111
+9 0 un
+10 0 bas
+11 0 des
+11 0 les
+11 0 dos
+11 0 sel
+11 0 ail
+11 0 lit
+12 0 s8r
+12 0 oui
+12 0 ton
+12 0 son
+12 0 ami
+12 0 lac
+12 0 rue
+12 0 dur
+13 0 $t0
+13 0 (ge
+13 0 )le
+13 0 *uf
+13 0 une
+13 0 cou
+13 0 riz
+13 0 mur
+13 0 0t0
+13 0 mer
+13 0 haut
+13 0 mou
+14 0 non
+14 0 mon
+14 0 nez
+14 0 bras
+14 0 lait
+14 0 toit
+14 0 cl0
+14 0 chat
+14 0 sale
+15 0 tr1s
+15 0 t2te
+15 0 fils
+15 0 soir
+15 0 ours
+15 0 gare
+15 0 hier
+15 0 beau
+15 0 laid
+15 0 fort
+15 0 sal0
+15 0 gris
+15 0 rose
+16 0 "tre
+16 0 ma@s
+16 0 go8t
+16 0 s*ur
+16 0 6ter
+16 0 dent
+16 0 chou
+16 0 tasse
+16 0 amie
+16 0 jour
+16 0 nuit
+16 0 mois
+16 0 vite
+16 0 joli
+16 0 amer
+16 0 cher
+16 0 bleu
+16 0 vert
+16 0 lire
+17 0 na@f
+17 0 c6te
+17 0 main
+17 0 yeux
+17 0 miel
+17 0 midi
+17 0 lune
+17 0 vent
+17 0 ciel
+17 0 lion
+17 0 loin
+17 0 long
+17 0 doux
+17 0 vide
+17 0 noir
+18 0 No#l
+18 0 d0j3
+18 0 c*ur
+18 0 pied
+18 0 pain
+18 0 table
+18 0 stylo
+18 0 m1re
+18 0 b0b0
+18 0 tante
+18 0 loup
+18 0 pont
+18 0 parc
+18 0 v0lo
+18 0 pr1s
+19 0 p1re
+19 0 fruit
+19 0 salon
+19 0 tapis
+19 0 orage
+19 0 arbre
+19 0 herbe
+19 0 tigre
+19 0 train
+19 0 chaud
+19 0 aller
+19 0 aider
+bank Z000L020 150
+20 0 for2t
+20 0 aig%e
+20 0 jambe
+20 0 sucre
+20 0 fille
+20 0 matin
+20 0 hiver
+20 0 nuage
+20 0 fleur
+20 0 vache
+20 0 singe
+20 0 grand
+20 0 petit
+20 0 court
+20 0 froid
+20 0 ti1de
+20 0 rouge
+20 0 jaune
+20 0 aimer
+20 0 nager
+20 0 jouer
+21 0 soupe
+21 0 p4tes
+21 0 salade
+21 0 porte
+21 0 verre
+21 0 livre
+21 0 fr1re
+21 0 neige
+21 0 chien
+21 0 ville
+21 0 bateau
+21 0 avion
+21 0 jeune
+21 0 triste
+21 0 blanc
+21 0 voler
+21 0 sauter
+21 0 finir
+22 0 $cole
+22 0 le5on
+22 0 :uvre
+22 0 poire
+22 0 fraise
+22 0 tomate
+22 0 chaise
+22 0 lampe
+22 0 gomme
+22 0 0cole
+22 0 classe
+22 0 oncle
+22 0 ann0e
+22 0 pluie
+22 0 oiseau
+22 0 lapin
+22 0 tortue
+22 0 jamais
+22 0 vieux
+22 0 venir
+23 0 visage
+23 0 raisin
+23 0 rideau
+23 0 cahier
+23 0 0l1ve
+23 0 soleil
+23 0 faible
+23 0 plein
+23 0 savoir
+24 0 bouche
+24 0 beurre
+24 0 pomme
+24 0 cerise
+24 0 orange
+24 0 banane
+24 0 maison
+24 0 jardin
+24 0 ma7tre
+24 0 enfant
+24 0 0toile
+24 0 cheval
+24 0 renard
+24 0 gentil
+24 0 facile
+24 0 violet
+24 0 ranger
+25 0 gar5on
+25 0 cheveu
+25 0 viande
+25 0 poulet
+25 0 citron
+25 0 crayon
+25 0 mouton
+25 0 fourmi
+25 0 march0
+25 0 autobus
+25 0 demain
+25 0 marron
+25 0 parler
+25 0 courir
+25 0 dormir
+25 0 ouvrir
+25 0 fermer
+26 0 carotte
+26 0 oignon
+26 0 haricot
+26 0 examen
+26 0 plaine
+26 0 ch1vre
+26 0 pardon
+26 0 0crire
+26 0 penser
+26 0 perdre
+27 0 ch4teau
+27 0 horloge
+27 0 couteau
+27 0 assiette
+27 0 abeille
+27 0 magasin
+27 0 de rien
+27 0 fatigu0
+27 0 chanter
+28 0 h6pital
+28 0 oreille
+28 0 fromage
+28 0 chambre
+28 0 armoire
+28 0 semaine
+28 0 automne
+28 0 feuille
+28 0 baleine
+28 0 village
+28 0 voiture
+28 0 bonsoir
+28 0 souvent
+28 0 parfois
+28 0 heureux
+28 0 propre
+28 0 marcher
+28 0 oublier
+28 0 trouver
+29 0 fen2tre
+29 0 poisson
+29 0 cuisine
+29 0 serpent
+29 0 bonjour
+29 0 vieille
+29 0 nouveau
+29 0 m0chant
+29 0 content
+29 0 0couter
+bank Z000L030 28
+30 0 cartable
+30 0 rivi1re
+30 0 toujours
+30 0 attendre
+31 0 bien s8r
+31 0 regarder
+31 0 dessiner
+31 0 Salut !
+32 0 / demain
+32 0 &a va ?
+32 0 araign0e
+32 0 3 demain
+33 0 montagne
+33 0 a0roport
+33 0 cuisiner
+34 0 cuill1re
+34 0 casserole
+34 0 0l0phant
+34 0 au revoir
+35 0 l'0l1ve
+35 0 3 bient6t
+36 0 papillon
+37 0 pharmacie
+37 0 lentement
+37 0 difficile
+38 0 fourchette
+38 0 travailler
+38 0 se reposer
+bank Z000L040 19
+40 0 printemps
+40 0 bonne nuit
+40 0 maintenant
+41 0 commencer
+41 0 Il pleut.
+41 0 Il neige.
+42 0 capharna%m
+42 0 se souvenir
+43 0 Bonjour !
+44 0 peut-2tre
+45 0 se promener
+45 0 comprendre
+46 0 aujourd'hui
+46 0 J'ai soif.
+46 0 Viens ici.
+47 0 &a va bien.
+47 0 J'ai faim.
+49 0 / bient6t !
+49 0 grand-m1re
+bank Z000L050 13
+50 0 O9 es-tu ?
+50 0 grand-p1re
+51 0 cr1me br8l0e
+51 0 Le chat dort.
+53 0 Bon voyage !
+54 0 bonne journ0e
+54 0 excusez-moi
+58 0 merci beaucoup
+58 0 Je bois du th0.
+58 0 Je ne sais pas.
+59 0 Je suis 0l1ve.
+59 0 J'ai du pain.
+59 0 Bon app0tit !
+bank Z000L060 13
+60 0 s'il vous pla7t
+60 0 Bonne ann0e !
+60 0 Je comprends.
+62 0 Le chien aboie.
+63 0 Ouvre la porte.
+63 0 Bonne chance !
+64 0 Il est m0decin.
+65 0 Je lis un livre.
+66 0 c'est-3-dire
+67 0 Je veux du caf0.
+67 0 Le poisson nage.
+67 0 O9 habites-tu ?
+69 0 C'est ma maison.
+bank Z000L070 17
+71 0 Ferme la fen2tre.
+72 0 Le soleil se l1ve.
+72 0 J'habite 3 Paris.
+73 0 Quel 4ge as-tu ?
+73 0 Il fait tr1s froid.
+74 0 Mon stylo est bleu.
+75 0 Le chat a bu le lait.
+76 0 "tes-vous pr2t ?
+76 0 Les enfants jouent.
+76 0 Chacun son m0tier.
+76 0 Comment vas-tu ?
+77 0 Les oiseaux volent.
+77 0 La route est longue.
+78 0 Je m'appelle L0a.
+78 0 Mon livre est neuf.
+78 0 Combien 5a co8te ?
+79 0 La le5on est facile.
+bank Z000L080 13
+80 0 Il 0crit une lettre.
+81 0 Papa lit le journal.
+83 0 Elle est ing0nieure.
+83 0 Que voulez-vous ?
+83 0 Je t'aime beaucoup.
+83 0 Le th0 est trop chaud.
+86 0 Je rentre 3 la maison.
+87 0 Marie a pris le livre.
+88 0 Ce livre est tr1s beau.
+89 0 La nuit porte conseil.
+89 0 Joyeux anniversaire !
+89 0 Papa a ferm0 la porte.
+89 0 La lune brille la nuit.
+bank Z000L090 21
+91 0 Rien ne sert de courir.
+91 0 La semaine a sept jours.
+92 0 L'0t0, il fait chaud.
+92 0 L'union fait la force.
+92 0 Quelle heure est-il ?
+92 0 Paul a lanc0 le ballon.
+93 0 Le chien a trouv0 un os.
+94 0 Nous allons 3 l'0cole.
+94 0 Ma s*ur fait ses devoirs.
+94 0 Je me l1ve t6t le matin.
+94 0 Parlez plus lentement.
+94 0 La table est trop grande.
+94 0 Apporte-moi un caf0.
+95 0 La soupe est d0licieuse.
+96 0 Elle chante une chanson.
+97 0 Ils sont all0s au cin0ma.
+98 0 Nous avons vu le ch4teau.
+98 0 Cette voiture est rapide.
+99 0 Il fait beau aujourd'hui.
+99 0 Maman pr0pare le d7ner.
+99 0 L'examen est difficile.
+bank Z000L100 44
+100 0 L'hiver, il fait froid.
+100 0 J'apprends le fran5ais.
+102 0 Demain, il va pleuvoir.
+102 0 Bien faire et laisser dire.
+102 0 Maman a ouvert la fen2tre.
+102 0 Je bois mon th0 sans sucre.
+102 0 L'ann0e a quatre saisons.
+103 0 Pouvez-vous m'aider ?
+103 0 Les 0toiles sont tr1s loin.
+105 0 Mieux vaut tard que jamais.
+105 0 Le bus est arriv0 en retard.
+106 0 En hiver, le lac est gel0.
+106 0 La vie au village est calme.
+107 0 En ao8t, la mer est chaude.
+108 0 Nous d0jeunons 3 la maison.
+108 0 La Loire est un long fleuve.
+108 0 Le ma7tre a 0crit au tableau.
+109 0 Le train est parti de la gare.
+109 0 Jeudi, il y a une r0union.
+110 0 Autres temps, autres m*urs.
+110 0 Comment t'appelles-tu ?
+110 0 Lundi, l'0cole reprend.
+110 0 J'ai achet0 un m0dicament.
+111 0 Le gar5on court dans le pr0.
+111 0 Deux baguettes et un fromage.
+111 0 Les enfants jouent au jardin.
+111 0 Mon fr1re s'est couch0 t6t.
+112 0 Une heure a soixante minutes.
+113 0 Je rentre 3 la maison 3 pied.
+113 0 / table, le repas est pr2t !
+114 0 L'habit ne fait pas le moine.
+114 0 Quand viens-tu nous voir ?
+115 0 Le soir, on regarde un film.
+115 0 De gros nuages blancs passent.
+115 0 Cette maison est tr1s vieille.
+115 0 Le fleuve se jette dans la mer.
+117 0 / chaque jour suffit sa peine.
+117 0 Je voudrais un kilo de tomates.
+117 0 La plaine est couverte de bl0.
+118 0 En 0t0, nous allons 3 la mer.
+118 0 O9 allez-vous en vacances ?
+119 0 Nous nous asseyons pour d7ner.
+119 0 Janvier est un mois tr1s froid.
+119 0 Elle a perdu ses cl0s ce matin.
+bank Z000L110 44
+100 0 L'hiver, il fait froid.
+100 0 J'apprends le fran5ais.
+102 0 Demain, il va pleuvoir.
+102 0 Bien faire et laisser dire.
+102 0 Maman a ouvert la fen2tre.
+102 0 Je bois mon th0 sans sucre.
+102 0 L'ann0e a quatre saisons.
+103 0 Pouvez-vous m'aider ?
+103 0 Les 0toiles sont tr1s loin.
+105 0 Mieux vaut tard que jamais.
+105 0 Le bus est arriv0 en retard.
+106 0 En hiver, le lac est gel0.
+106 0 La vie au village est calme.
+107 0 En ao8t, la mer est chaude.
+108 0 Nous d0jeunons 3 la maison.
+108 0 La Loire est un long fleuve.
+108 0 Le ma7tre a 0crit au tableau.
+109 0 Le train est parti de la gare.
+109 0 Jeudi, il y a une r0union.
+110 0 Autres temps, autres m*urs.
+110 0 Comment t'appelles-tu ?
+110 0 Lundi, l'0cole reprend.
+110 0 J'ai achet0 un m0dicament.
+111 0 Le gar5on court dans le pr0.
+111 0 Deux baguettes et un fromage.
+111 0 Les enfants jouent au jardin.
+111 0 Mon fr1re s'est couch0 t6t.
+112 0 Une heure a soixante minutes.
+113 0 Je rentre 3 la maison 3 pied.
+113 0 / table, le repas est pr2t !
+114 0 L'habit ne fait pas le moine.
+114 0 Quand viens-tu nous voir ?
+115 0 Le soir, on regarde un film.
+115 0 De gros nuages blancs passent.
+115 0 Cette maison est tr1s vieille.
+115 0 Le fleuve se jette dans la mer.
+117 0 / chaque jour suffit sa peine.
+117 0 Je voudrais un kilo de tomates.
+117 0 La plaine est couverte de bl0.
+118 0 En 0t0, nous allons 3 la mer.
+118 0 O9 allez-vous en vacances ?
+119 0 Nous nous asseyons pour d7ner.
+119 0 Janvier est un mois tr1s froid.
+119 0 Elle a perdu ses cl0s ce matin.
+bank Z000L120 43
+120 0 Il n'y a pas de fum0e sans feu.
+120 0 Trois pommes, quatre poires.
+120 0 Le sommet est couvert de neige.
+121 0 Ma grand-m1re fait un g4teau.
+121 0 Il y a du pain frais sur la table.
+121 0 Aide-toi, le ciel t'aidera.
+121 0 La nuit, les 0toiles brillent.
+121 0 La vieille dame traverse la rue.
+122 0 Dimanche, nous irons au parc.
+122 0 Les poissons nagent dans la mer.
+123 0 La Terre tourne autour du Soleil.
+123 0 Nous avons vu un tr1s beau film.
+124 0 Il y a des pommes dans le jardin.
+124 0 Apr1s la pluie, le beau temps.
+124 0 L'avion d0colle demain matin.
+124 0 Vendredi, on va 3 la piscine.
+124 0 Un jour a vingt-quatre heures.
+125 0 La ma7tresse explique la le5on.
+125 0 Qui va 3 la chasse perd sa place.
+125 0 Plus on lit, plus on apprend.
+125 0 En novembre, la pluie arrive.
+126 0 Le fran5ais est une belle langue.
+127 0 Les amis de mes amis sont mes amis.
+127 0 Les 0l1ves sont entr0s en classe.
+128 0 Notre jardin est plein de fleurs.
+129 0 Au march0, on vend des l0gumes.
+131 0 En automne, les oiseaux partent.
+131 0 Nous avons emprunt0 deux livres.
+132 0 La fille lit un livre passionnant.
+132 0 Mardi, j'irai chez le m0decin.
+132 0 La circulation est dense en ville.
+133 0 Les oiseaux chantent dans l'arbre.
+134 0 Paris ne s'est pas fait en un jour.
+135 0 En automne, les feuilles tombent.
+135 0 J'aime beaucoup le caf0 du matin.
+136 0 La pi1ce commence 3 vingt heures.
+137 0 Le bus passe par la rue principale.
+137 0 Nous nous sommes promen0s au parc.
+137 0 Le concert a dur0 jusqu'3 minuit.
+138 0 Nous avons achet0 du pain et du lait.
+138 0 Mon voisin m'a apport0 un g4teau.
+139 0 Les 0l1ves 0coutent avec attention.
+139 0 Un verre d'eau, s'il vous pla7t.
+bank Z000L130 43
+120 0 Il n'y a pas de fum0e sans feu.
+120 0 Trois pommes, quatre poires.
+120 0 Le sommet est couvert de neige.
+121 0 Ma grand-m1re fait un g4teau.
+121 0 Il y a du pain frais sur la table.
+121 0 Aide-toi, le ciel t'aidera.
+121 0 La nuit, les 0toiles brillent.
+121 0 La vieille dame traverse la rue.
+122 0 Dimanche, nous irons au parc.
+122 0 Les poissons nagent dans la mer.
+123 0 La Terre tourne autour du Soleil.
+123 0 Nous avons vu un tr1s beau film.
+124 0 Il y a des pommes dans le jardin.
+124 0 Apr1s la pluie, le beau temps.
+124 0 L'avion d0colle demain matin.
+124 0 Vendredi, on va 3 la piscine.
+124 0 Un jour a vingt-quatre heures.
+125 0 La ma7tresse explique la le5on.
+125 0 Qui va 3 la chasse perd sa place.
+125 0 Plus on lit, plus on apprend.
+125 0 En novembre, la pluie arrive.
+126 0 Le fran5ais est une belle langue.
+127 0 Les amis de mes amis sont mes amis.
+127 0 Les 0l1ves sont entr0s en classe.
+128 0 Notre jardin est plein de fleurs.
+129 0 Au march0, on vend des l0gumes.
+131 0 En automne, les oiseaux partent.
+131 0 Nous avons emprunt0 deux livres.
+132 0 La fille lit un livre passionnant.
+132 0 Mardi, j'irai chez le m0decin.
+132 0 La circulation est dense en ville.
+133 0 Les oiseaux chantent dans l'arbre.
+134 0 Paris ne s'est pas fait en un jour.
+135 0 En automne, les feuilles tombent.
+135 0 J'aime beaucoup le caf0 du matin.
+136 0 La pi1ce commence 3 vingt heures.
+137 0 Le bus passe par la rue principale.
+137 0 Nous nous sommes promen0s au parc.
+137 0 Le concert a dur0 jusqu'3 minuit.
+138 0 Nous avons achet0 du pain et du lait.
+138 0 Mon voisin m'a apport0 un g4teau.
+139 0 Les 0l1ves 0coutent avec attention.
+139 0 Un verre d'eau, s'il vous pla7t.
+bank Z000L140 41
+140 0 Hier soir, nous avons mang0 dehors.
+141 0 La biblioth1que ouvre 3 neuf heures.
+141 0 Notre ville a un th04tre et un mus0e.
+141 0 / midi, nous avons pris une soupe.
+141 0 En mai, il commence 3 faire chaud.
+141 0 La mer est bleue, la for2t est verte.
+142 0 Mon grand-p1re p2che le poisson.
+143 0 L'0crivain travaille sur son livre.
+143 0 Au march0, tout est frais et pas cher.
+143 0 La visite du mus0e 0tait int0ressante.
+144 0 Le train arrive 3 la gare 3 dix heures.
+144 0 Qui s1me le vent r0colte la temp2te.
+144 0 Un bon livre est le meilleur des amis.
+144 0 Ma grand-m1re racontait des contes.
+144 0 Samedi soir, nous avons des invit0s.
+144 0 Il pleuvait quand nous sommes sortis.
+145 0 La rivi1re coule entre les montagnes.
+148 0 Tout vient 3 point 3 qui sait attendre.
+148 0 Nous prenons le train de Paris 3 Lyon.
+148 0 Les enfants font un bonhomme de neige.
+148 0 Combien de temps pour aller 3 Paris ?
+149 0 Au printemps, les fleurs s'ouvrent.
+149 0 Dans la for2t, il y a des champignons.
+149 0 Pierre qui roule n'amasse pas mousse.
+150 0 Petit 3 petit, l'oiseau fait son nid.
+150 0 Le peintre a fait un beau tableau du lac.
+150 0 La science commence par la curiosit0.
+151 0 Les touristes visitent la vieille ville.
+151 0 En septembre, l'0cole recommence.
+151 0 Les m0decins travaillent 3 l'h6pital.
+151 0 Je n'ai jamais vu une si belle maison !
+152 0 Le soir, il y avait du poulet et du riz.
+152 0 Attention, la route est tr1s glissante !
+153 0 Le m0decin a examin0 l'enfant malade.
+154 0 Comme dessert, nous avons eu une tarte.
+154 0 Pourriez-vous me dire o9 est la gare ?
+155 0 Hier soir, nous sommes all0s au cin0ma.
+155 0 Au petit d0jeuner, on a mang0 du pain.
+156 0 Les cloches de l'0glise sonnent 3 midi.
+156 0 Merci pour votre aide, c'est gentil !
+158 0 Le dimanche, toute la famille se r0unit.
+bank Z000L150 41
+140 0 Hier soir, nous avons mang0 dehors.
+141 0 La biblioth1que ouvre 3 neuf heures.
+141 0 Notre ville a un th04tre et un mus0e.
+141 0 / midi, nous avons pris une soupe.
+141 0 En mai, il commence 3 faire chaud.
+141 0 La mer est bleue, la for2t est verte.
+142 0 Mon grand-p1re p2che le poisson.
+143 0 L'0crivain travaille sur son livre.
+143 0 Au march0, tout est frais et pas cher.
+143 0 La visite du mus0e 0tait int0ressante.
+144 0 Le train arrive 3 la gare 3 dix heures.
+144 0 Qui s1me le vent r0colte la temp2te.
+144 0 Un bon livre est le meilleur des amis.
+144 0 Ma grand-m1re racontait des contes.
+144 0 Samedi soir, nous avons des invit0s.
+144 0 Il pleuvait quand nous sommes sortis.
+145 0 La rivi1re coule entre les montagnes.
+148 0 Tout vient 3 point 3 qui sait attendre.
+148 0 Nous prenons le train de Paris 3 Lyon.
+148 0 Les enfants font un bonhomme de neige.
+148 0 Combien de temps pour aller 3 Paris ?
+149 0 Au printemps, les fleurs s'ouvrent.
+149 0 Dans la for2t, il y a des champignons.
+149 0 Pierre qui roule n'amasse pas mousse.
+150 0 Petit 3 petit, l'oiseau fait son nid.
+150 0 Le peintre a fait un beau tableau du lac.
+150 0 La science commence par la curiosit0.
+151 0 Les touristes visitent la vieille ville.
+151 0 En septembre, l'0cole recommence.
+151 0 Les m0decins travaillent 3 l'h6pital.
+151 0 Je n'ai jamais vu une si belle maison !
+152 0 Le soir, il y avait du poulet et du riz.
+152 0 Attention, la route est tr1s glissante !
+153 0 Le m0decin a examin0 l'enfant malade.
+154 0 Comme dessert, nous avons eu une tarte.
+154 0 Pourriez-vous me dire o9 est la gare ?
+155 0 Hier soir, nous sommes all0s au cin0ma.
+155 0 Au petit d0jeuner, on a mang0 du pain.
+156 0 Les cloches de l'0glise sonnent 3 midi.
+156 0 Merci pour votre aide, c'est gentil !
+158 0 Le dimanche, toute la famille se r0unit.
+bank Z000L160 25
+150 0 Petit 3 petit, l'oiseau fait son nid.
+150 0 Le peintre a fait un beau tableau du lac.
+150 0 La science commence par la curiosit0.
+151 0 Les touristes visitent la vieille ville.
+151 0 En septembre, l'0cole recommence.
+151 0 Les m0decins travaillent 3 l'h6pital.
+151 0 Je n'ai jamais vu une si belle maison !
+152 0 Le soir, il y avait du poulet et du riz.
+152 0 Attention, la route est tr1s glissante !
+153 0 Le m0decin a examin0 l'enfant malade.
+154 0 Comme dessert, nous avons eu une tarte.
+154 0 Pourriez-vous me dire o9 est la gare ?
+155 0 Hier soir, nous sommes all0s au cin0ma.
+155 0 Au petit d0jeuner, on a mang0 du pain.
+156 0 Les cloches de l'0glise sonnent 3 midi.
+156 0 Merci pour votre aide, c'est gentil !
+158 0 Le dimanche, toute la famille se r0unit.
+160 0 Dimanche, nous allons pique-niquer.
+161 0 Quelle belle journ0e pour se promener !
+162 0 Qu'est-ce que tu veux manger ce soir ?
+166 0 En 0t0, on passe les vacances chez mamie.
+168 0 Mon fr1re va chaque matin 3 l'universit0.
+170 0 Pourquoi les enfants ne dorment-ils pas ?
+172 0 C'est en forgeant qu'on devient forgeron.
+172 0 Ils habitent pr1s d'ici, n'est-ce pas ?
+bank Z000L170 25
+150 0 Petit 3 petit, l'oiseau fait son nid.
+150 0 Le peintre a fait un beau tableau du lac.
+150 0 La science commence par la curiosit0.
+151 0 Les touristes visitent la vieille ville.
+151 0 En septembre, l'0cole recommence.
+151 0 Les m0decins travaillent 3 l'h6pital.
+151 0 Je n'ai jamais vu une si belle maison !
+152 0 Le soir, il y avait du poulet et du riz.
+152 0 Attention, la route est tr1s glissante !
+153 0 Le m0decin a examin0 l'enfant malade.
+154 0 Comme dessert, nous avons eu une tarte.
+154 0 Pourriez-vous me dire o9 est la gare ?
+155 0 Hier soir, nous sommes all0s au cin0ma.
+155 0 Au petit d0jeuner, on a mang0 du pain.
+156 0 Les cloches de l'0glise sonnent 3 midi.
+156 0 Merci pour votre aide, c'est gentil !
+158 0 Le dimanche, toute la famille se r0unit.
+160 0 Dimanche, nous allons pique-niquer.
+161 0 Quelle belle journ0e pour se promener !
+162 0 Qu'est-ce que tu veux manger ce soir ?
+166 0 En 0t0, on passe les vacances chez mamie.
+168 0 Mon fr1re va chaque matin 3 l'universit0.
+170 0 Pourquoi les enfants ne dorment-ils pas ?
+172 0 C'est en forgeant qu'on devient forgeron.
+172 0 Ils habitent pr1s d'ici, n'est-ce pas ?
+bank Z000L180 9
+160 0 Dimanche, nous allons pique-niquer.
+161 0 Quelle belle journ0e pour se promener !
+162 0 Qu'est-ce que tu veux manger ce soir ?
+166 0 En 0t0, on passe les vacances chez mamie.
+168 0 Mon fr1re va chaque matin 3 l'universit0.
+170 0 Pourquoi les enfants ne dorment-ils pas ?
+172 0 C'est en forgeant qu'on devient forgeron.
+172 0 Ils habitent pr1s d'ici, n'est-ce pas ?
+175 0 Est-ce que vous parlez fran5ais, madame ?
+bank Z000L190 9
+160 0 Dimanche, nous allons pique-niquer.
+161 0 Quelle belle journ0e pour se promener !
+162 0 Qu'est-ce que tu veux manger ce soir ?
+166 0 En 0t0, on passe les vacances chez mamie.
+168 0 Mon fr1re va chaque matin 3 l'universit0.
+170 0 Pourquoi les enfants ne dorment-ils pas ?
+172 0 C'est en forgeant qu'on devient forgeron.
+172 0 Ils habitent pr1s d'ici, n'est-ce pas ?
+175 0 Est-ce que vous parlez fran5ais, madame ?
+bank Z000L200 9
+160 0 Dimanche, nous allons pique-niquer.
+161 0 Quelle belle journ0e pour se promener !
+162 0 Qu'est-ce que tu veux manger ce soir ?
+166 0 En 0t0, on passe les vacances chez mamie.
+168 0 Mon fr1re va chaque matin 3 l'universit0.
+170 0 Pourquoi les enfants ne dorment-ils pas ?
+172 0 C'est en forgeant qu'on devient forgeron.
+172 0 Ils habitent pr1s d'ici, n'est-ce pas ?
+175 0 Est-ce que vous parlez fran5ais, madame ?

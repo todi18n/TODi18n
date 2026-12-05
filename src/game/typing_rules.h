@@ -9,7 +9,7 @@ namespace game {
 // Word measures are the low word of the dictionary record, not character counts.
 enum class TypingDifficulty { VeryEasy, Easy, Normal, Hard, VeryHard };
 enum class TypingWordSize { Normal, Large };
-enum class TypingKeyboard { US, UK };
+enum class TypingKeyboard { US, UK, System };  // System: the character the OS keyboard layout gives (German, French, ...)
 enum class TypingRank { A, B, C, D, E, Unranked };
 // USB keyboard usage codes (also SDL scancodes), independent of the OS layout.
 char TypingKeyCharacter(uint16_t scanCode, bool shift, TypingKeyboard keyboard);
@@ -21,6 +21,7 @@ struct TypingRulesOptions {
     TypingWordSize wordSize = TypingWordSize::Normal;
     TypingKeyboard keyboard = TypingKeyboard::US;
     bool bloodEffects = true;
+    std::array<int, 12> soundLevels = {10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10};   // Sound settings (typing_sound_groups.h): 0 = off, 1..10 = 10..100 %
 };
 
 std::vector<int> TypingLifeOptions(bool fiveLivesUnlocked = false);

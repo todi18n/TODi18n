@@ -63,6 +63,8 @@ int main() {
     quiz.revealComplete(8);
     Require(quiz.tick(134) == game::TypingQuizOutcome::None && quiz.remainingFrames() == 1 &&
             quiz.tick() == game::TypingQuizOutcome::Timeout, "expiry occurs at frame boundary");
+    Require(quiz.answerLate(0) == game::TypingQuizOutcome::None && quiz.answerLate(2) == game::TypingQuizOutcome::Correct &&
+            quiz.answerLate(2) == game::TypingQuizOutcome::None, "only the correct answer still counts after expiry, once");
     Require(!quiz.begin(bank, {1, 2, 9}) && !quiz.valid(), "multiple correct heads rejected");
     Require(!quiz.begin(bank, {9, 10, 0}) && !quiz.valid(), "question is not a selectable answer");
     Require(game::TypingQuizTimeFrames(20, 0) == 203 && game::TypingQuizTimeFrames(25, 15) == 80,

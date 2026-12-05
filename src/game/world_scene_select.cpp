@@ -253,7 +253,7 @@ void TaskSceneSelect(Task& tk) {
         w.ts.KillCurrent();
         return;
     }
-    if ((w.pressed & Mask(w, kBack)) && 4 < b.step) {  // back to the mode select, as the boss select
+    if ((w.pressed & (Mask(w, kBack) | (w.cfg.portTyping && w.typingReferenceActive ? 0x20002u : 0u))) && 4 < b.step) {  // back to the mode select, as the boss select (Typing of the Dead: Escape / Backspace)
         w.Sound(0x500A9);
         w.front.sceneSelect = false;
         w.FrontAfterStart();  // 0x00406FD0 credits, 0x0049DFD0, 0x0040AC10

@@ -1,6 +1,9 @@
+#include "game/typing_sound_groups.h"
 #include "sound_driver.h"
 
 #include <cctype>
+#include <cstdio>
+#include <cstdlib>
 
 namespace game {
 
@@ -47,8 +50,7 @@ bool SoundDriver::PlayFile(const std::string& path, bool loop, int channel, uint
     if (id != 0xFFFFFFFF && !loop) {
         for (const Slot& s : ring_) {
             if (s.id == id && b_.Duplicate(s.channel, ch)) {
-                cat_[ch] = Classify(ch, path);  // port volume setting
-                ApplyGain(ch);
+                Assign(ch, path);  // port volume setting
                 b_.Play(ch, false);
                 PushRing(s.channel, id);  // the source channel is pushed again, not ch
                 return true;
@@ -58,8 +60,7 @@ bool SoundDriver::PlayFile(const std::string& path, bool loop, int channel, uint
 
     if (channel == kSndAutoChannel) {
         b_.Open(ch, path, false);  // result ignored by the original
-        cat_[ch] = Classify(ch, path);  // port volume setting
-        ApplyGain(ch);
+        Assign(ch, path);  // port volume setting
     } else {
         if (b_.IsPlaying(channel)) {
             b_.Pause(channel);
@@ -67,8 +68,7 @@ bool SoundDriver::PlayFile(const std::string& path, bool loop, int channel, uint
         }
         b_.Release(channel);
         b_.Open(channel, path, channel == kSndBgmChannel);  // BGM: Snd_OpenChannel(15, path, 1, 3000)
-        cat_[channel] = Classify(channel, path);  // port volume setting
-        ApplyGain(channel);
+        Assign(channel, path);  // port volume setting
     }
     if (customLoop && !b_.SetLoopRegion(ch, region.startFrame, region.endFrame, region.sampleRate)) {
         b_.Release(ch);
@@ -92,6 +92,11 @@ SoundDriver::Category SoundDriver::Classify(int channel, const std::string& path
     for (char c : path) u += static_cast<char>(toupper(static_cast<unsigned char>(c)));
     if (u.find("GUN") != std::string::npos) return kGuns;  // COMMON\GUN1..5, DC_SE\TOY_GUN1 / AIR_GUN / MCHN_GUN / SHOT_GUN
     return kSfx;
+}
+
+void SoundDriver::SetGroupGains(const float gains[kTypingSoundGroups]) {
+    for (int g = 0; g < kTypingSoundGroups; ++g) groupGain_[g] = gains[g];
+    for (int ch = 0; ch < kSndChannels; ++ch) ApplyGain(ch);
 }
 
 void SoundDriver::SetVolumes(const Volumes& v) {
@@ -195,7 +200,8 @@ bool SoundDriver::PreviewMusic(const SoundTable& table, uint32_t id, bool restar
         previewMusicPaused_ = previewResumeOnActivate_ = false;
         return b_.Play(kSndBgmChannel, false);
     }
-    if (!PlayFile(request.path, false, kSndBgmChannel, 0xFFFFFFFF)) return false;
+    if (!PlayFile(request.path, false, kSndBgmChannel, 0xFFFFFFFF) &&
+        (request.fallbackPath.empty() || !PlayFile(request.fallbackPath, false, kSndBgmChannel, 0xFFFFFFFF))) return false;
     previewMusicId_ = curBgm_ = id;
     return true;
 }
@@ -218,7 +224,8 @@ bool SoundDriver::PreviewEffect(const SoundTable& table, uint32_t id) {
     if (request.action != SoundAction::PlayFile || request.channel == kSndBgmChannel || request.stopLoopedSe)
         return false;
     // Dedicated channel prevents gameplay ring reuse or a voice/SE stop command from altering the selected music.
-    return PlayFile(request.path, false, kPreviewEffectChannel, 0xFFFFFFFF);
+    return PlayFile(request.path, false, kPreviewEffectChannel, 0xFFFFFFFF) ||
+        (!request.fallbackPath.empty() && PlayFile(request.fallbackPath, false, kPreviewEffectChannel, 0xFFFFFFFF));
 }
 
 void SoundDriver::StopPreviews() {
@@ -233,10 +240,14 @@ void SoundDriver::StopPreviews() {
 // 0x0041CFD0
 void SoundDriver::PlayGameSound(const SoundTable& table, uint32_t id, const SoundContext& ctx) {
     const SoundRequest r = ResolveSound(table, id, ctx);
+    curGroup_ = TypingSoundGroupOf(id);
+    if (static const bool trace = getenv("HOTD2_SOUND_TRACE") != nullptr; trace) fprintf(stderr, "sound %08X group %d path %s\n", id, curGroup_, r.path.c_str());
+    struct Reset { int& g; ~Reset() { g = -1; } } resetGroup{curGroup_};
     switch (r.action) {
     case SoundAction::PlayFile:
         if (r.stopLoopedSe) StopLoopedSe();
-        PlayFile(r.path, r.loop, r.channel, r.dupId);
+        if (!PlayFile(r.path, r.loop, r.channel, r.dupId, r.region) && !r.fallbackPath.empty())
+            PlayFile(r.fallbackPath, r.fallbackLoop, r.channel, r.dupId);
         if (r.setCurrentBgm) curBgm_ = id & ~kTypingSoundFlag;
         break;
     case SoundAction::StopBgm:

@@ -139,7 +139,30 @@ int PickThrow(World::Impl& w, EnemyTask& e) {
 // 0x00459080 (behaviour 33): an enemy holding throwing weapons (variant 7): waits (P word 2 with one weapon, P word 1
 // with two), picks a target (0x00455DE0), throw motion of attack entry +0x131A, the weapon leaves at its tick
 // (0x0045A240); without weapons left it waits P word 3, then walks (behaviour 0xF) or behaviour 0x1A (P byte 3 != 0)
+// Todus.exe 0x004ABA10: frames between two throws of the Special Keys 1 drill, from the player's hit count.
+int DrillThrowGap(int hits) {
+    if (hits <= 0x20) return 60;
+    if (hits <= 0x40) return 55;
+    if (hits <= 0x60) return 50;
+    if (hits <= 0x80) return 45;
+    return hits > 0xDC ? 30 : 40;
+}
+
 void Beh33(World::Impl& w, EnemyTask& e) {
+    // Todus.exe 0x00448340 (the typing build's behaviour 33) adds to the HOTD2 flow below, in drill scenes 1 (Special
+    // Keys 1, axes) and 23 (Special Keys 3): a throw claims the player's target slot for a countdown that depends on
+    // the hit count (60 .. 30 frames; 120 in scene 23), the next thrower may only start when it is released, a thrower
+    // with weapons left goes straight back to picking a target, and in scene 1 the last throw ends in the record's own
+    // behaviour (P byte 3 = stand and hold) instead of walking off.
+    const int drillScene = (w.cfg.portTyping && w.cfg.eventMode == 7 && w.cfg.gameType == 2 && w.runner) ? w.runner->scene : 0;
+    const bool drill = drillScene == 1 || drillScene == 23;
+    auto releaseTarget = [&]() {  // Todus.exe 0x00445650
+        if (e.target >= 0 && e.target < 2) w.targetTaken[e.target] = 0;
+        e.target = -1;
+        e.flags136C &= ~0x20000u;
+        w.attackSlot = 0;
+    };
+    auto drillGap = [&]() { return drillScene == 1 ? DrillThrowGap(w.player[w.typingPlayer].hits) : 0x78; };
     const int m0 = w.EnemyMotionSet(e, 0);
     auto entry = [&]() {
         const uint32_t tab = w.exe.U32(w.exe.U32(0x00592F18 + static_cast<uint32_t>(e.anim.kind) * 4) + static_cast<uint32_t>(e.variant) * 4);
@@ -189,6 +212,7 @@ void Beh33(World::Impl& w, EnemyTask& e) {
         }
         e.flags34 |= 0x10000000;
         if (e.target >= 0 && e.target < 2) w.targetTaken[e.target] = 1;  // 0x009A2BA0
+        if (drill && e.counter1330 <= 0) e.counter1330 = drillGap();  // 0x0044857F / 0x0044859C
         e.f135C = PickThrow(w, e);
         ent = entry();
         w.AnimBlendTo(e, w.exe.S16(ent), 0, 4);
@@ -196,6 +220,7 @@ void Beh33(World::Impl& w, EnemyTask& e) {
         ++e.sub;
         // fallthrough
     case 3:
+        if (drill && --e.counter1330 <= 0) e.counter1330 = 0;  // 0x00448630
         if (e.anim.tick[0] != w.exe.S16(ent + 8)) return;
         w.SpawnThrownWeapon(e, e.f135C);  // 0x0045A240
         if (e.anim.kind == 1) {
@@ -210,11 +235,19 @@ void Beh33(World::Impl& w, EnemyTask& e) {
         ++e.sub;
         // fallthrough
     case 4:
+        if (drill && --e.counter1330 <= 0) {  // 0x004486E2: the throw gap is over, free the player's target slot
+            e.counter1330 = 0;
+            releaseTarget();
+        }
         if (e.anim.tick[0] < w.MotionTicks(e.anim.motion[0]) - 1) return;
         e.flags34 &= ~0x10000000u;
         if (e.flags136C & 0x20000) {
             e.flags136C &= ~0x20000u;
             w.attackSlot = 0;  // 0x009A34F0
+        }
+        if (drill && e.target >= 0 && e.target < 2 && w.targetTaken[e.target] == 1) {  // 0x0044877F
+            e.sub = 7;  // the gap has not run out yet: wait it out
+            return;
         }
         if (e.variant != 7) {
             e.behaviour = 1;
@@ -222,7 +255,7 @@ void Beh33(World::Impl& w, EnemyTask& e) {
             return;
         }
         if (count() != 0) {
-            e.sub = 0;
+            e.sub = drill ? 2 : 0;  // 0x0044878F..: the next weapon at once, no P-word wait
             return;
         }
         e.counter1330 = e.P(3);
@@ -233,6 +266,11 @@ void Beh33(World::Impl& w, EnemyTask& e) {
         if (0 < --e.counter1330) return;
         if (!(e.flags38 & 0x10)) {
             e.flags34 &= ~0x1000000u;
+            if (drillScene == 1) {  // 0x00448910..: Special Keys 1 ends in the record's own behaviour, nobody walks off
+                e.behaviour = static_cast<int16_t>(e.record.ParamS8(3));
+                e.sub = 0;
+                return;
+            }
             if (e.record.params[3] == 0) {
                 e.flags34 |= 0x20000000;
                 const int32_t p4 = e.P(4);
@@ -241,10 +279,21 @@ void Beh33(World::Impl& w, EnemyTask& e) {
                 e.behaviour = 0xF;
                 return;
             }
+            // Behaviour 33 -> 0x1A (Todus 0x448xxx): the jump target (x, y, z) and the gravity come from P words 4, 5, 6 and 8
+            // (+0x1374..+0x1380); case 0 of behaviour 26 (which would read P words 1..5) is skipped (sub = 1, wait 0 frames).
+            // Chapter 3's gate throwers (record 0x0CEBA308: target (-1084, -19.7, -2975.1), gravity 0.0367) jump down to the boat.
+            // Without it behaviour 26 read x = 0, y = 0, gravity = -19.7 and the ballistic setup never ended.
             e.behaviour = 0x1A;
             e.sub = 1;
             e.counter1334 = 0;
-            w.Note("enemy behaviour 33 -> 0x1A (+0x1374..+0x1380 from P words 4, 5, 6, 8) not modelled");
+            e.flags34 |= 0x2000;
+            for (int k = 0; k < 3; ++k) {
+                const int32_t bits = e.P(4 + k);
+                memcpy(&e.jumpTo[k], &bits, 4);
+            }
+            const int32_t gb = e.P(8);
+            memcpy(&e.jumpG, &gb, 4);
+            e.jumpFromThrower = true;
             if (e.variant == 7) e.variant = 5;
             return;
         }
@@ -268,6 +317,19 @@ void Beh33(World::Impl& w, EnemyTask& e) {
     case 6:
         idle(0x00459571);
         if (w.attackers < 1 && w.players != 0 && --e.counter1330 < 1 && (e.flags38 & 0x10)) w.EnemyDestroy(e);  // 0x00409CC0
+        return;
+    case 7:  // 0x00448A8E (drill scenes only): wait out the throw gap, free the target slot, then the next weapon
+        idle(0x00448A9D);
+        if (--e.counter1330 > 0) return;
+        e.counter1330 = 0;
+        releaseTarget();
+        e.counter1330 = drillGap();
+        if (count() != 0) {
+            e.sub = 2;
+            return;
+        }
+        e.counter1330 = e.P(3);
+        e.sub = 5;
         return;
     default:
         return;

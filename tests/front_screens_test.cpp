@@ -57,9 +57,10 @@ static game::WorldHud Screens() {
 int main(int argc,char** argv) {
     if(argc!=2){std::fprintf(stderr,"usage: front_screens_test <game directory>\n");return 2;}
     const auto root=fs::temp_directory_path()/ ("hotd2-front-test-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
-    const auto previous=port::AssetDir();int result=0;
+    const auto previous=port::AssetDirSnapshot();int result=0;
     try {
-        Require(!std::getenv("HOTD2_ASSET_DIR")||!*std::getenv("HOTD2_ASSET_DIR"),"unset HOTD2_ASSET_DIR for generated pack fixture");
+        const char* assetDirEnv=std::getenv("HOTD2_ASSET_DIR");
+        Require(!assetDirEnv||!*assetDirEnv,"unset HOTD2_ASSET_DIR for generated pack fixture");
         port::SetAssetDir("");const auto hud=Screens();port::FrontScreens original(argv[1]);original.SetModernMenu(false,true);
         const auto native=original.Draws(hud);Require(native.size()==31,"all thirty real menu bitmaps and unrelated screen load");
         for(size_t i=0;i<hud.screens.size();++i) {

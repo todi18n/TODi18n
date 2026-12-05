@@ -438,13 +438,13 @@ void Session::LocalEndpoint(uint8_t ip[4], uint16_t* port) const {
     getsockname(static_cast<SOCKET>(sock_), reinterpret_cast<sockaddr*>(&local), &len);
     *port = ntohs(local.sin_port);
     const SOCKET probe = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
-    if (probe == INVALID_SOCKET) return;
+    if (static_cast<uintptr_t>(probe) == ~uintptr_t(0)) return;  // INVALID_SOCKET on Windows, -1 elsewhere
     if (lobbyKnown_ && connect(probe, reinterpret_cast<const sockaddr*>(lobbyAddr_), sizeof(sockaddr_in)) == 0) {
         sockaddr_in a = {};
         socklen_t alen = sizeof(a);
         if (getsockname(probe, reinterpret_cast<sockaddr*>(&a), &alen) == 0) memcpy(ip, &a.sin_addr, 4);
     }
-    closesocket(probe);
+    CloseSock(static_cast<uintptr_t>(probe));
 }
 
 static std::vector<uint8_t> LobbyHeader(uint8_t type) {
@@ -1173,7 +1173,8 @@ void Session::Reset() {
     relayToken_.fill(0);
     path_ = Path::None;
     probing_ = false;
-    cutDirectAfter_ = getenv("HOTD2_NET_CUTDIRECT") ? atof(getenv("HOTD2_NET_CUTDIRECT")) : -1.0;
+    const char* env_hotd2_net_cutdirect = getenv("HOTD2_NET_CUTDIRECT");
+    cutDirectAfter_ = env_hotd2_net_cutdirect ? atof(env_hotd2_net_cutdirect) : -1.0;
     haveDirectIn_ = haveRelayIn_ = helloSeen_ = welcomeReady_ = false;
     rttMs_ = -1.0;
     pongs_ = 0;

@@ -1,0 +1,681 @@
+bank Z000L010 92
+6 0 as
+7 0 os
+9 0 um
+9 0 j0
+10 0 sal
+10 0 tia
+11 0 teu
+11 0 seu
+11 0 p5
+11 0 rua
+11 0 sol
+11 0 lua
+11 0 tio
+12 0 "ES
+12 0 sim
+12 0 uma
+12 0 uva
+12 0 mar
+12 0 rio
+12 0 rei
+13 0 av9
+13 0 av8
+13 0 meu
+13 0 ch0
+13 0 sala
+13 0 pai
+14 0 m3e
+14 0 n3o
+14 0 m3o
+14 0 casa
+14 0 c5u
+14 0 gato
+14 0 c3o
+15 0 p3o
+15 0 olho
+15 0 mesa
+15 0 lago
+15 0 hoje
+15 0 mais
+16 0 $gua
+16 0 A4a7
+16 0 dedo
+16 0 boca
+16 0 sopa
+16 0 bolo
+16 0 suco
+16 0 0gua
+16 0 cama
+16 0 sof0
+16 0 trem
+16 0 moto
+16 0 flor
+16 0 fogo
+16 0 vaca
+16 0 pato
+16 0 sapo
+16 0 maio
+16 0 feio
+16 0 frio
+17 0 (leo
+17 0 A43o
+17 0 doce
+17 0 caf5
+17 0 ch3o
+17 0 le3o
+17 0 medo
+17 0 susto
+18 0 ma43
+18 0 irm3
+18 0 rosto
+18 0 folha
+18 0 neve
+18 0 terra
+18 0 areia
+18 0 filha
+18 0 hotel
+18 0 frase
+18 0 agora
+18 0 antes
+18 0 novo
+19 0 voc6
+19 0 leite
+19 0 batata
+19 0 tigre
+19 0 filho
+19 0 amiga
+19 0 grito
+19 0 abril
+19 0 julho
+19 0 ainda
+19 0 forte
+19 0 9nix
+bank Z000L020 160
+20 0 bra4o
+20 0 dente
+20 0 arroz
+20 0 manga
+20 0 porta
+20 0 chave
+20 0 carro
+20 0 barco
+20 0 praia
+20 0 chuva
+20 0 cobra
+20 0 mosca
+20 0 amigo
+20 0 bruxa
+20 0 noite
+20 0 museu
+20 0 dan4a
+20 0 junho
+20 0 muito
+20 0 velho
+20 0 fraco
+21 0 avi3o
+21 0 &xito
+21 0 *ndia
+21 0 nariz
+21 0 carne
+21 0 vinho
+21 0 livro
+21 0 pra4a
+21 0 monte
+21 0 vento
+21 0 pedra
+21 0 abelha
+21 0 aranha
+21 0 teatro
+21 0 mar4o
+21 0 agosto
+21 0 ontem
+21 0 menos
+21 0 feliz
+22 0 li43o
+22 0 Brasil
+22 0 perna
+22 0 lim3o
+22 0 tomate
+22 0 l0pis
+22 0 ponte
+22 0 irm3o
+22 0 rainha
+22 0 zumbi
+22 0 ver3o
+22 0 nunca
+23 0 )nico
+23 0 peixe
+23 0 banana
+23 0 alface
+23 0 janela
+23 0 caneta
+23 0 papel
+23 0 campo
+23 0 nuvem
+23 0 porco
+23 0 ovelha
+23 0 primo
+23 0 sangue
+23 0 sombra
+23 0 escola
+23 0 igreja
+23 0 s0bado
+23 0 pouco
+23 0 )rsula
+24 0 )ltima
+24 0 cabe4a
+24 0 cabelo
+24 0 frango
+24 0 cebola
+24 0 quarto
+24 0 jardim
+24 0 estrada
+24 0 cidade
+24 0 cavalo
+24 0 coelho
+24 0 cantor
+24 0 escuro
+24 0 outono
+24 0 amanh3
+24 0 talvez
+24 0 grande
+24 0 bonito
+24 0 ao lado
+25 0 lim"es
+25 0 /mbito
+25 0 9nibus
+25 0 l7ngua
+25 0 feij3o
+25 0 a4:car
+25 0 telhado
+25 0 parede
+25 0 estrela
+25 0 macaco
+25 0 saudade
+25 0 viagem
+25 0 m:sica
+25 0 depois
+25 0 tamb5m
+25 0 de nada
+25 0 Ol0!
+26 0 /ngulo
+26 0 queijo
+26 0 laranja
+26 0 0rvore
+26 0 galinha
+26 0 soldado
+26 0 caix3o
+26 0 alegria
+26 0 tesouro
+26 0 cinema
+26 0 sempre
+26 0 quente
+26 0 bom dia
+27 0 @ noite
+27 0 can43o
+27 0 abacaxi
+27 0 cadeira
+27 0 m5dico
+27 0 segredo
+27 0 bagagem
+27 0 esta43o
+27 0 teclado
+27 0 outubro
+27 0 r0pido
+27 0 devagar
+27 0 cansado
+27 0 o avi3o
+28 0 espelho
+28 0 p0ssaro
+28 0 formiga
+28 0 monstro
+28 0 vit8ria
+28 0 palavra
+28 0 verdade
+28 0 mentira
+28 0 trabalho
+28 0 janeiro
+29 0 morango
+29 0 cenoura
+29 0 cerveja
+29 0 cozinha
+29 0 rel8gio
+29 0 floresta
+29 0 padeiro
+29 0 fantasma
+29 0 tristeza
+29 0 coragem
+29 0 caminho
+29 0 mercado
+29 0 pintura
+29 0 hist8ria
+29 0 solu43o
+29 0 as ma43s
+bank Z000L030 65
+30 0 cora43o
+30 0 ( p0!
+30 0 vizinho
+30 0 hospital
+30 0 resposta
+30 0 domingo
+30 0 obrigada
+31 0 banheiro
+31 0 vampiro
+31 0 m3o fria
+31 0 aventura
+31 0 descanso
+31 0 setembro
+31 0 inverno
+31 0 com sede
+31 0 boa tarde
+31 0 obrigado
+31 0 o $rtico
+31 0 Sa:de!
+32 0 Portugal
+32 0 lua cheia
+32 0 mist5rio
+32 0 telefone
+32 0 internet
+33 0 pescador
+33 0 farm0cia
+33 0 mensagem
+33 0 pergunta
+33 0 pequeno
+33 0 com fome
+33 0 boa noite
+33 0 1 direita
+33 0 as li4"es
+34 0 princesa
+34 0 escultura
+34 0 problema
+34 0 dezembro
+34 0 desculpe
+34 0 at5 breve
+34 0 os lim"es
+35 0 casa velha
+35 0 novembro
+35 0 em frente
+35 0 a cora43o
+36 0 bicicleta
+36 0 professor
+36 0 esqueleto
+36 0 aeroporto
+36 0 televis3o
+36 0 por favor
+36 0 aqui e ali
+37 0 esperan4a
+37 0 fotografia
+37 0 fevereiro
+37 0 at5 amanh3
+38 0 Bom dia!
+38 0 p9r do sol
+38 0 cemit5rio
+38 0 primavera
+38 0 a Amaz9nia
+39 0 pr7ncipe
+39 0 passaporte
+39 0 biblioteca
+39 0 1 esquerda
+39 0 l0 em cima
+bank Z000L040 15
+40 0 %ramos seis
+40 0 restaurante
+41 0 At5 logo!
+41 0 passo lento
+42 0 computador
+42 0 o Atl2ntico
+42 0 Tudo bem?
+43 0 c0 em baixo
+44 0 o p9r do sol
+44 0 *caro e *sis
+45 0 Parab5ns!
+46 0 com licen4a
+46 0 %der e %rica
+48 0 sexta-feira
+49 0 ter4a-feira
+bank Z000L050 14
+50 0 Boa viagem!
+52 0 /ngela e $tila
+53 0 quarta-feira
+53 0 Feliz Natal!
+54 0 Bom apetite!
+55 0 quinta-feira
+55 0 N3o entendo.
+56 0 Eu tenho sede.
+57 0 segunda-feira
+57 0 Hoje 5 s0bado.
+57 0 Eu tenho sono.
+58 0 Ele 5 m5dico.
+58 0 Eu tenho fome.
+59 0 Que horas s3o?
+bank Z000L060 8
+61 0 Vamos 1 praia!
+65 0 Como vai voc6?
+65 0 A 0gua est0 fria.
+66 0 Eu sou estudante.
+67 0 Ol0, tudo bem?
+69 0 Meu nome 5 Jo3o.
+69 0 Vamos ao cinema?
+69 0 Eu amo o meu c3o.
+bank Z000L070 12
+70 0 Ela 5 engenheira.
+71 0 Est0 frio l0 fora.
+72 0 Eu moro em Lisboa.
+73 0 Esta 5 a minha casa.
+73 0 Quanto custa isto?
+74 0 O p3o est0 fresco.
+75 0 Amanh3 vai chover.
+75 0 Eu gosto de m:sica.
+75 0 A porta est0 aberta.
+78 0 O caf5 est0 quente.
+78 0 A uni3o faz a for4a.
+78 0 Tal pai, tal filho.
+bank Z000L080 9
+80 0 Feliz anivers0rio!
+82 0 O gato dorme no sof0.
+83 0 Faz muito calor hoje.
+83 0 A janela est0 fechada.
+83 0 A conta, por favor.
+85 0 Eu moro em S3o Paulo.
+86 0 Onde fica o banheiro?
+87 0 S3o tr6s horas da tarde.
+89 0 A ocasi3o faz o ladr3o.
+bank Z000L090 7
+92 0 Devagar se vai ao longe.
+96 0 Eu estou bem, obrigado.
+96 0 Cada macaco no seu galho.
+97 0 N3o tenha medo da sombra.
+98 0 Quem tem boca vai a Roma.
+98 0 O seguro morreu de velho.
+99 0 C3o que ladra n3o morde.
+bank Z000L100 25
+102 0 Eu quero um copo de 0gua.
+104 0 O trem chega 1s oito e meia.
+104 0 O 9nibus est0 atrasado hoje.
+106 0 A noite estava escura e fria.
+109 0 Eu quero um caf5 com leite.
+109 0 H0 um esqueleto no arm0rio.
+110 0 O monstro fugiu pela janela.
+110 0 Mais vale um p0ssaro na m3o.
+110 0 N3o h0 mal que sempre dure.
+111 0 Tire as m3os do meu c5rebro!
+112 0 Quem bate 1 porta a esta hora?
+113 0 Eu vou 1 escola de bicicleta.
+113 0 Mais vale tarde do que nunca.
+113 0 Quem espera sempre alcan4a.
+114 0 A casa velha guarda um segredo.
+114 0 Deus ajuda quem cedo madruga.
+114 0 A $guia voa sobre as montanhas.
+117 0 A lua brilha sobre o mar escuro.
+118 0 Quem ri por :ltimo ri melhor.
+118 0 Os :ltimos ser3o os primeiros.
+118 0 Ela cantou uma can43o de amor.
+118 0 Um erro e a horda ganha terreno.
+119 0 Fale mais devagar, por favor.
+119 0 A bruxa mora na floresta escura.
+119 0 O mapa mostra o caminho da ilha.
+bank Z000L110 25
+102 0 Eu quero um copo de 0gua.
+104 0 O trem chega 1s oito e meia.
+104 0 O 9nibus est0 atrasado hoje.
+106 0 A noite estava escura e fria.
+109 0 Eu quero um caf5 com leite.
+109 0 H0 um esqueleto no arm0rio.
+110 0 O monstro fugiu pela janela.
+110 0 Mais vale um p0ssaro na m3o.
+110 0 N3o h0 mal que sempre dure.
+111 0 Tire as m3os do meu c5rebro!
+112 0 Quem bate 1 porta a esta hora?
+113 0 Eu vou 1 escola de bicicleta.
+113 0 Mais vale tarde do que nunca.
+113 0 Quem espera sempre alcan4a.
+114 0 A casa velha guarda um segredo.
+114 0 Deus ajuda quem cedo madruga.
+114 0 A $guia voa sobre as montanhas.
+117 0 A lua brilha sobre o mar escuro.
+118 0 Quem ri por :ltimo ri melhor.
+118 0 Os :ltimos ser3o os primeiros.
+118 0 Ela cantou uma can43o de amor.
+118 0 Um erro e a horda ganha terreno.
+119 0 Fale mais devagar, por favor.
+119 0 A bruxa mora na floresta escura.
+119 0 O mapa mostra o caminho da ilha.
+bank Z000L120 42
+120 0 Eu falo um pouco de portugu6s.
+120 0 N8s comemos feij3o com arroz.
+121 0 Meu cora43o bate forte de medo.
+121 0 O detetive examinou cada pista.
+122 0 Quantas ma43s cabem num cesto?
+123 0 Uma andorinha s8 n3o faz ver3o.
+124 0 Ela trabalha num hospital grande.
+124 0 O capit3o olha para o horizonte.
+124 0 Voc6 viu o p9r do sol na praia?
+124 0 Digite mais r0pido do que eles!
+125 0 A menina l6 um livro na varanda.
+125 0 A li43o de hoje 5 muito dif7cil.
+125 0 Ainda h0 esperan4a, meu amigo.
+125 0 O :ltimo que chegar paga o caf5.
+126 0 O tesouro est0 debaixo da 0rvore.
+127 0 O menino joga bola com os amigos.
+127 0 Os zumbis andam devagar pela rua.
+127 0 A pressa 5 inimiga da perfei43o.
+127 0 O mordomo jura que n3o viu nada.
+128 0 Os p0ssaros cantam de manh3 cedo.
+128 0 Preciso de uma arma e de coragem.
+128 0 Salve a todos antes que seja tarde!
+128 0 %ramos seis amigos naquela noite.
+129 0 Quem n3o arrisca, n3o petisca.
+129 0 Casa de ferreiro, espeto de pau.
+129 0 Os lim"es est3o maduros no pomar.
+130 0 O chefe da horda surgiu das sombras.
+131 0 A minha av8 faz um bolo de laranja.
+131 0 A vida 5 bela quando se tem amigos.
+132 0 A biblioteca fica ao lado da igreja.
+133 0 Ouvi um grito vindo do cemit5rio.
+133 0 As estrelas brilham no c5u da noite.
+134 0 O vampiro dorme dentro do caix3o.
+134 0 O barco navega com o vento a favor.
+135 0 Os 9nibus param na pra4a da cidade.
+136 0 O tempo voa quando nos divertimos.
+136 0 Dedos 0geis salvam vidas neste jogo.
+137 0 Eles moram numa casa perto da praia.
+138 0 Gato escaldado tem medo de 0gua fria.
+138 0 O cachorro correu atr0s do carteiro.
+139 0 Voc6 j0 viu um fantasma de verdade?
+139 0 A m3e chamou os filhos para o almo4o.
+bank Z000L130 42
+120 0 Eu falo um pouco de portugu6s.
+120 0 N8s comemos feij3o com arroz.
+121 0 Meu cora43o bate forte de medo.
+121 0 O detetive examinou cada pista.
+122 0 Quantas ma43s cabem num cesto?
+123 0 Uma andorinha s8 n3o faz ver3o.
+124 0 Ela trabalha num hospital grande.
+124 0 O capit3o olha para o horizonte.
+124 0 Voc6 viu o p9r do sol na praia?
+124 0 Digite mais r0pido do que eles!
+125 0 A menina l6 um livro na varanda.
+125 0 A li43o de hoje 5 muito dif7cil.
+125 0 Ainda h0 esperan4a, meu amigo.
+125 0 O :ltimo que chegar paga o caf5.
+126 0 O tesouro est0 debaixo da 0rvore.
+127 0 O menino joga bola com os amigos.
+127 0 Os zumbis andam devagar pela rua.
+127 0 A pressa 5 inimiga da perfei43o.
+127 0 O mordomo jura que n3o viu nada.
+128 0 Os p0ssaros cantam de manh3 cedo.
+128 0 Preciso de uma arma e de coragem.
+128 0 Salve a todos antes que seja tarde!
+128 0 %ramos seis amigos naquela noite.
+129 0 Quem n3o arrisca, n3o petisca.
+129 0 Casa de ferreiro, espeto de pau.
+129 0 Os lim"es est3o maduros no pomar.
+130 0 O chefe da horda surgiu das sombras.
+131 0 A minha av8 faz um bolo de laranja.
+131 0 A vida 5 bela quando se tem amigos.
+132 0 A biblioteca fica ao lado da igreja.
+133 0 Ouvi um grito vindo do cemit5rio.
+133 0 As estrelas brilham no c5u da noite.
+134 0 O vampiro dorme dentro do caix3o.
+134 0 O barco navega com o vento a favor.
+135 0 Os 9nibus param na pra4a da cidade.
+136 0 O tempo voa quando nos divertimos.
+136 0 Dedos 0geis salvam vidas neste jogo.
+137 0 Eles moram numa casa perto da praia.
+138 0 Gato escaldado tem medo de 0gua fria.
+138 0 O cachorro correu atr0s do carteiro.
+139 0 Voc6 j0 viu um fantasma de verdade?
+139 0 A m3e chamou os filhos para o almo4o.
+bank Z000L140 41
+140 0 Em casa de ferreiro, espeto de pau.
+140 0 Cada palavra certa derruba um zumbi.
+141 0 O pescador voltou com o barco cheio.
+141 0 S8 a pontaria nos salvar0 desta noite.
+142 0 (timo! Agora 5 a nossa vez de jogar.
+143 0 Aquele homem estranho olhou para n8s.
+143 0 Olhe para a tela, n3o para o teclado.
+144 0 N3o deixe para amanh3 o que faz hoje.
+144 0 Eu gostaria de aprender a tocar piano.
+144 0 A subida at5 o topo do monte foi longa.
+145 0 O meu av9 conta hist8rias de pescador.
+145 0 @s vezes eu penso em voltar para casa.
+145 0 O professor corrigiu as provas ontem.
+145 0 Se chover amanh3, ficaremos em casa.
+146 0 Fique calmo e s8 atire se for preciso.
+147 0 O avi3o pousou no aeroporto de Lisboa.
+147 0 A Amaz9nia 5 a maior floresta do mundo.
+147 0 O m5dico disse que preciso descansar.
+148 0 /ngelo tocou o viol3o a noite inteira.
+148 0 A chuva parou e o sol apareceu de novo.
+149 0 Corra, que os zumbis est3o chegando!
+149 0 Os sobreviventes foram 1 torre do sino.
+150 0 @ noite, os mortos saem das sepulturas.
+150 0 Nunca 5 tarde para aprender algo novo.
+151 0 A f0brica velha esconde um laborat8rio.
+151 0 Atr0s da cortina havia uma porta secreta.
+152 0 Pimenta nos olhos dos outros 5 refresco.
+153 0 O Brasil e Portugal falam a mesma l7ngua.
+153 0 Depois da tempestade, houve sil6ncio.
+153 0 Cada letra errada custa um pouco de vida.
+154 0 )rsula guardou a chave debaixo do tapete.
+154 0 Eles esperam o trem na esta43o da cidade.
+154 0 Passos ecoavam pelos corredores vazios.
+155 0 N3o creio em fantasmas, mas tenho medo.
+155 0 Ao amanhecer, os zumbis desapareceram.
+155 0 Preciso comprar p3o, leite e queijo.
+156 0 A crian4a desenhou um drag3o no caderno.
+156 0 No castelo, os livros sussurram 1 noite.
+157 0 Quanto mais treina, mais r0pido digita.
+157 0 O cientista criou uma f8rmula misteriosa.
+158 0 Chegamos ao fim da linha. Lute at5 o fim!
+bank Z000L150 41
+140 0 Em casa de ferreiro, espeto de pau.
+140 0 Cada palavra certa derruba um zumbi.
+141 0 O pescador voltou com o barco cheio.
+141 0 S8 a pontaria nos salvar0 desta noite.
+142 0 (timo! Agora 5 a nossa vez de jogar.
+143 0 Aquele homem estranho olhou para n8s.
+143 0 Olhe para a tela, n3o para o teclado.
+144 0 N3o deixe para amanh3 o que faz hoje.
+144 0 Eu gostaria de aprender a tocar piano.
+144 0 A subida at5 o topo do monte foi longa.
+145 0 O meu av9 conta hist8rias de pescador.
+145 0 @s vezes eu penso em voltar para casa.
+145 0 O professor corrigiu as provas ontem.
+145 0 Se chover amanh3, ficaremos em casa.
+146 0 Fique calmo e s8 atire se for preciso.
+147 0 O avi3o pousou no aeroporto de Lisboa.
+147 0 A Amaz9nia 5 a maior floresta do mundo.
+147 0 O m5dico disse que preciso descansar.
+148 0 /ngelo tocou o viol3o a noite inteira.
+148 0 A chuva parou e o sol apareceu de novo.
+149 0 Corra, que os zumbis est3o chegando!
+149 0 Os sobreviventes foram 1 torre do sino.
+150 0 @ noite, os mortos saem das sepulturas.
+150 0 Nunca 5 tarde para aprender algo novo.
+151 0 A f0brica velha esconde um laborat8rio.
+151 0 Atr0s da cortina havia uma porta secreta.
+152 0 Pimenta nos olhos dos outros 5 refresco.
+153 0 O Brasil e Portugal falam a mesma l7ngua.
+153 0 Depois da tempestade, houve sil6ncio.
+153 0 Cada letra errada custa um pouco de vida.
+154 0 )rsula guardou a chave debaixo do tapete.
+154 0 Eles esperam o trem na esta43o da cidade.
+154 0 Passos ecoavam pelos corredores vazios.
+155 0 N3o creio em fantasmas, mas tenho medo.
+155 0 Ao amanhecer, os zumbis desapareceram.
+155 0 Preciso comprar p3o, leite e queijo.
+156 0 A crian4a desenhou um drag3o no caderno.
+156 0 No castelo, os livros sussurram 1 noite.
+157 0 Quanto mais treina, mais r0pido digita.
+157 0 O cientista criou uma f8rmula misteriosa.
+158 0 Chegamos ao fim da linha. Lute at5 o fim!
+bank Z000L160 24
+150 0 @ noite, os mortos saem das sepulturas.
+150 0 Nunca 5 tarde para aprender algo novo.
+151 0 A f0brica velha esconde um laborat8rio.
+151 0 Atr0s da cortina havia uma porta secreta.
+152 0 Pimenta nos olhos dos outros 5 refresco.
+153 0 O Brasil e Portugal falam a mesma l7ngua.
+153 0 Depois da tempestade, houve sil6ncio.
+153 0 Cada letra errada custa um pouco de vida.
+154 0 )rsula guardou a chave debaixo do tapete.
+154 0 Eles esperam o trem na esta43o da cidade.
+154 0 Passos ecoavam pelos corredores vazios.
+155 0 N3o creio em fantasmas, mas tenho medo.
+155 0 Ao amanhecer, os zumbis desapareceram.
+155 0 Preciso comprar p3o, leite e queijo.
+156 0 A crian4a desenhou um drag3o no caderno.
+156 0 No castelo, os livros sussurram 1 noite.
+157 0 Quanto mais treina, mais r0pido digita.
+157 0 O cientista criou uma f8rmula misteriosa.
+158 0 Chegamos ao fim da linha. Lute at5 o fim!
+160 0 De gr3o em gr3o, a galinha enche o papo.
+160 0 Para bom entendedor, meia palavra basta.
+162 0 $gua mole em pedra dura, tanto bate...
+162 0 Quando eu era crian4a, morava no campo.
+164 0 *ndia, China e Brasil s3o pa7ses enormes.
+bank Z000L170 24
+150 0 @ noite, os mortos saem das sepulturas.
+150 0 Nunca 5 tarde para aprender algo novo.
+151 0 A f0brica velha esconde um laborat8rio.
+151 0 Atr0s da cortina havia uma porta secreta.
+152 0 Pimenta nos olhos dos outros 5 refresco.
+153 0 O Brasil e Portugal falam a mesma l7ngua.
+153 0 Depois da tempestade, houve sil6ncio.
+153 0 Cada letra errada custa um pouco de vida.
+154 0 )rsula guardou a chave debaixo do tapete.
+154 0 Eles esperam o trem na esta43o da cidade.
+154 0 Passos ecoavam pelos corredores vazios.
+155 0 N3o creio em fantasmas, mas tenho medo.
+155 0 Ao amanhecer, os zumbis desapareceram.
+155 0 Preciso comprar p3o, leite e queijo.
+156 0 A crian4a desenhou um drag3o no caderno.
+156 0 No castelo, os livros sussurram 1 noite.
+157 0 Quanto mais treina, mais r0pido digita.
+157 0 O cientista criou uma f8rmula misteriosa.
+158 0 Chegamos ao fim da linha. Lute at5 o fim!
+160 0 De gr3o em gr3o, a galinha enche o papo.
+160 0 Para bom entendedor, meia palavra basta.
+162 0 $gua mole em pedra dura, tanto bate...
+162 0 Quando eu era crian4a, morava no campo.
+164 0 *ndia, China e Brasil s3o pa7ses enormes.
+bank Z000L180 5
+160 0 De gr3o em gr3o, a galinha enche o papo.
+160 0 Para bom entendedor, meia palavra basta.
+162 0 $gua mole em pedra dura, tanto bate...
+162 0 Quando eu era crian4a, morava no campo.
+164 0 *ndia, China e Brasil s3o pa7ses enormes.
+bank Z000L190 5
+160 0 De gr3o em gr3o, a galinha enche o papo.
+160 0 Para bom entendedor, meia palavra basta.
+162 0 $gua mole em pedra dura, tanto bate...
+162 0 Quando eu era crian4a, morava no campo.
+164 0 *ndia, China e Brasil s3o pa7ses enormes.
+bank Z000L200 5
+160 0 De gr3o em gr3o, a galinha enche o papo.
+160 0 Para bom entendedor, meia palavra basta.
+162 0 $gua mole em pedra dura, tanto bate...
+162 0 Quando eu era crian4a, morava no campo.
+164 0 *ndia, China e Brasil s3o pa7ses enormes.

@@ -144,7 +144,7 @@ void TaskRaft(Task& t) {
     RaftBlock& b = k.blk;
     const ExeImage& exe = w.exe;
     const CameraDirector& cd = w.runner->camera;
-    if (cd.camId == b.camId && cd.tick == b.tick) {
+    if (CameraIs(cd.camId, b.camId) && cd.tick == b.tick) {
         KillRaft(w, k);
         return;
     }
@@ -350,6 +350,10 @@ bool SpawnWater(World::Impl& w, Task& t, SpawnTask& s) {
         k->params = p;
         const uint32_t w0 = Word(w, p), w2 = Word(w, p + 8), w3 = Word(w, p + 0xC), w4 = Word(w, p + 0x10);
         k->model = static_cast<int16_t>(w0 & 0xFFFF);
+        // TOD's script carries its own model id here (the chapter 2 boss bridge's planks: 6036 -> komono_boss2's 0x16E0); the
+        // importer leaves actor 0x15's parameters alone, so the native id is looked up at spawn.
+        if (w.typingReferenceActive)
+            if (const int native = w.typingReference.SourceModel(k->model); native > 0) k->model = static_cast<int16_t>(native);
         k->objMesh = static_cast<int32_t>(Word(w, p + 4));
         RaftBlock& b = k->blk;
         b.fn = w.exe.U32(0x005926A8 + 4 * static_cast<uint32_t>(static_cast<int16_t>(w2 & 0xFFFF)));

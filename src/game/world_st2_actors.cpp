@@ -1011,7 +1011,7 @@ void TaskProp17(Task& t) {
         ops(m);
         Mat4 mv = w.cam.view;  // the same ops on the view: +0x150 = model-view (0x004A8CA0)
         ops(mv);
-        const bool alt = w.altModels != 0 && w.runner->camera.camId != 0x46;
+        const bool alt = w.altModels != 0 && w.runner->camera.camId != Cam(w.typingReferenceActive, 0x46, 0x56);
         w.Draw(a.model, m, 8, -1.0f, alt);
         a.m150 = mv;
     }

@@ -22,12 +22,12 @@ std::string Lower(std::string s) {
     for (char& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
     return s;
 }
-std::string Trim(std::string s) {
+std::string Trim(const std::string& s) {
     const auto first = s.find_first_not_of(" \t\r\n");
     return first == std::string::npos ? std::string{} : s.substr(first, s.find_last_not_of(" \t\r\n")-first+1);
 }
 std::string Label(std::string s) {
-    s = Trim(std::move(s));
+    s = Trim(s);
     s.erase(std::remove_if(s.begin(), s.end(), [](unsigned char c) { return c < 32 || c == 127; }), s.end());
     if (s.size() > 120) s.resize(120);
     return s;
@@ -164,7 +164,7 @@ std::unique_ptr<PackPreview::Entry> PackPreview::Load(const fs::path& selected) 
         std::ifstream stream(manifest);
         for (std::string line; std::getline(stream, line);) {
             if (line.rfind("\xEF\xBB\xBF",0)==0) line.erase(0,3);
-            line = Trim(std::move(line));
+            line = Trim(line);
             if (line.empty() || line[0]=='#' || line[0]==';' || line[0]=='[') continue;
             const auto equals = line.find('='); if (equals==std::string::npos) continue;
             const auto key = Lower(Trim(line.substr(0,equals))), value = Trim(line.substr(equals+1));

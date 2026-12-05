@@ -324,7 +324,7 @@ void TaskKomono39(Task& t) {
 void TaskKomono44(Task& t) {
     World::Impl& w = *CurrentWorld();
     Komono44Task& k = t.As<Komono44Task>();
-    AreaLife(w, k, k.life);  // 0x00409CC0
+    if (!w.typingReferenceActive) AreaLife(w, k, k.life);  // 0x00409CC0; Todus 0x0045FFD0 has no variant-change lifetime: the pots stay until the stage ends
     if (k.anim.frame == 0 && (k.flags34 & 8)) {
         PropShooter(w, k.flags34, true);
         w.Sound(0x1A16A9);
@@ -409,6 +409,7 @@ void TaskKomono9(Task& t) {
     Mat4 m = Mat4::Identity();
     mx::Translate(m, 0.0f, 0.0f, -5.0f);
     if (k.anim.frame == 0) {
+        // (in TOD mode World::Impl::Draw maps 0x123B to TOD's 0x5284, see TodModel)
         w.Draw(0x123B, m);
         return;
     }
@@ -608,7 +609,7 @@ void SpawnBirds24(World::Impl& w) {
 void TaskBird24(Task& t) {  // 0x00483F00
     World::Impl& w = *CurrentWorld();
     Bird24Task& k = t.As<Bird24Task>();
-    if (w.runner->camera.camId == 0x1A && -1 < w.runner->camera.tick) {
+    if (w.runner->camera.camId == Cam(w.typingReferenceActive, 0x1A, 0x2A) && -1 < w.runner->camera.tick) {
         // 0x004092D0 with +0x3C as created (0: Task_Create zeroes the block): actor slot 0 is freed
         if (k.actorSlot != -1) {
             if (k.actorSlot >= 0 && k.actorSlot < 14) w.actorSlots[k.actorSlot] = nullptr;
@@ -723,7 +724,7 @@ bool Actor24Removed(World::Impl& w, Actor24Task& a, bool cameraOnly) {
     const SpawnRecord& r = a.record;
     bool remove;
     if (cameraOnly || !(a.flags34 & 0x2000000))
-        remove = w.runner->camera.camId == r.ParamS16(6) && w.runner->camera.tick >= r.ParamS16(8);
+        remove = CameraIs(w.runner->camera.camId, r.ParamS16(6)) && w.runner->camera.tick >= r.ParamS16(8);
     else
         remove = w.runner->flags[r.ParamS16(6) & 0xFF] == 1;
     if (!remove) return false;
@@ -744,13 +745,13 @@ void TaskActor24Variant(Task& t) {
     switch (a.variant) {
     case 1:  // frozen from camera P s16 14 / tick P s16 16
         Actor24Removed(w, a, false);
-        if (camId == r.ParamS16(14) && r.ParamS16(16) <= tick) a.c1324 = 1;
+        if (CameraIs(camId, r.ParamS16(14)) && r.ParamS16(16) <= tick) a.c1324 = 1;
         Actor24Draw(w, a);
         break;
     case 2:  // starts frozen; runs from camera P s16 18 / tick P s16 20, frozen again from P s16 14 / P s16 16
         Actor24Removed(w, a, false);
-        if (camId == r.ParamS16(18) && r.ParamS16(20) <= tick) a.c1324 = 0;
-        if (camId == r.ParamS16(14) && r.ParamS16(16) <= tick) a.c1324 = 1;
+        if (CameraIs(camId, r.ParamS16(18)) && r.ParamS16(20) <= tick) a.c1324 = 0;
+        if (CameraIs(camId, r.ParamS16(14)) && r.ParamS16(16) <= tick) a.c1324 = 1;
         Actor24Draw(w, a);
         break;
     case 4: {  // walks (0.646, 0, 0.614) per frame for 40 frames, waits 26, held at the motion's last tick
@@ -812,7 +813,7 @@ void TaskActor24(Task& t) {
     const SpawnRecord& r = a.record;
     bool remove;
     if (!(a.flags34 & 0x2000000))
-        remove = w.runner->camera.camId == r.ParamS16(6) && w.runner->camera.tick >= r.ParamS16(8);
+        remove = CameraIs(w.runner->camera.camId, r.ParamS16(6)) && w.runner->camera.tick >= r.ParamS16(8);
     else
         remove = w.runner->flags[r.ParamS16(6) & 0xFF] == 1;
     if (remove) {
@@ -1100,7 +1101,9 @@ void World::Impl::DropItem(const BreakableProp& b, int slot) {
         return;  // (no case in 0x00465FB0's slot switch: slot 4 drops nothing)
     default:
         if (DropItemSt1b(b, slot)) return;  // slots 1 / 3 (world_st1b.cpp)
-        Note("item drop slot " + std::to_string(slot) + " (0x00471BD0 / 0x004722A0) not ported");
+        Note("item drop slot " + std::to_string(slot) + " (0x00471BD0 / 0x004722A0) not ported; prop model " + std::to_string(b.model) +
+             " sub " + std::to_string(b.subKind) + " at " + std::to_string(int(b.pos[0])) + "," + std::to_string(int(b.pos[1])) + "," + std::to_string(int(b.pos[2])) +
+             " scene " + std::to_string(runner ? runner->scene : -1));
         return;
     }
     ItemTask* k = NewTask<ItemTask>(TaskItem, 0x004724A0);

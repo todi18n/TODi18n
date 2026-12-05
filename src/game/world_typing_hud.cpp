@@ -1,10 +1,13 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdlib>
 #include <memory>
 #include <string_view>
+#include <vector>
 
 #include "game/mstack.h"
+#include "game/typing_language.h"
 #include "game/world_internal.h"
 
 namespace game {
@@ -12,6 +15,20 @@ namespace {
 
 // Supplied English PC data table 0x0058A130, ASCII 32..127. These are raw
 // reference model identities; SourceModel resolves prepared/canonical ids.
+constexpr float kTildeLeft = .0f, kTildeRight = .35f, kTildeScale = .5f, kTildeDrop = -.04f, kBreveAt = .6f, kBreveLift = .05f,
+                kBreveScale = .5f, kDotAt = .3f, kDotBelow = -.1f, kCommaBelowAt = .4f, kHookRight = .6f, kHookLeft = -.1f, kHookScale = .55f,
+                kTurnedAt = 1.f, kTurnedUp = 1.f;
+constexpr int kTildeRoll = 0x0E00;
+constexpr int kGraveRoll = -0x2AAB;
+constexpr float kPartScale = .65f, kPartRight = .38f, kDotlessHeight = .65f, kAccentAt = .1f, kAccentScale = .6f, kGraveAt = .1f, kGraveLift = 0.f, kGraveScale = .6f,
+                
+                kCircumflexLeft = .12f, kCircumflexRight = .42f, kCedillaAt = .25f, kCedillaHeight = -.12f;
+// Letters of a Latin language drawn from todi18n's font cells (TypingLanguageOverlayAtlas): height of the cell quad, its baseline
+// and sideways shift, in letter units (tune against the neighbouring models).
+constexpr float kModelCentre = .5f;  // glyph models are centred on their x, but the centring layout (Text) measures from the first letter's left edge
+constexpr float kCellHeight = .91f, kCellBase = .06f, kCellShift = 0.f;
+constexpr float kGlyphEm = 1.5f, kGlyphBaseline = 0.f;  // atlas font size in poster units (tune), baseline offset
+constexpr float kCapitalMarkHeight = .95f, kLowerMarkHeight = .7f, kMarkLeft = .22f, kMarkRight = .6f, kMarkScale = .7f;
 constexpr std::array<int, 96> kGlyphModels = {
     0,7056,7063,7335,7061,7338,7051,7052,7330,7331,7053,0,7058,7075,7062,7383,
     7038,7039,7041,7043,7044,7045,7046,7047,7048,7049,7059,0,0,0,0,7072,
@@ -24,7 +41,19 @@ constexpr std::array<int, 96> kGlyphModels = {
 struct LetterSize { float width, left; };
 
 // 0x004AF640 after the PC's ASCII-to-full-width lookup 0x00452FC0.
+// The ASCII letter whose model a character is drawn from: itself, or for a letter of the active language
+// (stored as a cell character, see typing_language.h) its base letter; B stands in for letters without one (sharp s).
+bool gPlainAscii = false;  // the Tutorial's zombie tiles: the character is the key's own label, not a cell of the active language
+const TypingLetter* LanguageLetter(char c) { return gPlainAscii ? nullptr : TypingLanguageLetter(c); }
+unsigned char GlyphShape(unsigned char c) {
+    if (const auto* letter = LanguageLetter(char(c))) return letter->base ? static_cast<unsigned char>(letter->base) : 'B';
+    return c;
+}
+
 LetterSize Letter(unsigned char c) {
+    if (const auto* atlas = TypingLanguageAtlas(); atlas && !atlas->referenceOnly && !gPlainAscii)
+        return c == ' ' ? LetterSize{.4f, 0} : LetterSize{.9f, 0};  // one cell per code point
+    c = GlyphShape(c);
     if (c == ' ' || c == ',' || c == '.' || c == '\'') return {.4f, 0};
     if (c == 'I') return {.9f, .2f};
     if (c < 'a' || c > 'z') return {.9f, 0};
@@ -124,22 +153,17 @@ int PreparedModel(World::Impl& w, int raw) {
             edit->clearSpecular=true;current=std::move(edit);
         }
     }
-    if (model >= int(w.modelLoaded.size()) || !w.modelLoaded[model]) {
-        int file = w.typingReference.ModelFile(model);
-        if (file < 0 && model < 0x4000 && w.exe.InData(0x004E83B4 + uint32_t(model) * 2))
-            file = w.exe.S16(0x004E83B4 + uint32_t(model) * 2);
-        if (file >= 0) w.ProcessRequest({0x52, uint32_t(file)});
-    }
-    return model;
+    return w.LoadTypingModel(model);
 }
 
 void Model(World::Impl& w, int raw, const Poster& p, float x, float y, float sx, float sy,
-           const std::shared_ptr<const ModelEdit>& tint = {}, uint32_t source = 0x004AF870, float alpha = -1) {
+           const std::shared_ptr<const ModelEdit>& tint = {}, uint32_t source = 0x004AF870, float alpha = -1, int roll = 0) {
     const int model = PreparedModel(w, raw);
     if (model <= 0) return;
     Mat4 matrix = Mat4::Identity();
     mx::Translate(matrix, x * .1f, y * .1f, p.z * .1f);
     mx::Scale(matrix, p.scale * sx * .1f, p.scale * sy * .1f, p.scale * .1f);
+    if (roll) mx::RotZ(matrix, roll);  // turn the glyph in its plane (65536 = a full circle), about its origin
     if (auto* draw = w.Draw(model, matrix, 8, alpha, false, -1, true)) {
         if(tint) {
             if(draw->edit&&draw->edit->clearSpecular&&!tint->clearSpecular) {
@@ -151,17 +175,19 @@ void Model(World::Impl& w, int raw, const Poster& p, float x, float y, float sx,
     }
 }
 
-void Frame(World::Impl& w, const Poster& p, unsigned selectedPlayers, bool compact, float color) {
+void Frame(World::Impl& w, const Poster& p, unsigned selectedPlayers, int rows, float color, float pointerScale = 1) {
     static const auto fill = Tint(0, 0, 0);
     // Source4AEE31..EBA interpolates the authored warning colour. Selection
     // ownership is shown by the pointers independently of this progress value.
     color = std::clamp(color, 0.f, 1.f);
     const auto tint = color == 0 ? Tint(1, w.frameCounter2BAC & 4 ? 1.f : 0.f, 0) :
                       color <= .5f ? Tint(1, color * 2, 0) : Tint((1 - color) * 2, 1, 0);
-    const float height = compact ? 1.3f : 1.f;
+    // rows: text lines in the box. 1 = one word line, 2 = reference + typing line, 3 = reference + player 1 + player 2.
+    // Three rows: measured on the port's own frames, the old 1.5 / 1.85 left a blank strip below the last line.
+    const float height = rows >= 3 ? 1.28f : rows == 2 ? 1.3f : 1.f;
     const float half = float(p.cells - 2) * p.scale * .5f;
     const float left = p.x - half, right = p.x + half;
-    const float top = p.y - p.scale * (compact ? 1.65f : 1.f);
+    const float top = p.y - p.scale * (rows >= 3 ? 1.23f : rows == 2 ? 1.65f : 1.f);
     const float middle = top + height * p.scale;
     const float bottom = middle + height * p.scale;
     const float horizontal = float(p.cells - 1) * .5f - .03f;
@@ -179,12 +205,12 @@ void Frame(World::Impl& w, const Poster& p, unsigned selectedPlayers, bool compa
     Model(w, 0x1769, p, right, bottom, .25f, .25f, tint);
     if (selectedPlayers) {
         // Source4AF3F0/4AF130: P1 selects with four red rotating pointers;
-        // the shared frame remains yellow. Green identifies P2's pointers.
+        // the shared frame remains yellow. Blue identifies P2's pointers.
         static const auto red = Tint(1, 0, 0,true);
-        static const auto green = Tint(0, 1, 0,true);
+        static const auto blue = Tint(0.1f, 0.35f, 1, true);
         const int arrow = PreparedModel(w, 0x1CCB);
-        const float dx = (float(p.cells) + .2f) * p.scale * .5f;
-        const float dy = p.scale * 2.1f * (compact ? 1.3f : 1.f);
+        const float dx = (float(p.cells) + .2f) * p.scale * .5f * pointerScale;
+        const float dy = p.scale * 2.1f * height * pointerScale;
         const int rotation = int(uint32_t(w.frameCounter2BAC) * 1092u);
         for (int corner = 0; corner < 4 && arrow > 0; ++corner) {
             Mat4 matrix = Mat4::Identity();
@@ -193,11 +219,11 @@ void Frame(World::Impl& w, const Poster& p, unsigned selectedPlayers, bool compa
             static constexpr int angles[] = {0xA000, 0xE000, 0x6000, 0x2000};
             mx::RotZ(matrix, angles[corner]);
             mx::RotY(matrix, rotation);
-            mx::Scale(matrix, p.scale * .075f, p.scale * .075f, p.scale * .075f);
+            mx::Scale(matrix, p.scale * .075f * pointerScale, p.scale * .075f * pointerScale, p.scale * .075f * pointerScale);
             if (auto* draw = w.Draw(arrow, matrix, 8, -1, false, -1, true)) {
                 // When both players type on this target, each owns the two corners beside their row.
                 const bool p2 = selectedPlayers == 2 || (selectedPlayers == 3 && (corner & 1));
-                draw->edit = p2 ? green : red;
+                draw->edit = p2 ? blue : red;
                 draw->fn = 0x004AF130;
                 SourceLight(*draw, 0x2000, 0x2000);
             }
@@ -205,9 +231,81 @@ void Frame(World::Impl& w, const Poster& p, unsigned selectedPlayers, bool compa
     }
 }
 
+// Text of a language with a glyph atlas: the typed line is one atlas glyph per cell, the reference line the shaped glyphs
+// (aksharas) when the word has them. Drawn as 2D quads on the poster's projected position.
+// The dictionary record of the word being drawn (its text storage), so records of one text with other symbols keep their own.
+const char* gWordRecord = nullptr;
+struct WordRecordScope {
+    const char* saved;
+    explicit WordRecordScope(const char* record) : saved(gWordRecord) { gWordRecord = record; }
+    ~WordRecordScope() { gWordRecord = saved; }
+};
+
+void GlyphText(World::Impl& w, Poster p, std::string_view text, size_t progress, float y, bool reference, float vertical,
+               bool centred, float alpha, const TypingGlyphAtlas& atlas) {
+    const float z = p.z + .01f;
+    if (z >= 0 || w.focal <= 0 || text.empty()) return;
+    const float unit = w.focal / -z;  // screen px per poster unit
+    const float x = p.x + (centred ? -TextWidth(text) * .5f * p.scale * .75f : 0);
+    const float em = kGlyphEm * p.scale * vertical * unit / float(atlas.fontSize);   // screen px per atlas px
+    const uint32_t alphaByte = uint32_t(std::clamp(alpha, 0.f, 1.f) * 255.f + .5f);
+    const uint32_t color = (alphaByte << 24) | (reference ? 0x00FFFF00u : 0x00FFFFFFu);
+    const float baseY = 240 - unit * (y + kGlyphBaseline * p.scale * vertical);
+    const auto emit = [&](int glyph, float left, float spanPx) {
+        if (glyph < 0 || size_t(glyph) >= atlas.rects.size()) return;
+        const auto& r = atlas.rects[size_t(glyph)];
+        float width = float(r.w) * em;
+        const float height = float(atlas.boxHeight) * em;
+        if (atlas.referenceOnly) { if (spanPx > 0 && width > spanPx * 2.5f) width = spanPx * 2.5f; }  // a hanzi keeps its shape and may overhang
+        else if (spanPx > 0 && (atlas.rtl || width > spanPx * 1.05f)) width = atlas.rtl ? spanPx : spanPx * 1.05f;  // joined letters fill their cell and meet
+        const float centre = left + (spanPx > 0 ? spanPx : width) * .5f;
+        w.hud.glyphs.push_back({glyph, centre - width * .5f, baseY - float(atlas.baseline) * em, width, height, color});
+    };
+    const auto screenX = [&](float xp) { return 320 + unit * xp; };
+    // x position (poster units) of the start of every cell
+    std::vector<float> edge(text.size() + 1, x);
+    for (size_t i = 0; i < text.size(); ++i)
+        edge[i + 1] = edge[i] + Letter(static_cast<unsigned char>(text[i])).width * p.scale * .75f;
+    // screen span of the cells [from, to): right to left languages start at the right edge of the word
+    const auto span = [&](size_t from, size_t to, float& left, float& right) {
+        if (atlas.rtl) { left = screenX(x + edge[text.size()] - edge[to]); right = screenX(x + edge[text.size()] - edge[from]); }
+        else { left = screenX(edge[from]); right = screenX(edge[to]); }
+    };
+    if (reference) {
+        const auto aksharas = TypingLanguageAksharas(text, gWordRecord);
+        if (!aksharas.empty()) {
+            for (size_t i = 0; i < aksharas.size(); ++i) {
+                const size_t start = size_t(std::max(0, aksharas[i].start));
+                size_t end = aksharas[i].end >= 0 ? size_t(aksharas[i].end)
+                           : i + 1 < aksharas.size() ? size_t(aksharas[i + 1].start) : text.size();
+                end = std::min(end, text.size());
+                while (end > start && text[end - 1] == ' ') --end;  // the gap between words is not part of the akshara
+                if (start >= end) continue;
+                float left, right;
+                span(start, end, left, right);
+                emit(aksharas[i].glyph, left, right - left);
+            }
+            return;
+        }
+    }
+    const auto forms = TypingLanguageForms(text);
+    for (size_t i = reference ? 0 : progress; i < text.size(); ++i) {
+        float left, right;
+        span(i, i + 1, left, right);
+        emit(i < forms.size() ? forms[i] : TypingLanguageCellGlyph(text[i]), left, right - left);
+    }
+}
+
 void Text(World::Impl& w, Poster p, std::string_view text, size_t progress,
           float y, bool reference, float vertical = 1, bool centred = true, uint32_t source = 0x004AF870, float alpha = 1,
           const std::shared_ptr<const ModelEdit>& typedTint = {}) {
+    if (const auto* atlas = gPlainAscii ? nullptr : TypingLanguageAtlas()) {
+        // Hanzi / kana / Vietnamese: the glyphs replace only the yellow line, and only for words that have them.
+        if (!atlas->referenceOnly || (reference && !TypingLanguageAksharas(text, gWordRecord).empty())) {
+            GlyphText(w, p, text, progress, y, reference, vertical, centred, alpha, *atlas);
+            return;
+        }
+    }
     static const auto yellow = Tint(1, 1, 0,true);
     static const auto white = Tint(1, 1, 1,true);
     const float firstLeft = text.empty() ? 0 : Letter(static_cast<unsigned char>(text.front())).left;
@@ -222,20 +320,99 @@ void Text(World::Impl& w, Poster p, std::string_view text, size_t progress,
             float drop = 0;
             if (c == 'g' || c == 'p' || c == 'q' || c == 'y') drop = -.2f;
             else if (c == 'j') drop = -.1f;
-            Model(w, kGlyphModels[c - 32], p, x, y + drop * vertical * p.scale,
-                  1, vertical, i < progress ? typedTint : reference ? yellow : white, source, alpha == 1 ? -1.f : alpha);
+            const unsigned char shape = GlyphShape(c);
+            if (shape == 'g' || shape == 'p' || shape == 'q' || shape == 'y') drop = -.2f;
+            else if (shape == 'j') drop = -.1f;
+            const auto& tint = i < progress ? typedTint : reference ? yellow : white;
+            const auto* language = LanguageLetter(char(c));
+            if (language) if (const auto* overlay = TypingLanguageOverlayAtlas(); overlay && p.z < 0 && w.focal > 0) {
+                const int glyph = TypingLanguageCellGlyph(char(c));
+                if (glyph >= 0 && size_t(glyph) < overlay->rects.size()) {
+                    // The cell is drawn as the game draws the cell of this ASCII character: g j p q y lower.
+                    const float lowered = c == 'g' || c == 'p' || c == 'q' || c == 'y' ? -.2f : c == 'j' ? -.1f : 0.f;
+                    const float unit = w.focal / -p.z, scale = p.scale * vertical;
+                    const float adv = letter.width * p.scale * .75f;
+                    // fontSize = rows of the glyph box, pad = transparent rows above and below the 16 cell rows
+                    const float row = kCellHeight / float(overlay->fontSize - 2 * overlay->pad) * scale * unit;  // screen px per cell row
+                    const float height = row * float(overlay->fontSize);
+                    const float width = height * float(overlay->rects[size_t(glyph)].w) / float(overlay->boxHeight);
+                    const float centre = 320 + unit * (x + adv * (kCellShift + (centred ? kModelCentre : 0.f)));  // the models are centred on x
+                    const float bottom = 240 - unit * (y + (kCellBase + lowered) * scale) + row * float(overlay->pad);
+                    const uint32_t a = uint32_t(std::clamp(alpha == 1 ? 1.f : alpha, 0.f, 1.f) * 255.f + .5f);
+                    const auto channel = [&](float v) { return uint32_t(std::clamp(v, 0.f, 1.f) * 255.f + .5f); };
+                    const uint32_t color = (a << 24) | (channel(tint->color[0]) << 16) | (channel(tint->color[1]) << 8) | channel(tint->color[2]);
+                    static const bool keepModels = (getenv("TOD_CELL_DEBUG") && *getenv("TOD_CELL_DEBUG"));  // debug: overlay (magenta) over the base model, to check the alignment
+                    w.hud.glyphs.push_back({glyph, centre - width * .5f, bottom - height, width, height, keepModels ? 0xFFFF00FFu : color, false, true});
+                    if (!keepModels) { x += adv; continue; }
+                }
+            }
+            const float fade = alpha == 1 ? -1.f : alpha;
+            const float width = letter.width * p.scale * .75f;
+            const auto put = [&](char model, float at, float height, float scale, float stretch = 1, int roll = 0) {
+                Model(w, kGlyphModels[model - 32], p, x + width * (at + (centred ? kModelCentre : 0.f)), y + height * vertical * p.scale, scale, vertical * stretch, tint, source, fade, roll);
+            };
+            bool dotless = false, narrow = false, turned = false;
+            std::string_view parts;
+            if (language) {
+                for (const auto& mark : language->marks) {
+                    dotless = dotless || mark == "dotless";
+                    narrow = narrow || mark == "narrow";
+                    turned = turned || mark == "turned";
+                    if (mark.rfind("parts:", 0) == 0) parts = std::string_view(mark).substr(6);
+                }
+            }
+            if (!parts.empty()) {  // oe ligature: the two letters side by side, each narrowed
+                put(parts[0], 0, drop, kPartScale);
+                put(parts[1], kPartRight, drop, kPartScale);
+            } else if (turned) {  // inverted ? and !: the model turned half a circle about its origin, moved back into the cell
+                put(char(shape), kTurnedAt, kTurnedUp, 1, 1, 0x8000);
+            } else if (dotless) {  // dotless i: the l model, shortened
+                put('l', 0, 0, 1, kDotlessHeight);
+            } else {
+                put(char(shape), 0, drop, narrow ? .85f : 1);
+            }
+            if (language) {
+                const bool capital = shape >= 'A' && shape <= 'Z';
+                const float height = capital ? kCapitalMarkHeight : kLowerMarkHeight;
+                const bool tall = capital || shape == 'b' || shape == 'd' || shape == 'k' || shape == 'l' || shape == 'h';
+                for (const auto& mark : language->marks) {
+                    if (mark == "diaeresis") {
+                        put('.', kMarkLeft, height, kMarkScale, kMarkScale);
+                        put('.', kMarkRight, height, kMarkScale, kMarkScale);
+                    } else if (mark == "acute") put('/', kAccentAt, height, kAccentScale, kAccentScale);
+                    else if (mark == "grave") put('-', kGraveAt, height + kGraveLift, kGraveScale, kGraveScale, kGraveRoll);  // the hyphen, turned
+                    else if (mark == "circumflex") {
+                        put('/', kCircumflexLeft, height, kAccentScale, kAccentScale);
+                        put('-', kCircumflexRight + kGraveAt, height + kGraveLift, kGraveScale, kGraveScale, kGraveRoll);
+                    } else if (mark == "tilde") {  // two short flat strokes, rising then falling
+                        put('-', kTildeLeft, height, kTildeScale, kTildeScale, kTildeRoll);
+                        put('-', kTildeRight, height + kTildeDrop, kTildeScale, kTildeScale, -kTildeRoll);
+                    } else if (mark == "breve") put('(', kBreveAt, height + kBreveLift, kBreveScale, kBreveScale, 0x4000);  // a bracket on its side
+                    else if (mark == "dot_above") put('.', kDotAt, height, kMarkScale, kMarkScale);
+                    else if (mark == "dot_below") put('.', kDotAt, kDotBelow, kMarkScale, kMarkScale);
+                    else if (mark == "cedilla") put(',', kCedillaAt, kCedillaHeight, .85f, .85f);
+                    else if (mark == "comma_below") put(',', kCommaBelowAt, kCedillaHeight, .85f, .85f);
+                    else if (mark == "hook_right") put('\'', kHookRight, tall ? kCapitalMarkHeight : kLowerMarkHeight, kHookScale, kHookScale);
+                    else if (mark == "hook_left") put('\'', kHookLeft, tall ? kCapitalMarkHeight : kLowerMarkHeight, kHookScale, kHookScale);
+                }
+            }
         }
         x += letter.width * p.scale * .75f;
     }
 }
 
 void HudModel(World::Impl& w, int raw, float x, float y, float sx, float sy, uint32_t source,
-              bool lightPulse = false, int pulseOffset = 0) {
+              bool lightPulse = false, int pulseOffset = 0, int layer = 0) {
     const int model = PreparedModel(w, raw);
     if (model <= 0 || sx <= 0 || sy <= 0) return;
     // 0x004AC040 and 0x004AC470 have identical projected size. The latter
     // uses a nearer submission and animates the light, rather than the glyph.
-    const float positionScale = lightPulse ? .1f : .2f;
+    float positionScale = lightPulse ? .1f : .2f;
+    // The original orders overlapping HUD parts by a draw priority set through 0x004BF270 (life gauge: frame 8, green fill 9,
+    // trailing yellow fill 10). The port has no such table and the fills are coplanar, so they z-fought (green <-> yellow flicker).
+    // A higher layer moves the part nearer along the view ray: x, y and z shrink by the same factor, so the projection is unchanged.
+    const float nearer = 1.f - .004f * float(layer);
+    positionScale *= nearer;
     Mat4 matrix = Mat4::Identity();
     mx::Translate(matrix, x * positionScale, y * positionScale, -30 * positionScale);
     mx::Scale(matrix, sx * .4f * positionScale, sy * .4f * positionScale, .4f * positionScale);
@@ -328,6 +505,56 @@ void ContinueHud(World::Impl& w) {
     }
 }
 
+// Todus counterpart of HOTD2's idle-player credit line (0x00406CE0 / 0x00414600): a player who has not joined
+// (state 9) sees "PRESS ENTER KEY" and "CREDIT(S) n" at the bottom of their half, hidden for one of every three
+// 32-frame blink phases. Same origin table as the HOTD2 HUD (x 50 / 392, y 412) and scale 0.85; sprite 0x974 is the
+// title's "PRESS ENTER KEY" (drawn at 0.55 to measure 140 px like the original), CREDIT(S) / digits follow the CONTINUE ids' offsets (0x242 / 0x5F).
+void IdlePlayerHud(World::Impl& w) {
+    if (w.gameMode != 6) return;
+    // A player who pressed Enter during a cut scene waits in state 10 (HOTD2 0x00414690, sprite 0x8E9; Todus: 0x95B, the
+    // "PLEASE WAIT" label next to the 1P / 2P PAUSE labels 0x959 / 0x95A = HOTD2 0x8E7 / 0x8E8), blinking where the
+    // prompt was, until the cut scene ends and the join completes.
+    for (int player = 0; player < 2; ++player)
+        if (w.player[player].state == 10 && !(w.flags5900 & 1) && (w.frameCounter2BAC & 0x20)) {
+            const size_t before = w.hudSprites.size();
+            w.TypingSprite(0x95B, player ? 410.f : 56.f, 411.f, 1, 1, 0, 0x00414690);  // centred on the prompt it replaces
+            if (w.hudSprites.size() != before) w.hudSprites.back().sx = w.hudSprites.back().sy = .8f;
+        }
+    // A player whose lives ran out: state 6 shows GAME OVER for 120 frames (HOTD2 0x00416900 sprite 0x43E = Todus 0x4AB,
+    // (45 / 365, 170), scale 0.6 x 0.7), then state 9 again.
+    for (int player = 0; player < 2; ++player)
+        if (w.player[player].state == 6 && w.gameMode == 6) {
+            const size_t before = w.hudSprites.size();
+            w.TypingSprite(0x4AB, player ? 365.f : 45.f, 170.f, 1, 1, 0, 0x00416900);
+            if (w.hudSprites.size() != before) { w.hudSprites.back().sx = .6f; w.hudSprites.back().sy = .7f; }
+        }
+    if (((w.frameCounter2BAC >> 5) % 3) == 2) return;
+    for (int player = 0; player < 2; ++player) {
+        // State 9: never joined, or out for good. State 4: lives gone, the continue countdown runs ("CONTINUE n" is
+        // ContinueHud's); HOTD2's HUD draws the same credit line for it (HudSprites: state 4 -> HudCreditLine), so the
+        // out player is asked to press Enter to come back in while the other keeps playing.
+        const int st = w.player[player].state;
+        if (st == 9) {
+            if (!(w.flags5900 & 2) || (w.flags5900 & 0x18) == 0x18) continue;
+        } else if (st != 4) continue;
+        const float x = player ? 392.f : 50.f, y = 412.f;
+        const auto scaled = [&](int raw, float sx, float sy, float scale = .85f) {
+            const size_t before = w.hudSprites.size();
+            w.TypingSprite(raw, sx, sy, 1, 1, 0, 0x00414600);
+            if (w.hudSprites.size() != before) w.hudSprites.back().sx = w.hudSprites.back().sy = scale;
+        };
+        scaled(0x974, x, y, .55f);
+        float cx = x + 32;
+        const float cy = y + 15;
+        scaled(0x244, cx, cy);
+        cx += 82;
+        const int n = std::clamp(w.cfg.credits, 0, 99);
+        if (n >= 10) scaled(0x69 + n / 10, cx, cy);
+        cx += 12;
+        scaled(0x69 + n % 10, cx, cy);
+    }
+}
+
 void PerfectHud(World::Impl& w, bool threeDigits = false, bool lifeGauge = true) {
     if (w.player[w.typingPlayer].state != 5 && w.player[w.typingPlayer].state != 4) return;
     auto& hud = w.typingHud;
@@ -355,18 +582,18 @@ void PerfectHud(World::Impl& w, bool threeDigits = false, bool lifeGauge = true)
         }
     }
     if (!lifeGauge) return;
-    const float gaugeX = unit * (w.typingPlayer ? -10 : 310), gaugeY = unit * -154;
+    const float gaugeX = unit * (w.typingPlayer ? -134 : 310), gaugeY = unit * -154;  // P2: bar right edge flush with the counter (screen x 454..624), not 330
     HudModel(w, 0x1C28, gaugeX, gaugeY, 1, 1, 0x004AC720);
     if (stats.lifeThreshold != 0) {
         // The source's empty immediate fill is negative/degenerate and has no
         // visible span. Do not submit a singular transform for either empty fill.
         const float actual = stats.lifeGauge ? float(stats.lifeGauge - 1) / float(stats.lifeThreshold) : 0;
         const float trailing = float(hud.displayedGauge) / float(stats.lifeThreshold);
-        HudModel(w, 0x1C27, gaugeX, gaugeY, actual, 1, 0x004AC720);
-        HudModel(w, 0x1C26, gaugeX, gaugeY, trailing, 1, 0x004AC720);
+        HudModel(w, 0x1C27, gaugeX, gaugeY, actual, 1, 0x004AC720, false, 0, 1);  // priority 9
+        HudModel(w, 0x1C26, gaugeX, gaugeY, trailing, 1, 0x004AC720, false, 0, 2);  // priority 10
     }
     if (hud.lifeAwardAge >= 0 && hud.lifeAwardAge <= 50) {
-        const int model = PreparedModel(w, 0x11B3 + hud.lifeAwardAge);
+        const int model = PreparedModel(w, 0x11B3 + (w.typingPlayer ? 0x32 : 0) + hud.lifeAwardAge);  // 0x004AC550: player 1 uses the second 51-model set
         Mat4 matrix = Mat4::Identity();
         mx::Translate(matrix, w.typingPlayer ? 1.8790001f : -1.8790001f, 1.597f, -5.1200004f);
         mx::RotZ(matrix, 0x8000);
@@ -383,6 +610,7 @@ void QuestionHud(World::Impl& w) {
     // is only its presentation, including the same -960..0 slide coordinate.
     const float unit = -30 / w.focal;
     Poster p{unit * float(w.typingHud.questionSlide), unit * 130, -30, 1, 2};
+    const WordRecordScope recordScope(w.typingQuestionRecord);
     Text(w, p, w.typingQuestion, 0, p.y - .4f, true, 1, true, 0x004AFC10);
     w.TypingSprite(0x97B, 320, 360, 1, 31, 0xA, 0x004B0720);
 }
@@ -407,6 +635,9 @@ void GradeModel(World::Impl& w, int raw, const Poster& poster, float sx, float s
     if (auto* draw = w.Draw(model, matrix, 8, alpha, false, -1, true)) {
         draw->fn = 0x004AC960;
         SourceLight(*draw, 0x2000, 0x2000);
+        // Same as the word posters (DrawWord): the popup is not tinted by the stage's light, so the grade looks as
+        // bright in the dim library as on the street.
+        draw->light.intensity = 1.0f;
     }
 }
 
@@ -539,7 +770,9 @@ void FeedbackHud(World::Impl& w) {
         Poster backdrop = poster;
         backdrop.scale *= .75f;
         backdrop.z -= .01f;
-        GradeModel(w, 0x1B80, backdrop, sx, sy, alpha);
+        // 0x004ADFD0 draws 0x1B80 for player 0 and 0x1B82 for any other player (the player index is the 6th
+        // field of its argument block, compared with 0.0); the figure 0x1CC3 and the grade letters are shared.
+        GradeModel(w, complete.player ? 0x1B82 : 0x1B80, backdrop, sx, sy, alpha);
         const unsigned grade = static_cast<unsigned>(complete.grade);
         if (grade < 5) {
             GradeModel(w, 0x1CC3, poster, sx, sy, alpha);
@@ -575,7 +808,9 @@ struct WordVisual {
     int cells = 2;
     float alpha = 1;
     float frameColor = 1;
+    float pointerScale = 1;
     const TypingPrompt* partner = nullptr;
+    const char* record = nullptr;   // text storage of the dictionary record (TypingPrompt::source)
 };
 
 void SpreadPosters(std::vector<WordVisual>& words, float focal) {
@@ -629,27 +864,19 @@ void DrawWord(World::Impl& w, const WordVisual& word, bool compact) {
     Poster p = ClampPoster({view[0], view[1], view[2], 1, word.cells},
                                 w.cfg.typingOptions.wordSize == TypingWordSize::Large, w.focal);
     if (compact && !word.partner) p.y += (w.typingPlayer ? -1.f : 1.f) * 1.8f;
+    const WordRecordScope recordScope(word.record);
     const bool twoRows = word.partner || (compact && word.text.size() > 1);
     const size_t firstDraw = w.draws.size();
     unsigned selectedPlayers = word.selected ? 1u << w.typingPlayer : 0u;
     if (word.partner && word.partner->selected) selectedPlayers |= 2u;
-    Frame(w, p, selectedPlayers, twoRows, word.frameColor);
+    Frame(w, p, selectedPlayers, word.partner ? 3 : twoRows ? 2 : 1, word.frameColor, word.pointerScale);
     if (word.partner) {
-        // The PC glyphs are lit with unnormalized inverse-transpose normals.
-        // A small poster can saturate every nonzero channel. Use the original
-        // red/green pointer colors so typed glyphs stay distinct from white.
-        static const std::array playerTint = {Tint(1, 0, 0, true), Tint(0, 1, 0, true)};
-        constexpr float labelWidth = 2.4f;
-        Poster letters = p;
-        letters.x += labelWidth * .375f * p.scale;
-        Poster label = letters;
-        label.x -= (.5f * TextWidth(word.text) + labelWidth) * .75f * p.scale;
-        for (int player = 0; player < 2; ++player) {
-            const float y = p.y + (player ? -1.04f : .13f) * p.scale;
-            Text(w, label, player ? "P2" : "P1", 2, y, false, .8f, false, word.source, word.alpha, playerTint[player]);
-            Text(w, letters, word.text, player ? word.partner->progress : word.progress, y, false, .8f, true,
-                 word.source, word.alpha, playerTint[player]);
-        }
+        // Two players: the yellow reference line (never changes), then player 1's line and player 2's line. A typed
+        // letter disappears from its owner's line only; the word belongs to whoever typed its first letter.
+        const float s = p.scale;
+        Text(w, p, word.text, 0, p.y + .65f * s, true, .8f, true, word.source, word.alpha);
+        Text(w, p, word.text, word.progress, p.y - .35f * s, false, .8f, true, word.source, word.alpha);
+        Text(w, p, word.text, word.partner->progress, p.y - 1.35f * s, false, .8f, true, word.source, word.alpha);
     } else if (word.text.size() > 1) {
         Text(w, p, word.text, 0, p.y + p.scale * .13f, true, 1, true, word.source, word.alpha);
         Text(w, p, word.text, word.progress, p.y - p.scale * (twoRows ? 1.04f : 1.3f), false,
@@ -661,6 +888,9 @@ void DrawWord(World::Impl& w, const WordVisual& word, bool compact) {
     }
     for (size_t i = firstDraw; i < w.draws.size(); ++i) {
         w.draws[i].fn = word.source;
+        // The poster is lit at full intensity whatever the stage's own light is: the original showed the same box
+        // as bright (yellow 255) in the dim library as on the street, the port took the stage intensity (0.5 -> 60 %).
+        w.draws[i].light.intensity = 1.0f;
         if (word.flags & 0x00010000u) SourceLight(w.draws[i], 0x2000, 0x2000, .1f);
     }
 }
@@ -743,6 +973,7 @@ void TypingWordCompleteHud(World::Impl& w, const TypingCompletion& done,std::str
         ShatterPoster(w,anchor,int(TextWidth(text)+2.3f));
     }
     complete.grade = done.visualRank;
+    complete.player = w.typingPlayer;
     w.typingHud.completions.push_back(complete);
     auto& story = w.typingHud.story;
     if (story.active && story.owner == done.serial && story.line < 4) {
@@ -755,14 +986,15 @@ void TypingWordCompleteHud(World::Impl& w,const TypingCompletion& done) {
     TypingWordCompleteHud(w,done,{});
 }
 
-void DrawTypingDrillPrompt(World::Impl& w,std::string_view text,size_t progress) {
+void DrawTypingDrillPrompt(World::Impl& w,std::string_view text,size_t progress,const char* record) {
     if(!w.typingReferenceActive || text.empty())return;
+    const WordRecordScope recordScope(record);
     const int cells=std::max(3,int(TextWidth(text)+2.3f));
     const auto& ui=w.typingDrill;
     const float fallback[]={0,-3,-35};
     const float* anchor=ui.visualAnchorValid?ui.visualAnchor.data():fallback;
     Poster poster=Place(anchor,cells,false,w.focal);
-    Frame(w,poster,1u << w.typingPlayer,false,0);
+    Frame(w,poster,1u << w.typingPlayer,1,0);
     const float vertical=poster.scale;
     Text(w,poster,text,0,poster.y+.25f*vertical,true);
     Text(w,poster,text,std::min(progress,text.size()),poster.y-.75f*vertical,false);
@@ -770,9 +1002,14 @@ void DrawTypingDrillPrompt(World::Impl& w,std::string_view text,size_t progress)
 
 void TypingWordHud(World::Impl& w) {
     if (!w.typingReferenceActive || w.typingReference.SourceModel(0x129E) <= 0 || w.focal <= 0) return;
-    if (w.gameMode == 6 && !w.paused && !w.typingResultsActive && !w.stageResults.shown && !TypingDrillGameActive(w)) {
-        if (w.typingPlayer == 0) { LifeHud(w); ContinueHud(w); }
-        PerfectHud(w);
+    if (w.gameMode == 6 && !w.paused && !w.typingResultsActive && !w.stageResults.shown && !TypingDrillGameActive(w) && !w.front.todDemo &&
+        w.cfg.eventMode != 8) {  // (the lesson screens of event mode 8 have no life icons / PERFECT bar)
+        // The original hides the life icons and the health / PERFECT bars while a cut scene plays (TOD-DIFFERENCES 12).
+        if (w.typingPlayer == 0) { ContinueHud(w); IdlePlayerHud(w); }
+        if (w.canShoot && !(w.flags5900 & 0x18)) {
+            if (w.typingPlayer == 0) LifeHud(w);
+            PerfectHud(w);
+        }
         if (w.typingPlayer == 0) QuestionHud(w);
     }
     if (w.gameMode == 6 && w.subState == 2 && !w.paused &&
@@ -839,7 +1076,7 @@ void TypingWordHud(World::Impl& w) {
                              std::min(1.f, float(hud.story.deadline) * .0033333334140479565f);
         }
         if (!std::isfinite(target[0]) || !std::isfinite(target[1]) || !std::isfinite(target[2]) || target[2] >= -5) continue;
-        const int cells = int(TextWidth(prompt.text) + 2.3f) + (partner != partnerPrompts.end() ? 2 : 0);
+        const int cells = int(TextWidth(prompt.text) + 2.3f);
         auto& poster = hud.posters[{prompt.serial, prompt.token}];
         MovePoster(poster, target, cached->second.first.flags, w.frame);
         if (TypingDrillGameActive(w) && (flags & 0x4000u)) {
@@ -850,6 +1087,7 @@ void TypingWordHud(World::Impl& w) {
         }
         WordVisual word{&poster.view, prompt.text};
         word.progress = prompt.progress; word.flags = cached->second.first.flags;
+        word.record = prompt.source;
         word.selected = prompt.selected;
         if (partner != partnerPrompts.end()) word.partner = &*partner;
         word.cells = cells; word.frameColor = frameColor;
@@ -863,6 +1101,7 @@ void TypingWordHud(World::Impl& w) {
         const float correction = 1 + (z - line.view[2]) / z;
         previews[i] = {line.view[0] * correction, line.view[1] * correction, z};
         WordVisual word{&previews[i], line.word.text};
+        word.record = line.word.text.data();
         word.flags = 0x34120008u;
         if (line.phase != 3 || i != hud.story.line || !hud.story.available) word.flags |= 0x10000u;
         if (hud.story.deadline >= 0)
@@ -876,6 +1115,85 @@ void TypingWordHud(World::Impl& w) {
         hud.postersFrame = w.frame;
     }
     for (const auto& word : words) DrawWord(w, word, compact);
+}
+
+
+// The how-to-play of the TOD front end (world_tod_front.cpp): the PERFECT counter (always 00) and the point gauge.
+void TodTutorialHud(World::Impl& w, int gauge) {
+    const float unit = -30 / w.focal;
+    const float x = unit * 224, y = unit * -132;
+    HudModel(w, 0x1CAB, x, y, 1, 1, 0x004AC150);
+    HudModel(w, 0x1CAC, x, y, 1, 1, 0x004AC150, false, 4);
+    HudModel(w, 0x1CB6, x, y, 1, 1, 0x004AC150, false, 8);
+    const float gaugeX = unit * 310, gaugeY = unit * -154;
+    HudModel(w, 0x1C28, gaugeX, gaugeY, 1, 1, 0x004AC720);
+    if (gauge > 0) {
+        const float fill = std::min(gauge, 100) / 100.f;
+        HudModel(w, 0x1C27, gaugeX, gaugeY, fill, 1, 0x004AC720, false, 0, 1);  // priority 9
+        HudModel(w, 0x1C26, gaugeX, gaugeY, fill, 1, 0x004AC720, false, 0, 2);  // priority 10
+    }
+}
+
+// The Tutorial's zombie tiles show a key's own character: ASCII shapes, whatever the active language does with that character as a cell.
+void TodPosterPlainAscii(bool on) { gPlainAscii = on; }
+
+// A word poster (frame + two lines) at a view-space position.
+void TodTutorialPoster(World::Impl& w, std::array<float, 3> view, const std::string& text, size_t progress, bool selected,
+                       float frameColor, float pointerScale) {
+    WordVisual word{&view, text};
+    word.flags = 0x34120008u;
+    word.progress = progress;
+    word.selected = selected;
+    word.cells = int(TextWidth(text) + 2.3f);
+    word.frameColor = frameColor;
+    word.pointerScale = pointerScale;
+    word.source = 0x004B2A30;
+    DrawWord(w, word, false);
+}
+
+// Where DrawWord puts the poster of `cells` cells (after the clamp to the screen), as a point of the 640 x 480 view.
+std::array<float, 2> TodTutorialPosterScreen(World::Impl& w, std::array<float, 3> view, int cells) {
+    const Poster p = ClampPoster({view[0], view[1], view[2], 1, cells}, false, w.focal);
+    const float s = w.focal / -p.z;
+    return {320.f + p.x * s, 240.f - p.y * s};
+}
+
+// The grade popup ("RANK A") of a completed word, ages 0..90 (the body of FeedbackHud's completion loop).
+void TodTutorialRank(World::Impl& w, std::array<float, 3> view, int grade, int age) {
+    view[2] += .01f;
+    Poster poster = Place(view.data(), 8, w.cfg.typingOptions.wordSize == TypingWordSize::Large, w.focal, 1.2f);
+    const float alpha = 1.5f - float(age) * .011111111380159855f;
+    float sx = 1, sy = 1;
+    const int remaining = 90 - age;
+    if (remaining < 15) {
+        sx = float(remaining) * .06666667014360428f;
+        sy = 1 + 15.f / (float(remaining) + .01f);
+    }
+    Poster backdrop = poster;
+    backdrop.scale *= .75f;
+    backdrop.z -= .01f;
+    GradeModel(w, 0x1B80, backdrop, sx, sy, alpha);
+    if (grade >= 0 && grade < 5) {
+        GradeModel(w, 0x1CC3, poster, sx, sy, alpha);
+        GradeModel(w, 0x1CC4 + grade, poster, sx, sy, alpha);
+    }
+}
+
+// The credits roll's line (credits_roll.cpp): the yellow reference line and under it the white line, in the game's own word letters
+// (a typed letter disappears from the white line). (screenX, screenY) = centre of the yellow row, in pixels of the roll's projection.
+void TypingRollLine(World::Impl& w, std::string_view text, float screenX, float screenY, size_t progress, float scale,
+                    float rowGap, float yOffset) {
+    if (w.focal <= 0 || text.empty()) return;
+    const float unit = w.focal / 40.f;
+    Poster p{(screenX - 320.f) / unit, 0, -40.f, scale, int(text.size())};
+    const float yellow = (w.projCenter[1] - screenY) / unit + yOffset, white = yellow - rowGap / unit;
+    const size_t first = w.draws.size();
+    Text(w, p, text, 0, yellow, true, 1, true);
+    Text(w, p, text, progress, white, false, 1, true);
+    for (size_t i = first; i < w.draws.size(); ++i) {
+        w.draws[i].fn = 0x004AF870;
+        w.draws[i].light.intensity = 1.0f;
+    }
 }
 
 } // namespace game

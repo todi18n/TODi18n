@@ -1,0 +1,119 @@
+name తెలుగు
+menu Telugu
+glyphcell 65 0
+glyphcell 66 1
+glyphcell 67 2
+glyphcell 68 3
+glyphcell 69 4
+glyphcell 70 5
+glyphcell 71 6
+glyphcell 72 7
+glyphcell 73 8
+glyphcell 74 9
+glyphcell 75 10
+glyphcell 76 11
+glyphcell 77 12
+glyphcell 78 13
+glyphcell 79 14
+glyphcell 80 15
+glyphcell 81 16
+glyphcell 82 17
+glyphcell 83 18
+glyphcell 84 19
+glyphcell 85 20
+glyphcell 86 21
+glyphcell 87 22
+glyphcell 88 23
+glyphcell 89 24
+glyphcell 90 25
+glyphcell 48 26
+glyphcell 49 27
+glyphcell 50 28
+glyphcell 51 29
+glyphcell 52 30
+glyphcell 53 31
+glyphcell 54 32
+glyphcell 55 33
+glyphcell 56 34
+glyphcell 57 35
+glyphcell 63 36
+glyphcell 33 37
+glyphcell 37 38
+glyphcell 36 39
+glyphcell 35 40
+glyphcell 64 41
+glyphcell 44 42
+glyphcell 45 43
+glyphcell 34 44
+glyphcell 38 45
+glyphcell 47 46
+glyphcell 40 47
+glyphcell 41 48
+glyphcell 58 49
+glyphcell 42 50
+glyphcell 39 51
+glyphs 64 96 56 4
+letter 3093 65 0 0 0 glyph
+letter 3094 66 0 0 0 glyph
+letter 3095 67 0 0 0 glyph
+letter 3096 68 0 0 0 glyph
+letter 3098 69 0 0 0 glyph
+letter 3099 70 0 0 0 glyph
+letter 3100 71 0 0 0 glyph
+letter 3102 72 0 0 0 glyph
+letter 3103 73 0 0 0 glyph
+letter 3105 74 0 0 0 glyph
+letter 3107 75 0 0 0 glyph
+letter 3108 76 0 0 0 glyph
+letter 3109 77 0 0 0 glyph
+letter 3110 78 0 0 0 glyph
+letter 3111 79 0 0 0 glyph
+letter 3112 80 0 0 0 glyph
+letter 3114 81 0 0 0 glyph
+letter 3115 82 0 0 0 glyph
+letter 3116 83 0 0 0 glyph
+letter 3117 84 0 0 0 glyph
+letter 3118 85 0 0 0 glyph
+letter 3119 86 0 0 0 glyph
+letter 3120 87 0 0 0 glyph
+letter 3122 88 0 0 0 glyph
+letter 3123 89 0 0 0 glyph
+letter 3125 90 0 0 0 glyph
+letter 3126 48 0 0 0 glyph
+letter 3127 49 0 0 0 glyph
+letter 3128 50 0 0 0 glyph
+letter 3129 51 0 0 0 glyph
+letter 3077 52 0 0 0 glyph
+letter 3078 53 0 0 0 glyph
+letter 3079 54 0 0 0 glyph
+letter 3080 55 0 0 0 glyph
+letter 3081 56 0 0 0 glyph
+letter 3086 57 0 0 0 glyph
+letter 3087 63 0 0 0 glyph
+letter 3090 33 0 0 0 glyph
+letter 3091 37 0 0 0 glyph
+letter 3134 36 0 0 0 glyph
+letter 3135 35 0 0 0 glyph
+letter 3136 64 0 0 0 glyph
+letter 3137 44 0 0 0 glyph
+letter 3138 45 0 0 0 glyph
+letter 3142 34 0 0 0 glyph
+letter 3143 38 0 0 0 glyph
+letter 3144 47 0 0 0 glyph
+letter 3146 40 0 0 0 glyph
+letter 3147 41 0 0 0 glyph
+letter 3148 58 0 0 0 glyph
+letter 3149 42 0 0 0 glyph
+letter 3074 39 0 0 0 glyph
+shape_font fonts/NotoSansTelugu-Regular.ttf
+shape_lang te
+shape_style default
+shape_class cons 0C15-0C39 0C58-0C59
+shape_class nukta 0C3C
+shape_class virama 0C4D
+shape_class signs 0C3E-0C4C 0C55-0C56 0C62-0C63
+shape_class marks 0C00-0C03
+shape_class vowels 0C05-0C14 0C60-0C61
+# Configuration Mode hot keys: the first letters of the language's words, on the language's keyboard (proposals, need a native-speaker check)
+editor_delete c24 తొలగించు
+editor_reset c30 రీసెట్

@@ -1,4 +1,5 @@
 #include "props.h"
+#include "camera_ids.h"
 
 #include "mstack.h"
 #include "model.h"
@@ -52,6 +53,8 @@ bool SpawnRecord::Read(const EventMemory& mem, uint32_t a) {
         mem.Read(a + 0x24 + 4 * i, &v);
         memcpy(&params[4 * i], &v, 4);
     }
+    if (static const bool log = getenv("HOTD2_SPAWNLOG") != nullptr; log)  // debug: every spawn record read (type, kind byte, position)
+        fprintf(stderr, "SPAWNREC addr %X type %X flags %X p0 %d p1 %d pos %.0f %.0f %.0f\n", a, type, flags, int(params[0]), int(params[1]), pos[0], pos[1], pos[2]);
     return true;
 }
 
@@ -330,7 +333,7 @@ PropDraw HangingProp::Draw(const PropWorld& w) const {
     PropDraw d;
     d.model = model;
     d.world = World();
-    d.alt = !(w.gameMode == 1 || w.altModels == 0 || w.camPath == 0x46);
+    d.alt = !(w.gameMode == 1 || w.altModels == 0 || w.camPath == Cam(w.tod, 0x46, 0x56));
     return d;
 }
 
@@ -414,9 +417,9 @@ PropResult BreakableProp::Update(PropWorld& w, const BreakableTables& t, uint32_
         if (lifetime < static_cast<int8_t>(areaChanges)) return PropResult::Removed;
         areaSeen = static_cast<uint8_t>(w.area);
     }
-    if (w.stage == 0 && w.camPath == 0x29) {
+    if (w.stage == 0 && w.camPath == Cam(w.tod, 0x29, 0x39)) {
         if (w.camTime == 0x14A) return PropResult::Removed;
-    } else if (w.camPath == 0x2F && w.camTime == 0x96) {
+    } else if (w.camPath == Cam(w.tod, 0x2F, 0x3F) && w.camTime == 0x96) {
         return PropResult::Removed;
     }
     if (anim.frame == 0 && (flags & 8) && (w.stage != 1 || w.stageSub != 0x11 || w.flags[0x28] != 0)) {
@@ -520,7 +523,7 @@ PropResult DecorKind45::Update(PropWorld& w) {
         areaSeen = static_cast<uint8_t>(w.area);
     }
     if (w.stageSub == 0xE) return PropResult::Killed;
-    if (w.camPath == 0x2A && w.camTime == 500) extra = 1;
+    if (w.camPath == Cam(w.tod, 0x2A, 0x3A) && w.camTime == 500) extra = 1;
     // Vertex wave over models 0x1731..0x1734 (k = 0..3, DecorWave), phase_{k+1} = phase_k + 0x200
     phase = (phase + 4 * 0x200) & 0xFFFF;
     return PropResult::Alive;

@@ -130,6 +130,7 @@ struct HydraState {
     QuizPhase quizPhase = QuizPhase::Setup;
     uint32_t quizToken = 0;
     unsigned quizFrames = 0;
+    bool lateAnswer = false;   // the correct answer was already being typed when the time ran out
 };
 
 namespace {
@@ -990,6 +991,7 @@ bool BeginTypingQuiz(World::Impl& w, HydraState& h) {
     for (const auto& bank : TypingWordBanks()) if (bank.group == 3) ++bankCount;
     if (!bankCount) return false;
     const auto* bank = FindTypingWordBank(3, 1 + w.Rand(0x00405085) % bankCount);
+    if (const auto* forced = TypingBossBankOverride(3)) bank = forced;   // test hook
     if (!bank) return false;
     const auto records = TypingWords(*bank);
     if (records.size() <= 9) return false;
@@ -1017,9 +1019,12 @@ bool BeginTypingQuiz(World::Impl& w, HydraState& h) {
     }
     if (!h.quiz.begin(records, choices)) return false;
     ++h.quizToken;
+    h.lateAnswer = false;
     h.quizPhase = HydraState::QuizPhase::Reveal;
     h.quizFrames = 120; // original question enters at -960, advancing eight units per frame
     w.typingQuestion = h.quiz.question().text;
+    w.typingQuestionRecord = h.quiz.question().text.data();
+    TypingDebugLog("QUESTION", h.quiz.question().text);
     w.typingQuestionSeconds = 0;
     w.typingHud.questionSlide = -960;
     w.typingHud.questionVisible = false;
@@ -1028,7 +1033,9 @@ bool BeginTypingQuiz(World::Impl& w, HydraState& h) {
 
 void ResolveTypingQuiz(World::Impl& w, HydraState& h, TypingQuizOutcome outcome, size_t answeredChoice = 3) {
     if (outcome == TypingQuizOutcome::None) return;
-    ++h.quizToken;
+    // A timeout keeps the token: a correct answer typed so far stays selected and may still be finished until the attack lands.
+    if (outcome != TypingQuizOutcome::Timeout) ++h.quizToken;
+    w.typingQuizAnswers = {}; w.typingQuizCorrect = nullptr;
     w.typingQuestion.clear();
     w.typingQuestionSeconds = 0;
     h.quizPhase = HydraState::QuizPhase::Cooldown;
@@ -1054,6 +1061,10 @@ void ResolveTypingQuiz(World::Impl& w, HydraState& h, TypingQuizOutcome outcome,
     }
     if (h.phase == 1 && answeredChoice < kTypingQuizHeadIndices.size()) {
         if (auto* head = Head(w, int(kTypingQuizHeadIndices[answeredChoice]))) {
+            if (head->ready >= 0) {  // answered while its attack was scheduled / running: the hit cancels it
+                head->ready = -1;
+                if (0 < h.readyCount) --h.readyCount;
+            }
             head->behaviour = 6;
             head->f1340 = 0;
             w.AnimBlendTo(*head, head->flinch, 8, 8);
@@ -1086,6 +1097,11 @@ void TickTypingQuiz(World::Impl& w, HydraState& h) {
     }
     case HydraState::QuizPhase::Answers: {
         const auto outcome = h.quiz.tick();
+        if (outcome == TypingQuizOutcome::Timeout) {
+            const auto* correctHead = Head(w, int(kTypingQuizHeadIndices[h.quiz.correctChoice()]));
+            const uint32_t sel = w.typing.selectedSerial();
+            h.lateAnswer = correctHead && sel != 0 && sel == h.headSerial[correctHead->index];
+        }
         w.typingQuestionSeconds = float(h.quiz.remainingFrames()) / 60.0f;
         ResolveTypingQuiz(w, h, outcome);
         if (outcome == TypingQuizOutcome::Timeout) {
@@ -1433,7 +1449,13 @@ void TaskHead(Task& t) {
     bool lock;
     if (h.phase == 0) lock = a.index == 2;
     else lock = h.phase == 1 && 0 <= a.ready;
-    if (!lock) lock = h.readyCount == 0 && a.index == h.attacker && a.behaviour != 7;
+    if (w.cfg.portTyping && h.phase == 1) {
+        // Typing: the camera follows a head only while it is picked to attack, otherwise it returns to the central head
+        // (the original's "last attacker stays locked" would leave the view turned away after every bite)
+        bool anyReady = false;
+        for (int j = 0; j < 5; ++j) if (const HydraTask* o = Head(w, j)) if (0 <= o->ready && o->behaviour != 7) anyReady = true;
+        lock = (0 <= a.ready && a.behaviour != 7) || (!anyReady && a.index == 2 && a.behaviour != 7);
+    } else if (!lock) lock = h.readyCount == 0 && a.index == h.attacker && a.behaviour != 7;
     if (lock) {
         float p[3];
         mx::Transform(w.cam.inverse, a.anim.nodes[a.head & 31].hit, p);
@@ -2470,16 +2492,23 @@ bool TypingBoss3(World::Impl& w, ActorTask& actor, TypingTargetSpec& out, bool c
     HydraState& h = H(w);
     if (a->variant == 2) {
         if (w.cfg.portTyping) {
-            if (h.phase != 1 || !h.quiz.acceptingAnswers()) return true;
+            if (h.phase != 1) return true;
             const auto found = std::find(kTypingQuizHeadIndices.begin(), kTypingQuizHeadIndices.end(), unsigned(a->index));
             if (found == kTypingQuizHeadIndices.end()) return true;
             const size_t choice = size_t(found - kTypingQuizHeadIndices.begin());
+            // After the timeout the correct answer stays typable while the head attacks, if it was already begun
+            const bool late = !h.quiz.acceptingAnswers() && h.quiz.valid() && h.quiz.outcome() == TypingQuizOutcome::Timeout &&
+                              choice == h.quiz.correctChoice() && h.lateAnswer;
+            if (!h.quiz.acceptingAnswers() && !late) return true;
             out.retain = true;
+            out.offscreenOk = true;
             out.token = 0x300000u + h.quizToken * 8u + unsigned(a->index);
             out.word = &h.quiz.answers()[choice];
+            for (size_t i = 0; i < 3; ++i) w.typingQuizAnswers[i] = h.quiz.answers()[i].text.data();
+            w.typingQuizCorrect = h.quiz.answers()[h.quiz.correctChoice()].text.data();
             out.node = a->head;
             memcpy(out.view, a->anim.nodes[a->head & 31].hit, 12);
-            if (complete) ResolveTypingQuiz(w, h, h.quiz.answer(choice), choice);
+            if (complete) ResolveTypingQuiz(w, h, late ? h.quiz.answerLate(choice) : h.quiz.answer(choice), choice);
             return true;
         }
         if (h.phase != 1 || a->behaviour == 7 || (h.mode != 2 && a->index == 2)) return true;
@@ -2496,6 +2525,14 @@ bool TypingBoss3(World::Impl& w, ActorTask& actor, TypingTargetSpec& out, bool c
         out.node = a->head;
     } else if (a->variant == 5) {
         if (a->behaviour < 8 || a->behaviour >= 0xE) return true;
+        if (w.cfg.portTyping) {
+            // Words exist only while the head comes at the player (rising / lunging) and is in sight; no word can be
+            // typed ahead while it swims around out of view
+            const float* v = a->anim.nodes[0x18].hit;
+            const bool inSight = (a->behaviour == 0xB || a->behaviour == 0xC) && std::isfinite(v[0]) && std::isfinite(v[1]) &&
+                                 std::isfinite(v[2]) && v[2] < -0.1f && w.OnScreen(v);
+            if (!inSight) return true;
+        }
         out.retain = true;
         out.token = 0x350000u | static_cast<uint32_t>(h.mode);
         memcpy(out.view, a->anim.nodes[0x18].hit, 12);

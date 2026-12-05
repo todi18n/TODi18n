@@ -5,8 +5,10 @@
 
 #include "game/mstack.h"
 #include "game/shoot_camera.h"
+#include "game/typing_book_leaves.h"
 #include "game/typing_score_ui.h"
 #include "game/world_internal.h"
+#include "game/world_nightshift.h"
 
 namespace game {
 namespace {
@@ -22,6 +24,7 @@ int Model(World::Impl& world,int raw) {
     }
     return id;
 }
+int CounterModel(World::Impl& world,int raw) { return Model(world,raw); }
 void Light(World::Impl& world,WorldDraw& draw,float brightness=1) {
     draw.light.table=false; draw.light.intensity=1;
     for (float& color:draw.light.color) color=brightness;
@@ -51,19 +54,22 @@ void Glyph(World::Impl& world,unsigned char c,float x,float y,float distance,flo
     draw.uv[0]=float(slot%16*32)/512; draw.uv[1]=float((slot/16+1)*32)/256;
     draw.uv[2]=draw.uv[0]+32.f/512; draw.uv[3]=draw.uv[1]-32.f/256;
 }
-void Counter(World::Impl& world,int value) {
+}
+void DrawTypingCounter(World::Impl& world,int value,bool alwaysTens,float brightness) {
     for (int slot=0;slot<2;++slot) {
+        if (!slot && !alwaysTens && value<10) continue;  // 0x4ADF30: the tens digit only from 10 on
         const int raw=slot ? 0x1CB6+value%10 : 0x1CAC+value/10;
-        const int model=Model(world,raw);
+        const int model=CounterModel(world,raw);
         if (model<=0) continue;
         Mat4 matrix=Mat4::Identity();
         mx::Translate(matrix,5400/world.focal*.2f,4920/world.focal*.2f,-6);
         mx::Scale(matrix,.08f,.08f,.08f);
         if (auto* draw=world.Draw(model,matrix,8,1,false,-1,true)) {
-            draw->fn=0x004AC040; Light(world,*draw);
+            draw->fn=0x004AC040; Light(world,*draw,brightness);
         }
     }
 }
+namespace {
 std::array<float,2> FieldPoint(int field,int index) {
     constexpr float xy[][2]={{-3.1600000858f,2.7000000477f},{-.25f,1.1799999475f},
                             {-3.1600000858f,-.3499999940f},{-4.0300002098f,-1.9099999666f}};
@@ -94,7 +100,7 @@ void ProfileDraw(World::Impl& world,const TypingScoreUi& ui) {
             Glyph(world,'_',xy[0],xy[1],15,.75f,.19f+float(blink)*.015625f*.8f);
         }
     }
-    Counter(world,std::clamp(60-ui.age/60,0,60));
+    DrawTypingCounter(world,std::clamp(60-ui.age/60,0,60),true,1.f);
 }
 void Submit(World::Impl& world,const Piece& piece,int index,float alpha) {
     const size_t before=world.hudSprites.size();
@@ -144,13 +150,28 @@ void Page(World::Impl& world,int raw,int angle,float brightness) {
 }
 void ScoreBook(World::Impl& world,const TypingScoreUi& ui,float turn) {
     const float brightness=turn<.5f ? turn*2 : turn>2.5f ? (3-turn)*2 : 1;
+    auto page=[&](int model,int angle) { Page(world,model,angle,brightness); };
     Page(world,0x2A5,turn<.5f ? int(-turn*65536) : -0x8000,brightness);
-    Page(world,0x2A6,turn>2.5f ? int((3-turn)*65536) : 0x8000,brightness);
-    Page(world,0x1564,0x8000,brightness); Page(world,0x1565,0x8000,brightness);
+    const int rightAngle=turn>2.5f ? int((3-turn)*65536) : 0x8000;
+    // Closing (turn > 2.5): the back cover swings over from the right and, drawn last, lies on top of the left page.
+    if (turn<=2.5f) Page(world,0x2A6,rightAngle,brightness);
     const float fraction=turn<1 ? turn : turn<2 ? turn-1 : turn-2;
-    if (ui.phase!=TypingScoreUi::Reading || ui.turn) for (int i=0;i<5;++i) {
-        const float t=fraction-float(i)*.1f-(turn<1 ? .12f : 0);
-        if (t>=0 && t<=.5f) Page(world,t<.25f ? 0x1565 : 0x1564,int(-t*65536),brightness);
+    if (turn<1) {
+        // Opening: the leaves turn from the right pile onto the left one and stay there once landed.
+        BookOpeningLeaves(page,fraction,0x1565,0x1564);
+        Page(world,0x1565,0x8000,brightness);
+    } else if (turn<2) {
+        Page(world,0x1564,0x8000,brightness); Page(world,0x1565,0x8000,brightness);
+        if (ui.turn) for (int i=0;i<5;++i) {   // turning a page of the open book
+            const float t=fraction-float(i)*.1f;
+            if (t>=0 && t<=.5f) Page(world,t<.25f ? 0x1565 : 0x1564,int(-t*65536),brightness);
+        }
+    } else {
+        // Closing: the leaves riffle from the right pile onto the left one; the right page stays until the last has left.
+        BookClosingLeaves(page,fraction,0x1565,0x1564);
+        if (fraction<.4f) Page(world,0x1565,0x8000,brightness);
+        Page(world,0x1564,0x8000,brightness);
+        if (turn>2.5f) Page(world,0x2A6,rightAngle,brightness);
     }
     float alpha=1;
     if (turn<1) alpha=std::clamp((turn-.85f)*6.6666665f,0.f,1.f);

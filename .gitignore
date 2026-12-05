@@ -63,3 +63,14 @@ hotd2re_feedback.ini
 hotd2re_scores_pending.txt
 hotd2re_scores_pending.txt.tmp
 hotd2re_scores_pending.txt.lock
+
+# Typing drill runtime save
+lang.typing.drill
+tools/pi/local/session/env.local.sh
+
+# Generated voice audio (large, reproducible from lang/voice-lines.json)
+*.wav
+
+# editor swap files
+*.swp
+*.swo

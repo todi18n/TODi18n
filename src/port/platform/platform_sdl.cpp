@@ -1,8 +1,14 @@
+#include <cstdlib>
+#include <mutex>
 #include "platform.h"
 
 #include <SDL3/SDL.h>
 
+#include <algorithm>
 #include <array>
+#include <cctype>
+#include <fstream>
+#include <string>
 #include <cstdio>
 #include <cstring>
 
@@ -10,6 +16,9 @@
 #include "input/gamepad_guns.h"
 #include "input/pointer_guns.h"
 #include "input/touch_guns.h"
+#ifdef HOTD2_HAVE_X11_KEYBOARDS
+#include "platform/x11_keyboards.h"
+#endif
 
 #ifdef _WIN32
 #include <windows.h>
@@ -21,6 +30,9 @@
 #endif
 #ifdef HOTD2_HAVE_SDL_GPU
 #include "render/sdl_gpu_device.h"
+#endif
+#ifdef HOTD2_HAVE_GLES2
+#include "render/gles2_device.h"
 #endif
 
 namespace platform {
@@ -36,6 +48,7 @@ Renderer DefaultRenderer() {
 bool ParseRenderer(const std::string& s, Renderer* out) {
     if (s == "d3d11") *out = Renderer::D3D11;
     else if (s == "d3d12") *out = Renderer::D3D12;
+    else if (s == "gles2" || s == "gles") *out = Renderer::Gles2;
     else if (s == "sdlgpu" || s == "sdl_gpu" || s == "gpu") *out = Renderer::SdlGpu;
     else return false;
     return true;
@@ -57,7 +70,9 @@ bool ParseAudio(const std::string& s, Audio* out) {
     return true;
 }
 
-const char* Name(Renderer r) { return r == Renderer::D3D11 ? "d3d11" : r == Renderer::D3D12 ? "d3d12" : "sdlgpu"; }
+const char* Name(Renderer r) {
+    return r == Renderer::D3D11 ? "d3d11" : r == Renderer::D3D12 ? "d3d12" : r == Renderer::Gles2 ? "gles2" : "sdlgpu";
+}
 
 bool ParseCommonArg(int argc, char** argv, int& i, CommonOptions* o) {
     const std::string a = argv[i];
@@ -73,7 +88,7 @@ bool ParseCommonArg(int argc, char** argv, int& i, CommonOptions* o) {
     return true;
 }
 
-const char* CommonUsage() { return "[--renderer d3d11|d3d12|sdlgpu] [--input auto|raw|mouse|touch] [--audio-backend sdl|xaudio2]"; }
+const char* CommonUsage() { return "[--renderer d3d11|d3d12|sdlgpu|gles2] [--input auto|raw|mouse|touch] [--audio-backend sdl|xaudio2]"; }
 
 namespace {
 
@@ -148,6 +163,8 @@ Key MapKey(SDL_Keycode k) {
     case SDLK_DOWN: return Key::Down;
     case SDLK_PAGEUP: return Key::PageUp;
     case SDLK_PAGEDOWN: return Key::PageDown;
+    case SDLK_HOME: return Key::Home;
+    case SDLK_END: return Key::End;
     case SDLK_A: return Key::A;
     case SDLK_P: return Key::P;
     case SDLK_F8: return Key::F8;
@@ -188,12 +205,17 @@ public:
     }
 };
 
+struct FileDialogState { std::mutex mutex; bool running = false, done = false; int status = 2; std::string path; };
+
 struct Platform::Impl {
     Options opt;
     bool sdlVideo = false;
     bool sdlGamepad = false, gamepadEvents = false;
     SDL_Window* window = nullptr;
     SDL_Cursor* cursor = nullptr;
+#ifdef HOTD2_HAVE_X11_KEYBOARDS
+    std::unique_ptr<platform::X11Keyboards> x11Keyboards;  // physical keyboard ids on X11 (SDL gives 0 there)
+#endif
     Input input = Input::Auto;
     input::PointerGuns pointer;
     input::Lightguns lightguns;
@@ -203,6 +225,8 @@ struct Platform::Impl {
     struct Pad { SDL_JoystickID id = 0; SDL_Gamepad* device = nullptr; bool rumbling = false; };
     std::array<Pad, input::kMaxPlayers> pads{};
     Uint64 gamepadUpdateNS = 0;
+    // file dialog: the SDL callback (any thread) fills `dialog`, PollFileDialog hands it to the game thread once
+    FileDialogState dialog;
 
     int GamepadSlot(SDL_JoystickID id) const {
         for (int slot = 0; slot < input::kMaxPlayers; ++slot)
@@ -351,11 +375,25 @@ bool Platform::Init(const Options& o, std::string* error) {
         return false;
     }
     m.sdlVideo = true;
-    m.window = SDL_CreateWindow(o.title.c_str(), o.width, o.height, (o.resizable ? SDL_WINDOW_RESIZABLE : 0) | (o.hidden ? SDL_WINDOW_HIDDEN : 0));
+    if (o.gles) {  // an OpenGL ES 2.0 window (EGL): the attributes must be set before the window exists
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+        SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);  // the GLES2 renderer may draw straight into this window's back buffer
+    }
+    m.window = SDL_CreateWindow(o.title.c_str(), o.width, o.height,
+                                (o.resizable ? SDL_WINDOW_RESIZABLE : 0) | (o.hidden ? SDL_WINDOW_HIDDEN : 0) |
+                                    (o.gles ? SDL_WINDOW_OPENGL : 0));
     if (!m.window) {
         if (error) *error = std::string("SDL_CreateWindow: ") + SDL_GetError();
         return false;
     }
+#ifdef HOTD2_HAVE_X11_KEYBOARDS
+    if (const char* driver = SDL_GetCurrentVideoDriver(); driver && std::strcmp(driver, "x11") == 0) {
+        auto keyboards = std::make_unique<platform::X11Keyboards>();
+        if (keyboards->Ok()) m.x11Keyboards = std::move(keyboards);
+    }
+#endif
 #ifdef _WIN32
     m.hwnd = static_cast<HWND>(SDL_GetPointerProperty(SDL_GetWindowProperties(m.window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr));
     if (m.hwnd && !Impl::activeImpl) {
@@ -500,13 +538,35 @@ bool Platform::PollEvent(Event* e) {
         case SDL_EVENT_KEY_DOWN:
         case SDL_EVENT_KEY_UP: {
             const bool down = ev.type == SDL_EVENT_KEY_DOWN;
+            // Alt+F4 closes the game even where no window manager does it (the Pi's KMSDRM console).
+            if (down && ev.key.key == SDLK_F4 && (ev.key.mod & SDL_KMOD_ALT) && !ev.key.repeat) {
+                e->type = Event::Type::Quit;
+                return true;
+            }
             e->type = down ? Event::Type::KeyDown : Event::Type::KeyUp;
             e->key = MapKey(ev.key.key);
             if (ev.key.key == SDLK_F2) e->key = Key::F2;
             e->scanCode = static_cast<uint16_t>(ev.key.scancode);
             e->keyboardId = ev.key.which;
+#ifdef HOTD2_HAVE_X11_KEYBOARDS
+            if (!e->keyboardId && m.x11Keyboards) e->keyboardId = m.x11Keyboards->Lookup(ev.key.raw, down);
+#endif
             e->ch = ev.key.key >= 32 && ev.key.key < 127 ? static_cast<char>(ev.key.key) : 0;  // SDL keycodes are ASCII there
             e->shift = (ev.key.mod & SDL_KMOD_SHIFT) != 0;
+            {
+                // The text the layout produces for this physical key: German Z / Y, AZERTY A / Q, shifted symbols.
+                // AltGr (ISO level 3: @ on German Q, { [ ] } \\ ~ | on the digit row ...) is part of the layout's text: ask for that level,
+                // and fall back to the Shift-only one when the layout has nothing there (a US keyboard's right Alt is a plain Alt).
+                const SDL_Keymod shiftMod = ev.key.mod & SDL_KMOD_SHIFT;
+                SDL_Keycode typed = SDL_GetKeyFromScancode(ev.key.scancode, shiftMod, false);
+                if (ev.key.mod & (SDL_KMOD_MODE | SDL_KMOD_RALT)) {
+                    const SDL_Keycode level3 = SDL_GetKeyFromScancode(ev.key.scancode, shiftMod | SDL_KMOD_MODE, false);
+                    if (level3 != SDLK_UNKNOWN) typed = level3;
+                }
+                e->layoutChar = typed >= 32 && typed < 127 ? static_cast<char>(typed) : 0;
+                if (e->layoutChar >= 'A' && e->layoutChar <= 'Z') e->layoutChar += 'a' - 'A';
+                e->layoutCodepoint = typed >= 127 && typed < 0x40000000u ? static_cast<char32_t>(typed) : 0;
+            }
             e->alt = (ev.key.mod & SDL_KMOD_ALT) != 0;
             e->repeat = ev.key.repeat;
             return true;
@@ -572,11 +632,125 @@ double Platform::Seconds() const {
 }
 
 void Platform::Delay(int ms) { SDL_Delay(static_cast<Uint32>(ms)); }
+static void SDLCALL FileDialogDone(void* userdata, const char* const* files, int) {
+    auto& d = *static_cast<FileDialogState*>(userdata);
+    std::lock_guard<std::mutex> lock(d.mutex);
+    d.done = true;
+    if (!files) d.status = 2;                         // an error (no portal / desktop)
+    else if (!files[0]) d.status = 1;                  // cancelled
+    else { d.status = 0; d.path = files[0]; }
+}
+
+bool Platform::StartFileDialog(FileDialogKind kind, const std::string& defaultLocation) {
+    if (!impl_->window) return false;
+    {
+        std::lock_guard<std::mutex> lock(impl_->dialog.mutex);
+        if (impl_->dialog.running) return false;
+        impl_->dialog.running = true; impl_->dialog.done = false; impl_->dialog.path.clear();
+    }
+    static const SDL_DialogFileFilter kJson[] = {{"Wordlists (*.json)", "json"}, {"All files", "*"}};
+    if (kind == FileDialogKind::Open) SDL_ShowOpenFileDialog(FileDialogDone, &impl_->dialog, impl_->window, kJson, 2, defaultLocation.c_str(), false);
+    else SDL_ShowSaveFileDialog(FileDialogDone, &impl_->dialog, impl_->window, kJson, 2, defaultLocation.c_str());
+    return true;
+}
+
+bool Platform::PollFileDialog(int* status, std::string* path) {
+    std::lock_guard<std::mutex> lock(impl_->dialog.mutex);
+    if (!impl_->dialog.running || !impl_->dialog.done) return false;
+    impl_->dialog.running = false;
+    *status = impl_->dialog.status;
+    *path = impl_->dialog.path;
+    return true;
+}
+
 void Platform::SetTextInput(bool enabled) {
     if (!impl_->window) return;
     const bool active = SDL_TextInputActive(impl_->window);
     if (enabled && !active) SDL_StartTextInput(impl_->window);
     else if (!enabled && active) SDL_StopTextInput(impl_->window);
+}
+
+int Platform::KeyboardCount() const {
+    int n = 0;
+    SDL_KeyboardID* ids = SDL_GetKeyboards(&n);
+    SDL_free(ids);
+#ifdef HOTD2_HAVE_X11_KEYBOARDS
+    if (n <= 1 && impl_->x11Keyboards) n = impl_->x11Keyboards->Count();
+#endif
+    return n;
+}
+std::string Platform::KeyboardName(uint32_t keyboardId) const {
+    const char* name = keyboardId ? SDL_GetKeyboardNameForID(static_cast<SDL_KeyboardID>(keyboardId)) : nullptr;
+#ifdef HOTD2_HAVE_X11_KEYBOARDS
+    if (!name && impl_->x11Keyboards) return impl_->x11Keyboards->Name(keyboardId);
+#endif
+    return name ? name : "";
+}
+
+namespace {
+// Layout name (HOTD2_KEY_LAYOUT, or an xkb / console layout such as "de", "de-latin1", "de_nodeadkeys") -> family of KeyboardLayoutFamily; 0 = US art / unknown.
+int FamilyFromLayoutName(std::string n) {
+    for (char& c : n) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    if (const size_t cut = n.find_first_of("-_(:"); cut != std::string::npos && n != "latam") n.resize(cut);
+    return n == "de" ? 1 : n == "fr" ? 2 : n == "it" ? 3 : n == "es" ? 4 : n == "latam" ? 5 : n == "ar" ? 21 : n == "tamil" ? 36 : n == "te" ? 35 : n == "jis" || n == "jp" ? 16 :
+           n == "ge" ? 70 : n == "ru" ? 60 : n == "ro" ? 40 : n == "tr" ? 41 : n == "fa" ? 31 : n == "ko" || n == "kr" ? 90 : n == "pt" ? 50 : n == "ptbr" || n == "br" ? 51 :
+           (n == "deva" || n == "hi" || n == "mr") ? 30 : n == "bn" ? 20 : 0;
+}
+#ifndef _WIN32
+// The system's keyboard layout when SDL cannot tell it: SDL's KMSDRM / console keymap only drives text input, its scancode -> key table stays US.
+// XKB_DEFAULT_LAYOUT, then XKBLAYOUT of /etc/default/keyboard (Debian / Raspberry Pi OS), then /etc/vconsole.conf (XKBLAYOUT, else KEYMAP).
+int SystemLayoutFamily() {
+    static const int family = [] {
+        auto first = [](std::string v) {
+            v.erase(std::remove_if(v.begin(), v.end(), [](char c) { return c == '"' || c == '\'' || c == '\r' || c == ' '; }), v.end());
+            return v.substr(0, v.find(','));
+        };
+        if (const char* e = std::getenv("XKB_DEFAULT_LAYOUT"); e && *e) return FamilyFromLayoutName(first(e));
+        for (const char* path : {"/etc/default/keyboard", "/etc/vconsole.conf"}) {
+            std::ifstream in(path);
+            std::string line, xkb, keymap;
+            while (std::getline(in, line)) {
+                if (line.rfind("XKBLAYOUT=", 0) == 0) xkb = first(line.substr(10));
+                else if (line.rfind("KEYMAP=", 0) == 0) keymap = first(line.substr(7));
+            }
+            if (!xkb.empty()) return FamilyFromLayoutName(xkb);
+            if (!keymap.empty()) return FamilyFromLayoutName(keymap);
+        }
+        return 0;
+    }();
+    return family;
+}
+#endif
+}  // namespace
+
+int Platform::KeyboardLayoutFamily() const {
+    if (const char* forced = std::getenv("HOTD2_KEY_LAYOUT"); forced && std::string(forced) != "language") return FamilyFromLayoutName(forced);
+    // Ask the OS layout what its keys give, so every German variant (de, de-CH, ...) with these letters is covered: Z on the Y position
+    // and the umlauts on the keys right of P and L.
+    const SDL_Keycode y = SDL_GetKeyFromScancode(SDL_SCANCODE_Y, 0, false), bracket = SDL_GetKeyFromScancode(SDL_SCANCODE_LEFTBRACKET, 0, false);
+    const SDL_Keycode semicolon = SDL_GetKeyFromScancode(SDL_SCANCODE_SEMICOLON, 0, false);
+    if (SDL_GetKeyFromScancode(SDL_SCANCODE_Q, 0, false) == 0x636 && SDL_GetKeyFromScancode(SDL_SCANCODE_W, 0, false) == 0x635 && semicolon == 0x643) return 21;  // Arabic 101 (ك on the ; key; Persian has ک there)
+    if (SDL_GetKeyFromScancode(SDL_SCANCODE_Q, 0, false) == 0x636 && SDL_GetKeyFromScancode(SDL_SCANCODE_W, 0, false) == 0x635) return 31;  // Persian (ISIRI 9147)
+    if (SDL_GetKeyFromScancode(SDL_SCANCODE_Q, 0, false) == 0x3142) return 90;  // Korean layout with Hangul jamo on the keys (ㅂ on Q)
+    // Tamil InScript: the K, L and A positions give U+0B95, U+0BA4 and U+0BCB (Tamil 99 and the typewriter layouts put other letters there)
+    if (SDL_GetKeyFromScancode(SDL_SCANCODE_K, 0, false) == 0x0B95 && SDL_GetKeyFromScancode(SDL_SCANCODE_L, 0, false) == 0x0BA4 && SDL_GetKeyFromScancode(SDL_SCANCODE_A, 0, false) == 0x0BCB) return 36;
+    if (SDL_GetKeyFromScancode(SDL_SCANCODE_Q, 0, false) == 'a' && SDL_GetKeyFromScancode(SDL_SCANCODE_W, 0, false) == 'z') return 2;  // AZERTY
+    if (SDL_GetKeyFromScancode(SDL_SCANCODE_Q, 0, false) == 0x94C) return 30;  // Devanagari InScript (Q = vowel sign au)
+    if (SDL_GetKeyFromScancode(SDL_SCANCODE_Q, 0, false) == 0x10E5) return 70;  // Georgian (ქ on Q)
+    if (SDL_GetKeyFromScancode(SDL_SCANCODE_Q, 0, false) == 0x439) return 60;  // Russian (JCUKEN: Q gives Cyrillic Y-short)
+    if (SDL_GetKeyFromScancode(SDL_SCANCODE_K, 0, false) == 0x0995 && SDL_GetKeyFromScancode(SDL_SCANCODE_D, 0, false) == 0x09CD) return 20;  // Bengali InScript (ক on K, hasanta on D)
+    if (bracket == 0xE8 && semicolon == 0xF2) return 3;  // Italian
+    if (bracket == '@' && SDL_GetKeyFromScancode(SDL_SCANCODE_APOSTROPHE, 0, false) == ':') return 16;  // Japanese JIS (@ right of P, : right of ;)
+    if (bracket == 0x103 && semicolon == 0x219) return 40;  // Romanian Standard (ă right of P, ș right of L)
+    if (SDL_GetKeyFromScancode(SDL_SCANCODE_I, 0, false) == 0x131 && semicolon == 0x15F) return 41;  // Turkish Q
+    if (semicolon == 0xF1) return SDL_GetKeyFromScancode(SDL_SCANCODE_BACKSLASH, 0, false) == 0xE7 ? 4 : 5;  // Spanish (ç) / Latin American
+    if (semicolon == 0xE7) return bracket == '+' ? 50 : 51;  // Portuguese (+ right of P) / Brazilian ABNT2 (dead acute there)
+    if (y == 'z' && (bracket == 0xFC || semicolon == 0xF6)) return 1;
+#ifndef _WIN32
+    // Without X11 / Wayland (Raspberry Pi console) SDL's key table is US whatever the system layout: use the system's own setting.
+    if (const char* driver = SDL_GetCurrentVideoDriver(); driver && std::string(driver) != "x11" && std::string(driver) != "wayland") return SystemLayoutFamily();
+#endif
+    return 0;
 }
 
 input::GunSource* Platform::Guns() {
@@ -730,10 +904,6 @@ void Platform::SetGameImage(const input::ImageRect& image) {
     m.lightguns.SetImage(float(image.x)/w,float(image.y)/h,float(image.w)/w,float(image.h)/h);
 }
 
-bool Platform::OpenReleasePage() {
-    return SDL_OpenURL("https://github.com/GitFist/hotd2-re/releases/latest");
-}
-
 std::unique_ptr<port::GpuDevice> Platform::CreateGpu(Renderer r, int width, int height, bool followWindowSize, int syncInterval,
                                                      std::string* error) {
     Impl& m = *impl_;
@@ -758,6 +928,22 @@ std::unique_ptr<port::GpuDevice> Platform::CreateGpu(Renderer r, int width, int 
         return port::CreateD3D12Device(d, error);
 #else
         if (error) *error = "the D3D12 renderer is only available on Windows";
+        return nullptr;
+#endif
+    }
+    if (r == Renderer::Gles2) {
+#ifdef HOTD2_HAVE_GLES2
+        if (!m.sdlVideo) {
+            if (!SDL_InitSubSystem(SDL_INIT_VIDEO | SDL_INIT_EVENTS)) {
+                if (error) *error = std::string("SDL_Init: ") + SDL_GetError();
+                return nullptr;
+            }
+            m.sdlVideo = true;
+        }
+        d.nativeWindow = m.window;
+        return port::CreateGles2Device(d, error);
+#else
+        if (error) *error = "built without the OpenGL ES 2.0 renderer (HOTD2_GLES2=OFF)";
         return nullptr;
 #endif
     }

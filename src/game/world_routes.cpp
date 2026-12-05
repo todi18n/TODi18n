@@ -245,7 +245,7 @@ void Actor11Wait(World::Impl& w, Actor11Task& a) {
     } else if (c.sub != 1) {
         return;
     }
-    if (w.runner->camera.camId == c.a18 && c.a1C <= w.runner->camera.tick) c.flags |= 1;
+    if (CameraIs(w.runner->camera.camId, c.a18) && c.a1C <= w.runner->camera.tick) c.flags |= 1;
 }
 
 // States 1 / 2 / 3 (0x0043AA10): turn (0x142 / 0x143), hop (0x140) toward / along the screen

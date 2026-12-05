@@ -1,0 +1,98 @@
+name ꦧꦱꦗꦮ
+menu Javanese
+glyphcell 65 0
+glyphcell 66 1
+glyphcell 67 2
+glyphcell 68 3
+glyphcell 69 4
+glyphcell 70 5
+glyphcell 71 6
+glyphcell 72 7
+glyphcell 73 8
+glyphcell 74 9
+glyphcell 75 10
+glyphcell 76 11
+glyphcell 77 12
+glyphcell 78 13
+glyphcell 79 14
+glyphcell 80 15
+glyphcell 81 16
+glyphcell 82 17
+glyphcell 83 18
+glyphcell 84 19
+glyphcell 85 20
+glyphcell 86 21
+glyphcell 87 22
+glyphcell 88 23
+glyphcell 89 24
+glyphcell 90 25
+glyphcell 48 26
+glyphcell 49 27
+glyphcell 50 28
+glyphcell 51 29
+glyphcell 52 30
+glyphcell 53 31
+glyphcell 54 32
+glyphcell 55 33
+glyphcell 56 34
+glyphcell 57 35
+glyphcell 63 36
+glyphcell 33 37
+glyphcell 37 38
+glyphcell 36 39
+glyphcell 35 40
+glyphcell 64 41
+glyphs 64 96 56 4
+letter 43442 65 0 0 0 glyph
+letter 43428 66 0 0 0 glyph
+letter 43413 67 0 0 0 glyph
+letter 43435 68 0 0 0 glyph
+letter 43407 69 0 0 0 glyph
+letter 43426 70 0 0 0 glyph
+letter 43424 71 0 0 0 glyph
+letter 43441 72 0 0 0 glyph
+letter 43438 73 0 0 0 glyph
+letter 43437 74 0 0 0 glyph
+letter 43429 75 0 0 0 glyph
+letter 43421 76 0 0 0 glyph
+letter 43415 77 0 0 0 glyph
+letter 43434 78 0 0 0 glyph
+letter 43418 79 0 0 0 glyph
+letter 43433 80 0 0 0 glyph
+letter 43410 81 0 0 0 glyph
+letter 43431 82 0 0 0 glyph
+letter 43419 83 0 0 0 glyph
+letter 43412 84 0 0 0 glyph
+letter 43396 85 0 0 0 glyph
+letter 43398 86 0 0 0 glyph
+letter 43400 87 0 0 0 glyph
+letter 43404 88 0 0 0 glyph
+letter 43406 89 0 0 0 glyph
+letter 43446 90 0 0 0 glyph
+letter 43447 48 0 0 0 glyph
+letter 43448 49 0 0 0 glyph
+letter 43449 50 0 0 0 glyph
+letter 43450 51 0 0 0 glyph
+letter 43451 52 0 0 0 glyph
+letter 43452 53 0 0 0 glyph
+letter 43444 54 0 0 0 glyph
+letter 43454 55 0 0 0 glyph
+letter 43455 56 0 0 0 glyph
+letter 43453 57 0 0 0 glyph
+letter 43393 63 0 0 0 glyph
+letter 43394 33 0 0 0 glyph
+letter 43395 37 0 0 0 glyph
+letter 43456 36 0 0 0 glyph
+letter 43464 35 0 0 0 glyph
+letter 43465 64 0 0 0 glyph
+shape_font fonts/NotoSansJavanese-Regular.ttf
+shape_lang jv
+shape_style javanese
+shape_class cons A98F-A9B2
+shape_class virama A9C0
+shape_class signs A9B4-A9BF
+shape_class marks A980-A983
+shape_class vowels A984-A98E
+# Configuration Mode hot keys: the first letters of the language's words, on the language's keyboard (proposals, need a native-speaker check)
+editor_delete a9a7 busak (ꦧꦸꦱꦏ꧀)
+editor_reset a9ae wiwit maneh (ꦮꦶꦮꦶꦠ꧀ ꦩꦤꦼꦃ)

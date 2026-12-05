@@ -475,6 +475,7 @@ void ModernOptionsList(World::Impl& w,const Allow& a) {
         case 14: row.label="Graphics Options";row.value="Open";break;
         case 15: row.label="Master Volume";row.value=std::to_string(m.optVolume[3])+" / 10";break;
         case 16: row.label="Attraction Volume";row.value=std::to_string(m.optVolume[4])+" / 10";break;
+            default: break;
         }
         rows.push_back(std::move(row));
     }
@@ -495,6 +496,7 @@ void ModernOptionsList(World::Impl& w,const Allow& a) {
     case 14:help="Open display, image clarity, lighting and the other graphics categories.";break;
     case 15:help="Overall volume for gameplay, menus, previews and the attraction loop, from 0 to 10. Default: 1.";break;
     case 16:help="Background attraction-loop volume, from 0 to 10. Default: 4. Master Volume also applies.";break;
+        default: break;
     }
     NightShiftGameOptionsFrame(w,rows,m.optCursor,help);
     // Keep the original sight art visible beside the modern per-player labels.

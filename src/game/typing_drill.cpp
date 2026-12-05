@@ -1,4 +1,6 @@
 #include "game/typing_drill.h"
+#include "game/typing_language.h"
+#include "game/typing_names.h"
 #include "game/typing_words.h"
 
 #include <algorithm>
@@ -35,7 +37,7 @@ constexpr TypingDrillSpec kExercises[] = {
     {"SPECIAL KEYS 3", TypingDrillKind::SpecialKeys, 3, 120, 20, 98, 0, 0},
     {"FINAL EXAM", TypingDrillKind::FinalExam, 3, 120, 0, 98, 40, 0}
 };
-char Fold(unsigned char c) { return c >= 'A' && c <= 'Z' ? char(c + ('a'-'A')) : char(c); }
+char Fold(unsigned char c) { return TypingLanguageFold(char(c)); }
 bool LegacyBetter(const TypingDrillResult& a, const TypingDrillResult& b) {
     if (a.evaluation != b.evaluation) return a.evaluation > b.evaluation;
     if (a.accuracy() != b.accuracy()) return a.accuracy() > b.accuracy();
@@ -47,10 +49,7 @@ bool ValidLegacy(const TypingDrillResult& r) {
         std::isfinite(r.reactionSeconds) && r.reactionSeconds >= 0 && r.reactionSeconds <= 180 &&
         r.evaluation >= 0 && r.evaluation <= 100;
 }
-bool NameCharacter(unsigned char c) {
-    return (c>='a' && c<='z') || (c>='A' && c<='Z') || (c>='0' && c<='9') ||
-        std::string_view("\\.,?!_[]-% '$#@\"&/():*").find(char(c))!=std::string_view::npos;
-}
+constexpr size_t kNameCells=5;
 struct OriginalRule {
     int unit;
     bool lower;
@@ -77,7 +76,7 @@ constexpr std::array<OriginalRule,13> kOriginalRules = {{
 }};
 bool ValidOriginal(int exercise,const TypingDrillResult& r) {
     const auto end=std::find(r.name.begin(),r.name.end(),'\0');
-    return r.name[5]=='\0' && std::all_of(r.name.begin(),end,NameCharacter) &&
+    return r.name.back()=='\0' && NameValid(std::string_view(r.name.data(),size_t(end-r.name.begin())),kNameCells) &&
         std::all_of(end,r.name.end(),[](char c) { return c==0; }) &&
         r.original && r.metric>=0 && r.grade==TypingDrillOriginalGrade(exercise,r.metric,r.failed) &&
         r.words<=1000000 && r.correct<=10000000 && r.errors<=10000000 && r.missed<=1000000 &&
@@ -115,6 +114,7 @@ std::span<const TypingDrillSpec> TypingDrillController::exercises() { return kEx
 const TypingDrillSpec& TypingDrillController::specification() const { return kExercises[exercise_]; }
 bool TypingDrillController::unlocked(int exercise) const {
     if (exercise < 0 || exercise >= 13) return false;
+    if (unlockAll_) return true;
     if (exercise == 12) return clears_[2] && clears_[5] && clears_[8] && clears_[11];
     return exercise % 3 == 0 || clears_[exercise - 1];
 }
@@ -140,7 +140,7 @@ bool TypingDrillController::beginOriginalAttempt(int exercise,bool supplementary
     running_=true; finished_=false;
     result_={}; result_.original=true;
     recordRank_=-1;
-    prompt_.clear(); progress_=0; promptAge_=0;
+    prompt_.clear(); promptRecord_=nullptr; progress_=0; promptAge_=0;
     weak_.fill(0);
     return true;
 }
@@ -155,7 +155,7 @@ void TypingDrillController::recordOriginalResult(int exercise,TypingDrillResult 
     exercise_=exercise; supplementary_=supplementary;
     result_=result; running_=false; finished_=true;
     recordRank_=-1;
-    prompt_.clear(); progress_=0;
+    prompt_.clear(); promptRecord_=nullptr; progress_=0;
     if (supplementary) return; // Original supplementary scenes do not grade or persist a main attempt.
     bestGrades_[exercise]=std::min(bestGrades_[exercise],result.grade);
     clears_[exercise]=bestGrades_[exercise]<=2;
@@ -179,8 +179,8 @@ void TypingDrillController::recordOriginalResult(int exercise,TypingDrillResult 
     save();
 }
 bool TypingDrillController::setOriginalRecordName(std::string_view name) {
-    if (!result_.original || supplementary_ || recordRank_<0 || name.size()>5 ||
-        !std::all_of(name.begin(),name.end(),NameCharacter)) return false;
+    if (!result_.original || supplementary_ || recordRank_<0 || name.size()>=result_.name.size() ||
+        !NameValid(name,kNameCells)) return false;
     auto& table=records_[exercise_];
     if (recordRank_>=int(table.size()) || table[recordRank_].metric!=result_.metric) return false;
     const auto previous=table[recordRank_].name;
@@ -216,10 +216,14 @@ void TypingDrillController::nextPrompt() {
     // A weak punctuation key may be absent from a particular word-level bank.
     // Keep supplementary practice focused on that exact key in that case.
     if (candidates.empty()) {
+        promptRecord_ = nullptr;
         prompt_ = supplementaryKeys_.empty() ? "f" : supplementaryKeys_.substr(nextRandom()%supplementaryKeys_.size(),1);
     } else {
-        prompt_ = candidates[nextRandom()%candidates.size()];
+        const std::string_view pick = candidates[nextRandom()%candidates.size()];
+        prompt_ = pick;
+        promptRecord_ = pick.data();
         if (spec.kind == TypingDrillKind::SpecialKeys && spec.level >= 2) {
+            promptRecord_ = nullptr;   // several words in one prompt
             const int count = spec.level == 2 ? 3 : 5;
             for (int i=1;i<count;++i) prompt_ += candidates[nextRandom()%candidates.size()];
         }
@@ -340,6 +344,15 @@ void TypingDrillController::setProfilePath(std::string path) {
     for (auto& history:legacyHistory_) history.clear();
     load();
 }
+void TypingDrillController::resetGrades() {
+    clears_.fill(false); bestGrades_.fill(4);
+    save();
+}
+void TypingDrillController::grantBestGrades() {
+    bestGrades_.fill(0);
+    clears_.fill(true);
+    save();
+}
 bool TypingDrillController::save() const {
     if (profilePath_.empty()) return true;
     const std::filesystem::path destination(profilePath_);
@@ -409,7 +422,7 @@ void TypingDrillController::load() {
                 TypingDrillResult r;
                 r.original=true;
                 std::string name;
-                if (!ReadLegacyRow(in,r) || !(in>>r.metric>>r.grade>>r.failed>>std::quoted(name)) || name.size()>5) return;
+                if (!ReadLegacyRow(in,r) || !(in>>r.metric>>r.grade>>r.failed>>std::quoted(name)) || name.size()>=r.name.size()) return;
                 std::copy(name.begin(),name.end(),r.name.begin());
                 if (!ValidOriginal(i,r) ||
                     r.metric==0 || r.passed!=(r.grade<=2) || (i==12 && r.failed)) return;

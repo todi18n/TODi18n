@@ -1,0 +1,375 @@
+{"t": 0.0, "words": []}
+{"t": 20.65, "words": [["TV", 0], ["PC", 0]]}
+{"t": 20.67, "words": [["TV", 0], ["PC", 0], ["BP", 0]]}
+{"t": 20.72, "words": [["TV", 1], ["PC", 0], ["BP", 0]]}
+{"t": 20.9, "words": [["PC", 0], ["BP", 0]]}
+{"t": 20.92, "words": []}
+{"t": 20.94, "words": [["PC", 0], ["BP", 0]]}
+{"t": 21.06, "words": [["PC", 1], ["BP", 0]]}
+{"t": 21.08, "words": []}
+{"t": 21.1, "words": [["PC", 1], ["BP", 0]]}
+{"t": 21.23, "words": [["BP", 0]]}
+{"t": 21.25, "words": []}
+{"t": 21.27, "words": [["BP", 0]]}
+{"t": 21.31, "words": []}
+{"t": 21.33, "words": [["BP", 0]]}
+{"t": 21.39, "words": [["BP", 1]]}
+{"t": 21.53, "words": []}
+{"t": 28.21, "words": [["LA", 0]]}
+{"t": 28.23, "words": [["LA", 0], ["3D", 0]]}
+{"t": 28.29, "words": [["LA", 1], ["3D", 0]]}
+{"t": 28.31, "words": []}
+{"t": 28.33, "words": [["LA", 1], ["3D", 0]]}
+{"t": 28.37, "words": []}
+{"t": 28.39, "words": [["LA", 1], ["3D", 0]]}
+{"t": 28.45, "words": [["3D", 0]]}
+{"t": 28.57, "words": []}
+{"t": 28.59, "words": [["3D", 1]]}
+{"t": 28.67, "words": []}
+{"t": 28.69, "words": [["3D", 1]]}
+{"t": 28.73, "words": []}
+{"t": 34.24, "words": [["Snow", 0]]}
+{"t": 34.32, "words": []}
+{"t": 34.34, "words": [["Snow", 1]]}
+{"t": 34.45, "words": [["Snow", 2]]}
+{"t": 34.51, "words": []}
+{"t": 34.53, "words": [["Snow", 2]]}
+{"t": 34.59, "words": [["Snow", 3]]}
+{"t": 34.69, "words": []}
+{"t": 37.15, "words": [["Vent", 0]]}
+{"t": 37.24, "words": [["Vent", 1]]}
+{"t": 37.36, "words": [["Vent", 2]]}
+{"t": 37.42, "words": []}
+{"t": 37.44, "words": [["Vent", 2]]}
+{"t": 37.5, "words": [["Vent", 3]]}
+{"t": 37.6, "words": []}
+{"t": 37.78, "words": [["Puff", 0]]}
+{"t": 37.87, "words": [["Puff", 1]]}
+{"t": 37.97, "words": []}
+{"t": 37.99, "words": [["Puff", 1]]}
+{"t": 38.01, "words": [["Puff", 2]]}
+{"t": 38.11, "words": []}
+{"t": 38.13, "words": [["Puff", 3]]}
+{"t": 38.23, "words": []}
+{"t": 54.19, "words": [["Lie", 0], ["Titan", 0]]}
+{"t": 54.25, "words": [["Lie", 1], ["Titan", 0]]}
+{"t": 54.4, "words": []}
+{"t": 54.42, "words": [["Lie", 2], ["Titan", 0]]}
+{"t": 54.5, "words": [["Titan", 0]]}
+{"t": 54.7, "words": [["Titan", 1]]}
+{"t": 54.84, "words": [["Titan", 2]]}
+{"t": 54.94, "words": [["Titan", 3]]}
+{"t": 55.08, "words": [["Titan", 4]]}
+{"t": 55.22, "words": []}
+{"t": 67.48, "words": [["Rasta", 0]]}
+{"t": 67.54, "words": []}
+{"t": 67.56, "words": [["Rasta", 1]]}
+{"t": 67.68, "words": [["Rasta", 2]]}
+{"t": 67.82, "words": [["Rasta", 3]]}
+{"t": 67.9, "words": []}
+{"t": 67.92, "words": [["Rasta", 3]]}
+{"t": 67.94, "words": [["Rasta", 4]]}
+{"t": 68.0, "words": []}
+{"t": 68.02, "words": [["Rasta", 4]]}
+{"t": 68.07, "words": []}
+{"t": 75.18, "words": [["Hesitate", 0]]}
+{"t": 75.26, "words": [["Hesitate", 1]]}
+{"t": 75.38, "words": [["Hesitate", 2]]}
+{"t": 75.52, "words": [["Hesitate", 3]]}
+{"t": 75.54, "words": [["K", 0], ["Hesitate", 3]]}
+{"t": 75.63, "words": [["K", 0], ["Hesitate", 4]]}
+{"t": 75.73, "words": []}
+{"t": 75.75, "words": [["K", 0], ["Hesitate", 4]]}
+{"t": 75.77, "words": [["K", 0], ["Hesitate", 5]]}
+{"t": 75.89, "words": [["K", 0], ["Hesitate", 6]]}
+{"t": 76.03, "words": [["K", 0], ["Hesitate", 7]]}
+{"t": 76.05, "words": [["K", 0]]}
+{"t": 76.07, "words": [["K", 0], ["Hesitate", 7]]}
+{"t": 76.15, "words": [["K", 0]]}
+{"t": 76.32, "words": []}
+{"t": 84.05, "words": [["AC", 0]]}
+{"t": 84.07, "words": [["AC", 0], ["F1", 0]]}
+{"t": 84.13, "words": [["AC", 1], ["F1", 0]]}
+{"t": 84.28, "words": []}
+{"t": 84.3, "words": [["F1", 0]]}
+{"t": 84.36, "words": []}
+{"t": 84.38, "words": [["F1", 0]]}
+{"t": 84.46, "words": [["F1", 1]]}
+{"t": 84.5, "words": []}
+{"t": 84.52, "words": [["F1", 1]]}
+{"t": 84.56, "words": []}
+{"t": 93.37, "words": [["F", 0]]}
+{"t": 93.41, "words": []}
+{"t": 95.84, "words": [["Rot", 0]]}
+{"t": 95.92, "words": [["Rot", 1]]}
+{"t": 96.04, "words": [["Rot", 2]]}
+{"t": 96.16, "words": []}
+{"t": 103.57, "words": [["Cursed", 0]]}
+{"t": 103.59, "words": [["Cursed", 0], ["Velvety", 0]]}
+{"t": 103.65, "words": [["Cursed", 1], ["Velvety", 0]]}
+{"t": 103.77, "words": []}
+{"t": 103.79, "words": [["Cursed", 2], ["Velvety", 0]]}
+{"t": 103.91, "words": [["Cursed", 3], ["Velvety", 0]]}
+{"t": 103.95, "words": []}
+{"t": 103.97, "words": [["Cursed", 3], ["Velvety", 0]]}
+{"t": 104.03, "words": [["Cursed", 4], ["Velvety", 0]]}
+{"t": 104.15, "words": [["Cursed", 5], ["Velvety", 0]]}
+{"t": 104.27, "words": [["Velvety", 0]]}
+{"t": 104.46, "words": [["Velvety", 1]]}
+{"t": 104.6, "words": [["Velvety", 2]]}
+{"t": 104.62, "words": []}
+{"t": 104.64, "words": [["Velvety", 2]]}
+{"t": 104.7, "words": [["Velvety", 3]]}
+{"t": 104.8, "words": []}
+{"t": 104.82, "words": [["Velvety", 3]]}
+{"t": 104.84, "words": [["Velvety", 4]]}
+{"t": 104.96, "words": []}
+{"t": 104.98, "words": [["Velvety", 5]]}
+{"t": 105.1, "words": [["Velvety", 6]]}
+{"t": 105.23, "words": []}
+{"t": 107.78, "words": [["E", 0]]}
+{"t": 107.84, "words": []}
+{"t": 108.04, "words": [["R", 0]]}
+{"t": 108.13, "words": []}
+{"t": 108.39, "words": [["A", 0]]}
+{"t": 108.43, "words": []}
+{"t": 108.74, "words": [["X", 0]]}
+{"t": 108.8, "words": []}
+{"t": 112.77, "words": [["Ammonia", 0]]}
+{"t": 112.85, "words": [["Ammonia", 1]]}
+{"t": 112.97, "words": [["Ammonia", 2]]}
+{"t": 113.09, "words": []}
+{"t": 113.11, "words": [["Ammonia", 3]]}
+{"t": 113.23, "words": [["Ammonia", 4]]}
+{"t": 113.37, "words": [["Ammonia", 5]]}
+{"t": 113.49, "words": [["Ammonia", 6]]}
+{"t": 113.59, "words": []}
+{"t": 115.09, "words": [["Sartre", 0]]}
+{"t": 115.11, "words": [["Sartre", 0], ["Mr. Y", 0]]}
+{"t": 115.17, "words": [["Sartre", 1], ["Mr. Y", 0]]}
+{"t": 115.31, "words": [["Sartre", 2], ["Mr. Y", 0]]}
+{"t": 115.41, "words": [["Sartre", 3], ["Mr. Y", 0]]}
+{"t": 115.56, "words": [["Sartre", 4], ["Mr. Y", 0]]}
+{"t": 115.58, "words": [["Sartre", 4]]}
+{"t": 115.6, "words": [["Sartre", 4], ["Mr. Y", 0]]}
+{"t": 115.68, "words": [["Sartre", 5], ["Mr. Y", 0]]}
+{"t": 115.78, "words": [["Sartre", 5], ["Mr. Y", 0], ["H", 0]]}
+{"t": 115.8, "words": [["Mr. Y", 0], ["H", 0]]}
+{"t": 115.98, "words": []}
+{"t": 116.0, "words": [["Mr. Y", 1], ["H", 0]]}
+{"t": 116.08, "words": [["Mr. Y", 2], ["H", 0]]}
+{"t": 116.25, "words": [["Mr. Y", 3], ["H", 0]]}
+{"t": 116.37, "words": [["Mr. Y", 4], ["H", 0]]}
+{"t": 116.51, "words": [["H", 0]]}
+{"t": 116.53, "words": [["H", 0], ["T", 0]]}
+{"t": 116.69, "words": [["T", 0]]}
+{"t": 116.88, "words": []}
+{"t": 118.11, "words": [["B", 0]]}
+{"t": 118.14, "words": []}
+{"t": 118.16, "words": [["B", 0]]}
+{"t": 118.18, "words": []}
+{"t": 125.86, "words": [["Barracoon", 0]]}
+{"t": 125.95, "words": [["Barracoon", 1]]}
+{"t": 126.09, "words": [["Barracoon", 2]]}
+{"t": 126.15, "words": []}
+{"t": 126.17, "words": [["Barracoon", 2]]}
+{"t": 126.19, "words": []}
+{"t": 126.21, "words": [["Barracoon", 3]]}
+{"t": 126.33, "words": [["Barracoon", 4]]}
+{"t": 126.45, "words": [["Barracoon", 5]]}
+{"t": 126.6, "words": [["Barracoon", 6]]}
+{"t": 126.72, "words": [["Barracoon", 7]]}
+{"t": 126.78, "words": [["Barracoon", 7], ["Cameroon", 0]]}
+{"t": 126.84, "words": [["Barracoon", 8], ["Cameroon", 0]]}
+{"t": 126.97, "words": [["Cameroon", 0]]}
+{"t": 127.13, "words": [["Cameroon", 1]]}
+{"t": 127.19, "words": []}
+{"t": 127.21, "words": [["Cameroon", 1]]}
+{"t": 127.23, "words": []}
+{"t": 127.25, "words": [["Cameroon", 1]]}
+{"t": 127.27, "words": [["Cameroon", 2]]}
+{"t": 127.39, "words": [["Cameroon", 3], ["Lagoon", 0]]}
+{"t": 127.41, "words": []}
+{"t": 127.43, "words": [["Cameroon", 3], ["Lagoon", 0]]}
+{"t": 127.53, "words": []}
+{"t": 127.58, "words": [["Cameroon", 4], ["Lagoon", 0]]}
+{"t": 127.68, "words": [["Cameroon", 5], ["Lagoon", 0]]}
+{"t": 127.8, "words": [["Cameroon", 6], ["Lagoon", 0]]}
+{"t": 127.92, "words": [["Cameroon", 7], ["Lagoon", 0]]}
+{"t": 128.02, "words": []}
+{"t": 128.04, "words": [["Lagoon", 0]]}
+{"t": 128.1, "words": [["Lagoon", 0], ["Pantaloon", 0]]}
+{"t": 128.23, "words": [["Lagoon", 1], ["Pantaloon", 0]]}
+{"t": 128.25, "words": []}
+{"t": 128.27, "words": [["Lagoon", 1], ["Pantaloon", 0]]}
+{"t": 128.31, "words": []}
+{"t": 128.33, "words": [["Lagoon", 1], ["Pantaloon", 0]]}
+{"t": 128.35, "words": [["Lagoon", 2], ["Pantaloon", 0]]}
+{"t": 128.37, "words": [["Lagoon", 2]]}
+{"t": 128.39, "words": [["Lagoon", 2], ["Pantaloon", 0]]}
+{"t": 128.47, "words": [["Lagoon", 3], ["Pantaloon", 0]]}
+{"t": 128.55, "words": []}
+{"t": 128.57, "words": [["Lagoon", 3], ["Pantaloon", 0]]}
+{"t": 128.63, "words": [["Lagoon", 4], ["Pantaloon", 0]]}
+{"t": 128.67, "words": []}
+{"t": 128.69, "words": [["Lagoon", 4], ["Pantaloon", 0]]}
+{"t": 128.75, "words": [["Lagoon", 5], ["Pantaloon", 0]]}
+{"t": 128.86, "words": [["Pantaloon", 0]]}
+{"t": 128.92, "words": [["Pantaloon", 0], ["Monsoon", 0]]}
+{"t": 129.04, "words": []}
+{"t": 129.06, "words": [["Pantaloon", 1], ["Monsoon", 0]]}
+{"t": 129.16, "words": []}
+{"t": 129.18, "words": [["Pantaloon", 2], ["Monsoon", 0]]}
+{"t": 129.28, "words": []}
+{"t": 129.3, "words": [["Pantaloon", 3], ["Monsoon", 0]]}
+{"t": 129.32, "words": []}
+{"t": 129.34, "words": [["Pantaloon", 3], ["Monsoon", 0]]}
+{"t": 129.38, "words": []}
+{"t": 129.4, "words": [["Pantaloon", 3], ["Monsoon", 0]]}
+{"t": 129.42, "words": [["Pantaloon", 4], ["Monsoon", 0]]}
+{"t": 129.44, "words": []}
+{"t": 129.46, "words": [["Pantaloon", 4], ["Monsoon", 0]]}
+{"t": 129.57, "words": [["Pantaloon", 5], ["Monsoon", 0]]}
+{"t": 129.59, "words": []}
+{"t": 129.61, "words": [["Pantaloon", 5], ["Monsoon", 0]]}
+{"t": 129.69, "words": [["Pantaloon", 6], ["Monsoon", 0]]}
+{"t": 129.83, "words": [["Pantaloon", 7], ["Monsoon", 0]]}
+{"t": 129.87, "words": []}
+{"t": 129.89, "words": [["Pantaloon", 7], ["Monsoon", 0]]}
+{"t": 129.95, "words": [["Pantaloon", 8], ["Monsoon", 0]]}
+{"t": 130.07, "words": []}
+{"t": 130.09, "words": [["Monsoon", 0]]}
+{"t": 130.11, "words": [["Monsoon", 0], ["Baboon", 0]]}
+{"t": 130.24, "words": [["Monsoon", 1]]}
+{"t": 130.26, "words": [["Monsoon", 1], ["Baboon", 0]]}
+{"t": 130.32, "words": []}
+{"t": 130.34, "words": [["Monsoon", 1], ["Baboon", 0]]}
+{"t": 130.4, "words": [["Monsoon", 2], ["Baboon", 0]]}
+{"t": 130.5, "words": [["Monsoon", 3]]}
+{"t": 130.52, "words": [["Monsoon", 3], ["Baboon", 0]]}
+{"t": 130.56, "words": []}
+{"t": 130.58, "words": [["Monsoon", 3], ["Baboon", 0]]}
+{"t": 130.62, "words": [["Monsoon", 4], ["Baboon", 0]]}
+{"t": 130.78, "words": [["Monsoon", 5], ["Baboon", 0]]}
+{"t": 130.88, "words": []}
+{"t": 130.9, "words": [["Monsoon", 6], ["Baboon", 0]]}
+{"t": 131.05, "words": [["Baboon", 0]]}
+{"t": 131.07, "words": []}
+{"t": 131.09, "words": [["Baboon", 0]]}
+{"t": 131.11, "words": [["Baboon", 0], ["Cocoon", 0]]}
+{"t": 131.19, "words": [["Baboon", 1], ["Cocoon", 0]]}
+{"t": 131.33, "words": [["Baboon", 2], ["Cocoon", 0]]}
+{"t": 131.35, "words": [["Baboon", 2]]}
+{"t": 131.37, "words": [["Baboon", 2], ["Cocoon", 0]]}
+{"t": 131.45, "words": [["Baboon", 3], ["Cocoon", 0]]}
+{"t": 131.47, "words": []}
+{"t": 131.49, "words": [["Baboon", 3], ["Cocoon", 0]]}
+{"t": 131.58, "words": [["Baboon", 4], ["Cocoon", 0]]}
+{"t": 131.72, "words": [["Baboon", 5], ["Cocoon", 0]]}
+{"t": 131.84, "words": [["Cocoon", 0]]}
+{"t": 131.9, "words": [["Cocoon", 0], ["Lampoon", 0]]}
+{"t": 132.02, "words": [["Cocoon", 1], ["Lampoon", 0]]}
+{"t": 132.08, "words": []}
+{"t": 132.1, "words": [["Cocoon", 1], ["Lampoon", 0]]}
+{"t": 132.16, "words": [["Cocoon", 2], ["Lampoon", 0]]}
+{"t": 132.25, "words": []}
+{"t": 132.27, "words": [["Cocoon", 2], ["Lampoon", 0]]}
+{"t": 132.29, "words": [["Cocoon", 3], ["Lampoon", 0]]}
+{"t": 132.43, "words": [["Cocoon", 4], ["Lampoon", 0]]}
+{"t": 132.51, "words": [["Cocoon", 4]]}
+{"t": 132.53, "words": [["Cocoon", 4], ["Lampoon", 0]]}
+{"t": 132.57, "words": [["Cocoon", 5], ["Lampoon", 0]]}
+{"t": 132.67, "words": [["Lampoon", 0]]}
+{"t": 132.73, "words": [["Lampoon", 0], ["Afternoon", 0]]}
+{"t": 132.86, "words": [["Lampoon", 1], ["Afternoon", 0]]}
+{"t": 132.88, "words": []}
+{"t": 132.9, "words": [["Lampoon", 1], ["Afternoon", 0]]}
+{"t": 132.96, "words": []}
+{"t": 132.98, "words": [["Lampoon", 2], ["Afternoon", 0]]}
+{"t": 133.04, "words": []}
+{"t": 133.06, "words": [["Lampoon", 2], ["Afternoon", 0]]}
+{"t": 133.12, "words": [["Lampoon", 3], ["Afternoon", 0]]}
+{"t": 133.24, "words": [["Lampoon", 4], ["Afternoon", 0]]}
+{"t": 133.26, "words": []}
+{"t": 133.28, "words": [["Lampoon", 4], ["Afternoon", 0]]}
+{"t": 133.3, "words": [["Lampoon", 4]]}
+{"t": 133.32, "words": [["Lampoon", 4], ["Afternoon", 0]]}
+{"t": 133.38, "words": [["Lampoon", 5], ["Afternoon", 0]]}
+{"t": 133.48, "words": []}
+{"t": 133.5, "words": [["Lampoon", 6], ["Afternoon", 0]]}
+{"t": 133.63, "words": [["Afternoon", 0]]}
+{"t": 133.69, "words": [["Afternoon", 0], ["Honeymoon", 0]]}
+{"t": 133.81, "words": [["Afternoon", 1], ["Honeymoon", 0]]}
+{"t": 133.83, "words": []}
+{"t": 133.85, "words": [["Afternoon", 1], ["Honeymoon", 0]]}
+{"t": 133.87, "words": []}
+{"t": 133.89, "words": [["Afternoon", 1], ["Honeymoon", 0]]}
+{"t": 133.91, "words": [["Afternoon", 2], ["Honeymoon", 0]]}
+{"t": 134.05, "words": []}
+{"t": 134.07, "words": [["Afternoon", 3], ["Honeymoon", 0]]}
+{"t": 134.09, "words": [["Afternoon", 3]]}
+{"t": 134.11, "words": [["Afternoon", 3], ["Honeymoon", 0]]}
+{"t": 134.17, "words": [["Afternoon", 4], ["Honeymoon", 0]]}
+{"t": 134.32, "words": []}
+{"t": 134.34, "words": [["Afternoon", 5], ["Honeymoon", 0]]}
+{"t": 134.44, "words": [["Afternoon", 6]]}
+{"t": 134.46, "words": [["Afternoon", 6], ["Honeymoon", 0]]}
+{"t": 134.58, "words": [["Afternoon", 7], ["Honeymoon", 0]]}
+{"t": 134.7, "words": [["Afternoon", 8], ["Honeymoon", 0]]}
+{"t": 134.72, "words": []}
+{"t": 134.74, "words": [["Afternoon", 8], ["Honeymoon", 0]]}
+{"t": 134.82, "words": [["Honeymoon", 0]]}
+{"t": 134.88, "words": []}
+{"t": 134.9, "words": [["Honeymoon", 0]]}
+{"t": 134.92, "words": []}
+{"t": 134.95, "words": [["Honeymoon", 0]]}
+{"t": 135.01, "words": [["Honeymoon", 1]]}
+{"t": 135.03, "words": []}
+{"t": 135.05, "words": [["Honeymoon", 1]]}
+{"t": 135.09, "words": []}
+{"t": 135.11, "words": [["Honeymoon", 1]]}
+{"t": 135.13, "words": [["Honeymoon", 2]]}
+{"t": 135.27, "words": [["Honeymoon", 3]]}
+{"t": 135.29, "words": []}
+{"t": 135.31, "words": [["Honeymoon", 3]]}
+{"t": 135.41, "words": [["Honeymoon", 4]]}
+{"t": 135.49, "words": []}
+{"t": 135.51, "words": [["Honeymoon", 4]]}
+{"t": 135.53, "words": [["Honeymoon", 5]]}
+{"t": 135.65, "words": [["Honeymoon", 6]]}
+{"t": 135.78, "words": []}
+{"t": 135.8, "words": [["Honeymoon", 7]]}
+{"t": 135.92, "words": [["Honeymoon", 8]]}
+{"t": 136.04, "words": []}
+{"t": 142.24, "words": [["Madam", 0]]}
+{"t": 142.32, "words": [["Madam", 1]]}
+{"t": 142.47, "words": [["Madam", 2]]}
+{"t": 142.57, "words": [["Madam", 3]]}
+{"t": 142.63, "words": []}
+{"t": 142.65, "words": [["Madam", 3]]}
+{"t": 142.71, "words": [["Madam", 4]]}
+{"t": 142.83, "words": []}
+{"t": 144.26, "words": [["Twiddle", 0]]}
+{"t": 144.53, "words": []}
+{"t": 144.55, "words": [["Twiddle", 0]]}
+{"t": 144.71, "words": []}
+{"t": 144.73, "words": [["Twiddle", 0]]}
+{"t": 144.81, "words": [["Twiddle", 1]]}
+{"t": 144.93, "words": [["Twiddle", 2]]}
+{"t": 144.99, "words": []}
+{"t": 145.01, "words": [["Twiddle", 2]]}
+{"t": 145.09, "words": [["Twiddle", 3]]}
+{"t": 145.21, "words": [["Twiddle", 4]]}
+{"t": 145.34, "words": [["Twiddle", 5]]}
+{"t": 145.48, "words": [["Twiddle", 6]]}
+{"t": 145.58, "words": []}
+{"t": 147.86, "words": [["B and T", 0]]}
+{"t": 147.94, "words": [["B and T", 1]]}
+{"t": 148.05, "words": [["B and T", 2]]}
+{"t": 148.19, "words": [["B and T", 3]]}
+{"t": 148.23, "words": []}
+{"t": 148.25, "words": [["B and T", 3]]}
+{"t": 148.31, "words": [["B and T", 4]]}
+{"t": 148.45, "words": [["B and T", 5]]}
+{"t": 148.6, "words": [["B and T", 6]]}
+{"t": 148.76, "words": []}

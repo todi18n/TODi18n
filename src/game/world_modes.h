@@ -65,6 +65,7 @@ struct ModesState {
     int bossDiff = 0;               // 0x009C8FB0 difficulty chosen
     int bossRecord = 0;             // 0x009A34C0 (a grade / record improved: saved at the stage end)
     int bossTime = 0;               // 0x009C7060 fight time (frames)
+    uint8_t bossJoinedPlayers = 0;  // local port Boss Mode: one entry per player in this attempt
     int timerStart = 0, timerBase = 0;  // 0x007DD174 / 0x007DD178 (the original: GetTickCount; here game frames)
     int clockOverride = -0x7FFFFFFF;    // World::SetWallClock: 0x0049DF20's value for this frame (tests)
     int Clock(int frame) const {        // 0x0049DF20
@@ -73,7 +74,7 @@ struct ModesState {
     struct Slot {                   // 0x007DC818 + k * 12 carousel entries
         float x = 0, a = 0;
         int16_t id = 0;
-    } bossSlots[10];
+    } bossSlots[12];
     int16_t bossCur = 0, bossPrev = 0;   // 0x007DC89A / 0x007DC890
     int16_t bossAnim = 0, bossAnimCount = 0, bossSpin = 0;  // 0x007DC894 / 0x007DC892 / 0x007DC896
     int8_t bossRepeat = 0, bossRepeatDir = 0;  // 0x007DC810 / 0x007DC898
@@ -130,6 +131,7 @@ struct ModesState {
 bool SpawnModes(World::Impl& w, Task& t, SpawnTask& s);  // actor types 0x6C / 0x6D / 0x6E (the select screens)
 void BossGameSetup(World::Impl& w);                       // 0x00425E90
 void BossSwitchScene(World::Impl& w, int stage, int scene);
+int BossTableScene(World::Impl& w, int index);            // the scene of boss-table entry `index` (0x0055CBBC {stage, scene})
 void SelectAgentDraw(World::Impl& w, EnemyTask& a);       // 0x00497F80
 void ModesDimCount(World::Impl& w);                       // 0x00413CC0
 int BossRankCheck(World::Impl& w, int p);                 // 0x004157F0 for game type 3
@@ -193,6 +195,7 @@ void HordeShotDamage(World::Impl& w, int p, EnemyShotState& s);  // the player's
 void HordeBatDive(World::Impl& w, float diveOff[2]);  // a bat's dive (world_st1b_bats.cpp): the offset from the camera to a barrel
 void HordeBatStrike(World::Impl& w);                  // the bite at the dive's end: a barrel's hp
 void HordeThrowAim(World::Impl& w, int target, int hand, float aim[3]);  // a thrown weapon's aim point (world_thrown.cpp): a barrel
+int ThrownWeaponsInFlight(World::Impl& w);  // thrown weapons still flying at their target (not yet shot down or arrived) (world_thrown.cpp)
 void HordeThrowStrike(World::Impl& w, int target, int hand);             // its arrival: that barrel's hp
 
 // world_modes_menu.cpp
@@ -213,6 +216,11 @@ void SpawnCreatureKomono68(World::Impl& w, const SpawnRecord& r);      // 0x0046
 
 // world_st1b_boss.cpp
 bool SpawnMount23(World::Impl& w, Task& t, const SpawnRecord& r);  // actor 0x23 from its own record (training lesson 4)
+
+// Enemy Sweep's individual small enemies (their campaign variants move in groups).
+void SpawnTrainBat(World::Impl& w, const SpawnRecord& r);  // actor 0x47, world_st1b_bats.cpp
+const float* TrainBatPosition(const ActorTask& actor);
+void SpawnTrainBird(World::Impl& w, Task& t, const SpawnRecord& r);  // actor 0x48, world_st3_birds.cpp
 
 // world_modes_story.cpp
 bool SpawnStory(World::Impl& w, Task& t, SpawnTask& s);  // mode-11 title card 0x00434DA0, actor type 0x50 (0x004997E0)

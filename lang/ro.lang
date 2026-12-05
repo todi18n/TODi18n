@@ -1,0 +1,37 @@
+name Română
+menu Romanian
+glyphcell 48 0
+glyphcell 36 1
+glyphcell 49 2
+glyphcell 64 3
+glyphcell 50 4
+glyphcell 47 5
+glyphcell 51 6
+glyphcell 35 7
+glyphcell 52 8
+glyphcell 38 9
+overlay 18 18 18 1
+letter 259 48 97 258 0 breve
+letter 258 36 65 259 1 breve
+letter 226 49 97 194 0 circumflex
+letter 194 64 65 226 1 circumflex
+letter 238 50 105 206 0 dotless,circumflex
+letter 206 47 73 238 1 circumflex
+letter 537 51 115 536 0 comma_below
+letter 536 35 83 537 1 comma_below
+letter 539 52 116 538 0 comma_below
+letter 538 38 84 539 1 comma_below
+alias 351 537
+alias 350 536
+alias 355 539
+alias 354 538
+ascii 259 a
+ascii 258 A
+ascii 226 a
+ascii 194 A
+ascii 238 i
+ascii 206 I
+ascii 537 s
+ascii 536 S
+ascii 539 t
+ascii 538 T

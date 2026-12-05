@@ -21,7 +21,7 @@ inline game::WorldInput AspectedWorldInput(game::WorldInput in,float nx,float ny
     in.y=std::clamp(int(std::floor(ny*480.f)),0,479);
     return in;
 }
-inline game::WorldInput AspectedWorldInput(game::WorldInput in,float aspect) {
+inline game::WorldInput AspectedWorldInput(const game::WorldInput& in,float aspect) {
     return AspectedWorldInput(in,float(in.x)/640.f,float(in.y)/480.f,aspect);
 }
 } // namespace play

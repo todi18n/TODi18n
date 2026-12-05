@@ -8,6 +8,8 @@
 
 #include "game/mstack.h"
 #include "game/world_modes.h"
+#include "game/typing_names.h"
+#include "game/world_typing_drill_name.h"
 #include "game/world_menu_pointer.h"
 
 namespace game {
@@ -106,10 +108,19 @@ static void Two(World::Impl& w, float x, float y, float depth, int value, float 
 }
 
 // 0x0041C210: a name, one glyph per character
-static void Name(World::Impl& w, float x, float y, float depth, const char* s, float alpha) {
+static void Name(World::Impl& w, float x, float y, float depth, const RankEntry& e, float alpha) {
     const float step = F32(w.exe, 0x004ECB84);
-    for (int i = 0; i < 4 && s[i]; ++i) {
-        Glyph(w, static_cast<int8_t>(s[i]), x, y, depth, alpha);
+    if (e.text[0]) {  // a typing-build name: UTF-8, ASCII through the font, the rest from the name atlas
+        const auto cells = NameCodepoints(std::string_view(e.text, strnlen(e.text, sizeof(e.text))));
+        for (size_t i = 0; i < cells.size() && i < 3; ++i) {
+            if (cells[i] < 128) Glyph(w, int(cells[i]), x, y, depth, alpha);
+            else NameAtlasGlyph(w, cells[i], x, y, step, (uint32_t(std::clamp(alpha, 0.f, 1.f) * 255.f + .5f) << 24) | 0x00FFFFFFu);
+            x = x + step;
+        }
+        return;
+    }
+    for (int i = 0; i < 4 && e.name[i]; ++i) {
+        Glyph(w, static_cast<int8_t>(e.name[i]), x, y, depth, alpha);
         x = x + step;
     }
 }
@@ -272,13 +283,13 @@ static void TaskRankTable(Task& tk) {
                 yy = S16f(exe, 0x0057A2F4) + r.y;
                 Number(w, S16f(exe, 0x0057A2DC) + r.x, yy, r.depth, i + 1, 2, r.alpha);
                 w.hudSprites.push_back(Alpha(e.b4 * 2 + 0xA4B, S16f(exe, 0x0057A2DE) + r.x, yy, r.depth, 1, 1, r.alpha));  // 0x0041C050
-                Name(w, S16f(exe, 0x0057A2E0) + r.x, yy, r.depth, e.name, r.alpha);
+                Name(w, S16f(exe, 0x0057A2E0) + r.x, yy, r.depth, e, r.alpha);
                 Number(w, S16f(exe, 0x0057A2E2) + r.x, yy, r.depth, e.score, 7, r.alpha);
                 xo = S16f(exe, 0x0057A2E4);
             } else {
                 yy = S16f(exe, 0x0057A324) + r.y;
                 Number(w, S16f(exe, 0x0057A30C) + r.x, yy, r.depth, i + 1, 2, r.alpha);
-                Name(w, S16f(exe, 0x0057A310) + r.x, yy, r.depth, e.name, r.alpha);
+                Name(w, S16f(exe, 0x0057A310) + r.x, yy, r.depth, e, r.alpha);
                 Time(w, S16f(exe, 0x0057A312) + r.x, yy, r.depth, e.score, r.alpha);
                 xo = S16f(exe, 0x0057A314);
             }

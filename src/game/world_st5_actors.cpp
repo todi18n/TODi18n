@@ -141,7 +141,8 @@ void TaskLight1(Task& t) {
     World::Impl& w = *CurrentWorld();
     LightActorTask& l = t.As<LightActorTask>();
     const int cam = w.runner->camera.camId, tick = w.runner->camera.tick;
-    if ((cam == 0xAF && tick > 0x6D) || (cam == 0xB2 && tick > 0x81)) {
+    const bool tod = w.typingReferenceActive;  // Todus.exe 0x00425C30: cameras 0xBF / 0xC2
+    if ((cam == Cam(tod, 0xAF, 0xBF) && tick > 0x6D) || (cam == Cam(tod, 0xB2, 0xC2) && tick > 0x81)) {
         LightEnd(w, l);
         return;
     }
@@ -163,7 +164,7 @@ void TaskLight1(Task& t) {
 void TaskLight2(Task& t) {
     World::Impl& w = *CurrentWorld();
     LightActorTask& l = t.As<LightActorTask>();
-    if (w.runner->camera.camId == 0xCC && w.runner->camera.tick > -1) {
+    if (w.runner->camera.camId == Cam(w.typingReferenceActive, 0xCC, 0xDE) && w.runner->camera.tick > -1) {  // Todus.exe 0x00425DA0
         LightEnd(w, l);
         return;
     }
@@ -273,7 +274,10 @@ void TaskActor2D(Task& t) {
     World::Impl& w = *CurrentWorld();
     Actor2DTask& a = t.As<Actor2DTask>();
     const int cam = w.runner->camera.camId, tick = w.runner->camera.tick;
-    if (cam == a.record.ParamS16(6) && tick >= a.record.ParamS16(8)) {
+    if (static const bool log = getenv("HOTD2_ACTOR2DLOG") != nullptr; log && w.frame % 60 == 0)  // debug: the kill condition's camera id vs the current one
+        fprintf(stderr, "ACTOR2D frame %d cam %X tick %d wantCam %X wantTick %d\n", w.frame, cam, tick, a.record.ParamS16(6) & 0xFFFF, a.record.ParamS16(8));
+    // (TOD's cut scene cameras that differ from HOTD2's are imported as 0x4000 + the TOD id; this record names the TOD id)
+    if (CameraIs(cam, a.record.ParamS16(6)) && tick >= a.record.ParamS16(8)) {
         if (a.actorSlot != -1) ReleaseSlot(w, a);  // 0x004092D0
         w.ts.KillCurrent();                        // (longjmp: Task_Kill)
         return;
@@ -333,7 +337,7 @@ void TaskGate44(Task& t) {
             DestroyActor(w, k);  // Actor_Destroy 0x00409CC0
             return;
         }
-    } else if (w.runner->camera.camId != 0xDD || w.runner->camera.tick != 0x35C) {
+    } else if (w.runner->camera.camId != Cam(w.typingReferenceActive, 0xDD, 0xF0) || w.runner->camera.tick != 0x35C) {
         if (w.runner->flags[k.riseFlag & 0xFF] == 1 && k.pos[1] < k.top) k.pos[1] = k.pos[1] + F32(w.exe, 0x004C4380);
         auto build = [&](const Mat4& base) {
             Mat4 m = base;

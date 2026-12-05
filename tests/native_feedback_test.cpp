@@ -35,6 +35,7 @@ void Routing() {
         case 7: hud.stageResults.active = true; break;
         case 8: hud.gameMode = 5; break;
         case 9: hud.gameMode = 3; break;
+            default: break;
         }
         output = play::RouteFeedback(events, hud, context);
         Check(!output.shot[0] && !output.damage[1], "noninteractive/replay frames produce no hardware events");

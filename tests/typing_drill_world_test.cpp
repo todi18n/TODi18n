@@ -20,11 +20,13 @@ int main(int argc,char** argv) {
     w.front.nightShiftRow=7;Frame(w,8);
     for(int frame=0;frame<48;++frame)Frame(w);
     Require(w.front.typingHome&&w.front.nightShiftPage==0,"game switch enters Typing Home");
-    w.front.nightShiftRow=1;Frame(w,8);
+    w.front.nightShiftRow=2;Frame(w,8);  // DRILL (ARCADE is row 0 since 2.1)
     Require(w.front.nightShiftPage==12,"Typing Home Drill entry opens its selection");
     Frame(w);
     Require(HasText(w,"TYPING OF THE DEAD / DRILL")&&!game::TypingDrillInputActive(w),"selection menu presents Drill without consuming typing input");
     w.typingDrill.selected=3;Frame(w,8);
+    Require(HasText(w,"LOADING.")&&!game::TypingDrillInputActive(w),"starting a drill first shows LOADING while the world is built");
+    Frame(w);Frame(w);Frame(w);
     Require(game::TypingDrillInputActive(w),"starting Reflex enables physical-key typing route");
     auto& drill=w.typingDrill.controller;
     const size_t legacyRecordsBefore=drill.legacyRecords(3).size();
@@ -47,7 +49,7 @@ int main(int argc,char** argv) {
             "world completion keeps original metric and grade history separate from legacy scores");
     Frame(w);
     Require(HasText(w,"DRILL CLEARED")&&HasText(w,"RETRY")&&!game::TypingDrillInputActive(w),"results show outcome and return keys to menu handling");
-    Frame(w,8);
+    Frame(w,8);Frame(w);Frame(w);
     Require(game::TypingDrillInputActive(w)&&drill.result().words==0,"Enter retries with fresh exercise counters");
     Frame(w,2);
     Require(w.typingDrill.view==0&&!game::TypingDrillInputActive(w),"Escape abandons practice to drill selection");

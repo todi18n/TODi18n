@@ -1,0 +1,47 @@
+bank Z000L010 14
+9 0 xe
+12 0 cja
+13 0 csc
+14 0 vbc
+14 0 vkv
+14 0 vwv
+14 0 vjv
+16 0 C xe
+17 0 cran
+17 0 xvra
+18 0 cyin
+18 0 vrun
+19 0 cxin
+19 0 xaaju
+bank Z000L020 12
+22 0 O dabv
+23 0 vgbvn
+24 0 Xvvxi
+25 0 C kaabo
+25 0 C xeun
+25 0 Vrc mi
+26 0 Bawo ni
+26 0 C dupc
+26 0 Vmv mi
+27 0 Vlvrun
+28 0 Vjv ibi
+28 0 Ile ckv
+bank Z000L030 6
+31 0 C ku aaro
+32 0 CXV cxv
+33 0 C ku vsan
+33 0 C pclc o
+38 0 Ilc Yoruba
+39 0 C ku irvlc
+bank Z000L040 3
+40 0 Mo nifc rc
+41 0 Vba ati vmv
+42 0 Xe daadaa ni
+bank Z000L050 2
+50 0 Vpvlvpv cja
+52 0 Orile-ede wa
+bank Z000L060 2
+66 0 Cgbvn mi obinrin
+67 0 Vgbvn ju agbara lv
+bank Z000L070 1
+75 0 Vkunrin ati obinrin

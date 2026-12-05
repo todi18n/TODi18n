@@ -2,6 +2,8 @@
 // (world_test --stage-start 70806 on build\scene_capture_auto_st6.txt) are in notes/agents/stage6.md.
 
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 
 #include "game/world_st6.h"
@@ -20,6 +22,23 @@ St6State& State(World::Impl& w) {
 using namespace st6;
 
 namespace {
+// Todus.exe 0x004868D0 (this file's TaskBridge6) tests TOD's camera ids: 0xF0 / 0xF2 for HOTD2's 0xDD / 0xDF and 0x101..0x103 for
+// 0xE9..0xEB (jump table 0x00486AB4, byte table 0x00486AC4). The importer keeps unchanged cameras under the HOTD2 id and gives the
+// others 0x4000 + the TOD id, so the cutscene cameras of Goldman's room arrive as 0x40F0 / 0x40F2 and were never recognised: the
+// desk and chair (st5_02 model 3382) were not placed.
+int BridgeCam(World::Impl& w) {
+    const int id = w.runner->camera.camId;
+    if (id < 0x4000) return id;
+    const int tod = id - 0x4000;
+    if (tod == 0xF0) return 0xDD;
+    if (tod == 0xF2) return 0xDF;
+    if (tod >= 0x101 && tod <= 0x103) return 0xE9 + (tod - 0x101);
+    if (tod == 0x104) return 0xEC;  // Todus.exe 0x00486CA0
+    return id;
+}
+}  // namespace
+
+namespace {
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Actor type 0x26 state 5 (0x0048E290 -> task 0x0048F560): the lift of the stage-6 opening (model 0x1913) with its two
@@ -35,13 +54,14 @@ void TaskLift6(Task& t) {
         w.ts.KillCurrent();  // Task_Kill 0x004A7040
         return;
     }
-    const int cam = w.runner->camera.camId;
+    // Todus.exe 0x004864E4: the lift's cameras 0xDA / 0xDB / 0xDC / 0xEC are TOD's 0xED / 0xEE / 0xEF / 0x104, path 0x182 is 0x1A4
+    const int cam = NativeCam(w.runner->camera.camId, { {0xED, 0xDA}, {0xEE, 0xDB}, {0xEF, 0xDC}, {0x104, 0xEC} });
     int tickArg = 0;  // the task pointer's stack slot, reused for the clamped tick (camera 0xDB)
     int doors = 0, mode = 0;
     auto place = [&](float tm) {
         float p[3];
         int ang[3];
-        if (st5::EvalPath(w, 0x182, tm, p, ang)) {  // 0x004042D0
+        if (st5::EvalPath(w, PathKey(w.typingReferenceActive, 0x182), tm, p, ang)) {  // 0x004042D0
             memcpy(a.pos, p, 12);
             for (int k = 0; k < 3; ++k) a.rot[k] = ang[k];
         }
@@ -163,7 +183,7 @@ void Bridge6Draw(World::Impl& w, Bridge6Task& a) {  // 0x0048FB40
             w.LightScene();  // 0x0041DCC0
         }
         const int tick = w.runner->camera.tick;
-        if (w.runner->camera.camId == 0xDF && 0x56D < tick) {
+        if (BridgeCam(w) == 0xDF && 0x56D < tick) {
             Mat4 q = w.cam.view;
             mx::Translate(q, a.pos[0], Bits(0x452DD19A),
                           static_cast<float>(tick - 0x56E) * 0.5f + a.pos[2] + F32(w.exe, 0x0055D2AC));
@@ -182,7 +202,7 @@ void Bridge6Draw(World::Impl& w, Bridge6Task& a) {  // 0x0048FB40
 void TaskBridge6End(Task& t) {  // 0x0048FD00
     World::Impl& w = *CurrentWorld();
     Bridge6Task& a = t.As<Bridge6Task>();
-    if (w.runner->camera.camId == 0xEC) {
+    if (BridgeCam(w) == 0xEC) {
         w.ts.KillCurrent();
         return;
     }
@@ -202,7 +222,11 @@ void TaskBridge6Hold(Task& t) {  // 0x0048FB40 as the task function
 void TaskBridge6(Task& t) {  // 0x0048F930
     World::Impl& w = *CurrentWorld();
     Bridge6Task& a = t.As<Bridge6Task>();
-    const int path = w.exe.S16(0x005703B4 + static_cast<uint32_t>(static_cast<int16_t>(a.hp) - 6) * 2);
+    // Todus.exe 0x004868D0 is this task with the camera paths 0x22 higher (table 0x00517140: 421 / 422 for HOTD2's 387 / 388): the
+    // original's Goldman's-room desk (st5_02 model 3382) and chair stand where its own path puts them, not in HOTD2's final room.
+    // The paths of the typing reference are the bank's ids 0x4000 + the TOD id.
+    int path = w.exe.S16(0x005703B4 + static_cast<uint32_t>(static_cast<int16_t>(a.hp) - 6) * 2);
+    if (w.typingReferenceActive && path != 0) path += 0x4000 + 0x22;
     float p[3];
     int ang[3];
     auto place = [&](float tm) {
@@ -219,7 +243,7 @@ void TaskBridge6(Task& t) {  // 0x0048F930
         TaskBridge6End(t);
         return;
     }
-    const int cam = w.runner->camera.camId, tick = w.runner->camera.tick;
+    const int cam = BridgeCam(w), tick = w.runner->camera.tick;
     auto at1311 = [&] {  // camera 0xDD (and 0xDF before tick 0x51E)
         if (place(Bits(0x44A3C000))) a.pos[1] = static_cast<float>(static_cast<double>(p[1]) + F64(w.exe, 0x004C4C98));
         Bridge6Draw(w, a);
@@ -242,7 +266,7 @@ void TaskBridge6(Task& t) {  // 0x0048F930
         }
         if (0x577 < tick) a.f1320 = 1;
         if (path != 0) {
-            int end = static_cast<int>(w.exe.U32(0x00576D38 + static_cast<uint32_t>(path) * 4));
+            int end = static_cast<int>(w.exe.U32(0x00576D38 + static_cast<uint32_t>(w.typingReferenceActive ? path - 0x4000 - 0x22 : path) * 4));
             if (tick <= end) end = tick;
             if (st5::EvalPath(w, path, static_cast<float>(end), p, ang)) {
                 memcpy(a.pos, p, 12);
@@ -291,7 +315,7 @@ void TaskSlide44(Task& t) {
         w.ts.KillCurrent();
         return;
     }
-    if (w.runner->camera.camId == 0xDD && w.runner->camera.tick == 0x35C) {
+    if (BridgeCam(w) == 0xDD && w.runner->camera.tick == 0x35C) {
         w.ts.KillCurrent();
         return;
     }

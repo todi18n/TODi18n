@@ -51,7 +51,7 @@ Files Catalog(const fs::path& root,bool source) {
             game::Model model;
             std::string error;
             if (!game::ParseModel(data.data(),data.size(),headers[slot],model,&error))
-                throw std::runtime_error(name+": "+error);
+                throw std::runtime_error(std::string(name).append(": ").append(error));
             auto append = [&](const void* p,size_t size) {
                 const auto* bytes = static_cast<const uint8_t*>(p);
                 entry.identity.insert(entry.identity.end(),bytes,bytes+size);

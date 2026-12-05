@@ -9,6 +9,11 @@ constexpr uint32_t kPreviewKey = 0x2000;  // local graphics-menu UI visibility; 
 inline bool TypingGameplayKeyboard(bool typingActive, bool reportActive, int subState, bool resultsShown) {
     return typingActive && !reportActive && subState == 2 && !resultsShown;
 }
+// Escape is no longer pause in the typing build (F10 is), so during typing gameplay the host drops it - unless a text
+// field owns the keyboard (Configuration Mode's editor, record names, the drill's name prompt): there it is Back / cancel.
+inline bool TypingEscapeDropped(bool typingGameplay, bool textFieldActive) {
+    return typingGameplay && !textFieldActive;
+}
 // Enter confirms during active play, and still starts/continues an idle player. Escape is
 // pause in a game and Back in menus. Separate source bits keep Enter and Escape edges distinct.
 inline uint32_t WorldKeyboardBits(uint32_t keys, bool inGame, bool activePlayer, bool typingGameplay = false) {

@@ -19,6 +19,7 @@
 namespace game {
 
 bool StartTypingChapterChoice(World::Impl& world);
+bool StartTypingCoinScreen(World::Impl& world);
 
 namespace {
 
@@ -47,6 +48,16 @@ int SourceBossRank(World::Impl& w) {
         else if (w.cfg.eventMode==1) w.rank=std::min(w.rank,14);
     }
     return w.rank;
+}
+
+void TypingJudgmentInstructions(World::Impl& w, int age, int sprite) {
+    // PC424CB0/424D30: thirty-frame fade, two-second instruction hold,
+    // then thirty frames restoring the scene. Sprites keep their white tint.
+    const float fade = std::clamp(float(std::min(age, 180-age))/30.f, 0.f, 1.f);
+    w.typingInstructionFade = fade;
+    if (age < 30 || age > 150) return;
+    if (age == 30) w.TypingSound(0x000436A9u);
+    for (int i=0;i<4;++i) w.TypingSprite(sprite+i,128.f*float(i+1),334,1,1,0xA,0x00424D30);
 }
 
 template <class T> T* AliveTask(World::Impl& w, T* p, uint32_t serial) {
@@ -82,6 +93,7 @@ struct BossState : TaskData {
     unsigned typingWordPhase = 0;
     float typingPathFraction = 0;
     int typingInstructions = 0;
+    bool zealFlown = false;   // TOD: the second phase has shown no word box before its first flight (TOD-DIFFERENCES 8)
 };
 
 }  // namespace
@@ -214,8 +226,8 @@ int BossShots(World::Impl& w, Actor22Task& a, BossState& b) {
     int res = -1;
     for (int p = 0; p < 2; ++p) {
         const uint32_t bit = 1u << (p + 1);
-        int node = 0;
-        if ((a.flags34 & bit) && (node = a.hitNode[p]) != 0) {
+        const int node = (a.flags34 & bit) ? a.hitNode[p] : 0;
+        if (node != 0) {
             res = res + 1 + p;
             w.AddScore(p, node == 2 ? 0x78 : 10);
             w.SpawnNodeBlood(a, node);  // 0x00407200
@@ -278,6 +290,8 @@ void BossHits2(World::Impl& w, Actor22Task& a, BossState& b) {
     if (!(s == 3 || s == 5 || s == 7 || s == 9 || s == 10)) return;
     if (!(a.flags34 & 8) || (a.flags34 & 0x40000000)) return;
     const int res = BossShots(w, a, b);
+    // TOD: a bar that has drained to (almost) nothing means he dies on this word, he does not stagger and count down again
+    if (w.typingReferenceActive && a.hp < 1 + a.hpMax / 30) a.hp = 0;
     if (a.hp < 1) {
         w.bossActive = 0;  // 0x009CA0EA
         const int p = res == 2 ? (w.Rand(0x0049D51F) & 1) : res;
@@ -820,6 +834,8 @@ void MountBeh1(World::Impl& w, MountTask& m, Actor22Task* rider) {
             w.PlayerTakeHit(1, 1, kind);
         }
     };
+    if (static const bool atk = std::getenv("HOTD2_ATKLOG") != nullptr; atk && w.frame % 10 == 0)
+            std::fprintf(stderr, "mount f%d x=%.3f z=%.3f d=%.3f rot=%d motion=%x tick=%d sub=%d\n", int(w.frame), m.pos[0], m.pos[2], d, int(m.rot[1]), int(m.anim.motion[0]), int(m.anim.tick[0]), int(m.sub));
     const int tick = m.anim.tick[0], mo = m.anim.motion[0];
     switch (m.sub) {
     case 0:
@@ -872,6 +888,16 @@ void MountBeh1(World::Impl& w, MountTask& m, Actor22Task* rider) {
         break;
     }
     case 3:
+        if (w.typingReferenceActive) {
+            // Todus.exe 0x48A810..0x48A878: the retreat adds 0.1 * the unit vector (0,0,-1) rotated by rot + 0x8000 (the same transform as the
+            // approach in case 1, scale 0.1 instead of (5 - rank) * 0.005 + 0.1) to x and z every frame.
+            Mat4 frame=Mat4::Identity();
+            mx::RotY(frame,m.rot[1]+0x8000);
+            const float forward[3]={0,0,-1}; float direction[3];
+            mx::Transform(frame,forward,direction);
+            m.pos[0]=float(double(direction[0])*0.1+double(m.pos[0]));
+            m.pos[2]=float(double(direction[2])*0.1+double(m.pos[2]));
+        }
         if ((mo == 0x390 && (tick == 0x4B || tick == 0xA6)) || (mo == 0x391 && (tick == 0x3C || tick == 0x84))) {
             Shake(w);
             SoundV(w, m, 0x418A9, 0x2723A9);
@@ -915,7 +941,17 @@ void MountBeh1(World::Impl& w, MountTask& m, Actor22Task* rider) {
         const uint32_t f = m.flags34;
         m.flags34 = f & ~0x40000000u;
         switch (m.saved1350) {
-        case 1: case 5:
+        case 1:
+            if (w.typingReferenceActive) {
+                // PC489DCE: a completed phrase makes the mount retreat even
+                // when interrupted during its approach, before the next word.
+                m.flags34 = f & 0xAFFFFFFFu;
+                w.AnimBlendTo(m, exe.S16(0x005703CC + ph), exe.S16(0x00570418 + ph), 0x14);
+                m.sub = 3;
+                break;
+            }
+            [[fallthrough]];
+        case 5:
             w.AnimBlendTo(m, exe.S16(0x005703C0 + static_cast<uint32_t>(m.phase + m.saved1350 * 2) * 2), 0, 5);
             m.sub = static_cast<int16_t>(m.saved1350);
             break;
@@ -978,7 +1014,7 @@ void MountBeh2(World::Impl& w, MountTask& m, Actor22Task* rider) {
 // 0x00490C50: lying until camera P s16 6 reaches tick P s16 8
 void MountBeh3(World::Impl& w, MountTask& m, Actor22Task* rider) {
     const CameraDirector& c = w.runner->camera;
-    if (c.camId == m.record.ParamS16(6) && m.record.ParamS16(8) <= c.tick) {
+    if (CameraIs(c.camId, m.record.ParamS16(6)) && m.record.ParamS16(8) <= c.tick) {
         w.EnemyDestroy(m);  // 0x00409CC0
         return;
     }
@@ -1348,9 +1384,15 @@ void BossBeh0(World::Impl& w, Actor22Task& a, BossState& b) {
             ++w.liveEnemies;
             w.AnimBlendTo(a, exe.S16(0x00570BE4), 0, 3);
             w.bossActive = 1;  // 0x009CA0EA
-            ++a.behaviour;
-            a.sub = 0;
+            if (w.typingReferenceActive && w.cfg.gameType != 3) {
+                a.sub = 3;
+                b.typingInstructions = 0;
+                a.typingFlags |= 0x400u;
+            } else { ++a.behaviour; a.sub = 0; }
         }
+    } else if (a.sub == 3 && w.typingReferenceActive) {
+        if (++b.typingInstructions < 180) TypingJudgmentInstructions(w,b.typingInstructions,0xB85);
+        else { a.typingFlags &= ~0x400u; ++a.behaviour; a.sub = 0; }
     }
     if (place) {
         float pos[3] = {}, tg[3] = {};
@@ -1598,6 +1640,12 @@ void BossBeh1(World::Impl& w, Actor22Task& a, BossState& b) {
 
 // 0x0049C190: second phase (off the mount): rises, then jumps along paths 0x140 + n in the players' frame and
 // attacks (Player_TakeHit kind 7 at the path's tick 0x00577238[n] - 5)
+// The counter digit of the Zeal fight (see case 7 below); the original draws the 32x64 sprite about 1.55 times as large.
+void ZealDigit(World::Impl& w, int digit, float alpha) {
+    w.TypingSprite(2974 + digit, 320, 182, alpha, .1f, 0xA, 0);
+    if (!w.hudSprites.empty()) { w.hudSprites.back().sx = 1.55f; w.hudSprites.back().sy = 1.55f; }
+}
+
 void BossBeh2(World::Impl& w, Actor22Task& a, BossState& b) {
     const ExeImage& exe = w.exe;
     if (b.level < 0) b.level = 0;
@@ -1666,11 +1714,14 @@ void BossBeh2(World::Impl& w, Actor22Task& a, BossState& b) {
         }
         break;
     case 3: {
+        b.zealFlown = true;
         const float tick=w.typingReferenceActive ? TypingJudgmentAdvancePathClock(b.count,b.typingPathFraction,SourceBossRank(w)) :
             static_cast<float>(b.count);
         PathTarget(w, b, b.path + 0x140, tick);
         memcpy(a.pos, b.off, 12);
         const int c = w.typingReferenceActive ? b.count : ++b.count;
+        if (w.typingReferenceActive && c < 40 && !w.paused)  // the 0 of the counter, fading as the bat sets off
+            ZealDigit(w, 0, .6f * float(40 - c) / 40.f);
         const int len = static_cast<int32_t>(exe.U32(0x00577238 + static_cast<uint32_t>(b.path) * 4));
         if (c != (w.typingReferenceActive ? len : len-5)) {
             if (len < c) {
@@ -1707,6 +1758,15 @@ void BossBeh2(World::Impl& w, Actor22Task& a, BossState& b) {
         }
         break;
     case 7:
+        // TOD: "Zeal will attack you when the counter reaches zero!" The original draws a big stencil digit (tod_time sprites
+        // 2974..2983, 32x64, centre 320,182) in the 180-frame wait before each flight: 3, 2, 1 once per second, each fading
+        // out within its second (measured against the original at 0.5 s steps); the 0 follows when the bat starts (case 3).
+        if (w.typingReferenceActive && b.count < 180 && !w.paused)
+            ZealDigit(w, 3 - b.count / 60, .15f + .85f * float(59 - b.count % 60) / 59.f);
+        if (w.typingReferenceActive && w.playersInGame >= 0 && b.count == 1) {
+            w.typing.cancelSelection(); w.typing2.cancelSelection();
+            w.typingCharacters.clear(); w.typingCharacters2.clear();
+        }
         if (-1 < w.playersInGame && (w.typingReferenceActive ? 179 : 99) < b.count++) {
             w.AnimBlendTo(a, exe.S16(0x00570BE6), 0, 3);
             if (a.flags34 & 0x100) a.flags34 &= ~0x100u;
@@ -1719,7 +1779,7 @@ void BossBeh2(World::Impl& w, Actor22Task& a, BossState& b) {
         // Source4B40A4: chapter-one phase instructions precede its first
         // approach. The rematch skips this interlude; Boss Mode skips its wait.
         if (w.cfg.gameType != 3 && ++b.typingInstructions < 180) {
-            for (int i=0;i<4;++i) w.TypingSprite(0xB89+i,128.0f*float(i+1),334,1,.1f,0xA,0x00424D30);
+            TypingJudgmentInstructions(w,b.typingInstructions,0xB89);
             break;
         }
         b.count=0; newPath(0x0049C23B); a.sub=7;
@@ -1759,7 +1819,7 @@ void BossBeh2(World::Impl& w, Actor22Task& a, BossState& b) {
         if (lerpTo(10)) {
             b.count = 0;
             a.flags34 &= 0xBFFFFEFFu;
-            a.sub = 3;
+            a.sub = w.typingReferenceActive ? 7 : 3;  // TOD: after the hit reaction (62 + 62 + 12 frames) the counter runs 3-2-1 for 180 frames before he flies back
         }
         break;
     default:
@@ -1784,7 +1844,7 @@ void BossBeh2(World::Impl& w, Actor22Task& a, BossState& b) {
 void BossBeh3(World::Impl& w, Actor22Task& a, BossState& b) {
     const ExeImage& exe = w.exe;
     CameraDirector& cd = w.runner->camera;
-    if (cd.camId == a.record.ParamS16(6) && a.record.ParamS16(8) <= cd.tick) {
+    if (CameraIs(cd.camId, a.record.ParamS16(6)) && a.record.ParamS16(8) <= cd.tick) {
         w.EnemyDestroy(a);  // 0x00409CC0
         return;
     }
@@ -2306,6 +2366,7 @@ void World::Impl::StageEnd() {
         if (player[1].state != 9) typing2.finishChapter(static_cast<TypingDifficulty>(std::clamp(cfg.difficulty,0,4)),
                              static_cast<uint32_t>(std::max<int>(0,rescueCount[5])));
     }
+    VsCpuChapterEnd();
     runner->globals[0x009C71C0] = 1;
     runner->globals[0x009A5C48] = 0;
     if (gameMode == 6 && subState != 8) {
@@ -2330,6 +2391,8 @@ void World::Impl::Mode6StageEnd() {
                 if (!modes) Note("stage end in game type " + std::to_string(runner->cfg.gameType) + " without the persistent data");
                 else ModesStageEnd(*this);  // 0x004603B0 game types 2 / 3 (world_modes_end.cpp)
             } else {
+                if (StartTypingCoinScreen(*this)) return;  // Original mode: the coin screen first (world_typing_coins.cpp)
+                typingCoinScreen.done = false;
                 if (StartTypingChapterChoice(*this)) return;
                 nextEventMode = cfg.eventMode + 1;  // 0x009A1A08 (+ 0x00413160)
                 subState = nextEventMode != 6 ? 1 : 7;
@@ -2352,6 +2415,7 @@ void World::Impl::Mode6StageEnd() {
 // 0x00435E50(x, y): the boss health bar task 0x00435C80, 0x009C8E10 = 1
 void World::Impl::SpawnBossBar(float x, float y) {
     BarTask* bar = NewTask<BarTask>(TaskBar, 0x00435C80);
+    if (vsCpuBossBarFrame < 0) vsCpuBossBarFrame = int(frame);   // VS CPU: the brain's chapter 3 window starts here
     bar->x = x;
     bar->y = y;
     bar->cur = 0;
@@ -2457,6 +2521,11 @@ bool TypingBoss1(World::Impl& w, ActorTask& actor, TypingTargetSpec& out, bool c
             out.node=9;out.danger=true;out.retain=true;out.token=0x230002u;
             memcpy(out.view,mount->anim.nodes[9].hit,12);
             if(complete){TypingDeliver(*mount,9);mount->typingStrike=false;}
+        } else {
+            // Arcade / Boss mode: Kuarl's mount is never a word target, but it belongs to the boss. TypingContinue asks for this
+            // flag: without it a continue accepted after the knight's blow gave the mount the zombie's free strike (EnemyTask::hp = 1),
+            // so the knight's "down" test rider.hp <= mount.hp could not fire until Zeal himself was dead.
+            out.boss = true;
         }
         return true;
     }
@@ -2465,6 +2534,21 @@ bool TypingBoss1(World::Impl& w, ActorTask& actor, TypingTargetSpec& out, bool c
         out.boss = true;
         if (a->hp < 1 || a->behaviour < 1 || a->behaviour > 2 || (a->flags34 & 0x4000000u)) return true;
         BossState& b = Boss(*a);
+        // The original gives Zeal no word box while the knight falls and the counter runs down: its first box appears when
+        // the bat sets off (sub 3). The port assigned the first phrase the moment the second phase began.
+        if (w.typingReferenceActive && a->behaviour == 2 && (!b.zealFlown || a->sub != 3)) return true;  // Zeal: a box only while he flies, never during the counter or his retreat
+        // Original (measured on the running Todus.exe, docs/tod-parity/boss/CH1-BOSS.md): the prompt's owner is the rider, and its
+        // gate (0x4B2C80) is "owner +0x194 bit 0x400 clear and owner +0x34 & 0x8100 clear". Bit 0x400 is set when the rider's sub
+        // becomes 10 (the wait for the mount's blow) and on a word hit, and is cleared one frame after the mount starts its walk-in
+        // (mount sub 1). So the box shows in rider sub 1 (walk), 5 (step back at the mount's attack start) and 7 (charge), and is
+        // gone from the first frame of sub 10 (41 frames before the blow) until the next walk-in: never in sub 10, 11, 2-4.
+        if (w.typingReferenceActive && a->behaviour == 1 && a->sub != 1 && a->sub != 5 && a->sub != 7) return true;
+        // The word box exists only while the mount walks in / attacks (mount sub 1, 2), not during its stagger, retreat and
+        // recovery (spec 13.8/13.9: with this the VS CPU boss cycle is 520-600 frames vs the original's 605-660, was 350-450;
+        // not yet confirmed by an original screenshot of the recovery phase).
+        if (w.typingReferenceActive && a->behaviour == 1)
+            if (const EnemyTask* mt = AliveTask(w, b.mount, b.mountSerial); mt && mt->sub != 1 && mt->sub != 2) return true;
+        if (w.typingReferenceActive && (a->flags34 & 0x40008100u)) return true;
         out.retain = true;
         out.token = 0x100000u | (static_cast<uint32_t>(a->behaviour) << 12) | (static_cast<uint32_t>(b.phase) << 8);
         memcpy(out.view, a->anim.nodes[2].hit, 12);

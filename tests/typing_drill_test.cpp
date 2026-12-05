@@ -86,6 +86,15 @@ void OriginalRecords() {
             std::string(drill.records(1).front().name.data())=="RANK1","five-character name updates the current ranked row");
     Require(!drill.setOriginalRecordName("TOOLONG") && !drill.setOriginalRecordName("A\nB"),
             "name setter rejects overflow and unsupported control characters");
+    // names are UTF-8, five code points (not bytes) of any script
+    Require(drill.setOriginalRecordName("Мир ñ") && std::string(drill.records(1).front().name.data())=="Мир ñ",
+            "a name of five Cyrillic / Latin-1 code points (ten-odd bytes) is stored");
+    Require(drill.setOriginalRecordName("山田太郎") && drill.setOriginalRecordName("한국어") &&
+            std::string(drill.result().name.data())=="한국어","CJK and Hangul names are stored");
+    Require(!drill.setOriginalRecordName("абвгде") && !drill.setOriginalRecordName("\xC3") && !drill.setOriginalRecordName("a\xC0\x80") &&
+            !drill.setOriginalRecordName("\xED\xA0\x80") && !drill.setOriginalRecordName("ab\x7f"),
+            "six code points, truncated, overlong, surrogate and control characters are rejected");
+    Require(drill.setOriginalRecordName("RANK1"),"an ASCII name still works afterwards");
     drill.recordOriginalResult(0,Result(5400));
     drill.recordOriginalResult(0,Result(3600));
     Require(drill.records(0).front().metric==3600,"lower completion time ranks higher");
@@ -158,6 +167,14 @@ void Persistence(const std::filesystem::path& path) {
             restored.bestGrades()[0]==2 && restored.unlocked(1) && restored.attempts()[0]==1 && restored.history(0)[0]==2,
             "original raw result, grade, attempts, history and proficiency round trip");
     Require(std::string(restored.records(0)[0].name.data())=="A\"\\B","original record name escapes round trip without changing its bytes");
+    Require(restored.setOriginalRecordName("Ünal漢"),"a UTF-8 record name can be saved");
+    {
+        game::TypingDrillController reread;
+        reread.setProfilePath(path.string());
+        Require(reread.records(0).size()==1 && std::string(reread.records(0)[0].name.data())=="Ünal漢",
+                "a UTF-8 record name survives save and load byte for byte");
+    }
+    Require(restored.setOriginalRecordName("A\"\\B"),"the ASCII name returns for the tests that follow");
     Require(restored.legacyRecords(0).size()==1 && restored.legacyRecords(0)[0].seconds==12.5,
             "subsequent original results preserve separate legacy records");
     Require(Read(path.string()+".legacy-v1")==original,"later saves never replace the migration backup");

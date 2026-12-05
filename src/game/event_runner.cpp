@@ -191,6 +191,32 @@ void CameraDirector::ProcessQueue() {
                 mem_.Read(block + 8 + 4 * i, &w);
                 args[i] = static_cast<int32_t>(w);
             }
+            if (static const bool camLog = getenv("HOTD2_CAMLOG") != nullptr; camLog) {
+                fprintf(stderr, "CAMBLOCK type %u mode %d args", type, modeCur);
+                for (int i = 0; i < 8; ++i) fprintf(stderr, " %d", args[i]);
+                fprintf(stderr, "\n");
+                if (static bool has = false; !has && bank_ && getenv("HOTD2_CAMSCAN")) {
+                    has = true;
+                    for (int id : { 0x151, 0x173, 0x4151, 0x4173, 0x4000 + 0x151 + 0x22 })
+                        fprintf(stderr, "CAMHAS 0x%X %d\n", id, bank_->Has(id) ? 1 : 0);
+                }
+                if (static bool scanned = false; !scanned && bank_ && getenv("HOTD2_CAMSCAN_FULL")) {
+                    scanned = true;
+                    for (int id = 0; id < 0x4400; ++id)
+                        for (int t = 0; t <= 300; t += 25) {
+                            float pp[3], tt[3]; int rr = 0;
+                            if (!bank_->Evaluate(id, static_cast<float>(t), pp, tt, &rr, false)) break;
+                            if (pp[1] > 300)
+                                fprintf(stderr, "CAMSCAN id 0x%X t %d pos %.0f %.0f %.0f tgt %.0f %.0f %.0f\n", id, t, pp[0], pp[1], pp[2], tt[0], tt[1], tt[2]);
+                        }
+                }
+                if (type == 64 && bank_)
+                    for (int t = 0; t <= args[1] + 10; t += 5) {
+                        float pp[3], tt[3]; int rr = 0;
+                        if (bank_->Evaluate(args[2], static_cast<float>(t), pp, tt, &rr, true))
+                            fprintf(stderr, "CAMCURVE %d t %d pos %.1f %.1f %.1f tgt %.1f %.1f %.1f roll %d\n", args[2], t, pp[0], pp[1], pp[2], tt[0], tt[1], tt[2], rr);
+                    }
+            }
             again = cmdState == 1;
         }
         cmdState = 0;
@@ -720,12 +746,18 @@ void EventRunner::NextVariant() {
         if (!routeWord(scene * 4, kind)) { Fail("op 0x4F has no scene routing table"); halted = true; return; }
         if (kind == 0) {
             if (!routeWord(scene * 4 + 1, next)) { Fail("scene destination outside routing table"); return; }
+            if (getenv("HOTD2_EVTRACE")) fprintf(stderr, "ROUTE f=%d scene %d kind 0 -> %d\n", frame, scene, int(next));
             scene = next;
         } else if (kind == 1) {
+            if (const char* e = getenv("HOTD2_ROUTE")) {  // debug: "scene:branch,scene:branch" forces a branch (default: the game's own)
+                for (const char* q = e; *q;) { int sc = -1, br = -1, n = 0; if (sscanf(q, "%d:%d%n", &sc, &br, &n) < 2) break; if (sc == scene) camera.routeBranch = br; q += n; if (*q == ',') ++q; }
+            }
             if (!routeWord(camera.routeBranch + scene * 4 + 1, next)) { Fail("route branch outside routing table"); return; }
+            if (getenv("HOTD2_EVTRACE")) { int16_t c0=-9,c1=-9,c2=-9; routeWord(scene*4+1,c0); routeWord(scene*4+2,c1); routeWord(scene*4+3,c2); fprintf(stderr, "ROUTE f=%d scene %d kind 1 branch %d -> %d (candidates %d %d %d)\n", frame, scene, camera.routeBranch, int(next), int(c0), int(c1), int(c2)); }
             scene = next;
         }
-        else if (kind == 2) scene = scene + 1;
+        else if (kind == 2) { if (getenv("HOTD2_EVTRACE")) fprintf(stderr, "ROUTE f=%d scene %d kind 2 -> %d\n", frame, scene, scene + 1); scene = scene + 1; }
+        else if (getenv("HOTD2_EVTRACE")) fprintf(stderr, "ROUTE f=%d scene %d kind %d (unhandled)\n", frame, scene, int(kind));
         variant = 1;
     }
     uint32_t sceneList = 0, level = 0;
@@ -762,7 +794,7 @@ void EventRunner::Start(int mode_, int scene_, const Config& c) {
     script = mem_.Script(mode, scene, variant);
     waitCounter = -1;
     yield = false;
-    skippable = skipping = false;
+    skippable = skipping = inTimedWait = timedSkip = false;
     globals[0x009C8E40] = 2;  // 0x00408D60
     globals[0x009C8E44] = 3;
     globals[0x009C8E48] = 4;
@@ -792,6 +824,10 @@ void EventRunner::RunEvents() {
             mem_.Read(script, &op);
         }
         trace.push_back({ frame, op, script });
+        if (mode == 8 && getenv("HOTD2_TUT_OPS")) fprintf(stderr, "op frame %d @%08X %02X  %X %X %X flags f1=%d f2=%d f6=%d f7=%d\n", frame, script, op, W(1), W(2), W(3), flags[0xF1], flags[2], flags[6], flags[7]);
+        if (static const char* opl = getenv("HOTD2_OPLOG"); opl && frame >= atoi(opl))
+            fprintf(stderr, "OP frame %d @%08X %02X  %X %X %X %X\n", frame, script, op, W(1), W(2), W(3), W(4));
+        if (static const bool et = getenv("HOTD2_EVTRACE") != nullptr; et) fprintf(stderr, "EV f=%d m=%d sc=%d v=%d @%08X %02X %s %X %X %X %X\n", frame, mode, scene, variant, script, op, EventOpName(op), W(1), W(2), W(3), W(4));
         Exec(op);
         if (error || halted) return;
         if (yield) return;
@@ -902,6 +938,7 @@ void EventRunner::Exec(uint32_t op) {
         return;
     case 0x2B: host_.PlayerBonus(); script += 4; return;
     case 0x2C:  // 0x0045FD90
+        if (timedSkip) { skipping = false; timedSkip = false; }
         if (a1 != 0) { globals[0x009A2230] = 0; skippable = true; }
         else { skippable = false; skipping = false; }
         script += 8;
@@ -909,7 +946,7 @@ void EventRunner::Exec(uint32_t op) {
     case 0x2D:
         if (mem_.TypingDialect()) host_.TypingVoice(static_cast<int16_t>(a1)); else host_.Voice(static_cast<int16_t>(a1));
         script += 8; return;
-    case 0x2E: if (skipping) host_.Sound(0x80000002u); script += 4; return;
+    case 0x2E: if (skipping) { host_.Sound(0x80000002u); host_.SkipStoppedVoice(); } script += 4; return;
     case 0x2F: globals[0x009A5C48] = static_cast<uint32_t>(static_cast<int16_t>(a1)); script += 8; return;
     case 0x30: {  // 0x0045F7F0
         const uint32_t len = static_cast<uint32_t>((s1 / 16) * 4 + 8);
@@ -982,12 +1019,15 @@ void EventRunner::Exec(uint32_t op) {
         script += 8;
         return;
     case 0x42:  // 0x0045FB30
-        if (skipping) { yield = false; waitCounter = -1; script += 8; return; }
+        // a one-frame wait is a handshake with the lesson controller (48 6 / 42 1: the controller clears flag 6 in between): the port's Enter skip of a timed page must not rush through it
+        if (skipping && !(timedSkip && s1 <= 1)) { yield = false; waitCounter = -1; inTimedWait = false; script += 8; return; }
         if (!yield) {
-            waitCounter = s1;
+            waitCounter = host_.TimedWaitFrames(s1);
             yield = true;
+            inTimedWait = true;
         } else if ((waitCounter < 0 || --waitCounter < 0) && running) {
             yield = false;
+            inTimedWait = false;
             waitCounter = -1;
             script += 8;
         }
@@ -1020,6 +1060,7 @@ void EventRunner::Exec(uint32_t op) {
         ++enemyWaitFrames;
         return;
     case 0x45:  // 0x0045FC80
+        if (timedSkip) { skipping = false; timedSkip = false; }  // a wait for a flag really has to hold (the Final Test, a drill): the port's Enter skip of a timed page ends here
         if (!yield) { yield = true; return; }
         if (flags[a1 & 0xFF] && running) { yield = false; script += 8; }
         return;
@@ -1100,6 +1141,37 @@ void EventRunner::Exec(uint32_t op) {
         host_.TypingWordLimits(s1, static_cast<int32_t>(W(2)));
         script += 12;
         return;
+    case 0x69:  // 0x00420C50
+        if (!mem_.TypingDialect()) { Fail("typing opcode in a native gun script"); return; }
+        if (s1 != 0) { host_.LessonCommand(s1, -1); script += 8; }
+        else { host_.LessonCommand(0, static_cast<int32_t>(W(2))); script += 12; }
+        return;
+    case 0x6A:  // 0x0044FBB0: the first call only arms the wait
+        if (!mem_.TypingDialect()) { Fail("typing opcode in a native gun script"); return; }
+        if (!yield) { yield = true; return; }
+        if (host_.LessonIdIs(s1)) { yield = false; script += 8; }
+        return;
+    case 0x74:  // 0x0044FDF0
+        if (!mem_.TypingDialect()) { Fail("typing opcode in a native gun script"); return; }
+        if (!yield) { yield = true; return; }
+        if (timedSkip) {  // a skipped animation page: only waits that hold without the skip (practice, pauses) end the skip
+            skipping = false;
+            const bool done = host_.LessonResultDone(s1);
+            if (!done) timedSkip = false; else skipping = true;
+            if (done) { yield = false; script += 8; }
+            return;
+        }
+        if (host_.LessonResultDone(s1)) { yield = false; script += 8; }
+        return;
+    case 0x72: {  // 0x0049ED90: record pointers up to -1
+        if (!mem_.TypingDialect()) { Fail("typing opcode in a native gun script"); return; }
+        EventOp objects;
+        if (!DecodeEvent(mem_, script, objects)) { Fail("lesson objects list"); return; }
+        std::vector<uint32_t> records(objects.args.begin(), objects.args.end() - 1);
+        host_.LessonObjects(records);
+        script += objects.length;
+        return;
+    }
     case 0x6B:
         if (!mem_.TypingDialect()) { Fail("typing opcode in a native gun script"); return; }
         if (!yield) { yield = true; return; }

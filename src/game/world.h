@@ -54,6 +54,17 @@ struct WorldLight {
     int pitch = 0, yaw = 0;
 };
 
+// Native-only presentation state. These effects never enter the deterministic
+// task list, PC model submissions, network snapshots, or the game's rand stream.
+struct NativeVisualEffect {
+    enum class Kind : uint8_t { PolygonBlood };
+    Kind kind = Kind::PolygonBlood;
+    uint64_t serial = 0;
+    int frame = 0;
+    int duration = 58;
+    Mat4 world = Mat4::Identity();
+};
+
 // Edits the original makes to a model's data in memory before drawing it (the global model, so they persist until
 // the next edit): the bat / leech skeleton draw 0x0040F960 moves the seam vertices of each body segment onto the
 // neighbouring segment and sets the diffuse colour of every material. Applied by the renderer to a copy of the model.
@@ -65,6 +76,7 @@ struct ModelEdit {
     std::vector<Vertex> vertices;
     float diffuse = -1.0f;  // >= 0: material words 12..14 (diffuse R, G, B) of every material = this value
     bool diffuseRgb = false;
+    float diffuseScale = 1.0f;  // multiplies each material's own diffuse RGB (brightens a model without touching its textures)
     float color[3] = {1, 1, 1}; // 0x004885C0: authored per-channel material tint (typing posters / glyphs).
     // 0x0040F960 seam-normal cache: normal x of inline vertex `index` = the bits of normal z of inline vertex
     // `srcIndex` of model `srcModel` (as loaded from the file), | 1 (the code writes all three cached components to x)
@@ -85,6 +97,7 @@ struct ModelEdit {
     };
     std::vector<Uv> uvs;
     uint32_t tspOr = 0;  // OR-ed into every material's TSP word (0x0046E3A0: 0x2000, bilinear filtering)
+    float alpha = -1.0f; // >= 0: material word 11 (0x004659D0: car glass reflection opacity)
     bool clearSpecular = false; // PC4AEB40: material exponent word9 becomes zero for authored typing UI models.
 };
 
@@ -108,6 +121,13 @@ struct WorldDraw {
     // >= 0: models 0x1731..0x1734 carry the vertex wave of the decoration 0x0046DAB0 with this phase (game::DecorWave;
     // the original edits the loaded model, so every draw of the frame shows the frame's last edit)
     int wavePhase = -1;
+    // != 0: meshes (bit i = mesh i of the model) that the original culls by setting the material sphere centre y to -1 (the TOD title's
+    // TYPE OR DIE letters, Todus 0x497080)
+    uint32_t meshHide = 0;
+    bool noMips = false;      // no mipmaps (level zero only, as the original's D3D textures): the TOD menu drum's edge-on labels
+    bool forceLinear = false; // bilinear sampling whatever the material says (the TOD title zombie)
+    bool hudLayer = false;    // composited with the HUD sprites after the scene, in submission order (the lesson's hands over the key patches)
+    bool noMeshCull = false;  // the TOD title zombie is close to the near plane: its meshes are never culled
     // >= 0: the sky panel uv scroll 0x00413560 (types 8 / 10 / 11) has run this many times on the loaded model: every
     // inline vertex v -= 0.005 per run (+3 on the run after one reached <= -2.995), stored with bit 0 set
     int uvScroll = -1;
@@ -212,10 +232,26 @@ struct WorldHud {
     std::vector<MenuPanel> menuPanels;
     struct MenuText { float x, y; std::string text; float scale; uint32_t color; };
     std::vector<MenuText> menuText;
+    // TOD tutorial, non-US keyboard: a key cap or lesson key drawn over the US art (640 x 480 logical coordinates, x/y = centre,
+    // h = glyph height). bgW > 0: a plain rectangle (bg colour) is drawn first to hide the US label underneath.
+    struct KeyLabel { float x, y, h; uint32_t glyph; uint32_t color; float bgW, bgH; uint32_t bg; };
+    std::vector<KeyLabel> keyLabels;
+    bool keyLabelsUnderModels = false;  // the Home Position hands (translucent models) are drawn over the key patches: they sort before the models
+    // Atlas glyphs of a language drawn as rendered glyphs (typing_language.h TypingGlyphAtlas), 640x480 screen px:
+    // the word posters' text. x, y = top-left of the glyph box, w, h its size; color = ARGB tint.
+    struct GlyphDraw { int glyph; float x, y, w, h; uint32_t color; bool names = false, overlay = false, ui = false, front = false; };  // names: a glyph of the name atlas (typing_names.h); overlay: of the language's letter-overlay atlas
+    std::vector<GlyphDraw> glyphs;
+    // Plain filled rectangles in 640x480 screen px (Configuration Mode's boxes and bars); color = ARGB. Drawn behind the glyphs.
+    struct RectDraw { float x0, y0, x1, y1; uint32_t color; };
+    std::vector<RectDraw> rects;
+    // Pictures from <language dir>/flags/NAME.png (the Configuration Mode film strip), 640x480 screen px; color = ARGB tint.
+    struct IconDraw { std::string name; float x, y, w, h; uint32_t color; };
+    std::vector<IconDraw> icons;
     std::vector<MenuScrollHint> menuScrollHints;
     int nightShiftPage = -1;  // -1 off; 0 Home, 1 Play, 2 Practice, 3 Leaderboard, 4 local username overlay, 5 Options, 6 Online, 7 Game Options, 8 Pause, 9 Extras, 10 Connected room
     int nightShiftRow = 0;
     bool typingHome = false;
+    bool todFront = false;  // WorldConfig::portTodFront: the original TOD title / menu is drawn by the classic path
     bool menuSwitching = false;
     float menuSwitchFade = 0; // Smooth full-screen fade, including menus and attraction preview.
     int portLobbyRequests = 0, portLobbyAction = 0;  // existing network pages: 1 Create, 2 Browse, 3 Peer
@@ -242,6 +278,7 @@ struct WorldHud {
     // ---- two players / continue / game over (notes/agents/twoplayer.md) ----
     bool paused = false;      // 0x009A1A00: start pressed by a playing player (0x0040E500); no task ran this frame.
                               // The original draws a dark overlay (model 0x93E, alpha 0.5) and "PAUSE" 0x8E7 / 0x8E8
+    bool typingPauseScreen = false;  // port only: the typing build's own pause screen is drawn (no "PAUSE" label)
     int pausePlayer = 0;      // 0x007C1792: who paused (sprite 0x8E7 at x 160 for P1, 0x8E8 at x 480 for P2, y 240)
     int portVolumes[5] = { -1, -1, -1, -1, -1 };  // port only: Music, Guns, Effects, Master, Attraction; -1 = none
     int netState = 0;         // game mode 15 (the network lobby, world_modes_net.cpp): its state (1 menu, 3 create, 4 join ...)
@@ -287,6 +324,13 @@ struct WorldHud {
     // and the chapter (0x009A1A08); the HUD draws it (game::ChapterCard, 0x00436AD0). titleSerial 0: none.
     uint32_t titleSerial = 0;
     int titleChapter = 0;
+    // Port tooling (ctl `state`): stage table (WorldConfig::eventMode), section 0x009A2224 and the rail tick 0x009C70AC.
+    int stage = 0, section = 0, railTick = 0;
+    // ctl `state` "stall": why the event script may not advance (script pc, lives, live enemies, camera settled/state, lock-on slots)
+    int dbgScript = 0, dbgLiveEnemies = 0, dbgAttackers = 0, dbgCountA0E8 = 0, dbgPlayers = 0, dbgShake = 0, dbgRunning = 0;
+    int dbgSettled = 0, dbgAimedOnce = 0, dbgCamState = 0, dbgCamStyle = 0, dbgCamMode = 0, dbgSlotMask = 0, dbgTicksRemaining = 0, dbgLives[2] = {};
+    std::string dbgCiv;  // ctl `state` "civ": every civilian task (script block, wait flags, delay, wait path/time)
+    int pickupSerial = 0, pickupItem = 0;  // item pickups in Typing Original/Arcade: counter and last item id (ctl `state`)
     // >= 0: the route map screen (game mode 7 sub-state 5, task 0x00461180) ran this frame with this scroll 0x007DCCD8;
     // its tiles are hud.h RouteMapBackground(routeMapScroll) (drawn before the task's 3D agent / footprints)
     int routeMapScroll = -1;
@@ -347,6 +391,7 @@ struct WorldInput {
     std::string typingText;   // Ordered physical-key characters, applied with this simulation frame.
     bool typingCancel = false;
     uint8_t typingItems = 0;  // F1..F4 edges.
+    uint8_t typingMods = 0;   // physical Shift keys held: 0x02 left, 0x20 right (Todus 0x453EE0; the lesson's Shift pages tell the two apart)
 };
 // The hook's scripted / raw-input conversion (src/hook/gun_state.cpp ComputeGunSlot, stretch aspect): a normalized aim
 // (0..1, origin top-left; outside = off screen) and the held buttons (1 trigger, 2 reload, 4 start; scripted d-pad 8 up,
@@ -453,6 +498,7 @@ struct WorldConfig {
     // (world_front.cpp BootFrame).
     bool portFeatures = false;
     bool portTyping = false;  // native typing campaign; isolated from gun-mode records
+    int vsCpuOpponent = -1;   // VS CPU mode (spec docs/tod-parity/vscpu): 0..4 = the computer plays slot 1 as that opponent, -1 = off
     bool typingOriginal = true;
     TypingRulesOptions typingOptions;
     // Port only, with portFeatures: Night Shift Home / Play / Practice / Leaderboard,
@@ -463,24 +509,38 @@ struct WorldConfig {
     // A connected online room: host-owned mode selection, retained between games and during rejoin replay.
     bool portNetworkRoom = false;
     bool portTypingRoom = false; // Initial lobby focus / directory advertisement.
+    bool portStartTypingHome = false; // Boot into the Typing of the Dead home menu instead of the House of the Dead 2 one.
+    // The Typing of the Dead front end of the original game (docs/tod-parity/menu): TOD title scene and logo, night-street
+    // menu with the 3D mode carousel. Needs typing_reference.bank; implies portStartTypingHome.
+    bool portTodFront = false;
+    int portDrillExercise = -1;  // --drill N: start this Drill exercise (controller order 0..12) as soon as the Drill page is up, locked or not; -1 = show the selection
+    int portArcadeChapter = -1;  // --arcade [N]: skip the Mode Select (Story) and, with N, the Chapter Select too (chapter index 0..5, locked or not); -1 = off
+    bool portSkipModeSelect = false;  // --arcade: the Mode Select confirms Story at once
+    int portBossEntry = -1;  // --boss N: the boss select confirms this carousel entry (0..9) at once, locked or not; -1 = show the select
+    int portTodMenuEntry = -1;  // --drill etc.: confirm this TOD menu entry (drum index) the first time the menu runs; -1 = wait for the player
     uint32_t networkStartedAt = 0;
     bool portStageResults = false;  // chapter totals and a skippable results page; off in original-exactness tests
 };
 
 // Save-backed gameplay controls exposed to the port's unified Options tabs. Lives are the visible 1..5 value;
-// credits == 0 means the existing unlock-gated Free Play choice. Availability is output-only metadata.
+// credits == 0 means Unlimited (the native Free Play encoding). Availability is output-only metadata.
 struct PortGameOptions {
     int difficulty = 2;
     int lives = 3;
     int credits = 5;
     int crosshair[2] = {0, 0};
-    bool freePlayUnlocked = false;
+    bool freePlayUnlocked = false;  // Unlimited is always available in port settings
     bool editable = false;
+    bool typing = false;
+    uint32_t livesMask = 0x3E;   // allowed values; metadata, not caller permissions
+    uint32_t creditsMask = 0x3FE;
 };
 
 struct PortTypingPrompt : TypingPrompt {
     float x = 320, y = 240;  // projected 640x480 game coordinates
     bool waiting = false;  // a completed phrase awaits the boss's next valid opening
+    bool civilian = false;  // the target is a citizen: completing its word is a mistake (Reflex 2 ends on it); the debug auto typer skips it
+    bool quizAnswer = false, quizCorrect = false;  // an answer of the Hydra quiz, and the right one (debug auto typer: HOTD2_AUTOTYPE answers quizzes correctly)
 };
 
 class World {
@@ -513,6 +573,12 @@ public:
     bool PortTypingDrillPlaying() const;
     void PauseTypingDrill();
     void ReturnToTypingDrillMenu();
+    // The typing build's pause screen (world_typing_pause.cpp): Resume / Exit to main menu, with a confirmation.
+    // The host opens it with F10 (the start bit) and, while PortTypingPaused(), forwards its keys here.
+    enum PauseKey { kPauseUp = 1, kPauseDown, kPauseConfirm, kPauseEscape, kPauseF10 };
+    bool PortTypingPaused() const;        // a typing activity (the drill included) is paused and shows the screen
+    void PortPauseKey(int key);           // a PauseKey, or a typed character (>= 32; a space selects unless a label is being typed)
+    bool PortPauseReturnRequested();      // true once after the player confirmed "Exit to main menu"
     bool NetworkRoom() const;
     bool NetworkLobby() const;
     void LeaveNetworkRoom();
@@ -535,12 +601,51 @@ public:
     // task reads it every frame.
     void SetPortModernMenu(bool on);
     bool PortTypingActive() const;
+    // The boss / scene / item select is on screen (stage flags 0x18, as those tasks set them): the host treats Escape / Backspace as Back there, not as gameplay keys.
+    bool PortSelectScreenActive() const;
+    // The TOD tutorial (event mode 8) is running: its keys are read by physical position, not through the typing keyboard setting.
+    bool PortTutorialActive() const;
+    bool PortTutorialIsoKey() const;  // the tutorial's keyboard has the extra ISO key (key_layout.h kIsoKeyChar)
+    // Configuration Mode's import / export asks the host for a file dialog: `serial` changes for every new request, kind 1 = open a file,
+    // 2 = save a file, 0 = none pending. The host answers once with the result (status 0 chosen + path, 1 cancelled, 2 no dialog available).
+    struct ConfigDialogRequest { int serial = 0, kind = 0; std::string location; };
+    ConfigDialogRequest ConfigDialogPending() const;
+    void ConfigFileDialogResult(int status, const std::string& path);
+    // The physical layout the tutorial draws (game::KeyLayout as int; the host detects the OS layout).
+    void SetKeyLayout(int layout);
+    // The TOD front end's attract demo (game mode 6 started by the idle loop): the host types for the player.
+    bool TodDemoActive() const;
+    void TodDemoAbort();  // a key ends the demo: back to the title
     bool PortTypingNameActive() const;
+    bool PortConfigEditorEntryView() const;   // ... and shows one entry (the Delete / Reset hot keys count there, also for input-method languages)
+    bool PortConfigEditorActive() const;   // Configuration Mode's editor runs: Home / End / Page Up / Page Down are forwarded as typed control codes 1-4
+    // TOD front end, Options > "2 Player keyboard setup": the world draws the screen, the host reads the keyboards.
+    struct KeyboardSetupView { int step = 1; std::string note; bool canForget = false; };  // step 1 / 2: waiting for player 1 / 2, 3: done
+    bool KeyboardSetupScreen() const;
+    void SetKeyboardSetupView(const KeyboardSetupView& view);
+    void KeyboardSetupFinished(bool completed);  // the host saw both Enters (true) or Esc (false)
+    // TOD front end, Options > Language settings: the screen filters its language list by what the host types (UTF-8; '\b' erases,
+    // control codes 1-4 are Home / End / Page Up / Page Down).
+    bool LanguageSettingsScreen() const;
+    void LanguageSettingsType(std::string_view utf8);
+    // TOD front end, Password Entry: the host forwards typed characters (as typed: capitals need Shift) and '\b' for Backspace.
+    bool PasswordScreen() const;
+    void PasswordType(std::string_view text);
+    void PasswordResetKey();   // F10 on the Password Entry screen: asks whether to reset all password unlocks
     bool PortTypingReportActive() const;
     void PortTypingInput(const std::string& text, bool cancel = false, int player = 0);
     std::vector<PortTypingPrompt> PortTypingPrompts(int player = 0) const;
     TypingStats PortTypingStats(int player = 0) const;
+    int VsCpuOutcome() const;  // VS CPU: 0 chapter running, 1 human won, 2 CPU won, 3 tie
+    // The keys of the tutorial laptop that glow this frame: indices of the game's key table (the position of the key on a US keyboard,
+    // 0-46 the typed keys, 47-49 unidentified, 50 Enter, 51 left Shift, 52 right Shift, 53 the ISO key) with the glow level
+    // (0..~1.5, the pulse included). Empty outside the tutorial / drills. Used to light a real keyboard (tools/keychron_leds.py).
+    std::vector<std::pair<int, float>> TutorialLitKeys() const;
+    static int KeyIndexForChar(unsigned char usChar);  // key-table index of the key at the position of a US character (-1: none; kIsoKeyChar: the ISO key)
+    bool TutorialKeyboardActive() const;  // the laptop keyboard task runs (so an empty TutorialLitKeys means "no key glows", not "no tutorial")
     bool PortTypingDrillActive() const;
+    // The word the running Drill scene asks for (ctl.py autotype), empty text if none; progress = characters already typed.
+    std::pair<std::string, size_t> PortTypingDrillPrompt() const;
     std::string PortTypingQuestion() const;
     float PortTypingQuestionSeconds() const;
     TypingRulesOptions PortTypingOptions() const;
@@ -584,6 +689,7 @@ public:
     // a context can change after that in the same frame, e.g. the map screen setup). view / inverse are not filled.
     WorldCamera ContextNow() const;
     const std::vector<WorldDraw>& Draws() const;
+    const std::vector<NativeVisualEffect>& NativeVisualEffects() const;
     const WorldHud& Hud() const;
     const WorldFeedback& Feedback() const;
     // Fog, the env blocks and the light table after the last frame (renderer state).
@@ -614,7 +720,9 @@ public:
         int tick;          // +0x19C
         int target;        // +0x121 target player (-1 none)
     };
-    std::vector<EnemyInfo> Enemies(bool civilians = false) const;  // civilians: also actor type 0x10 (0x0048A920)
+    std::vector<EnemyInfo> Enemies(bool civilians = false, bool bosses = false) const;
+    // Optional scripted actors let verification inspect boss timing and HP;
+    // the default snapshot remains ordinary enemies only.
     // Route planning (world_plan.cpp, tests/world_test --plan): the shot targets registered this frame (what the next
     // frame's hit task tests) and a preview of player p's shot at gun pixel (x, y) (mode-6 calibration) against them:
     // the object the hit task would pick (nearest entry), without side effects on the simulation.

@@ -22,12 +22,12 @@
 
 namespace platform {
 
-enum class Renderer { D3D11, SdlGpu, D3D12 };
+enum class Renderer { D3D11, SdlGpu, D3D12, Gles2 };
 enum class Input { Auto, RawInput, Mouse, Touch };  // Auto: raw input on Windows, else mouse (desktop) / touch (mobile)
 enum class Audio { Sdl, XAudio2 };
 
 Renderer DefaultRenderer();  // D3D11 on Windows, SDL_GPU elsewhere
-bool ParseRenderer(const std::string& s, Renderer* out);  // "d3d11" | "sdlgpu"
+bool ParseRenderer(const std::string& s, Renderer* out);  // "d3d11" | "sdlgpu" | "gles2"
 bool ParseInput(const std::string& s, Input* out);        // "auto" | "raw" | "mouse" | "touch"
 bool ParseAudio(const std::string& s, Audio* out);        // "sdl" | "xaudio2"
 const char* Name(Renderer r);
@@ -41,7 +41,7 @@ struct CommonOptions {
 bool ParseCommonArg(int argc, char** argv, int& i, CommonOptions* o);
 const char* CommonUsage();
 
-enum class Key : uint8_t { Unknown, Escape, Enter, Space, Left, Right, Up, Down, PageUp, PageDown, A, P, Backspace, F8, G, H, F10, F2 };
+enum class Key : uint8_t { Unknown, Escape, Enter, Space, Left, Right, Up, Down, PageUp, PageDown, Home, End, A, P, Backspace, F8, G, H, F10, F2 };
 
 struct Event {
     // Focus: the application was activated / deactivated (active). Windows: WM_ACTIVATEAPP, the message Hod2.exe's
@@ -52,6 +52,9 @@ struct Event {
     Key key = Key::Unknown;
     char ch = 0;           // KeyDown / KeyUp: the key's printable ASCII (letters lower case, digits), 0 for others
     uint16_t scanCode = 0; // Physical USB keyboard usage, for the typing mode's US/UK layout.
+    char layoutChar = 0;   // KeyDown / KeyUp: the character the OS layout gives this key with Shift applied (letters lower case),
+                           // 0 if it is not printable ASCII; typing mode's KEYBOARD TYPE: SYSTEM
+    char32_t layoutCodepoint = 0; // KeyDown / KeyUp: the same key as a Unicode code point when it is not ASCII (a-umlaut), else 0
     uint32_t keyboardId = 0; // Physical keyboard identity; zero is a merged/virtual device.
     std::string text;      // Text: committed UTF-8 text, ordered as supplied by SDL
     bool shift = false, repeat = false, alt = false;
@@ -68,6 +71,7 @@ struct Options {
     bool resizable = true;
     Input input = Input::Auto;      // gun source for the window (play.exe); Input::Auto picks per platform
     bool guns = false;              // create a gun source
+    bool gles = false;              // the window carries an OpenGL ES 2.0 context for Renderer::Gles2 (SDL_WINDOW_OPENGL)
 };
 
 class Platform {
@@ -87,6 +91,18 @@ public:
     // A window close request returns Type::Quit.
     bool PollEvent(Event* e);
     void SetTextInput(bool enabled);
+    // The system's file dialogs (SDL's open / save dialogs; asynchronous, the answer arrives on another thread). StartFileDialog returns false
+    // when no dialog can be shown. PollFileDialog is true once when the dialog is finished: status 0 = a file was chosen (`path`), 1 = cancelled,
+    // 2 = the platform has no dialog (no portal / desktop) or it failed.
+    enum class FileDialogKind { Open, Save };
+    bool StartFileDialog(FileDialogKind kind, const std::string& defaultLocation);
+    bool PollFileDialog(int* status, std::string* path);
+    // Attached physical keyboards (SDL_GetKeyboards) and the OS name of one, for the typing mode's two-player setup.
+    int KeyboardCount() const;
+    std::string KeyboardName(uint32_t keyboardId) const;
+    // The physical layout family of the OS keyboard layout: 1 German (QWERTZ with ü ö ä on the right of P and L), 2 French (AZERTY: A on the Q key, Z on the W key), 3 Italian (è on the right of P, ò on the right of L), 4 Spanish (ñ right of L, ç right of ñ), 5 Latin American (ñ, no ç), 21 Arabic 101 (ض on Q, ك on the ; key), 40 Romanian Standard (ă right of P, ș right of L), 41 Turkish Q (dotless i on the I key, s-cedilla right of L), 31 Persian (ISIRI 9147: ض on the Q key, ص on W), 20 Bengali InScript (ক on the K key), 0 anything else (US art).
+    // HOTD2_KEY_LAYOUT=us|de|fr|it|es|latam|ge|ro|tr|fa|bn|ar overrides it; "language" ties the layout to the in-game language instead (play.cpp).
+    int KeyboardLayoutFamily() const;
 
     double Seconds() const;  // monotonic
     void Delay(int ms);

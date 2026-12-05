@@ -1,0 +1,4 @@
+# Keychron C3 Pro 8K on pi3 (no desktop seat, so no uaccess): only the Raw HID interface (interface 1) goes to group plugdev.
+# The keyboard and mouse/consumer interfaces stay root-only. Variant of tools/udev/70-keychron-c3-pro-8k-rawhid.rules.
+SUBSYSTEM=="hidraw", KERNELS=="0003:3434:0531.*", ENV{KEYCHRON_C3PRO8K}="1"
+SUBSYSTEM=="hidraw", ENV{KEYCHRON_C3PRO8K}=="1", ATTRS{bInterfaceNumber}=="01", GROUP="plugdev", MODE="0660"

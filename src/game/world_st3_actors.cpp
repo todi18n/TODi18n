@@ -81,7 +81,19 @@ void TaskBoat(Task& t) {
         RegisterSlot(w, a);
         ++a.sub;
     }
-    const int camId = w.runner->camera.camId, tick = w.runner->camera.tick;
+    // Todus.exe 0x00485A80 is this task with every camera id 0x10 higher (0x7C -> 0x8C ... 0xF6 -> 0x106..0x112, jump table
+    // 0x00485E5C / byte table 0x00485E84) and every camera path 0x22 higher (0x156 -> 0x178, 0x199 -> 0x1BB). The importer keeps
+    // the identical TOD cameras under the HOTD2 ids and gives the changed ones its own ids (0x4000 + the TOD id), so the cutscene
+    // cameras of chapter 3 (the agents riding in the boat: camera 0x8C, path 0x178) arrive here as 0x408C and the boat stayed
+    // where it was last placed.
+    int camId = w.runner->camera.camId;
+    const int tick = w.runner->camera.tick;
+    int pathBase = 0;
+    if (camId >= 0x4000 + 0x8C && camId <= 0x4000 + 0x114) {
+        const int tod = camId - 0x4000;
+        camId = tod >= 0x112 ? tod - 0x1C : tod <= 0x97 ? tod - 0x10 : -1;  // 0x112..0x114 -> 0xF6..0xF8, 0x8C..0x97 -> 0x7C..0x87
+        pathBase = 0x4000 + 0x22;
+    }
     int path = -1;
     auto at = [&](std::initializer_list<int> on, std::initializer_list<int> off) {
         for (int v : on)
@@ -102,7 +114,8 @@ void TaskBoat(Task& t) {
     default: break;
     }
     if (path >= 0) {
-        int lim = static_cast<int>(w.exe.U32(0x00576D38 + static_cast<uint32_t>(path) * 4));
+        int lim = static_cast<int>(w.exe.U32(0x00576D38 + static_cast<uint32_t>(path) * 4));  // (the TOD paths have the same lengths)
+        path += pathBase;
         if (tick <= lim) lim = tick;
         float p[3];
         int ang[3];
@@ -181,8 +194,8 @@ void TaskKomono1(Task& t) {
     const bool loaded = !w.residency || (id0 > 0 && id0 < static_cast<int>(w.modelLoaded.size()) && w.modelLoaded[static_cast<size_t>(id0)] != 0);
     const auto& fl = w.runner->flags;
     const int camId = w.runner->camera.camId, tick = w.runner->camera.tick;
-    if (loaded && (id0 != 0x13A7 || fl[8] != 0) && (id0 != 0x13A0 || camId == 0x6E) && fl[0x6A] == 0 &&
-        (camId != 0x7E || tick != 0x163) && (w.GlobalInt(0x009CA08C, 0) != 2 || (fl[0xF1] != 0 && fl[0xF2] == 0))) {
+    if (loaded && (id0 != 0x13A7 || fl[8] != 0) && (id0 != 0x13A0 || camId == Cam(w.typingReferenceActive, 0x6E, 0x7E)) && fl[0x6A] == 0 &&
+        (camId != Cam(w.typingReferenceActive, 0x7E, 0x8E) || tick != 0x163) && (w.GlobalInt(0x009CA08C, 0) != 2 || (fl[0xF1] != 0 && fl[0xF2] == 0))) {
         const auto& rec = w.InlineRecords(id0);
         std::vector<std::array<float, 2>>& uv = w.waterUv[id0];
         if (uv.size() != rec.size()) {
@@ -228,7 +241,7 @@ void TaskKomono1(Task& t) {
         if (k.model == 0x13A7) k.model = 0x13A9;
         else if (k.model == 0x13A0) k.model = 0x13A2;
     }
-    if (k.model == 0x13A2 && w.runner->camera.camId == 0x6E) k.model = 0x13A0;
+    if (k.model == 0x13A2 && w.runner->camera.camId == Cam(w.typingReferenceActive, 0x6E, 0x7E)) k.model = 0x13A0;
 }
 
 // Komono lifetime (life +0x11C, area +0x196 / +0x197): false = Actor_Destroy'd

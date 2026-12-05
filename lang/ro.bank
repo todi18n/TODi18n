@@ -1,0 +1,912 @@
+bank Z000L010 165
+7 0 da
+7 0 tu
+7 0 ea
+7 0 la
+8 0 eu
+8 0 el
+8 0 ei
+8 0 de
+8 0 ou
+8 0 an
+9 0 nu
+9 0 3i
+9 0 cu
+9 0 ce
+9 0 zi
+9 0 sat
+10 0 sau
+10 0 2n
+10 0 pe
+10 0 sus
+10 0 tot
+11 0 dar
+11 0 jos
+11 0 nas
+11 0 urs
+11 0 alb
+12 0 ele
+12 0 mai
+12 0 azi
+12 0 pat
+12 0 unt
+12 0 suc
+12 0 cal
+12 0 leu
+12 0 lac
+12 0 joi
+12 0 a da
+13 0 a40
+13 0 noi
+13 0 voi
+13 0 din
+13 0 r0u
+13 0 c1t
+13 0 stea
+13 0 cer
+13 0 nor
+13 0 r1u
+13 0 or0
+13 0 nou
+13 0 a fi
+14 0 cum
+14 0 cap
+14 0 tat0
+14 0 v0r
+14 0 u30
+14 0 m0r
+14 0 sare
+14 0 ap0
+14 0 vin
+14 0 tort
+14 0 lup
+14 0 cuc
+14 0 mic
+14 0 tare
+14 0 pod
+15 0 &ara
+15 0 fat0
+15 0 p0r
+15 0 baie
+15 0 oaie
+15 0 deal
+15 0 gros
+15 0 amar
+15 0 iute
+15 0 pix
+15 0 ceas
+16 0 #TIE
+16 0 cas0
+16 0 mas0
+16 0 aici
+16 0 ieri
+16 0 mult
+16 0 ochi
+16 0 bra4
+16 0 sor0
+16 0 rege
+16 0 oal0
+16 0 ulei
+16 0 o4et
+16 0 ceai
+16 0 bere
+16 0 vale
+16 0 mare
+16 0 maro
+16 0 greu
+16 0 cald
+16 0 acru
+16 0 ur1t
+16 0 a bea
+16 0 a lua
+16 0 ora3
+16 0 gar0
+16 0 tren
+16 0 ziar
+16 0 bani
+16 0 turn
+17 0 2not
+17 0 var0
+17 0 4ar0
+17 0 prea
+17 0 acum
+17 0 apoi
+17 0 bine
+17 0 ceva
+17 0 unde
+17 0 gur0
+17 0 fa40
+17 0 elev
+17 0 orez
+17 0 ra40
+17 0 cerb
+17 0 luni
+17 0 ro3u
+17 0 lung
+17 0 u3or
+17 0 rece
+17 0 trist
+17 0 a 3ti
+17 0 drum
+18 0 v1nt
+18 0 lun0
+18 0 cine
+18 0 um0r
+18 0 mam0
+18 0 frate
+18 0 sup0
+18 0 par0
+18 0 vac0
+18 0 melc
+18 0 soare
+18 0 s0rat
+18 0 bogat
+18 0 parc
+18 0 hart0
+19 0 b0iat
+19 0 c1nd
+19 0 de ce
+19 0 deget
+19 0 spate
+19 0 pahar
+19 0 ardei
+19 0 paste
+19 0 nuc0
+19 0 cafea
+19 0 porc
+19 0 tigru
+19 0 tunet
+19 0 sear0
+19 0 scurt
+19 0 curat
+19 0 bilet
+19 0 radio
+19 0 carte
+19 0 fust0
+19 0 fular
+bank Z000L020 213
+20 0 acolo
+20 0 m1n0
+20 0 burt0
+20 0 dinte
+20 0 scar0
+20 0 scaun
+20 0 cheie
+20 0 lac0t
+20 0 lapte
+20 0 zah0r
+20 0 iarb0
+20 0 iulie
+20 0 2nalt
+20 0 vesel
+20 0 s0rac
+20 0 a avea
+21 0 s1nge
+21 0 3apte
+21 0 iarn0
+21 0 unchi
+21 0 soldat
+21 0 podea
+21 0 dulap
+21 0 cu4it
+21 0 carne
+21 0 salat0
+21 0 ro3ie
+21 0 miere
+21 0 barz0
+21 0 munte
+21 0 c1mp
+21 0 minut
+21 0 mar4i
+21 0 iunie
+21 0 august
+21 0 negru
+21 0 verde
+21 0 scund
+21 0 dulce
+21 0 vechi
+21 0 a face
+21 0 a auzi
+21 0 a citi
+21 0 a s0ri
+21 0 a iubi
+21 0 a vrea
+21 0 a g0si
+21 0 a g0ti
+21 0 teatru
+21 0 avion
+21 0 barc0
+21 0 scuze
+21 0 te rog
+22 0 foarte
+22 0 limb0
+22 0 bunic
+22 0 covor
+22 0 aragaz
+22 0 tigaie
+22 0 pe3te
+22 0 varz0
+22 0 fasole
+22 0 g1sc0
+22 0 3arpe
+22 0 musc0
+22 0 cea40
+22 0 plaj0
+22 0 nisip
+22 0 t1n0r
+22 0 2ncet
+22 0 obosit
+22 0 a r1de
+22 0 a ajuta
+22 0 strad0
+22 0 muzeu
+22 0 vapor
+22 0 castel
+22 0 cetate
+22 0 noroc
+23 0 c1ine
+23 0 inim0
+23 0 m1ine
+23 0 nimic
+23 0 copil
+23 0 b0rbat
+23 0 vecin
+23 0 lamp0
+23 0 ceap0
+23 0 capr0
+23 0 g0in0
+23 0 coco3
+23 0 vulpe
+23 0 floare
+23 0 copac
+23 0 martie
+23 0 a veni
+23 0 a dansa
+23 0 pia40
+23 0 spital
+23 0 h1rtie
+23 0 cizme
+23 0 3osete
+24 0 #coala
+24 0 p1ine
+24 0 #tefan
+24 0 &epe3
+24 0 pu4in
+24 0 ureche
+24 0 doctor
+24 0 pern0
+24 0 sticl0
+24 0 prun0
+24 0 piper
+24 0 vultur
+24 0 fulger
+24 0 ghea40
+24 0 galben
+24 0 violet
+24 0 frumos
+24 0 murdar
+24 0 a pune
+24 0 rochie
+24 0 geant0
+24 0 succes
+25 0 femeie
+25 0 pescar
+25 0 perete
+25 0 perdea
+25 0 banan0
+25 0 rechin
+25 0 balen0
+25 0 delfin
+25 0 albin0
+25 0 ploaie
+25 0 insul0
+25 0 piatr0
+25 0 noapte
+25 0 toamn0
+25 0 a vedea
+25 0 a scrie
+25 0 a 2nota
+25 0 a putea
+25 0 a c0uta
+25 0 poart0
+26 0 3coal0
+26 0 regin0
+26 0 camer0
+26 0 cuptor
+26 0 ciorb0
+26 0 sarmale
+26 0 usturoi
+26 0 maz0re
+26 0 iepure
+26 0 st1nc0
+26 0 vineri
+26 0 b0tr1n
+26 0 2nsetat
+26 0 a merge
+26 0 a vorbi
+26 0 a dormi
+26 0 a c1nta
+26 0 cinema
+26 0 valiz0
+26 0 creion
+26 0 poftim
+27 0 2napoi
+27 0 picior
+27 0 bunic0
+27 0 m0tu30
+27 0 p0tur0
+27 0 cea3c0
+27 0 cartofi
+27 0 morcov
+27 0 l0m1ie
+27 0 pisic0
+27 0 elefant
+27 0 41n4ar
+27 0 fluture
+27 0 p0dure
+27 0 frunz0
+27 0 m1ndru
+27 0 a alerga
+27 0 a g1ndi
+27 0 a vinde
+27 0 autobuz
+27 0 ma3in0
+27 0 jachet0
+27 0 nu 3tiu
+28 0 vecin0
+28 0 buc0tar
+28 0 br1nz0
+28 0 cl0tite
+28 0 mistre4
+28 0 broasc0
+28 0 z0pad0
+28 0 albastru
+28 0 sub4ire
+28 0 fericit
+28 0 sup0rat
+28 0 a m1nca
+28 0 telefon
+28 0 revist0
+28 0 c0ma30
+28 0 m0nu3i
+29 0 &$R@N$
+29 0 /NAINTE
+29 0 bucurie
+29 0 3oarece
+29 0 3obolan
+29 0 furtun0
+29 0 aprilie
+29 0 magazin
+29 0 pantofi
+bank Z000L030 82
+30 0 Rom1nia
+30 0 prieten
+30 0 oglind0
+30 0 lingur0
+30 0 cirea30
+30 0 struguri
+30 0 secund0
+30 0 s1mb0t0
+30 0 umbrel0
+31 0 m1ncare
+31 0 poli4ie
+31 0 farfurie
+31 0 c1rna4i
+31 0 maimu40
+31 0 bufni40
+31 0 furnic0
+31 0 pe3ter0
+31 0 gr0din0
+31 0 ianuarie
+31 0 cenu3iu
+31 0 a pierde
+31 0 ochelari
+31 0 s0n0tate
+32 0 frumoas0
+32 0 dormitor
+32 0 frigider
+32 0 ninsoare
+32 0 fl0m1nd
+32 0 a a3tepta
+32 0 p0l0rie
+32 0 drum bun
+33 0 profesor
+33 0 a pl1nge
+33 0 a 2nv04a
+33 0 a termina
+33 0 a 2ntreba
+33 0 biseric0
+33 0 m0 bucur
+34 0 fereastr0
+34 0 bomboan0
+34 0 curcubeu
+34 0 miercuri
+34 0 a 2ncepe
+34 0 scrisoare
+35 0 prieten0
+35 0 acoperi3
+35 0 c0p3un0
+35 0 piersic0
+35 0 papana3i
+35 0 februarie
+35 0 a 2nchide
+36 0 p0ianjen
+36 0 duminic0
+36 0 fierbinte
+36 0 a deschide
+36 0 bun0 ziua
+36 0 Stai jos.
+37 0 m0m0lig0
+37 0 castravete
+37 0 2nghe4at0
+37 0 ciocolat0
+37 0 r0d0cin0
+37 0 octombrie
+37 0 a cump0ra
+37 0 a construi
+37 0 televizor
+37 0 pantaloni
+37 0 bun0 seara
+38 0 buc0t0rie
+38 0 portocal0
+38 0 noiembrie
+38 0 decembrie
+38 0 biciclet0
+38 0 m0n0stire
+39 0 Mul4umesc
+39 0 furculi40
+39 0 pr0jitur0
+39 0 diminea40
+39 0 a c0l0tori
+39 0 calculator
+39 0 mul4umesc
+39 0 ce faci?
+bank Z000L040 26
+40 0 a 2n4elege
+40 0 a r0spunde
+40 0 Ce bine!
+41 0 r1ndunic0
+41 0 prim0var0
+41 0 septembrie
+41 0 portocaliu
+42 0 s0pt0m1n0
+42 0 la revedere
+42 0 poft0 bun0
+42 0 nu 2n4eleg
+42 0 Ai grij0!
+43 0 cu pl0cere
+44 0 Drum bun!
+44 0 Fii atent!
+45 0 noapte bun0
+45 0 Ce p0cat!
+47 0 unde e3ti?
+47 0 c1t cost0?
+47 0 Ce frumos!
+47 0 S0 tr0i4i!
+48 0 Bun0 ziua!
+48 0 2mi pare r0u
+48 0 Somn u3or!
+48 0 Vino aici!
+49 0 bine ai venit
+bank Z000L050 24
+50 0 Mi-e sete.
+51 0 Pe cur1nd!
+52 0 sor0 medical0
+52 0 Nu 2n4eleg.
+52 0 Ce or0 este?
+52 0 Mi-e frig.
+52 0 Mi-e cald.
+53 0 Ce mai faci?
+53 0 Sunt student.
+53 0 Felicit0ri!
+53 0 Ce lucrezi?
+54 0 Este ora trei.
+54 0 C14i ani ai?
+55 0 Cu pl0cere!
+55 0 Nu te sup0ra.
+56 0 Mi-e foame.
+56 0 Este aproape.
+56 0 De ce pleci?
+57 0 La mul4i ani!
+57 0 bun0 diminea4a
+57 0 Ea este medic.
+57 0 De unde e3ti?
+58 0 /mi pare r0u.
+58 0 Cine a venit?
+bank Z000L060 27
+60 0 Faci la st1nga.
+60 0 Pleac0 acas0!
+61 0 Unde este baia?
+61 0 C1t cost0 asta?
+61 0 Unde este gara?
+62 0 Cum te cheam0?
+62 0 cum te cheam0?
+62 0 Nu face nimic.
+63 0 Pa3te fericit!
+63 0 A3 vrea o cafea.
+64 0 Faci la dreapta.
+64 0 Intr0, te rog.
+64 0 Ai timp m1ine?
+64 0 Ce vrei s0 bei?
+65 0 mul4umesc frumos
+65 0 An nou fericit!
+65 0 M0 doare capul.
+66 0 El este inginer.
+66 0 Ce zi frumoas0!
+66 0 C1t este ceasul?
+68 0 Ne vedem m1ine.
+68 0 Cine este acolo?
+68 0 A3teapt0 pu4in.
+68 0 Unde locuie3ti?
+69 0 S0 mergem acas0!
+69 0 M0 numesc Ioana.
+69 0 Mul4umesc mult!
+bank Z000L070 13
+72 0 Ne vedem disear0.
+73 0 Vorbi4i engleza?
+73 0 Sunt foarte obosit.
+73 0 Vrei pu4in ceai?
+73 0 Cum a fost ziua ta?
+74 0 /mi place s0 citesc
+74 0 Cr0ciun fericit!
+74 0 Unde ai pus cheia?
+75 0 Po4i s0 m0 aju4i?
+77 0 Graba stric0 treaba.
+77 0 Tot r0ul spre bine.
+78 0 Noroc 3i s0n0tate!
+78 0 Ai fra4i sau surori?
+bank Z000L080 19
+80 0 Aceasta este casa mea.
+80 0 Am nevoie de ajutor.
+80 0 Vara mergem la mare.
+80 0 Haina nu face pe om.
+82 0 S0rb0tori fericite!
+82 0 Soarele r0sare la est.
+82 0 Cartea este pe scaun.
+83 0 Bun0, ce mai faci?
+83 0 C1nd ajungem acas0?
+84 0 Este departe de aici?
+84 0 Plou0 de diminea40.
+84 0 Examenul a fost u3or.
+85 0 A3 vrea ap0, te rog.
+85 0 Mergi drept 2nainte.
+85 0 /nv04 o limb0 nou0.
+86 0 Care este numele t0u?
+87 0 Cum ajung 2n centru?
+89 0 Ce 24i place s0 faci?
+89 0 Omul sfin4e3te locul.
+bank Z000L090 16
+91 0 Nu vorbesc rom1ne3te.
+91 0 Ast0zi este foarte cald.
+91 0 &i-a pl0cut filmul?
+92 0 #tii drumul spre gar0?
+93 0 Ce m0n1nci la pr1nz?
+93 0 Fapta bun0 se 2ntoarce.
+93 0 Vorba dulce mult aduce.
+94 0 Nota de plat0, v0 rog.
+94 0 Ave4i o camer0 liber0?
+95 0 M0 trezesc la ora 3apte.
+97 0 Gura bate fundul sacului.
+98 0 C1inele doarme sub mas0.
+98 0 V1ntul bate tare noaptea.
+98 0 Fierul se bate c1t e cald.
+99 0 Pisica sare pe fereastr0.
+99 0 Luna str0luce3te pe cer.
+bank Z000L100 39
+100 0 Trenul pleac0 la ora opt.
+101 0 Am o 2nt1lnire la pr1nz.
+101 0 Nu l0uda ziua p1n0 seara.
+102 0 Mai spune o dat0, te rog.
+103 0 Copiii se joac0 2n curte.
+103 0 Telefonul sun0 2n geant0.
+103 0 /mi place s0 citesc seara.
+103 0 C1t timp dureaz0 drumul?
+104 0 M1ine va ninge 2n mun4i.
+104 0 Cine se aseam0n0 se adun0.
+106 0 To4i copiii sunt 2n clas0.
+106 0 Banul este ochiul dracului.
+107 0 Iarna ne juc0m 2n z0pad0.
+107 0 Scrie r0spunsul pe h1rtie.
+107 0 Ce 2nseamn0 acest cuv1nt?
+107 0 Cine are carte, are parte.
+108 0 Mi-am uitat umbrela acas0.
+108 0 Lec4ia 2ncepe la ora nou0.
+110 0 Ne 2nt1lnim 2n pia4a mare.
+110 0 /nchide u3a, vine frigul.
+110 0 Cite3te textul cu voce tare.
+110 0 Unde pot s0 cump0r bilete?
+110 0 Dragostea trece prin stomac.
+110 0 V0 mul4umim pentru ajutor.
+110 0 /nc0 o 2nghe4at0, te rog!
+111 0 Merele din pom sunt coapte.
+111 0 Ochii care nu se v0d se uit0.
+112 0 Merg la 3coal0 cu autobuzul.
+112 0 Am pierdut cheile de la cas0.
+113 0 Mama g0te3te sup0 de legume.
+114 0 Fratele meu c1nt0 la chitar0.
+114 0 Doamna din fa40 vinde flori.
+115 0 Ascult muzic0 2n fiecare zi.
+115 0 Sora mea danseaz0 foarte bine.
+115 0 Apa trece, pietrele r0m1n.
+117 0 C1inele care latr0 nu mu3c0.
+117 0 Fa4a ei str0lucea de fericire.
+119 0 Florile 2nfloresc prim0vara.
+119 0 Deschide fereastra, este cald.
+bank Z000L110 39
+100 0 Trenul pleac0 la ora opt.
+101 0 Am o 2nt1lnire la pr1nz.
+101 0 Nu l0uda ziua p1n0 seara.
+102 0 Mai spune o dat0, te rog.
+103 0 Copiii se joac0 2n curte.
+103 0 Telefonul sun0 2n geant0.
+103 0 /mi place s0 citesc seara.
+103 0 C1t timp dureaz0 drumul?
+104 0 M1ine va ninge 2n mun4i.
+104 0 Cine se aseam0n0 se adun0.
+106 0 To4i copiii sunt 2n clas0.
+106 0 Banul este ochiul dracului.
+107 0 Iarna ne juc0m 2n z0pad0.
+107 0 Scrie r0spunsul pe h1rtie.
+107 0 Ce 2nseamn0 acest cuv1nt?
+107 0 Cine are carte, are parte.
+108 0 Mi-am uitat umbrela acas0.
+108 0 Lec4ia 2ncepe la ora nou0.
+110 0 Ne 2nt1lnim 2n pia4a mare.
+110 0 /nchide u3a, vine frigul.
+110 0 Cite3te textul cu voce tare.
+110 0 Unde pot s0 cump0r bilete?
+110 0 Dragostea trece prin stomac.
+110 0 V0 mul4umim pentru ajutor.
+110 0 /nc0 o 2nghe4at0, te rog!
+111 0 Merele din pom sunt coapte.
+111 0 Ochii care nu se v0d se uit0.
+112 0 Merg la 3coal0 cu autobuzul.
+112 0 Am pierdut cheile de la cas0.
+113 0 Mama g0te3te sup0 de legume.
+114 0 Fratele meu c1nt0 la chitar0.
+114 0 Doamna din fa40 vinde flori.
+115 0 Ascult muzic0 2n fiecare zi.
+115 0 Sora mea danseaz0 foarte bine.
+115 0 Apa trece, pietrele r0m1n.
+117 0 C1inele care latr0 nu mu3c0.
+117 0 Fa4a ei str0lucea de fericire.
+119 0 Florile 2nfloresc prim0vara.
+119 0 Deschide fereastra, este cald.
+bank Z000L120 34
+120 0 De Pa3te se vopsesc ou0 ro3ii.
+121 0 Fiecare elev prime3te o carte.
+122 0 &0ranul 23i duce calul la ap0.
+124 0 Cum e turma, a3a e 3i c1inele.
+125 0 M0n1nc p1ine cu unt 3i miere.
+125 0 Bunica coace o pr0jitur0 bun0.
+125 0 Ne bucur0m c0 a4i venit la noi.
+126 0 Vecinul meu are o gr0din0 mare.
+126 0 Masa este gata, veni4i la cin0!
+127 0 Toamna frunzele cad din copaci.
+127 0 Ma3ina s-a oprit 2n fa4a casei.
+128 0 Bucure3tiul este capitala 40rii.
+128 0 Castelul Pele3 se afl0 2n Sinaia.
+129 0 Beau o cafea fierbinte diminea4a.
+129 0 Ceasul din perete merge 2nainte.
+129 0 Prietenul la nevoie se cunoa3te.
+130 0 Tata cite3te ziarul 2n sufragerie.
+130 0 Dun0rea se vars0 2n Marea Neagr0.
+131 0 Domnul acela este profesorul meu.
+131 0 Iarna, schiorii merg la Predeal.
+132 0 Unde-s mul4i, puterea cre3te.
+132 0 Zeci de pic0turi umplu un butoi.
+133 0 Pune farfuriile pe mas0, te rog.
+133 0 Ursul doarme iarna 2n pe3tera lui.
+134 0 #tefan cel Mare a zidit m0n0stiri.
+135 0 Cine sap0 groapa altuia cade 2n ea.
+135 0 #oferul a oprit ma3ina l1ng0 pod.
+136 0 R0bdarea este mama 2n4elepciunii.
+136 0 Acolo aerul este curat 3i e lini3te.
+137 0 De atunci locuie3te la noi 2n cas0.
+137 0 Ceasul bate miezul nop4ii 2n turn.
+138 0 Cine cite3te mult, 2nva40 multe.
+139 0 /mi place s0 c0l0toresc cu trenul.
+139 0 Rug0m pasagerii s0 se 2mbarce acum.
+bank Z000L130 34
+120 0 De Pa3te se vopsesc ou0 ro3ii.
+121 0 Fiecare elev prime3te o carte.
+122 0 &0ranul 23i duce calul la ap0.
+124 0 Cum e turma, a3a e 3i c1inele.
+125 0 M0n1nc p1ine cu unt 3i miere.
+125 0 Bunica coace o pr0jitur0 bun0.
+125 0 Ne bucur0m c0 a4i venit la noi.
+126 0 Vecinul meu are o gr0din0 mare.
+126 0 Masa este gata, veni4i la cin0!
+127 0 Toamna frunzele cad din copaci.
+127 0 Ma3ina s-a oprit 2n fa4a casei.
+128 0 Bucure3tiul este capitala 40rii.
+128 0 Castelul Pele3 se afl0 2n Sinaia.
+129 0 Beau o cafea fierbinte diminea4a.
+129 0 Ceasul din perete merge 2nainte.
+129 0 Prietenul la nevoie se cunoa3te.
+130 0 Tata cite3te ziarul 2n sufragerie.
+130 0 Dun0rea se vars0 2n Marea Neagr0.
+131 0 Domnul acela este profesorul meu.
+131 0 Iarna, schiorii merg la Predeal.
+132 0 Unde-s mul4i, puterea cre3te.
+132 0 Zeci de pic0turi umplu un butoi.
+133 0 Pune farfuriile pe mas0, te rog.
+133 0 Ursul doarme iarna 2n pe3tera lui.
+134 0 #tefan cel Mare a zidit m0n0stiri.
+135 0 Cine sap0 groapa altuia cade 2n ea.
+135 0 #oferul a oprit ma3ina l1ng0 pod.
+136 0 R0bdarea este mama 2n4elepciunii.
+136 0 Acolo aerul este curat 3i e lini3te.
+137 0 De atunci locuie3te la noi 2n cas0.
+137 0 Ceasul bate miezul nop4ii 2n turn.
+138 0 Cine cite3te mult, 2nva40 multe.
+139 0 /mi place s0 c0l0toresc cu trenul.
+139 0 Rug0m pasagerii s0 se 2mbarce acum.
+bank Z000L140 27
+140 0 Am luat-o acas0 3i i-am dat lapte.
+140 0 Sarmalele se m0n1nc0 cu m0m0lig0.
+141 0 Ziua bun0 se cunoa3te de diminea40.
+144 0 Mai bine mai t1rziu dec1t niciodat0.
+144 0 Vara, mul4i turi3ti vin pe litoral.
+144 0 Br1ncu3i a fost un sculptor celebru.
+145 0 Spal0-te pe m1ini 2nainte de mas0.
+146 0 Diminea4a 2ncepe cu o can0 de cafea.
+146 0 Rom1nia are mun4i, dealuri 3i mare.
+146 0 Vulpea cea 3ireat0 a p0c0lit corbul.
+147 0 Ce po4i face azi, nu l0sa pe m1ine.
+147 0 /4i mul4umesc din inim0 pentru tot!
+148 0 Cartea m-a f0cut s0 r1d 3i s0 pl1ng.
+149 0 La Cr0ciun, familia se adun0 la mas0.
+149 0 /n spatele casei este o f1nt1n0 veche.
+151 0 C1t ai fost plecat, gr0dina a crescut.
+151 0 &ine4i-v0 bine, urmeaz0 o curb0!
+151 0 C1ntecul acesta 2mi aminte3te de var0.
+152 0 Ne plimb0m prin parc dup0-amiaz0.
+152 0 Mihai Viteazul a unit trei 40ri rom1ne.
+154 0 Mihai Eminescu este un mare poet rom1n.
+155 0 Ce-4i place 4ie, altuia nu-i dori.
+155 0 /ntr-o zi am g0sit o pisic0 pe strad0.
+158 0 Vrabia din m1n0 e mai bun0 dec1t cioara.
+158 0 Delta Dun0rii este plin0 de p0s0ri rare.
+158 0 M1inile 2i erau reci, inima b0tea tare.
+159 0 Cump0r0m legume proaspete de la pia40.
+bank Z000L150 27
+140 0 Am luat-o acas0 3i i-am dat lapte.
+140 0 Sarmalele se m0n1nc0 cu m0m0lig0.
+141 0 Ziua bun0 se cunoa3te de diminea40.
+144 0 Mai bine mai t1rziu dec1t niciodat0.
+144 0 Vara, mul4i turi3ti vin pe litoral.
+144 0 Br1ncu3i a fost un sculptor celebru.
+145 0 Spal0-te pe m1ini 2nainte de mas0.
+146 0 Diminea4a 2ncepe cu o can0 de cafea.
+146 0 Rom1nia are mun4i, dealuri 3i mare.
+146 0 Vulpea cea 3ireat0 a p0c0lit corbul.
+147 0 Ce po4i face azi, nu l0sa pe m1ine.
+147 0 /4i mul4umesc din inim0 pentru tot!
+148 0 Cartea m-a f0cut s0 r1d 3i s0 pl1ng.
+149 0 La Cr0ciun, familia se adun0 la mas0.
+149 0 /n spatele casei este o f1nt1n0 veche.
+151 0 C1t ai fost plecat, gr0dina a crescut.
+151 0 &ine4i-v0 bine, urmeaz0 o curb0!
+151 0 C1ntecul acesta 2mi aminte3te de var0.
+152 0 Ne plimb0m prin parc dup0-amiaz0.
+152 0 Mihai Viteazul a unit trei 40ri rom1ne.
+154 0 Mihai Eminescu este un mare poet rom1n.
+155 0 Ce-4i place 4ie, altuia nu-i dori.
+155 0 /ntr-o zi am g0sit o pisic0 pe strad0.
+158 0 Vrabia din m1n0 e mai bun0 dec1t cioara.
+158 0 Delta Dun0rii este plin0 de p0s0ri rare.
+158 0 M1inile 2i erau reci, inima b0tea tare.
+159 0 Cump0r0m legume proaspete de la pia40.
+bank Z000L160 28
+151 0 C1t ai fost plecat, gr0dina a crescut.
+151 0 &ine4i-v0 bine, urmeaz0 o curb0!
+151 0 C1ntecul acesta 2mi aminte3te de var0.
+152 0 Ne plimb0m prin parc dup0-amiaz0.
+152 0 Mihai Viteazul a unit trei 40ri rom1ne.
+154 0 Mihai Eminescu este un mare poet rom1n.
+155 0 Ce-4i place 4ie, altuia nu-i dori.
+155 0 /ntr-o zi am g0sit o pisic0 pe strad0.
+158 0 Vrabia din m1n0 e mai bun0 dec1t cioara.
+158 0 Delta Dun0rii este plin0 de p0s0ri rare.
+158 0 M1inile 2i erau reci, inima b0tea tare.
+159 0 Cump0r0m legume proaspete de la pia40.
+160 0 Un 3arpe verde s-a ascuns 2ntre pietre.
+161 0 Cine se scoal0 devreme, departe ajunge.
+161 0 Barza 3i-a f0cut cuibul pe co3ul casei.
+162 0 Restaurantul se 2nchide la miezul nop4ii.
+162 0 Seara st0m pe prisp0 3i ascult0m greieri.
+164 0 M0r4i3orul se ofer0 la 2nceput de martie.
+165 0 Nu 3tiu dac0 voi reu3i, dar voi 2ncerca.
+166 0 Bra3ovul este 2nconjurat de mun4i 2nal4i.
+167 0 Bunicii locuiesc la 4ar0, l1ng0 p0dure.
+167 0 Ion Creang0 a scris pove3ti pentru copii.
+167 0 C1nd eram mic, m0 jucam toat0 ziua afar0.
+168 0 Lupul 23i schimb0 p0rul, dar n0ravul ba.
+168 0 Cine fuge dup0 doi iepuri nu prinde unul.
+168 0 P0durea e plin0 de ciuperci dup0 ploaie.
+171 0 Pisica era mic0, alb0 3i foarte fl0m1nd0.
+171 0 Dac0 ploaia nu se opre3te, r0m1nem acas0.
+bank Z000L170 28
+151 0 C1t ai fost plecat, gr0dina a crescut.
+151 0 &ine4i-v0 bine, urmeaz0 o curb0!
+151 0 C1ntecul acesta 2mi aminte3te de var0.
+152 0 Ne plimb0m prin parc dup0-amiaz0.
+152 0 Mihai Viteazul a unit trei 40ri rom1ne.
+154 0 Mihai Eminescu este un mare poet rom1n.
+155 0 Ce-4i place 4ie, altuia nu-i dori.
+155 0 /ntr-o zi am g0sit o pisic0 pe strad0.
+158 0 Vrabia din m1n0 e mai bun0 dec1t cioara.
+158 0 Delta Dun0rii este plin0 de p0s0ri rare.
+158 0 M1inile 2i erau reci, inima b0tea tare.
+159 0 Cump0r0m legume proaspete de la pia40.
+160 0 Un 3arpe verde s-a ascuns 2ntre pietre.
+161 0 Cine se scoal0 devreme, departe ajunge.
+161 0 Barza 3i-a f0cut cuibul pe co3ul casei.
+162 0 Restaurantul se 2nchide la miezul nop4ii.
+162 0 Seara st0m pe prisp0 3i ascult0m greieri.
+164 0 M0r4i3orul se ofer0 la 2nceput de martie.
+165 0 Nu 3tiu dac0 voi reu3i, dar voi 2ncerca.
+166 0 Bra3ovul este 2nconjurat de mun4i 2nal4i.
+167 0 Bunicii locuiesc la 4ar0, l1ng0 p0dure.
+167 0 Ion Creang0 a scris pove3ti pentru copii.
+167 0 C1nd eram mic, m0 jucam toat0 ziua afar0.
+168 0 Lupul 23i schimb0 p0rul, dar n0ravul ba.
+168 0 Cine fuge dup0 doi iepuri nu prinde unul.
+168 0 P0durea e plin0 de ciuperci dup0 ploaie.
+171 0 Pisica era mic0, alb0 3i foarte fl0m1nd0.
+171 0 Dac0 ploaia nu se opre3te, r0m1nem acas0.
+bank Z000L180 17
+160 0 Un 3arpe verde s-a ascuns 2ntre pietre.
+161 0 Cine se scoal0 devreme, departe ajunge.
+161 0 Barza 3i-a f0cut cuibul pe co3ul casei.
+162 0 Restaurantul se 2nchide la miezul nop4ii.
+162 0 Seara st0m pe prisp0 3i ascult0m greieri.
+164 0 M0r4i3orul se ofer0 la 2nceput de martie.
+165 0 Nu 3tiu dac0 voi reu3i, dar voi 2ncerca.
+166 0 Bra3ovul este 2nconjurat de mun4i 2nal4i.
+167 0 Bunicii locuiesc la 4ar0, l1ng0 p0dure.
+167 0 Ion Creang0 a scris pove3ti pentru copii.
+167 0 C1nd eram mic, m0 jucam toat0 ziua afar0.
+168 0 Lupul 23i schimb0 p0rul, dar n0ravul ba.
+168 0 Cine fuge dup0 doi iepuri nu prinde unul.
+168 0 P0durea e plin0 de ciuperci dup0 ploaie.
+171 0 Pisica era mic0, alb0 3i foarte fl0m1nd0.
+171 0 Dac0 ploaia nu se opre3te, r0m1nem acas0.
+174 0 M1ine diminea40 mergem 2mpreun0 la munte.
+bank Z000L190 17
+160 0 Un 3arpe verde s-a ascuns 2ntre pietre.
+161 0 Cine se scoal0 devreme, departe ajunge.
+161 0 Barza 3i-a f0cut cuibul pe co3ul casei.
+162 0 Restaurantul se 2nchide la miezul nop4ii.
+162 0 Seara st0m pe prisp0 3i ascult0m greieri.
+164 0 M0r4i3orul se ofer0 la 2nceput de martie.
+165 0 Nu 3tiu dac0 voi reu3i, dar voi 2ncerca.
+166 0 Bra3ovul este 2nconjurat de mun4i 2nal4i.
+167 0 Bunicii locuiesc la 4ar0, l1ng0 p0dure.
+167 0 Ion Creang0 a scris pove3ti pentru copii.
+167 0 C1nd eram mic, m0 jucam toat0 ziua afar0.
+168 0 Lupul 23i schimb0 p0rul, dar n0ravul ba.
+168 0 Cine fuge dup0 doi iepuri nu prinde unul.
+168 0 P0durea e plin0 de ciuperci dup0 ploaie.
+171 0 Pisica era mic0, alb0 3i foarte fl0m1nd0.
+171 0 Dac0 ploaia nu se opre3te, r0m1nem acas0.
+174 0 M1ine diminea40 mergem 2mpreun0 la munte.
+bank Z000L200 17
+160 0 Un 3arpe verde s-a ascuns 2ntre pietre.
+161 0 Cine se scoal0 devreme, departe ajunge.
+161 0 Barza 3i-a f0cut cuibul pe co3ul casei.
+162 0 Restaurantul se 2nchide la miezul nop4ii.
+162 0 Seara st0m pe prisp0 3i ascult0m greieri.
+164 0 M0r4i3orul se ofer0 la 2nceput de martie.
+165 0 Nu 3tiu dac0 voi reu3i, dar voi 2ncerca.
+166 0 Bra3ovul este 2nconjurat de mun4i 2nal4i.
+167 0 Bunicii locuiesc la 4ar0, l1ng0 p0dure.
+167 0 Ion Creang0 a scris pove3ti pentru copii.
+167 0 C1nd eram mic, m0 jucam toat0 ziua afar0.
+168 0 Lupul 23i schimb0 p0rul, dar n0ravul ba.
+168 0 Cine fuge dup0 doi iepuri nu prinde unul.
+168 0 P0durea e plin0 de ciuperci dup0 ploaie.
+171 0 Pisica era mic0, alb0 3i foarte fl0m1nd0.
+171 0 Dac0 ploaia nu se opre3te, r0m1nem acas0.
+174 0 M1ine diminea40 mergem 2mpreun0 la munte.

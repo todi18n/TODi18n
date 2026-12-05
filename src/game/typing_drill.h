@@ -28,7 +28,7 @@ struct TypingDrillResult {
     int32_t metric = 0; // Original raw count, 60-Hz frames, or milliframes per letter.
     int grade = 4; // Original A..E = 0..4.
     bool original = false, failed = false;
-    std::array<char,6> name{};
+    std::array<char,21> name{};   // UTF-8, at most 5 code points (typing_names.h), NUL padded
     // Immediate source-book statistics only; original ranking records persist
     // their metric/name and deliberately do not serialize this runtime payload.
     uint64_t assignedWords=0,completedWords=0;
@@ -53,6 +53,7 @@ class TypingDrillController {
 public:
     static std::span<const TypingDrillSpec> exercises();
     bool unlocked(int exercise) const;
+    void setUnlockAll(bool on) { unlockAll_ = on; }  // test shortcut (play --drill N): every exercise selectable; never saved
     bool start(int exercise, uint32_t seed = 0x4452494Cu, bool supplementary = false);
     bool beginOriginalAttempt(int exercise,bool supplementary=false);
     void recordOriginalResult(int exercise,TypingDrillResult result,bool supplementary=false);
@@ -67,6 +68,7 @@ public:
     int exercise() const { return exercise_; }
     const TypingDrillSpec& specification() const;
     std::string_view prompt() const { return prompt_; }
+    const char* promptRecord() const { return promptRecord_; }   // text storage of the dictionary record behind prompt() (null: several words)
     size_t progress() const { return progress_; }
     double remaining() const;
     double reactionRemaining() const;
@@ -79,6 +81,8 @@ public:
     const std::vector<int>& legacyHistory(int exercise) const;
     const std::array<bool,13>& legacyClears() const { return legacyClears_; }
     const std::array<int,13>& bestGrades() const { return bestGrades_; }
+    void resetGrades();   // Password Entry F10 reset: no best grades or clears (records, rankings and history stay), saved
+    void grantBestGrades();   // Password Entry (QCOYXXY / KIKMAHP): every exercise at grade A, saved
     const std::array<unsigned,13>& attempts() const { return attempts_; }
     std::string weakKeys() const;
     std::vector<TypingDrillWeakKey> weakKeyStats() const;
@@ -91,9 +95,11 @@ public:
 
 private:
     int exercise_ = 0;
+    bool unlockAll_ = false;
     bool running_ = false, finished_ = false, supplementary_ = false;
     uint32_t random_ = 1;
     std::string prompt_, profilePath_;
+    const char* promptRecord_ = nullptr;
     size_t progress_ = 0;
     double promptAge_ = 0;
     TypingDrillResult result_;

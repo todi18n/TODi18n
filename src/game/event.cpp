@@ -14,7 +14,7 @@ namespace {
 //   Block30    0x30: (n/16)*4 + 8 bytes, n = first argument (C division)
 //   PerPlayer  0x49-0x4B: N -1 terminated lists, the selected one processed, then everything up to a -2 word
 //   Invalid    0x00/0x2A/0x34/0x3C/0x4C: handler 0x0041EBB0 returns without advancing (the VM would spin)
-enum class Len { Fixed, List, Env20, EnvInterp, Block30, PerPlayer, TypingMessage, Invalid };
+enum class Len { Fixed, List, Env20, EnvInterp, Block30, PerPlayer, TypingMessage, Lesson, Invalid };
 
 struct OpInfo {
     const char* name;
@@ -78,7 +78,7 @@ const OpInfo kOps[117] = {
     /*62*/ { "typing_countdown", Len::Fixed, 12 },     { "typing_wait_challenge", Len::Fixed, 8 },
     /*64*/ { "typing_words_one_player", Len::Fixed, 12 }, { "typing_words_two_players", Len::Fixed, 12 },
     /*66*/ { "typing_props", Len::Fixed, 8 },         { "typing_clear_actor_slots", Len::Fixed, 4 },
-    /*68*/ { "typing_word_limits", Len::Fixed, 12 },  { "typing_lesson", Len::Invalid, 0 },
+    /*68*/ { "typing_word_limits", Len::Fixed, 12 },  { "typing_lesson", Len::Lesson, 0 },
     /*6A*/ { "typing_wait_lesson", Len::Fixed, 8 },    { "typing_wait_count", Len::Fixed, 8 },
     /*6C*/ { "typing_camera_one_player", Len::Block30, 0 }, { "typing_camera_two_players", Len::Block30, 0 },
     /*6E*/ { "typing_branch_one_player", Len::Fixed, 8 }, { "typing_branch_two_players", Len::Fixed, 8 },
@@ -172,6 +172,10 @@ bool DecodeEvent(const EventMemory& mem, uint32_t addr, EventOp& out) {
         out.length = static_cast<uint32_t>((n / 16) * 4 + 8);
         break;
     }
+    case Len::Lesson:  // 0x00420C50: one operand, plus a sub-command word when it is zero
+        if (!mem.Read(addr + 4, &w)) return false;
+        out.length = w ? 8 : 12;
+        break;
     case Len::TypingMessage: {
         // Four fixed operands, then (count, data pointer) pairs, terminated by
         // a count of -1; English PC reference handler 0x00420610.

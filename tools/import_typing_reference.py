@@ -45,7 +45,7 @@ EXTRA_OPS = {
     0x66: ("typing_props", 8),
     0x67: ("typing_clear_actor_slots", 4),
     0x68: ("typing_word_limits", 12),
-    0x69: ("typing_lesson", None),
+    0x69: ("typing_lesson", "lesson"),  # Tod_e 0x420BD0: 8 bytes when the first operand is non-zero, else 12 (sub-command word)
     0x6A: ("typing_wait_lesson", 8),
     0x6B: ("typing_wait_count", 8),
     0x6C: ("typing_camera_block_player1", "block30"),
@@ -64,7 +64,8 @@ SUPPORTED_EXTRA = {0x60, 0x61, 0x62, 0x63, 0x64, 0x65, 0x66, 0x67, 0x68, 0x6B, 0
 class Executable:
     def __init__(self, path: Path):
         self.path = path
-        self.image = pefile.PE(str(path)).get_memory_mapped_image()
+        self.pe = pefile.PE(str(path))
+        self.image = self.pe.get_memory_mapped_image()
         self.base = 0x400000
 
     def read(self, va: int, fmt: str):
@@ -211,6 +212,9 @@ class EventFile:
                     return p-address+4
                 p += 8
             return None
+        if kind == "lesson":
+            first = self.u32(address+4)
+            return None if first is None else 8 if first else 12
         if kind == "list":
             for i in range(1, 4096):
                 value = self.u32(address+i*4)
@@ -387,6 +391,9 @@ def main():
     parser.add_argument("source", type=Path, help="supplied English PC TOTD reference directory (Tod_e.exe)")
     parser.add_argument("native", type=Path, help="original HOD2 data directory (Hod2.exe)")
     parser.add_argument("output", type=Path, help="prepared bank output; never an executable")
+    parser.add_argument("--extra-stages", default="", metavar="MODES",
+                        help="also import further event programs, e.g. 11 (intro: adv2evtbl); 6 tutorial / training, 8 lessons, 10 story 1 "
+                             "still have unconverted actor schemas and are reported as issues")
     parser.add_argument("--report", type=Path, help="conversion coverage and actionable unresolved fields")
     parser.add_argument("--model-map", type=Path, required=True,
                         help="exact decoded identities from the typing_model_map build target")
@@ -508,6 +515,7 @@ def main():
     stages = []
     opcode_counts, actor_counts = Counter(), Counter()
     script_count = 0
+    unsupported_new = {}
     # Complete, direct integer motion fields understood by the existing native
     # behavior implementations. Motion-list behaviors are reported separately.
     generic_motion_fields = {18: (4,), 23: (8,), 24: (20, 24)}
@@ -515,6 +523,14 @@ def main():
     # The PC's drill programs use mode 7. Its modes 6 and 8 are the separate
     # tutorial/lesson programs, not dependencies of trnevtbl's thirteen games.
     stage_files = [(mode, f"st{mode+1}evtbl.bin") for mode in range(6)] + [(7, "trnevtbl.bin"), (9, "endevtbl.bin")]
+    # Further event programs (--extra-stages): the tutorial / training missions (6), the typing lessons (8) and the two story
+    # sequences of the intro (10 = advevtbl, 11 = adv2evtbl). Their commands are not all implemented by the runtime yet
+    # (0x69 / 0x6A / 0x72 / 0x74), so those are reported in the log, not as bank issues: the stages are only requested by code
+    # that implements them.
+    extra_stage_files = [(6, "traevtbl.bin"), (8, "lesevtbl.bin"), (10, "advevtbl.bin"), (11, "adv2evtbl.bin")]
+    wanted = {int(m) for m in args.extra_stages.split(",") if m.strip()}
+    stage_files += [entry for entry in extra_stage_files if entry[0] in wanted]
+    new_stage_modes = wanted
     for mode, event_file in stage_files:
         mem = EventFile(common, (args.source/"evt"/event_file).read_bytes())
         collision_ranges = []
@@ -556,8 +572,11 @@ def main():
                         break
                     opcode_counts[op] += 1
                     if op >= 0x60 and op not in SUPPORTED_EXTRA:
-                        issue("unsupported_opcode", **location, opcode=f"{op:02X}",
-                              name=EXTRA_OPS[op][0], address=f"{address:08X}")
+                        if mode in new_stage_modes:
+                            unsupported_new[(mode, op)] = unsupported_new.get((mode, op), 0) + 1
+                        else:
+                            issue("unsupported_opcode", **location, opcode=f"{op:02X}",
+                                  name=EXTRA_OPS[op][0], address=f"{address:08X}")
                     # Resource ids are file identities, independent of numbering.
                     if op in (0x52, 0x53, 0x54, 0x55, 0x56, 0x57):
                         kind = "pol" if op < 0x54 else "tex" if op < 0x56 else "motion_file"
@@ -625,7 +644,7 @@ def main():
         # The port keeps its native world ending id (9). The PC reference
         # starts that same event table in VM mode 11; its mode 9 is the common
         # stage-end halt and must remain intact in comevtbl.
-        source_mode = 11 if mode == 9 else mode
+        source_mode = {9: 11, 10: 12, 11: 13}.get(mode, mode)  # the VM mode that indexes the route table
         route_address = source.u32(0x5E45B0+source_mode*4)-source.base
         routes = source.image[route_address:route_address+(scene_count+1)*8]
         stages.append((mode, bytes(mem.common), bytes(mem.stage), routes))
@@ -689,6 +708,7 @@ def main():
         "enemy_model_bindings": len(enemy_model_bindings),
         "resource_mappings": {name: {str(key): value for key, value in sorted(mapping.items())}
                               for name, mapping in maps.items() if name != "collision"},
+        "unsupported_in_extra_stages": {f"{m}:{o:02X}": n for (m, o), n in sorted(unsupported_new.items())},
         "issues": issues,
     }
     out = bytearray(b"TOTDREF1")

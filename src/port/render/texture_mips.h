@@ -13,6 +13,7 @@ namespace port {
 // average RGB independently: their unused alpha bits must not darken the texture.
 inline std::vector<RgbaImage> BuildTextureMips(const RgbaImage& base, bool alphaWeighted = true) {
     std::vector<RgbaImage> levels;
+    if (base.noMips) return levels;
     if (base.width <= 0 || base.height <= 0 ||
         base.pixels.size() != static_cast<size_t>(base.width) * base.height * 4) return levels;
     const RgbaImage* src = &base;
@@ -31,7 +32,7 @@ inline std::vector<RgbaImage> BuildTextureMips(const RgbaImage& base, bool alpha
                 for (int c = 0; c < 3; ++c) colour[c] += pixel[c] * (alphaWeighted ? pixel[3] : 1);
             }
             auto* pixel = &dst.pixels[(static_cast<size_t>(y) * dst.width + x) * 4];
-            const int count = (x1 - x0) * (y1 - y0);
+            const int count = std::max(1, (x1 - x0) * (y1 - y0));   // dst <= src, so never empty
             const uint32_t weight = alphaWeighted ? alpha : static_cast<uint32_t>(count);
             for (int c = 0; c < 3; ++c) pixel[c] = weight ? static_cast<uint8_t>((colour[c] + weight / 2) / weight) : 0;
             pixel[3] = static_cast<uint8_t>((alpha + count / 2) / count);

@@ -2,10 +2,6 @@
 // Parses every model in every pol\*.bin with src/game/model.cpp and compares mesh/strip/vertex counts and a
 // SHA-256 over flags, material words and decoded vertices with tools/pol_parse.py --digests.
 
-#include <windows.h>
-
-#include <bcrypt.h>
-
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
@@ -17,36 +13,12 @@
 
 #include "game/model.h"
 #include "game/prs.h"
-
-#pragma comment(lib, "bcrypt.lib")
+#include "game/string_join.h"
+#include "sha256.h"
 
 namespace fs = std::filesystem;
 
 namespace {
-
-class Sha256 {
-public:
-    Sha256() {
-        BCryptOpenAlgorithmProvider(&alg_, BCRYPT_SHA256_ALGORITHM, nullptr, 0);
-        BCryptCreateHash(alg_, &hash_, nullptr, 0, nullptr, 0, 0);
-    }
-    ~Sha256() {
-        BCryptDestroyHash(hash_);
-        BCryptCloseAlgorithmProvider(alg_, 0);
-    }
-    void Add(const void* p, size_t n) { BCryptHashData(hash_, (PUCHAR)p, (ULONG)n, 0); }
-    std::string Hex() {
-        uint8_t d[32];
-        BCryptFinishHash(hash_, d, 32, 0);
-        char hex[65];
-        for (int i = 0; i < 32; ++i) snprintf(hex + 2 * i, 3, "%02x", d[i]);
-        return hex;
-    }
-
-private:
-    BCRYPT_ALG_HANDLE alg_ = nullptr;
-    BCRYPT_HASH_HANDLE hash_ = nullptr;
-};
 
 std::vector<uint8_t> LoadDecoded(const fs::path& p) {
     std::ifstream f(p, std::ios::binary);
@@ -78,7 +50,7 @@ int main(int argc, char** argv) {
         ss >> name >> k;
         std::getline(ss, rest);
         if (!rest.empty() && rest[0] == ' ') rest.erase(0, 1);
-        ref[name + " " + k] = rest;
+        ref[game::Join({name, " ", k})] = rest;
     }
 
     int files = 0, noHeader = 0, models = 0, match = 0, mismatch = 0, parseFail = 0;

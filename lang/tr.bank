@@ -1,0 +1,678 @@
+bank Z000L010 105
+6 0 at
+7 0 su
+7 0 et
+7 0 ay
+8 0 el
+9 0 ev
+11 0 bal
+11 0 abi
+11 0 kar
+12 0 kol
+12 0 dil
+12 0 saw
+12 0 s#t
+12 0 tuz
+12 0 saat
+12 0 yaz
+12 0 ova
+12 0 fil
+12 0 gri
+13 0 Way
+13 0 Daq
+13 0 diz
+13 0 bax
+13 0 kax
+13 0 way
+13 0 daq
+13 0 ay%
+13 0 ar%
+13 0 hep
+13 0 asla
+13 0 zor
+13 0 mor
+14 0 Kux
+14 0 dix
+14 0 muz
+14 0 masa
+14 0 baba
+14 0 abla
+14 0 y%l
+14 0 g@l
+14 0 kux
+14 0 k@y
+14 0 ac%
+14 0 sert
+14 0 box
+15 0 G@z
+15 0 g@z
+15 0 y#z
+15 0 ders
+15 0 g#n
+15 0 kurt
+15 0 d#n
+15 0 eski
+16 0 elma
+16 0 hal%
+16 0 okul
+16 0 dede
+16 0 amca
+16 0 sabah
+16 0 hafta
+16 0 k%x
+16 0 kedi
+16 0 tren
+16 0 uzak
+16 0 k%sa
+16 0 dolu
+16 0 sar%
+17 0 kalp
+17 0 kuzu
+17 0 yatak
+17 0 tabak
+17 0 anne
+17 0 gece
+17 0 bahar
+17 0 inek
+17 0 park
+17 0 uwak
+17 0 araba
+17 0 yeni
+17 0 mavi
+17 0 siyah
+18 0 Aqaw
+18 0 Il%k
+18 0 wat%
+18 0 nine
+18 0 aqaw
+18 0 kewi
+18 0 aslan
+18 0 sokak
+18 0 uzun
+18 0 ekxi
+18 0 ucuz
+19 0 kulak
+19 0 armut
+19 0 salata
+19 0 tavuk
+19 0 kap%
+19 0 lamba
+19 0 watal
+19 0 silgi
+19 0 bulut
+19 0 tilki
+19 0 genw
+19 0 tatl%
+19 0 kolay
+bank Z000L020 139
+20 0 Ix%k
+20 0 Xixe
+20 0 aq%z
+20 0 kiraz
+20 0 sebze
+20 0 biber
+20 0 duvar
+20 0 kitap
+20 0 kalem
+20 0 wanta
+20 0 teyze
+20 0 bebek
+20 0 @qle
+20 0 nehir
+20 0 cadde
+20 0 bahwe
+20 0 belki
+20 0 alwak
+20 0 cesur
+20 0 tuzlu
+20 0 kirli
+20 0 beyaz
+21 0 &qne
+21 0 /l#m
+21 0 burun
+21 0 kavun
+21 0 ekmek
+21 0 worba
+21 0 bal%k
+21 0 soqan
+21 0 havuw
+21 0 dolap
+21 0 akxam
+21 0 orman
+21 0 koyun
+21 0 xehir
+21 0 pazar
+21 0 bazen
+21 0 yavax
+21 0 s%cak
+21 0 soquk
+21 0 temiz
+21 0 awmak
+22 0 Xeker
+22 0 $z#m
+22 0 #z#m
+22 0 incir
+22 0 limon
+22 0 xeker
+22 0 rewel
+22 0 pilav
+22 0 perde
+22 0 bardak
+22 0 s%nav
+22 0 deniz
+22 0 y%lan
+22 0 vapur
+22 0 yar%n
+22 0 yak%n
+22 0 zay%f
+22 0 yexil
+22 0 uwmak
+23 0 B@cek
+23 0 Wocuk
+23 0 b%wak
+23 0 kax%k
+23 0 defter
+23 0 wocuk
+23 0 balina
+23 0 ximdi
+23 0 bug#n
+23 0 g#zel
+23 0 yaxl%
+23 0 pembe
+23 0 bakmak
+24 0 Wiwek
+24 0 S@q#t
+24 0 anahtar
+24 0 s%n%f
+24 0 wiwek
+24 0 wimen
+24 0 yaprak
+24 0 k@pek
+24 0 hastane
+24 0 otob#s
+24 0 h%zl%
+24 0 b#y#k
+24 0 tembel
+24 0 okumak
+24 0 yazmak
+24 0 gitmek
+24 0 uyumak
+24 0 bulmak
+25 0 G#nex
+25 0 patates
+25 0 kardex
+25 0 g#nex
+25 0 tavxan
+25 0 kaplan
+25 0 y#ksek
+25 0 pahal%
+25 0 bilmek
+25 0 sevmek
+25 0 gelmek
+25 0 atlamak
+26 0 K%l%w
+26 0 karpuz
+26 0 domates
+26 0 fincan
+26 0 yaqmur
+26 0 r#zgar
+26 0 maymun
+26 0 k@pr#
+26 0 d#kkan
+26 0 eczane
+26 0 l#tfen
+26 0 elbette
+26 0 k#w#k
+26 0 g#wl#
+26 0 koxmak
+26 0 gezmek
+27 0 peynir
+27 0 yumurta
+27 0 makarna
+27 0 arkadax
+27 0 wirkin
+27 0 ak%ll%
+27 0 anlamak
+28 0 xeftali
+28 0 kelebek
+28 0 tabii ki
+28 0 y#zmek
+28 0 oynamak
+28 0 unutmak
+29 0 tencere
+29 0 sonbahar
+29 0 y%ld%z
+29 0 istasyon
+29 0 turuncu
+bank Z000L030 33
+30 0 sandalye
+30 0 kar%nca
+30 0 bisiklet
+30 0 yumuxak
+31 0 portakal
+31 0 f%rt%na
+31 0 kapatmak
+32 0 &stanbul
+32 0 pencere
+32 0 baxlamak
+32 0 bitirmek
+33 0 beklemek
+33 0 y#r#mek
+34 0 @qrenci
+34 0 @r#mcek
+34 0 dinlemek
+34 0 O gitti.
+35 0 g@ky#z#
+35 0 konuxmak
+35 0 kaybetmek
+36 0 k%rm%z%
+36 0 Sen bil.
+37 0 /qretmen
+37 0 @qretmen
+37 0 g#nayd%n
+37 0 wal%xkan
+37 0 wal%xmak
+38 0 hat%rlamak
+38 0 Merhaba!
+38 0 Bana bak.
+39 0 hox bulduk
+39 0 dinlenmek
+39 0 Saat kaw?
+bank Z000L040 21
+40 0 kahverengi
+40 0 d#x#nmek
+40 0 Eve d@n.
+41 0 havaliman%
+42 0 kaplumbaqa
+42 0 Sus art%k.
+43 0 iyi geceler
+43 0 rica ederim
+45 0 Biz yedik.
+46 0 iyi akxamlar
+46 0 Buraya gel.
+47 0 resim yapmak
+47 0 Nas%ls%n?
+47 0 Ad%m Ayxe.
+48 0 yard%m etmek
+49 0 hox geldiniz
+49 0 G#nayd%n!
+49 0 Baxar%lar!
+49 0 Nerelisin?
+49 0 Anl%yorum.
+49 0 Hava nas%l?
+bank Z000L050 23
+50 0 Kap%y% aw.
+50 0 G#le g#le!
+50 0 Ben geldim.
+51 0 Bu ne kadar?
+52 0 @z#r dilerim
+52 0 Kedi uyuyor.
+52 0 Hox geldin!
+52 0 Bekle biraz.
+53 0 O bir doktor.
+53 0 Rica ederim.
+54 0 Kar yaq%yor.
+55 0 Ekmek ald%m.
+55 0 &yi g#nler!
+56 0 Afiyet olsun!
+57 0 &yi geceler!
+57 0 Kolay gelsin!
+57 0 Ali topu att%.
+57 0 Hadi gidelim!
+58 0 Kitab%m yeni.
+58 0 Kalemim mavi.
+58 0 Yol wok uzun.
+59 0 xark% s@ylemek
+59 0 G@r#x#r#z!
+bank Z000L060 29
+60 0 yemek pixirmek
+60 0 temizlik yapmak
+60 0 Way iwiyorum.
+60 0 &yi akxamlar!
+61 0 Evimiz yak%n.
+62 0 texekk#r ederim
+62 0 Bu benim evim.
+62 0 Eve gidiyorum.
+62 0 Ne istersiniz?
+62 0 Way wok s%cak.
+62 0 Ders wok kolay.
+63 0 Kuxlar uwuyor.
+63 0 Gewmix olsun!
+63 0 Hava wok soquk.
+63 0 S%nav wok zor.
+63 0 Dur, bakal%m.
+64 0 Xu ev wok eski.
+65 0 Kitap okuyorum.
+65 0 Kedi s#t# iwti.
+66 0 Kahve istiyorum.
+66 0 Bal%k y#z#yor.
+66 0 Masa wok b#y#k.
+67 0 G#nex doquyor.
+67 0 Dost ac% s@yler.
+67 0 Ben bilmiyorum.
+68 0 Okula gidiyoruz.
+68 0 Mektup yaz%yor.
+69 0 K@pek havl%yor.
+69 0 Yaqmur yaq%yor.
+bank Z000L070 15
+70 0 Xark% s@yl#yor.
+70 0 Ne var, ne yok?
+71 0 &yiyim, saq ol.
+71 0 Pencereyi kapat.
+72 0 Ben @qrenciyim.
+72 0 Yaz%n hava s%cak.
+72 0 Kaw yax%ndas%n?
+72 0 Ayxe kitab% ald%.
+73 0 Wok texekk#rler.
+74 0 Bug#n hava g#zel.
+75 0 Wocuklar oynuyor.
+75 0 O araba wok h%zl%.
+75 0 Bana bir way getir.
+76 0 K%x%n hava soquk.
+79 0 Su iwmek istiyorum.
+bank Z000L080 16
+80 0 Babam gazete okuyor.
+81 0 Seni wok seviyorum.
+81 0 Bu kitap wok g#zel.
+82 0 Dedem bal%k tutuyor.
+82 0 Worba wok lezzetli.
+83 0 Bir bardak su l#tfen.
+83 0 Onlar sinemaya gitti.
+84 0 Aqaw yaxken eqilir.
+84 0 L#tfen yavax konux.
+85 0 K@pek kemiqi buldu.
+87 0 K%x%n g@l buz tutar.
+88 0 Annem yemek yap%yor.
+89 0 Kendi d#xen aqlamaz.
+89 0 T#rkwe @qreniyorum.
+89 0 Kardexim erken uyudu.
+89 0 Yemek haz%r, gelin!
+bank Z000L090 14
+90 0 Yar%n yaqmur yaqacak.
+90 0 Baharda wiwekler awar.
+90 0 $w elma, d@rt armut.
+90 0 Kuxlar aqawta @t#yor.
+90 0 Babam kap%y% kapatt%.
+91 0 Ablam ders wal%x%yor.
+92 0 Eczaneden ilaw ald%m.
+94 0 Annem pencereyi awt%.
+95 0 Yard%m edebilir misin?
+95 0 /qretmen tahtaya yazd%.
+95 0 Tren istasyondan kalkt%.
+98 0 Damlaya damlaya g@l olur.
+98 0 Nehir denize doqru akar.
+99 0 Babaannem pasta yap%yor.
+bank Z000L100 39
+100 0 Yaz%n denize gidiyoruz.
+100 0 Ne ekersen onu biwersin.
+100 0 Sen ne zaman geliyorsun?
+100 0 Pazartesi okul baxl%yor.
+101 0 &xleyen demir %x%ldar.
+101 0 &ki ekmek ve bir peynir.
+102 0 Siz nereye gidiyorsunuz?
+103 0 Sofra kuruldu, otural%m.
+103 0 Tatl% olarak baklava yedik.
+104 0 Her ixte bir hay%r vard%r.
+104 0 Uwak yar%n sabah kalk%yor.
+104 0 Ocak ay% wok soquk gewer.
+105 0 Bir kilo domates istiyorum.
+105 0 Wocuklar bahwede oynuyor.
+105 0 Way%m% xekersiz iwerim.
+106 0 May%s ay%nda hava %s%n%r.
+106 0 Maw sabaha kadar konuxuldu.
+107 0 /qrenciler s%n%fa girdi.
+107 0 Otob#s on dakika gew geldi.
+108 0 Hafta sonu parka gideceqiz.
+108 0 Acele ixe xeytan kar%x%r.
+109 0 Bal%klar denizde y#z#yor.
+110 0 /qle yemeqini evde yeriz.
+110 0 Sabah kahvesini wok severim.
+111 0 Wal%xmadan baxar% gelmez.
+111 0 Haftan%n yedi g#n# vard%r.
+114 0 Sabahlar% erkenden kalkar%m.
+114 0 Otob#s ana caddeden gewiyor.
+114 0 Ben &stanbul'da yax%yorum.
+114 0 Biz parkta y#r#y#x yapt%k.
+114 0 Y%l%n d@rt mevsimi vard%r.
+115 0 Sakla saman%, gelir zaman%.
+116 0 Xehirde trafik wok yoqundur.
+119 0 Sonbaharda yapraklar d@k#l#r.
+119 0 Bilim merak ve sab%rla baxlar.
+119 0 Ben eve y#r#yerek gidiyorum.
+119 0 Sal% g#n# doktora gideceqim.
+119 0 Eyl#l ay%nda okullar aw%l%r.
+119 0 Daq%n tepesi karla kapl%d%r.
+bank Z000L110 39
+100 0 Yaz%n denize gidiyoruz.
+100 0 Ne ekersen onu biwersin.
+100 0 Sen ne zaman geliyorsun?
+100 0 Pazartesi okul baxl%yor.
+101 0 &xleyen demir %x%ldar.
+101 0 &ki ekmek ve bir peynir.
+102 0 Siz nereye gidiyorsunuz?
+103 0 Sofra kuruldu, otural%m.
+103 0 Tatl% olarak baklava yedik.
+104 0 Her ixte bir hay%r vard%r.
+104 0 Uwak yar%n sabah kalk%yor.
+104 0 Ocak ay% wok soquk gewer.
+105 0 Bir kilo domates istiyorum.
+105 0 Wocuklar bahwede oynuyor.
+105 0 Way%m% xekersiz iwerim.
+106 0 May%s ay%nda hava %s%n%r.
+106 0 Maw sabaha kadar konuxuldu.
+107 0 /qrenciler s%n%fa girdi.
+107 0 Otob#s on dakika gew geldi.
+108 0 Hafta sonu parka gideceqiz.
+108 0 Acele ixe xeytan kar%x%r.
+109 0 Bal%klar denizde y#z#yor.
+110 0 /qle yemeqini evde yeriz.
+110 0 Sabah kahvesini wok severim.
+111 0 Wal%xmadan baxar% gelmez.
+111 0 Haftan%n yedi g#n# vard%r.
+114 0 Sabahlar% erkenden kalkar%m.
+114 0 Otob#s ana caddeden gewiyor.
+114 0 Ben &stanbul'da yax%yorum.
+114 0 Biz parkta y#r#y#x yapt%k.
+114 0 Y%l%n d@rt mevsimi vard%r.
+115 0 Sakla saman%, gelir zaman%.
+116 0 Xehirde trafik wok yoqundur.
+119 0 Sonbaharda yapraklar d@k#l#r.
+119 0 Bilim merak ve sab%rla baxlar.
+119 0 Ben eve y#r#yerek gidiyorum.
+119 0 Sal% g#n# doktora gideceqim.
+119 0 Eyl#l ay%nda okullar aw%l%r.
+119 0 Daq%n tepesi karla kapl%d%r.
+bank Z000L120 40
+120 0 Perxembe g#n# toplant% var.
+120 0 Cuma namaz% @qlen k%l%n%r.
+120 0 Deniz mavi, orman yexildir.
+121 0 Wocuk yexil way%rda koxuyor.
+121 0 Tiyatroda oyun akxam baxl%yor.
+122 0 Tren saat onda istasyona geliyor.
+122 0 $z#m #z#me baka baka karar%r.
+123 0 /qrenciler dikkatle dinliyor.
+123 0 Pazardan sebze ve meyve ald%k.
+123 0 G#l# seven dikenine katlan%r.
+123 0 Kas%m ay%nda yaqmurlar baxlar.
+123 0 Hastanede doktorlar wal%x%yor.
+124 0 Bir saatte altm%x dakika vard%r.
+124 0 K@yde hayat sakin ve huzurludur.
+124 0 M#zeyi gezmek wok keyifliydi.
+125 0 /qretmen yeni dersi anlat%yor.
+125 0 Tax%ma suyla deqirmen d@nmez.
+126 0 Bin bilsen de bir bilene dan%x.
+126 0 Ova buqday tarlalar%yla doludur.
+127 0 Masan%n #st#nde taze ekmek var.
+127 0 /qlen mercimek worbas% iwtik.
+127 0 Pazarda her xey taze ve ucuzdur.
+128 0 Pazar g#n# pikniqe gidiyoruz.
+128 0 Aqustos ay%nda deniz s%cak olur.
+128 0 Ay geceleri g@ky#z#nde parlar.
+130 0 Sinemada g#zel bir film izledik.
+131 0 Sabreden dervix murad%na ermix.
+131 0 Bir g#nde yirmi d@rt saat vard%r.
+131 0 Dedem bana eski hikayeler anlat%r.
+133 0 Akxam ailece televizyon izleriz.
+133 0 G#nex girmeyen eve doktor girer.
+133 0 Y%ld%zlar wok uzaklarda bulunur.
+134 0 Konser gece yar%s%na kadar s#rd#.
+134 0 Yeni komxumuz bize pasta getirdi.
+135 0 Cumartesi akxam% misafirimiz var.
+135 0 K#w#k k%z annesinin elini tuttu.
+137 0 Atex olmayan yerden duman w%kmaz.
+137 0 Kahvalt%da peynir ve zeytin yedik.
+139 0 Bahwede elma ve armut aqawlar% var.
+139 0 D#nya G#nex'in etraf%nda d@ner.
+bank Z000L130 40
+120 0 Perxembe g#n# toplant% var.
+120 0 Cuma namaz% @qlen k%l%n%r.
+120 0 Deniz mavi, orman yexildir.
+121 0 Wocuk yexil way%rda koxuyor.
+121 0 Tiyatroda oyun akxam baxl%yor.
+122 0 Tren saat onda istasyona geliyor.
+122 0 $z#m #z#me baka baka karar%r.
+123 0 /qrenciler dikkatle dinliyor.
+123 0 Pazardan sebze ve meyve ald%k.
+123 0 G#l# seven dikenine katlan%r.
+123 0 Kas%m ay%nda yaqmurlar baxlar.
+123 0 Hastanede doktorlar wal%x%yor.
+124 0 Bir saatte altm%x dakika vard%r.
+124 0 K@yde hayat sakin ve huzurludur.
+124 0 M#zeyi gezmek wok keyifliydi.
+125 0 /qretmen yeni dersi anlat%yor.
+125 0 Tax%ma suyla deqirmen d@nmez.
+126 0 Bin bilsen de bir bilene dan%x.
+126 0 Ova buqday tarlalar%yla doludur.
+127 0 Masan%n #st#nde taze ekmek var.
+127 0 /qlen mercimek worbas% iwtik.
+127 0 Pazarda her xey taze ve ucuzdur.
+128 0 Pazar g#n# pikniqe gidiyoruz.
+128 0 Aqustos ay%nda deniz s%cak olur.
+128 0 Ay geceleri g@ky#z#nde parlar.
+130 0 Sinemada g#zel bir film izledik.
+131 0 Sabreden dervix murad%na ermix.
+131 0 Bir g#nde yirmi d@rt saat vard%r.
+131 0 Dedem bana eski hikayeler anlat%r.
+133 0 Akxam ailece televizyon izleriz.
+133 0 G#nex girmeyen eve doktor girer.
+133 0 Y%ld%zlar wok uzaklarda bulunur.
+134 0 Konser gece yar%s%na kadar s#rd#.
+134 0 Yeni komxumuz bize pasta getirdi.
+135 0 Cumartesi akxam% misafirimiz var.
+135 0 K#w#k k%z annesinin elini tuttu.
+137 0 Atex olmayan yerden duman w%kmaz.
+137 0 Kahvalt%da peynir ve zeytin yedik.
+139 0 Bahwede elma ve armut aqawlar% var.
+139 0 D#nya G#nex'in etraf%nda d@ner.
+bank Z000L140 18
+142 0 Komxu komxunun k#l#ne muhtawt%r.
+142 0 Anneannem bayramda baklava yap%yor.
+145 0 Wocuk her akxam kitap okumay% sever.
+146 0 Bir elin nesi var, iki elin sesi var.
+147 0 G@ky#z#nde beyaz bulutlar y#z#yor.
+147 0 K%z wocuqu ilginw bir kitap okuyor.
+148 0 Nehir y#ksek daqlar%n aras%ndan akar.
+148 0 Ormanda wok mantar ve b@q#rtlen var.
+148 0 Hava karar%nca t#m aile sofraya oturdu.
+149 0 Kuzenim bu yaz &zmir'de wal%xacak.
+151 0 K#t#phaneden iki kitap @d#nw ald%k.
+153 0 Ressam g@l#n g#zel bir resmini yapt%.
+153 0 Akxam yemeqinde pilav ve tavuk vard%.
+154 0 Gece yar%s% sokaklar %ss%z ve sessizdi.
+156 0 S%navdan @nce birlikte ders wal%xt%k.
+159 0 Baharda bahwemizde g#zel wiwekler awar.
+159 0 Yaqmur dinince wocuklar sokakta oynad%.
+159 0 K@y#n meydan%nda yaxl% bir w%nar var.
+bank Z000L150 18
+142 0 Komxu komxunun k#l#ne muhtawt%r.
+142 0 Anneannem bayramda baklava yap%yor.
+145 0 Wocuk her akxam kitap okumay% sever.
+146 0 Bir elin nesi var, iki elin sesi var.
+147 0 G@ky#z#nde beyaz bulutlar y#z#yor.
+147 0 K%z wocuqu ilginw bir kitap okuyor.
+148 0 Nehir y#ksek daqlar%n aras%ndan akar.
+148 0 Ormanda wok mantar ve b@q#rtlen var.
+148 0 Hava karar%nca t#m aile sofraya oturdu.
+149 0 Kuzenim bu yaz &zmir'de wal%xacak.
+151 0 K#t#phaneden iki kitap @d#nw ald%k.
+153 0 Ressam g@l#n g#zel bir resmini yapt%.
+153 0 Akxam yemeqinde pilav ve tavuk vard%.
+154 0 Gece yar%s% sokaklar %ss%z ve sessizdi.
+156 0 S%navdan @nce birlikte ders wal%xt%k.
+159 0 Baharda bahwemizde g#zel wiwekler awar.
+159 0 Yaqmur dinince wocuklar sokakta oynad%.
+159 0 K@y#n meydan%nda yaxl% bir w%nar var.
+bank Z000L160 18
+151 0 K#t#phaneden iki kitap @d#nw ald%k.
+153 0 Ressam g@l#n g#zel bir resmini yapt%.
+153 0 Akxam yemeqinde pilav ve tavuk vard%.
+154 0 Gece yar%s% sokaklar %ss%z ve sessizdi.
+156 0 S%navdan @nce birlikte ders wal%xt%k.
+159 0 Baharda bahwemizde g#zel wiwekler awar.
+159 0 Yaqmur dinince wocuklar sokakta oynad%.
+159 0 K@y#n meydan%nda yaxl% bir w%nar var.
+161 0 Geceleri g@ky#z#nde y%ld%zlar parlar.
+161 0 Okul gezisinde m#zeyi ve kaleyi g@rd#k.
+163 0 D#n akxam arkadaxlar%mla sinemaya gittik.
+163 0 Xehrimizde tiyatro, m#ze ve sinema var.
+164 0 K%x%n wocuklar k%zakla kayarak eqlenir.
+166 0 &stanbul'dan Ankara'ya trenle gidiyoruz.
+166 0 Bayramda akrabalar b#y#klerin elini @per.
+167 0 &yi bir kitap insan%n en iyi arkadax%d%r.
+168 0 Ninem bize uyumadan @nce masal anlat%rd%.
+170 0 Kardexim #niversitede m#hendislik okuyor.
+bank Z000L170 18
+151 0 K#t#phaneden iki kitap @d#nw ald%k.
+153 0 Ressam g@l#n g#zel bir resmini yapt%.
+153 0 Akxam yemeqinde pilav ve tavuk vard%.
+154 0 Gece yar%s% sokaklar %ss%z ve sessizdi.
+156 0 S%navdan @nce birlikte ders wal%xt%k.
+159 0 Baharda bahwemizde g#zel wiwekler awar.
+159 0 Yaqmur dinince wocuklar sokakta oynad%.
+159 0 K@y#n meydan%nda yaxl% bir w%nar var.
+161 0 Geceleri g@ky#z#nde y%ld%zlar parlar.
+161 0 Okul gezisinde m#zeyi ve kaleyi g@rd#k.
+163 0 D#n akxam arkadaxlar%mla sinemaya gittik.
+163 0 Xehrimizde tiyatro, m#ze ve sinema var.
+164 0 K%x%n wocuklar k%zakla kayarak eqlenir.
+166 0 &stanbul'dan Ankara'ya trenle gidiyoruz.
+166 0 Bayramda akrabalar b#y#klerin elini @per.
+167 0 &yi bir kitap insan%n en iyi arkadax%d%r.
+168 0 Ninem bize uyumadan @nce masal anlat%rd%.
+170 0 Kardexim #niversitede m#hendislik okuyor.
+bank Z000L180 11
+161 0 Geceleri g@ky#z#nde y%ld%zlar parlar.
+161 0 Okul gezisinde m#zeyi ve kaleyi g@rd#k.
+163 0 D#n akxam arkadaxlar%mla sinemaya gittik.
+163 0 Xehrimizde tiyatro, m#ze ve sinema var.
+164 0 K%x%n wocuklar k%zakla kayarak eqlenir.
+166 0 &stanbul'dan Ankara'ya trenle gidiyoruz.
+166 0 Bayramda akrabalar b#y#klerin elini @per.
+167 0 &yi bir kitap insan%n en iyi arkadax%d%r.
+168 0 Ninem bize uyumadan @nce masal anlat%rd%.
+170 0 Kardexim #niversitede m#hendislik okuyor.
+185 0 K%z%l%rmak, T#rkiye'nin en uzun nehridir.
+bank Z000L190 11
+161 0 Geceleri g@ky#z#nde y%ld%zlar parlar.
+161 0 Okul gezisinde m#zeyi ve kaleyi g@rd#k.
+163 0 D#n akxam arkadaxlar%mla sinemaya gittik.
+163 0 Xehrimizde tiyatro, m#ze ve sinema var.
+164 0 K%x%n wocuklar k%zakla kayarak eqlenir.
+166 0 &stanbul'dan Ankara'ya trenle gidiyoruz.
+166 0 Bayramda akrabalar b#y#klerin elini @per.
+167 0 &yi bir kitap insan%n en iyi arkadax%d%r.
+168 0 Ninem bize uyumadan @nce masal anlat%rd%.
+170 0 Kardexim #niversitede m#hendislik okuyor.
+185 0 K%z%l%rmak, T#rkiye'nin en uzun nehridir.
+bank Z000L200 11
+161 0 Geceleri g@ky#z#nde y%ld%zlar parlar.
+161 0 Okul gezisinde m#zeyi ve kaleyi g@rd#k.
+163 0 D#n akxam arkadaxlar%mla sinemaya gittik.
+163 0 Xehrimizde tiyatro, m#ze ve sinema var.
+164 0 K%x%n wocuklar k%zakla kayarak eqlenir.
+166 0 &stanbul'dan Ankara'ya trenle gidiyoruz.
+166 0 Bayramda akrabalar b#y#klerin elini @per.
+167 0 &yi bir kitap insan%n en iyi arkadax%d%r.
+168 0 Ninem bize uyumadan @nce masal anlat%rd%.
+170 0 Kardexim #niversitede m#hendislik okuyor.
+185 0 K%z%l%rmak, T#rkiye'nin en uzun nehridir.

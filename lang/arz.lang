@@ -1,0 +1,267 @@
+name مصري
+menu Masri
+glyphcell 65 0
+glyphcell 66 1
+glyphcell 67 2
+glyphcell 68 3
+glyphcell 69 4
+glyphcell 70 5
+glyphcell 71 6
+glyphcell 72 7
+glyphcell 73 8
+glyphcell 74 9
+glyphcell 75 10
+glyphcell 76 11
+glyphcell 77 12
+glyphcell 78 13
+glyphcell 79 14
+glyphcell 80 15
+glyphcell 81 16
+glyphcell 82 17
+glyphcell 83 18
+glyphcell 84 19
+glyphcell 85 20
+glyphcell 86 21
+glyphcell 87 22
+glyphcell 49 23
+glyphcell 50 24
+glyphcell 51 25
+glyphcell 52 26
+glyphcell 53 27
+glyphcell 54 28
+glyphcell 55 29
+glyphcell 56 30
+glyphcell 57 31
+glyphcell 48 32
+glyphcell 35 33
+glyphcell 64 34
+glyphcell 37 35
+rtl_letter 1576 1 1
+form 1576 0 0 0
+form 1576 0 1 72
+form 1576 1 0 55
+form 1576 1 1 78
+rtl_letter 1578 1 1
+form 1578 0 0 1
+form 1578 0 1 85
+form 1578 1 0 93
+form 1578 1 1 67
+rtl_letter 1579 1 1
+form 1579 0 0 2
+form 1579 0 1 76
+form 1579 1 0 94
+form 1579 1 1 95
+rtl_letter 1580 1 1
+form 1580 0 0 3
+form 1580 0 1 57
+form 1580 1 0 96
+form 1580 1 1 97
+rtl_letter 1581 1 1
+form 1581 0 0 4
+form 1581 0 1 52
+form 1581 1 0 98
+form 1581 1 1 99
+rtl_letter 1582 1 1
+form 1582 0 0 5
+form 1582 0 1 64
+form 1582 1 0 100
+form 1582 1 1 92
+rtl_letter 1587 1 1
+form 1587 0 0 6
+form 1587 0 1 59
+form 1587 1 0 63
+form 1587 1 1 39
+rtl_letter 1588 1 1
+form 1588 0 0 7
+form 1588 0 1 49
+form 1588 1 0 73
+form 1588 1 1 86
+rtl_letter 1589 1 1
+form 1589 0 0 8
+form 1589 0 1 87
+form 1589 1 0 66
+form 1589 1 1 47
+rtl_letter 1590 1 1
+form 1590 0 0 9
+form 1590 0 1 56
+form 1590 1 0 101
+form 1590 1 1 102
+rtl_letter 1591 1 1
+form 1591 0 0 10
+form 1591 0 1 54
+form 1591 1 0 103
+form 1591 1 1 104
+rtl_letter 1592 1 1
+form 1592 0 0 11
+form 1592 0 1 79
+form 1592 1 0 105
+form 1592 1 1 106
+rtl_letter 1593 1 1
+form 1593 0 0 12
+form 1593 0 1 71
+form 1593 1 0 107
+form 1593 1 1 70
+rtl_letter 1594 1 1
+form 1594 0 0 13
+form 1594 0 1 80
+form 1594 1 0 108
+form 1594 1 1 50
+rtl_letter 1601 1 1
+form 1601 0 0 14
+form 1601 0 1 42
+form 1601 1 0 60
+form 1601 1 1 88
+rtl_letter 1602 1 1
+form 1602 0 0 15
+form 1602 0 1 36
+form 1602 1 0 109
+form 1602 1 1 77
+rtl_letter 1603 1 1
+form 1603 0 0 16
+form 1603 0 1 45
+form 1603 1 0 62
+form 1603 1 1 90
+rtl_letter 1604 1 1
+form 1604 0 0 17
+form 1604 0 1 38
+form 1604 1 0 51
+form 1604 1 1 53
+rtl_letter 1605 1 1
+form 1605 0 0 18
+form 1605 0 1 44
+form 1605 1 0 75
+form 1605 1 1 84
+rtl_letter 1606 1 1
+form 1606 0 0 19
+form 1606 0 1 74
+form 1606 1 0 43
+form 1606 1 1 91
+rtl_letter 1607 1 1
+form 1607 0 0 20
+form 1607 0 1 89
+form 1607 1 0 40
+form 1607 1 1 110
+rtl_letter 1610 1 1
+form 1610 0 0 21
+form 1610 0 1 61
+form 1610 1 0 81
+form 1610 1 1 41
+rtl_letter 1574 1 1
+form 1574 0 0 22
+form 1574 0 1 82
+form 1574 1 0 111
+form 1574 1 1 112
+rtl_letter 1575 0 1
+form 1575 0 0 23
+form 1575 1 0 65
+rtl_letter 1571 0 1
+form 1571 0 0 24
+form 1571 1 0 113
+rtl_letter 1573 0 1
+form 1573 0 0 25
+form 1573 1 0 114
+rtl_letter 1570 0 1
+form 1570 0 0 26
+form 1570 1 0 115
+rtl_letter 1583 0 1
+form 1583 0 0 27
+form 1583 1 0 46
+rtl_letter 1584 0 1
+form 1584 0 0 28
+form 1584 1 0 116
+rtl_letter 1585 0 1
+form 1585 0 0 29
+form 1585 1 0 48
+rtl_letter 1586 0 1
+form 1586 0 0 30
+form 1586 1 0 58
+rtl_letter 1608 0 1
+form 1608 0 0 31
+form 1608 1 0 37
+rtl_letter 1572 0 1
+form 1572 0 0 32
+form 1572 1 0 83
+rtl_letter 1577 0 1
+form 1577 0 0 33
+form 1577 1 0 69
+rtl_letter 1609 0 1
+form 1609 0 0 34
+form 1609 1 0 68
+rtl_letter 1569 0 0
+form 1569 0 0 35
+glyphcell 33 117
+glyphcell 34 118
+glyphcell 36 119
+glyphcell 38 120
+glyphcell 39 121
+glyphcell 40 122
+glyphcell 41 123
+glyphcell 42 124
+glyphcell 43 125
+glyphcell 44 126
+glyphcell 45 127
+glyphcell 46 128
+glyphcell 47 129
+glyphcell 58 130
+glyphcell 59 131
+glyphcell 60 132
+glyphcell 61 133
+glyphcell 62 134
+glyphcell 63 135
+glyphcell 88 136
+glyphcell 89 137
+glyphcell 90 138
+glyphcell 91 139
+glyphcell 92 140
+glyphcell 93 141
+glyphcell 94 142
+glyphcell 95 143
+glyphcell 96 144
+glyphcell 120 145
+glyphcell 121 146
+glyphcell 122 147
+glyphcell 123 148
+glyphcell 124 149
+glyphcell 125 150
+glyphcell 126 151
+glyphs 64 96 56 4
+rtl 1
+letter 1576 65 0 0 0 glyph
+letter 1578 66 0 0 0 glyph
+letter 1579 67 0 0 0 glyph
+letter 1580 68 0 0 0 glyph
+letter 1581 69 0 0 0 glyph
+letter 1582 70 0 0 0 glyph
+letter 1587 71 0 0 0 glyph
+letter 1588 72 0 0 0 glyph
+letter 1589 73 0 0 0 glyph
+letter 1590 74 0 0 0 glyph
+letter 1591 75 0 0 0 glyph
+letter 1592 76 0 0 0 glyph
+letter 1593 77 0 0 0 glyph
+letter 1594 78 0 0 0 glyph
+letter 1601 79 0 0 0 glyph
+letter 1602 80 0 0 0 glyph
+letter 1603 81 0 0 0 glyph
+letter 1604 82 0 0 0 glyph
+letter 1605 83 0 0 0 glyph
+letter 1606 84 0 0 0 glyph
+letter 1607 85 0 0 0 glyph
+letter 1610 86 0 0 0 glyph
+letter 1574 87 0 0 0 glyph
+letter 1575 49 0 0 0 glyph
+letter 1571 50 0 0 0 glyph
+letter 1573 51 0 0 0 glyph
+letter 1570 52 0 0 0 glyph
+letter 1583 53 0 0 0 glyph
+letter 1584 54 0 0 0 glyph
+letter 1585 55 0 0 0 glyph
+letter 1586 56 0 0 0 glyph
+letter 1608 57 0 0 0 glyph
+letter 1572 48 0 0 0 glyph
+letter 1577 35 0 0 0 glyph
+letter 1609 64 0 0 0 glyph
+letter 1569 37 0 0 0 glyph
+# Configuration Mode hot keys: the first letters of the language's words, on the language's keyboard (proposals, need a native-speaker check)
+editor_delete 62d حذف
+editor_reset 627 إعادة

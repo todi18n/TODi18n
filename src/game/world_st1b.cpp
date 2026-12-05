@@ -237,7 +237,7 @@ static void TaskStaticModel(Task& t) {
     World::Impl& w = *CurrentWorld();
     StaticModelTask& k = t.As<StaticModelTask>();
     ItemAreaLife(w, k);
-    if (w.runner->camera.camId == 0x2F && w.runner->camera.tick == 0x96) {
+    if (w.runner->camera.camId == Cam(w.typingReferenceActive, 0x2F, 0x3F) && w.runner->camera.tick == 0x96) {
         k.flags34 = (k.flags34 & ~1u) | 0x80018000u;  // Actor_Destroy 0x00409CC0
         w.ts.KillCurrent();
     }
@@ -287,7 +287,7 @@ static void TaskSign(Task& t) {
     SignTask& k = t.As<SignTask>();
     const ExeImage& exe = w.exe;
     float a = 0, b = 0, c = 0, d = 0;
-    if (w.runner->camera.camId == 0x2F && w.runner->camera.tick == 0x96) {
+    if (w.runner->camera.camId == Cam(w.typingReferenceActive, 0x2F, 0x3F) && w.runner->camera.tick == 0x96) {
         k.flags34 = (k.flags34 & ~1u) | 0x80018000u;  // Actor_Destroy 0x00409CC0
         w.ts.KillCurrent();
     }
@@ -355,7 +355,7 @@ static void TaskMeshProp(Task& t) {
             return m;
         };
         const Mat4 wm = build(Mat4::Identity());
-        w.Draw(k.model, wm, 8, -1.0f, w.altModels != 0 && w.runner->camera.camId != 0x46);
+        w.Draw(k.model, wm, 8, -1.0f, w.altModels != 0 && w.runner->camera.camId != Cam(w.typingReferenceActive, 0x46, 0x56));
         k.m150 = build(w.cam.view);  // 0x004A8CA0 -> +0x150 (model-view)
     }
     w.RegisterTarget(&k);
@@ -486,7 +486,7 @@ static void TaskBarrel(Task& t) {
         k.area = static_cast<int8_t>(w.runner->variant);
     }
     if (w.cfg.eventMode == 1 && w.runner->flags[0x77] != 0) destroy();
-    if (w.runner->camera.camId == 0x2F && w.runner->camera.tick == 0x96) destroy();
+    if (w.runner->camera.camId == Cam(w.typingReferenceActive, 0x2F, 0x3F) && w.runner->camera.tick == 0x96) destroy();
     const float k5464 = F32(exe, 0x004D5464);
     if ((k.flags34 & 8) && 0 < k.hp) {
         if (k.hp == 1) {
@@ -648,7 +648,7 @@ static void TaskLamp(Task& t) {
 static void TaskType12(Task& t) {
     World::Impl& w = *CurrentWorld();
     Type12Task& k = t.As<Type12Task>();
-    if (w.runner->camera.camId == k.camId && w.runner->camera.tick == k.camTick) {
+    if (CameraIs(w.runner->camera.camId, k.camId) && w.runner->camera.tick == k.camTick) {
         k.flags34 = (k.flags34 & ~1u) | 0x80018000u;  // Actor_Destroy 0x00409CC0
         w.ts.KillCurrent();
     }
@@ -691,7 +691,7 @@ static void TaskKomono31(Task& t) {
     World::Impl& w = *CurrentWorld();
     Komono31Task& k = t.As<Komono31Task>();
     ItemAreaLife(w, k);  // 0x00466640
-    if (w.runner->camera.camId == 0x84 && w.runner->camera.tick == 0x1D6) {
+    if (w.runner->camera.camId == Cam(w.typingReferenceActive, 0x84, 0x94) && w.runner->camera.tick == 0x1D6) {
         k.flags34 = (k.flags34 & ~1u) | 0x80018000u;  // Actor_Destroy 0x00409CC0
         w.ts.KillCurrent();
     }
@@ -746,7 +746,7 @@ static void TaskType28(Task& t) {
         }
     }
     if (story) {  // 0x00432810: removed once camera 8 runs (tick >= 0), else drawn (0x00432840)
-        if (c.camId == 8 && c.tick >= 0) {
+        if (c.camId == Cam(w.typingReferenceActive, 8, 8) && c.tick >= 0) {
             w.ts.KillCurrent();
             return;
         }
@@ -797,7 +797,7 @@ static void TaskType28(Task& t) {
 static void TaskModelList(Task& t) {
     World::Impl& w = *CurrentWorld();
     ModelListTask& k = t.As<ModelListTask>();
-    if (w.runner->camera.camId == k.rec.ParamS16(0) && k.rec.ParamS16(2) <= w.runner->camera.tick) {
+    if (CameraIs(w.runner->camera.camId, k.rec.ParamS16(0)) && k.rec.ParamS16(2) <= w.runner->camera.tick) {
         w.ts.KillCurrent();
         return;  // Task_Kill, then return: no draws on that frame
     }
@@ -1411,11 +1411,12 @@ void World::Impl::AnimatedPropMesh(ActorTask& a, const AnimatedProp& p, const Pr
 static int JumpSetup(EnemyTask& e, const float from[3], const float to[3], float g) {
     int n = 0;
     float v = 0, y = from[1];
-    while (to[1] < y) {
+    while (to[1] < y && n < 4096) {  // (the original has no cap: a gravity <= 0 would never end it; records are expected to be sane)
         v = v - g;
         ++n;
         y = v + y;
     }
+    if (n == 0) n = 1;  // (never divide by zero frames)
     e.acc[1] = -g;
     e.acc[0] = e.acc[2] = 0;
     const float fn = static_cast<float>(n);
@@ -1494,11 +1495,16 @@ void World::Impl::EnemyBeh26(EnemyTask& e) {
     case 1: {
         if (0 <= --e.counter1334) return;
         float to[3], g;
-        const int32_t a = e.P(2), b = e.P(3), c = e.P(4), d = e.P(5);
-        memcpy(&to[0], &a, 4);
-        memcpy(&to[1], &b, 4);
-        memcpy(&to[2], &c, 4);
-        memcpy(&g, &d, 4);
+        if (e.jumpFromThrower) {  // behaviour 33's hand-over (world_st2_enemy.cpp)
+            memcpy(to, e.jumpTo, 12);
+            g = e.jumpG;
+        } else {
+            const int32_t a = e.P(2), b = e.P(3), c = e.P(4), d = e.P(5);
+            memcpy(&to[0], &a, 4);
+            memcpy(&to[1], &b, 4);
+            memcpy(&to[2], &c, 4);
+            memcpy(&g, &d, 4);
+        }
         const float from[3] = { e.pos[0], e.pos[1], e.pos[2] };
         e.counter1330 = JumpSetup(e, from, to, g);
         if (e.flags34 & 0x1000000) AnimBlendTo(e, 0x399, 0, 5);

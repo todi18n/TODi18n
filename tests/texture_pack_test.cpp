@@ -101,7 +101,7 @@ int main(int argc,char** argv) {
         Text(dir / "bad-meshes/pack.ini","format=1\nmeshes=pn-triangles-v1\nrefine_models=10000\n");
         Require(!port::InspectTexturePack(dir/"bad-meshes").valid,"out-of-range model ID accepted");
         {
-            const auto previous=port::AssetDir();port::SetAssetDir((dir/"meshes").string());port::AssetStore selection;
+            const auto previous=port::AssetDirSnapshot();port::SetAssetDir((dir/"meshes").string());port::AssetStore selection;
             const auto activeMesh=selection.ActivePackInfo();
             Require(activeMesh.valid&&activeMesh.refinedModels==2&&activeMesh.materialMaps==0&&
                     activeMesh.path==meshes.path,"active pack metadata did not follow the actual asset directory");
@@ -113,7 +113,8 @@ int main(int argc,char** argv) {
             port::SetAssetDir(previous);
         }
         if(argc>1) {
-            Require(!std::getenv("HOTD2_ASSET_DIR") || !*std::getenv("HOTD2_ASSET_DIR"),"unset HOTD2_ASSET_DIR before the optional material-loader integration check");
+            const char* assetDirEnv = std::getenv("HOTD2_ASSET_DIR");
+            Require(!assetDirEnv || !*assetDirEnv,"unset HOTD2_ASSET_DIR before the optional material-loader integration check");
             struct RestoreAssets {std::string old=port::AssetDir();~RestoreAssets(){port::SetAssetDir(old);}} restore;
             port::AssetStore assets;std::string error,pol;game::Model model;
             Require(assets.Open(argv[1],&error),error.c_str());

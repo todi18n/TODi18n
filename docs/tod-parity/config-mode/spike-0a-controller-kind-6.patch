@@ -1,0 +1,44 @@
+diff --git a/src/game/world_tutorial.cpp b/src/game/world_tutorial.cpp
+index ec4eb96..4286642 100644
+--- a/src/game/world_tutorial.cpp
++++ b/src/game/world_tutorial.cpp
+@@ -10,6 +10,7 @@
+ #include "game/key_layout.h"
+ #include "game/typing_language.h"
+ #include "game/mstack.h"
++#include "game/menu_text.h"
+ #include "game/shoot_camera.h"
+ #include "game/world_typing_drill_visuals.h"
+ #include "game/world_typing_drill_name.h"
+@@ -1658,6 +1659,22 @@ void ControllerFrame(Task& task) {
+             return;
+         }
+     }
++    if (c.kind == 6) {  // SPIKE (config mode): the laptop with its keyboard and our own screen content
++        if (open) {
++            Box(world, 186, 56, 570, 264);
++            Box(world, 186, 80, 570, 0);
++            const size_t first = world.hudSprites.size();
++            MenuTextScaled(world.exe, 200, 62, "Dictionary Configuration", 0, 0.7f, world.hudSprites);
++            for (int i = 0; i < 5; ++i) MenuTextScaled(world.exe, 200, 96.f + 28 * i, i == 1 ? "> Story banks" : "  Word pools", 0, 0.7f, world.hudSprites);
++            for (size_t i = first; i < world.hudSprites.size(); ++i) {
++                auto& d = world.hudSprites[i];
++                const auto file = world.exe.U32(0x0057A5BC + uint32_t(d.id) * 4);
++                if (file < world.texFiles.size() && world.texFiles[file] != 4) world.ProcessRequest({0x54, file});
++                d.depth = 1000.f; d.flags = 0xA | 0x2000; d.source = 0x0049E970; d.tinted = true; d.tint[0] = .19f; d.tint[1] = .94f; d.tint[2] = .19f;
++            }
++        }
++        return;
++    }
+     if (c.kind == 4) {  // lesson 5: the free words options (0x49BAB0)
+         if (c.state == 0 && open) FreeWordsMenu(world, c, type, startEntry);
+         return;
+@@ -1736,7 +1753,7 @@ bool World::Impl::SpawnTutorial(Task& task, SpawnTask& spawn) {
+     if (!cfg.portTyping || !typingReferenceActive || spawn.rec.type != 0x6F || cfg.eventMode != 8) return false;
+     auto data = std::make_unique<ControllerTask>();
+     data->fn = 0x0049B6E0;
+-    data->kind = static_cast<int16_t>(spawn.rec.flags & 0xFFFF);
++    data->kind = getenv("HOTD2_CONFIG_SPIKE") ? 6 : static_cast<int16_t>(spawn.rec.flags & 0xFFFF);
+     task.data = std::move(data);
+     task.fn = ControllerFrame;
+     return true;

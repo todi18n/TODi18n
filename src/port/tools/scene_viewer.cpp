@@ -66,6 +66,7 @@ int main(int argc, char** argv) {
     po.width = width;
     po.height = height;
     po.window = !headless;
+    po.gles = common.renderer == platform::Renderer::Gles2;
     if (!plat.Init(po, &err)) {
         fprintf(stderr, "platform: %s\n", err.c_str());
         return 1;
@@ -112,8 +113,9 @@ int main(int argc, char** argv) {
     game::SoundTable sndTable;
     std::unique_ptr<port::AudioOutput> sndBackend;
     std::unique_ptr<game::SoundDriver> sndDriver;
-    if (audio && sndExe.Load(std::string(argv[1]) + "/Hod2.exe") && sndTable.Load(sndExe) && (sndBackend = plat.CreateAudio(common.audio, argv[1], &err)))
-        sndDriver = std::make_unique<game::SoundDriver>(*sndBackend);
+    if (audio && sndExe.Load(std::string(argv[1]) + "/Hod2.exe") && sndTable.Load(sndExe))
+        sndBackend = plat.CreateAudio(common.audio, argv[1], &err);
+    if (sndBackend) sndDriver = std::make_unique<game::SoundDriver>(*sndBackend);
 
     for (bool quit = false; !quit;) {
         for (platform::Event ev; plat.PollEvent(&ev);) {

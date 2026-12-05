@@ -44,6 +44,7 @@ struct PropWorld {
     int gameMode = 0;         // 0x009CA08C
     int altModels = 0;        // 0x009A2BB4 (non-zero: some props use Mdl_SelectAlt 0x004185E0)
     int camPath = 0;          // 0x009A2D78
+    bool tod = false;         // the typing reference runs: camera ids are 0x4000 + TOD's (camera_ids.h)
     int camTime = 0;          // 0x009A6110
     int camYaw = 0;           // 0x009A60D0[cam * 0x69]
     float groundY = 0;        // 0x009C8E58 (shadow height)

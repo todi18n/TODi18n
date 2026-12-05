@@ -82,6 +82,9 @@ int ModernMenuRowAt(const ExeImage& exe, int x, int y) {
 
 void World::Boot(const WorldConfig& c) {
     Impl& w = *impl_;
+    w.nativeVisualEffects.clear();
+    w.nativeBloodEmitters.clear();
+    w.nativeVisualSerial = 0;
     w.cfg = c;
     w.cfg.carry.valid = false;
     w.frontEnd = true;
@@ -90,6 +93,7 @@ void World::Boot(const WorldConfig& c) {
     w.subState = 0;
     w.seedCounter = 0;
     w.front = Impl::Front{};
+    w.front.typingHome = c.portStartTypingHome || c.portTodFront;
     w.front.demoIndex = c.demoIndex;
     w.ts.Reset();
     w.ts.SetNextSerial(c.firstSerial);
@@ -118,11 +122,13 @@ void World::ForceMode(int mode, uint32_t nextSerial, uint32_t randState, int dem
 // Game_Update 0x0040E730 (the AUTORELOAD joins 0x007C17AC are off)
 void World::Impl::FrontStep() {
     ++frame;
+    DebugFrameLogs();
     BeginFrame();
     ++seedCounter;       // 0x009A32A0
     ++frameCounter5C50;  // 0x009A5C50
     ++frameCounter2BAC;   // 0x009A2BAC (0x0040E730)
-    StepResources(cfg.resourceStepsPerFrame);
+    if (front.todSelect == 1 && gameMode == 6) attackers = 1;  // the library scene's script waits from its first frame
+    StepResources(front.todSelect == 1 && !todFrozen ? 400 : cfg.resourceStepsPerFrame);  // the select screens' backdrop loads at once
     struct CurGuard {  // task functions find their world through CurrentWorld()
         CurGuard(World::Impl* w) { SetCurrentWorld(w); }
         ~CurGuard() { SetCurrentWorld(nullptr); }
@@ -140,6 +146,28 @@ void World::Impl::FrontStep() {
             else FrontModeFunction();  // Game_UpdateMode 0x004608A0
         }
         FrontPressStart();    // its tail 0x004067D0
+        if (front.todSelect == 1 && gameMode == 6 && subState == 2 && !todFrozen) {
+            // The library hall fades in from black: run the hidden scene ahead (up to 300 frames) until it is fully there, so the
+            // first frame of the Mode Select already has its backdrop. The frame that is captured is replayed while it is shown.
+            auto brightEnough = [&] {
+                if (draws.size() < 10 || !resQueue.empty()) return false;
+                return true;
+            };
+            for (int k = 0; k < 300 && !todFrozen; ++k) {
+                if (frame - cfg.startFrame >= 75 && brightEnough()) {
+                    todFrozenDraws = draws;
+                    todFrozen = true;
+                    break;
+                }
+                BeginFrame();
+                ++frame; ++seedCounter; ++frameCounter5C50; ++frameCounter2BAC;
+                attackers = 1;
+                StepResources(400);
+                FrontModeFunction();
+            }
+        }
+        if (front.todDemo && gameMode == 6 && subState == 2 && front.modeRequest < 0 && ++front.todDemoFrames >= 1536)
+            front.modeRequest = typingReference.HasStage(11) ? 11 : 3;  // the demo lasts ~25.6 s; the intro follows
     }
     FrontApplyMode();   // Game_ApplyState 0x0040E860
     FrontStartCheck();  // 0x004043C0
@@ -157,6 +185,7 @@ void World::Impl::FrontStep() {
     hud.menuCursor = front.menuCursor;
     hud.gameType = front.gameType;
     hud.typingHome = front.typingHome;
+    hud.todFront = TodFront();
     hud.menuSwitching = gameMode == 4 && front.menuSwitchAge >= 0;
     hud.menuSwitchFade = 0;
     if (hud.menuSwitching) {
@@ -168,6 +197,7 @@ void World::Impl::FrontStep() {
                             ? (gameMode == 4 ? front.nightShiftPage : gameMode == 12 ? 7
                                : gameMode == 15 && cfg.portNetworkRoom ? 10 : -1)
                             : -1;
+    if (TodFront() && gameMode == 4 && front.nightShiftPage == 0) hud.nightShiftPage = -1;  // drawn by the classic path
     hud.nightShiftRow = gameMode == 15 && cfg.portNetworkRoom ? front.menuCursor
                        : gameMode == 12 && modes ? modes->optCursor : front.nightShiftRow;
     hud.portLobbyRequests = front.portLobbyRequests;
@@ -201,7 +231,7 @@ void World::Impl::FrontModeFunction() {
     case 0x10: BootFrame(); break;
     case 3: TitleFrame(); break;
     case 4: MenuFrame(); break;
-    case 5: DemoFrame(); break;
+    case 5: if (TodFront()) TodDemoFrame(); else DemoFrame(); break;
     case 6:
         if (subState == 0) {
             GameStartFrame();
@@ -215,7 +245,7 @@ void World::Impl::FrontModeFunction() {
         }
         break;
     case 7: GameOverFrame(); break;
-    case 9: TutorialFrame(); break;
+    case 9: if (TodFront()) TodTutorialFrame(); else TutorialFrame(); break;
     case 10: case 11: AdvFrame(); break;
     default:
         // 8 ranking 0x0041A5E0, 12 options 0x004869E0, 15 network 0x0049F380 (world_modes*.cpp)
@@ -231,6 +261,13 @@ void World::Impl::FrontPressStart() {
     const int32_t now = static_cast<int32_t>(front.bootFrames);
     front.blink += now - front.blinkLast;
     front.blinkLast = now;
+    if (TodFront()) {  // Todus 0x410EF0: sprite 0x974 at (160, 335), the title only for now
+        if ((gameMode == 3 || gameMode == 9 || gameMode == 11) && front.modeFrames > 3 && (front.blink & 0x20) == 0)
+            TodSprite(0x974, 160.0f, gameMode == 9 ? 398.0f : 335.0f, 0.9999f, 5);
+        if (gameMode == 6 && front.todDemo && front.todDemoFrames > 3 && (front.blink & 0x20) == 0)
+            TodSprite(0x974, 160.0f, 335.0f, 0.9999f, 5);
+        return;
+    }
     if (exe.S16(0x004C4B90 + 4 * static_cast<uint32_t>(gameMode)) != 0 && front.modeFrames > 3 && (front.blink & 0x20) == 0)
         hudSprites.push_back(PressStartSprite());  // definition 0x005A4CE8 via Spr_Draw 0x0041C630
 }
@@ -243,7 +280,7 @@ void World::Impl::FrontResetBlink() { front.blink = front.blinkLast = 0; }  // 0
 void World::Impl::FrontApplyMode() {
     if (front.modeRequest < 0) return;
     // Connected players stay in the room after a game or a mode's Back action.
-    const int requested = cfg.portFeatures && front.typingHome && front.modeRequest == 3 ? 4 : front.modeRequest;
+    const int requested = cfg.portFeatures && front.typingHome && !cfg.portTodFront && front.modeRequest == 3 ? 4 : front.modeRequest;
     const int m = cfg.portNetworkRoom && (requested == 3 || requested == 4) ? 15 : requested;
     // Keep the completed typing statistics until another mode is selected, but do not type through attract scenes.
     if ((gameMode == 6 || gameMode == 7) && m != 6 && m != 7) {
@@ -252,6 +289,12 @@ void World::Impl::FrontApplyMode() {
     }
     front.modeRequest = -1;
     resQueue.clear();
+    if (TodFront() && (gameMode == 11 || gameMode == 10) && m != 11 && m != 10) cfg.portTyping = false;
+    if (m == 3 || m == 4 || m == 9) {
+        if (front.todDemo) ++front.demoIndex;
+        front.todDemo = false;
+        typingAttractDemo = -1;
+    }
     SetGameMode(m);
     front.menuConfirmed = false;
     if (cfg.portNetworkRoom && m == 15) {
@@ -293,6 +336,13 @@ void World::Impl::FrontStartCheck() {
             FrontAfterStart();
             front.menuCursor = 0;  // 0x009A2226
             front.modeRequest = 4;
+        }
+        break;
+    case 6:
+        if (front.todDemo && subState == 2 && StartPressed(*this)) {  // any start press ends the demo
+            Sound(0x121A9);
+            front.todDemo = false;
+            front.modeRequest = 3;
         }
         break;
     case 5: case 9: case 10: case 11:
@@ -413,6 +463,20 @@ void World::Impl::BootFrame() {
             hud.screens.clear();
         }
     };
+    if (TodFront()) {  // the Sega / Smilebit logos are not part of the port's TOD front end: the intro (or the title)
+        if (cfg.portTodMenuEntry >= 0) {  // command-line shortcut (play --drill / --config): no intro, no title, straight to the menu, which then confirms the entry
+            FrontAfterStart();
+            front.menuCursor = 0;
+            front.modeRequest = 4;
+            subState = 6;  // idle until the end of the frame commits the request
+            FrontScreensFree();
+            return;
+        }
+        gameMode = getenv("HOTD2_BOOT_DEMO") ? 5 : typingReference.HasStage(11) ? 11 : 3;  // debug: HOTD2_BOOT_DEMO starts with the demo
+        subState = 0;
+        FrontScreensFree();
+        return;
+    }
     switch (subState) {
     case 0: logo(0x00588D44); break;  // "tex\segalogor_00.bin" .. "_11" (0x00588D44, D2C, D14, CFC, CE4, CCC)
     case 1: fade(); break;
@@ -423,6 +487,16 @@ void World::Impl::BootFrame() {
     case 3: logo(0x00588DD4); break;  // "tex\empireBlack_00.bin" .. (0x00588DD4 .. 0x00588D5C)
     case 4: fade(); break;
     case 5:  // 0x0041E1D0: straight to the title (no Game_SetState)
+        if (cfg.portFeatures && front.typingHome) {
+            // Port only (WorldConfig::portStartTypingHome): the Typing of the Dead menu follows the logo, with no
+            // House of the Dead 2 title; what the title's Start press would do (FrontStartCheck, mode 3).
+            FrontAfterStart();
+            front.menuCursor = 0;
+            front.modeRequest = 4;
+            subState = 6;  // idle until the end of the frame commits the request
+            FrontScreensFree();
+            break;
+        }
         gameMode = 3;
         subState = 0;
         FrontScreensFree();
@@ -433,12 +507,15 @@ void World::Impl::BootFrame() {
 
 // =====================================================================================================================
 // Game mode 3: title (0x00495EB0)
+static constexpr int kTodTitleFrames = 520;  // Todus 0x564 - 0x35C
 // =====================================================================================================================
 
 void World::Impl::TitleFrame() {
     if (subState == 0) {
         // 0x0041D350 (sounds), Mem_Init, 0x0049DFD0, model slots freed, resources (stage 3 request, models 0x17A0 /
         // 0x1AFF / 0x17FB / 0x17CB / 0x17CD, pols 0x16D / 0x154), flush, 0x004067A0
+        if (TodFront()) typingReferenceActive = false;  // the title is a front-end scene: a prepared stage left by the demo changes how its models and textures resolve
+        if (TodFront() && getenv("HOTD2_TITLE_FULL")) front.todTitleFull = true;  // debug: start the title at tick 0
         SoundStopAll();
         ts.Reset();
         resQueue.clear();
@@ -448,9 +525,10 @@ void World::Impl::TitleFrame() {
         front.cheatLen = 0;
         front.cheatFlag = 0;
         // Task_InitRoot(0x00496060)
-        NewTask<WTask>(WorldTramp<&Impl::TaskTitleCamera>, 0x004961A0);  // 0x00496180
+        if (TodFront()) NewTask<WTask>(WorldTramp<&Impl::TaskTodTitleCamera>, 0x00497C80);
+        else NewTask<WTask>(WorldTramp<&Impl::TaskTitleCamera>, 0x004961A0);  // 0x00496180
         CameraReset();
-        runner->camera.tick = 0;
+        runner->camera.tick = TodFront() ? (front.todTitleFull ? (getenv("HOTD2_TITLE_TICK") ? atoi(getenv("HOTD2_TITLE_TICK")) - 1 : -1) : 0x35C - 1) : 0;  // the TOD title runs the camera path from tick 0x35C (Todus 0x497860)
         CreatePlayerTasks();  // 0x00414F20, 0x00414ED0, 0x00414FB0
         NewTask<WTask>(WorldTramp<&Impl::TaskSky>, fn::kSky);  // Sky_Create 0x004134D0
         skyMode = 1;
@@ -461,7 +539,9 @@ void World::Impl::TitleFrame() {
         altModels = 0;
         sections.sections.clear();
         sections.objects.clear();
-        {
+        if (TodFront()) {
+            TodTitleInit();
+        } else {
             std::vector<int> list;
             for (int i = 0; i < 12; ++i) {
                 const int v = exe.S16(0x00576AEC + static_cast<uint32_t>(i * 2));
@@ -475,8 +555,8 @@ void World::Impl::TitleFrame() {
                 sections.objects.emplace_back(exe.S16(0x00576B04 + static_cast<uint32_t>(o * 4)), exe.S16(0x00576B06 + static_cast<uint32_t>(o * 4)));
             NoteSectionPolFiles();  // port: texture prefetch
         }
-        NewTask<WTask>(WorldTramp<&Impl::TaskTitleLogo>, 0x004960A0);  // 0x00496090
-        Sound(0x15A9);
+        if (!TodFront()) NewTask<WTask>(WorldTramp<&Impl::TaskTitleLogo>, 0x004960A0);  // 0x00496090
+        if (!TodFront()) Sound(0x15A9);  // HOD2 title voice; the TOD title has its own (0x20000131)
         front.modeFrames = 0;
         ++subState;
         return;
@@ -493,6 +573,11 @@ void World::Impl::TitleFrame() {
             front.cheat[front.cheatLen] = 0;
         }
         if (exe.CStr(0x005978C0) == std::string(reinterpret_cast<const char*>(front.cheat))) front.cheatFlag = 7;
+    }
+    if (TodFront()) {
+        // The TOD title lasts 520 frames; the attract mode that follows it in the original is not ported yet: the title restarts.
+        if (0x564 <= (++front.modeFrames + (front.todTitleFull ? 0 : 0x35C))) { front.todTitleFull = false; front.modeRequest = 9; }  // the how-to-play follows the title (attract)
+        return;
     }
     if (0x1DF < ++front.modeFrames) front.modeRequest = NextMode(exe, gameMode);  // thunk 0x0049DFD0, 0x0040E960
 }
@@ -530,6 +615,7 @@ void World::Impl::MenuFrame() {
         resQueue.clear();
         residency = false;  // the mode's init loads its own models (Mdl_Draw residency is tracked in game mode 6)
         front.dimCounter = 0;
+        if (TodFront()) TodMenuInit();
         // Task_InitRoot(0x004962C0): 0x00496890 (selector), 0x00496850 (views), players, 0x00496840 (screens)
         {
             MenuTask* m = NewTask<MenuTask>(WorldTramp<&Impl::TaskMenu>, 0x00496960);
@@ -569,7 +655,7 @@ void World::Impl::MenuFrame() {
         front.sceneStart = -1;
         front.hordeStart = false;
         front.randomizerStart = false;
-        Sound(0x15A9);
+        if (!TodFront()) Sound(0x15A9);  // HOD2 title voice; the TOD title has its own (0x20000131)
         front.modeFrames = 0;
         ++subState;
         return;
@@ -591,6 +677,10 @@ void World::Impl::MenuFrame() {
 // 0x00496960: cursor up / down (0x005978C8 / 0x005978D0 per player 0x009A3790; the keyboard masks with 0x009A37A8 are
 // not driven), the selected entry's label visible, the logo strip, confirm (0x005978D8: trigger or start)
 void World::Impl::TaskMenu(Task& t) {
+    if (TodFront() && front.nightShiftPage == 0 && front.menuSwitchAge < 0) {  // the original TOD menu (world_tod_front.cpp)
+        TaskTodMenu(t);
+        return;
+    }
     if (cfg.portFeatures && (cfg.portModernMenu || front.typingHome || front.menuSwitchAge>=0 || front.nightShiftPage == 9)) {
         for (auto& s : front.screens) s.visible = false;
         const size_t first = hudSprites.size();
@@ -679,7 +769,7 @@ void World::Impl::TaskMenu(Task& t) {
     const bool onPortEntry = portEntry && front.menuCursor == (modern ? 7 : 8);
     const bool onHordeEntry = modern && front.menuCursor == 8;
     const int label = portEntry && front.menuCursor >= 8 ? 7 : front.menuCursor;  // the bitmap label group (exit = 7)
-    const size_t k = static_cast<size_t>((label + 2) * 3);
+    const size_t k = static_cast<size_t>(label + 2) * 3;
     if (!onPortEntry && !onExtrasEntry && !onChallengesEntry && !modern)  // (modern: the highlight label tiles are never shown; the list below has the entries)
         for (size_t i = k; i < k + 3 && i < front.screens.size(); ++i) front.screens[i].visible = true;
     if (modern) {
@@ -838,7 +928,10 @@ void World::Impl::GameStartFrame() {
     c.eventMode = 0;
     c.scene = 0;
     c.gameType = front.gameType;  // 0x009CA08C: 2 training (stage 6 trnevtbl, scene 0x009A2BBC), 3 boss (scene 0x10)
-    if (c.gameType == 2) {
+    if (c.gameType == 2 && front.tutorialScene >= 0 && c.portTyping && typingReference.HasStage(8)) {
+        c.eventMode = 8;  // TOD Tutorial: lesevtbl, the lesson set's scene (world_tutorial.cpp)
+        c.scene = front.tutorialScene;
+    } else if (c.gameType == 2) {
         c.eventMode = 6;
         c.scene = modes ? modes->a2bbc : 0;
     } else if (c.gameType == 3) {
@@ -850,6 +943,9 @@ void World::Impl::GameStartFrame() {
         c.scene = c.portTyping && typingReference.Available() ? 0 : SceneSelectFirstScene(front.sceneStart);
         front.sceneStart = -1;
     }
+    front.tutorialScene = -1;
+    if (front.todSelectStart && c.portTyping && typingReference.Available()) { c.scene = 1; }  // the library hall behind the select screens
+    front.todSelectStart = false;
     const bool horde = front.hordeStart;  // port only: the Horde mode (an arcade game at stage 1's street, world_horde.cpp)
     if (horde) {
         c.gameType = 0;
@@ -894,7 +990,10 @@ void World::Impl::AdvFrame() {
         c.playerState[0] = c.playerState[1] = 9;
         c.carry.valid = false;
         std::string err;
-        if (!LoadStageTable(c.eventMode, &err)) Note("story sequence: " + err);
+        if (TodFront() && typingReference.HasStage(gameMode)) {  // the TOD intro: adv2evtbl (11), then advevtbl (10) from the prepared bank
+            c.portTyping = cfg.portTyping = true;
+            if (!LoadStageTable(gameMode, &err, 0, 1)) Note("TOD intro: " + err);
+        } else if (!LoadStageTable(c.eventMode, &err)) Note("story sequence: " + err);
         memset(komono40Intact, 1, sizeof(komono40Intact));
         const int keepRank = rank;  // 0x00460770 is not called
         FrontStartStage(c);
@@ -908,7 +1007,8 @@ void World::Impl::AdvFrame() {
     ts.RunFrame();  // Task_RunFrom 0x004A7240 (no rank update: not 0x004606D0)
     ++front.modeFrames;
     auto it = runner->globals.find(0x009C71C0);  // Stage_End 0x0045ED90 at the end of the mode's scene list
-    if (it != runner->globals.end() && it->second != 0) front.modeRequest = NextMode(exe, gameMode);
+    if (it != runner->globals.end() && it->second != 0 && TodFront() && gameMode == 10) front.todTitleFull = true;
+    if (it != runner->globals.end() && it->second != 0) front.modeRequest = TodFront() ? (gameMode == 11 && typingReference.HasStage(10) ? 10 : 3) : NextMode(exe, gameMode);
 }
 
 }  // namespace game

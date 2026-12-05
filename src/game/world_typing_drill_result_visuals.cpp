@@ -1,10 +1,16 @@
 #include "game/world_typing_drill_result_visuals.h"
 #include "game/world_internal.h"
 #include "game/shoot_camera.h"
+#include "game/typing_names.h"
+#include "game/typing_language.h"
+#include "game/key_layout.h"
+#include "game/world_typing_drill_name.h"
 #include "game/mstack.h"
 
 #include <algorithm>
 #include <array>
+#include <cstdio>
+#include <cstdlib>
 #include <bit>
 #include <cmath>
 #include <string>
@@ -107,14 +113,28 @@ bool Book(World::Impl& world,bool records) {
         page(model,angle);
     };
     page(coverLeft,position<.5f?int(-65536*fraction):-32768);
-    page(coverRight,position>2.5f?int(32768-(fraction-.5f)*65536):32768);
+    // Closing (position > 2.5): the back cover swings over from the right and, drawn last, lies on top of the left page.
+    const int rightAngle=position>2.5f?int(32768-(fraction-.5f)*65536):32768;
+    if(position<=2.5f)page(coverRight,rightAngle);
     if(position<1) {
-        for(int i=1;i<=5;++i)leaf((fraction-i*.1f-.02f)*2,models[0],models[1]);
+        // Opening: the leaves turn from the right stack onto the left one (front = right-page mesh, back = left-page mesh)
+        // and stay there once landed, so the cover under them is never exposed.
+        for(int i=1;i<=5;++i) {
+            const float progress=(fraction-i*.1f-.02f)*2;
+            if(progress>=0)leaf(std::min(progress,1.f),models[1],models[0]);
+        }
         page(models[1],32768);
         ui.alpha=std::clamp((fraction-.85f)*6.6666665f,0.f,1.f);
     } else if(position>2) {
-        for(int i=0;i<5;++i)leaf((fraction-i*.1f)*2,models[2],models[3]);
+        // Closing: like a real book, the leaves riffle from the right pile onto the left one (as in the opening) and stay
+        // there once landed; then the back cover swings over from the right and lies on top of the left page.
+        for(int i=0;i<5;++i) {
+            const float progress=(fraction-i*.1f)*2;
+            if(progress>=0)leaf(std::min(progress,1.f),models[3],models[2]);
+        }
+        if(fraction<.4f)page(models[3],32768);  // the right page stays until the last leaf has left the pile
         page(models[2],32768);
+        if(position>2.5f)page(coverRight,rightAngle);
         ui.alpha=std::clamp(1-fraction*6.6666665f,0.f,1.f);
     } else {
         if(fraction<.9f)page(models[spread*2-2],32768);
@@ -152,6 +172,7 @@ void ModeCaption(World::Impl& world) {
 template<size_t N> struct Layout {
     std::array<DrillPiece,N> pieces;
     std::array<bool,N> visible{};
+    std::vector<std::pair<char32_t,int>> atlasText;   // name characters beyond ASCII: code point, the cell (piece) it stands in
     explicit Layout(const std::array<DrillPiece,N>& source):pieces(source) {}
     void show(int index) { visible[size_t(index)]=true; }
     template<size_t F> void link(int index,const std::array<DrillPiece,F>& font,unsigned glyph) {
@@ -168,8 +189,29 @@ template<size_t N> struct Layout {
     }
     void draw(World::Impl& world) const {
         for (size_t i=0;i<N;++i) if (visible[i]) Submit(world,pieces[i],int(i));
+        const float alpha=world.typingDrill.bookUi.kind<0?1.f:world.typingDrill.bookUi.alpha;
+        for (const auto& [codepoint,cell]:atlasText) {
+            // a letter of the book font is 18 x 17.5 px; the glyph takes the same cell, in the ink colour of the letters (blue-grey, sampled from the book: 0x334455)
+            const auto& piece=pieces[size_t(cell)];
+            NameAtlasGlyph(world,codepoint,float(int32_t(piece[0])),float(int32_t(piece[1])),17.5f,
+                           (uint32_t(std::clamp(alpha,0.f,1.f)*255.f+.5f)<<24)|0x00334455u,18.f);
+        }
     }
 };
+// The letter a drill cell code stands for on a keycap: the language's letter table, else (glyph-cell languages such as ar) the code point
+// that types this cell and has a glyph in the name atlas; lower case. 0 when the cap stays the cell character.
+char32_t CapLetter(char cell) {
+    // The drill folds the expected cell to lower case, but a language may store its letter as the upper-case cell (ar: A..).
+    const TypingLetter* letter=TypingLanguageLetter(cell);
+    if(!letter && cell>='a' && cell<='z') letter=TypingLanguageLetter(char(cell-32));
+    if(letter && letter->codepoint>=128) {
+        const char32_t folded=EditorHotKeyFold(letter->codepoint);
+        return TypingNameGlyph(folded)>=0?folded:0;
+    }
+    if(static_cast<unsigned char>(cell)>=128 || cell==' ') return 0;
+    for(char32_t cp=128;cp<0x3100;++cp) if(TypingLanguageCell(cp)==cell && TypingNameGlyph(cp)>=0) return cp;
+    return 0;
+}
 int Glyph(unsigned char character) {
     if (character>='A' && character<='Z') return character-'A';
     if (character>='a' && character<='z') return character-'a'+26;
@@ -178,9 +220,11 @@ int Glyph(unsigned char character) {
     return -1;
 }
 template<size_t N> void LayoutText(Layout<N>& layout,int at,int count,std::string_view text) {
-    for(int i=0;i<count && i<int(text.size());++i) {
-        const int glyph=Glyph(static_cast<unsigned char>(text[i]));
-        if(glyph>=0 && text[i]!=' ')layout.link(at+i,kDrillBookFont,unsigned(glyph));
+    const auto cells=NameCodepoints(text);
+    for(int i=0;i<count && i<int(cells.size());++i) {
+        if(cells[i]>=128) { if(TypingNameGlyph(cells[i])>=0)layout.atlasText.push_back({cells[i],at+i}); continue; }
+        const int glyph=Glyph(static_cast<unsigned char>(cells[i]));
+        if(glyph>=0 && cells[i]!=' ')layout.link(at+i,kDrillBookFont,unsigned(glyph));
     }
 }
 template<size_t N,size_t F> void Metric(Layout<N>& layout,int at,int unit,unsigned value,
@@ -240,12 +284,16 @@ void Title(World::Impl& world,int source,int side) {
     if (world.hudSprites.size()>before+1)
         world.hudSprites.back().sx=world.hudSprites.back().sy=.75f;
 }
-void Graph(World::Impl& world,const std::vector<int>& history,int side) {
-    // Original chart box/point textures and 226-pixel span (0x4A2B60).
+void Graph(World::Impl& world,const std::vector<int>& fullHistory,int side) {
+    // Original chart box/point textures (0x4A2B60): at most 30 points, the newest at the right; point j back in time sits
+    // at start + 226 - floor(j * 226 / n) - 113 / n, so the newest is half a step in (measured in the original: 30 points span x 68.5..287
+    // on the left page; the pad 4 / 8 of the asm only feeds the connecting lines).
     const float start=64+301.f*side;
+    const size_t n=std::min<size_t>(fullHistory.size(),30);
+    const std::vector<int> history(fullHistory.begin(),fullHistory.begin()+std::ptrdiff_t(n));  // stored newest first
     float previousX=0,previousY=0;
     for (size_t i=0;i<history.size();++i) {
-        const float x=start+226+(history.size()>8?4:8)-float((history.size()-i-1)*226/history.size());
+        const float x=start+226-float((history.size()-i-1)*226/history.size())-113.f/float(history.size());
         constexpr float gradeY[]={186,205,223,241,260};
         const float y=gradeY[std::clamp(history[history.size()-i-1],0,4)];
         if (i) {
@@ -301,6 +349,7 @@ void Ranking(World::Impl& world,int source) {
     layout.show(3);layout.show(5);
     const auto& name=world.typingDrill.nameUi;
     if(drill.recordRank()>=0)LayoutText(layout,7,5,name.active?name.name:std::string_view(drill.result().name.data()));
+    if(name.active) layout.show(6);   // the light pad under the name field (40,352, half alpha): without it the dark letters sit on bare paper
     if(name.active && !name.confirmation) {
         const int t=world.frame%32;
         const float pulse=float((world.frame&16)?t:31-t)/32;
@@ -419,7 +468,11 @@ bool TypingDrillResultsVisuals(World::Impl& world) {
     const auto weak=drill.weakKeyStats();
     for (size_t i=0;i<weak.size();++i) {
         const char key=char(weak[i].key);
-        LayoutText(weakness,51+int(i),1,std::string_view(&key,1));
+        // The drill counts keys as the words' cell characters; in a language whose letters are not ASCII the cap shows the letter itself.
+        const char32_t shown=CapLetter(key);
+        if(shown>=128)
+            weakness.atlasText.push_back({shown,51+int(i)});
+        else LayoutText(weakness,51+int(i),1,std::string_view(&key,1));
         weakness.number(36+3*int(i),3,weak[i].percent,kDrillSmallDigits);
     }
     weakness.draw(world);

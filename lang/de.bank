@@ -1,0 +1,8321 @@
+bank Z000L010 249
+6 0 Ah
+7 0 Oh
+7 0 Ja
+7 0 Au
+8 0 Na
+8 0 Ei
+10 0 Aal
+10 0 Oha
+10 0 Hai
+10 0 Hut
+10 0 /l
+10 0 Tja
+10 0 Aua
+10 0 Gas
+10 0 tot
+11 0 Ach
+11 0 Bus
+11 0 Kuh
+11 0 Eis
+11 0 Uhu
+11 0 Tee
+11 0 Axt
+11 0 Tod
+11 0 Ohr
+11 0 Amt
+11 0 Wut
+11 0 N@
+11 0 Reh
+11 0 Uhr
+11 0 Hui
+11 0 Wal
+12 0 Ufo
+12 0 Hass
+12 0 Oje
+12 0 Eva
+12 0 Weg
+12 0 Arm
+12 0 Not
+12 0 Udo
+12 0 Oma
+12 0 Klo
+12 0 Ork
+12 0 Mut
+12 0 Job
+12 0 Uff
+12 0 Uwe
+12 0 Zeh
+12 0 Pst
+13 0 Haus
+13 0 Haar
+13 0 Jux
+13 0 Hase
+13 0 Stau
+13 0 Puh
+13 0 Haut
+13 0 T%r
+13 0 B#h
+13 0 Ups
+13 0 Hals
+13 0 Zug
+13 0 Opa
+14 0 B#r
+14 0 Laus
+14 0 Biss
+14 0 Auto
+14 0 Boah
+14 0 Hose
+14 0 Bett
+14 0 Ru*
+14 0 Otto
+14 0 Sarg
+14 0 Fu*
+14 0 Bart
+14 0 Gott
+15 0 Psst
+15 0 Floh
+15 0 Vati
+15 0 Keks
+15 0 Juhu
+15 0 Wald
+15 0 Grab
+15 0 Blut
+15 0 Rabe
+15 0 Bahn
+15 0 Gabi
+15 0 Sohn
+15 0 Mist
+15 0 Klar
+15 0 Brot
+15 0 Affe
+15 0 Hand
+15 0 Gift
+15 0 Egal
+15 0 Mett
+15 0 Teer
+15 0 Auge
+15 0 Gans
+15 0 fies
+15 0 Kohl
+15 0 Taxi
+15 0 Huhn
+15 0 Ruhe
+15 0 Boot
+15 0 Dach
+15 0 Reis
+15 0 Nase
+15 0 Esel
+15 0 Salz
+15 0 Baby
+15 0 Huch
+15 0 Arzt
+15 0 Maus
+16 0 Senf
+16 0 Hops
+16 0 Kram
+16 0 Wolf
+16 0 Euro
+16 0 Mama
+16 0 Blei
+16 0 Tasse
+16 0 Hund
+16 0 Zahn
+16 0 Ciao
+16 0 Igel
+16 0 Chef
+16 0 Ente
+16 0 Erna
+16 0 Hexe
+16 0 Hirn
+16 0 Post
+16 0 Darm
+16 0 Pest
+16 0 Herz
+16 0 Ekel
+16 0 Witz
+16 0 Geld
+16 0 Stadt
+16 0 Gier
+16 0 Bier
+16 0 Burg
+16 0 Berg
+16 0 Made
+16 0 Dorf
+16 0 Eule
+16 0 Turm
+16 0 Baum
+16 0 Bank
+16 0 Ebbe
+16 0 Kiwi
+16 0 Beil
+17 0 Bock
+17 0 Bann
+17 0 Topf
+17 0 Moor
+17 0 Staub
+17 0 S#ge
+17 0 Furz
+17 0 Neid
+17 0 Knie
+17 0 Stuhl
+17 0 Inge
+17 0 Zack
+17 0 Lamm
+17 0 K#se
+17 0 Wind
+17 0 Ratte
+17 0 Wurm
+17 0 Horst
+17 0 Spuk
+17 0 Unke
+17 0 Quak
+17 0 Bein
+17 0 Egon
+17 0 Kind
+17 0 Wein
+18 0 Geist
+18 0 Angst
+18 0 Kette
+18 0 Mond
+18 0 Pfui
+18 0 Schal
+18 0 Hurra
+18 0 Sahne
+18 0 Gnom
+18 0 Blase
+18 0 Fluss
+18 0 Tisch
+18 0 Frost
+18 0 Torte
+18 0 Schuh
+18 0 Spa*
+18 0 Wurst
+18 0 Papa
+18 0 Dachs
+18 0 Nein
+18 0 Helga
+18 0 Hagel
+18 0 Schaf
+18 0 Asche
+18 0 Kakao
+18 0 Tante
+18 0 Hallo
+18 0 Chaos
+18 0 Kopf
+18 0 Moin
+18 0 Igitt
+18 0 Lotto
+18 0 F@hn
+18 0 R%be
+18 0 B%ro
+19 0 Rauch
+19 0 Maske
+19 0 Erbse
+19 0 Eiter
+19 0 Troll
+19 0 Hilde
+19 0 Krake
+19 0 Sense
+19 0 Pony
+19 0 Fuchs
+19 0 Hacke
+19 0 Farbe
+19 0 Bauch
+19 0 Stern
+19 0 Teich
+19 0 Labor
+19 0 Kiosk
+19 0 Peng
+19 0 Rasen
+19 0 Seife
+19 0 Krach
+19 0 Echse
+19 0 Lauch
+19 0 Gruft
+19 0 Radio
+19 0 Handy
+19 0 Pilz
+19 0 Gabel
+19 0 Nacht
+19 0 Haken
+19 0 Hilfe
+19 0 Busch
+19 0 Waffe
+19 0 Zopf
+19 0 Docht
+19 0 Katze
+19 0 Sturm
+19 0 M@we
+19 0 M%ll
+bank Z000L020 363
+20 0 Genau
+20 0 Socke
+20 0 Motor
+20 0 Dolch
+20 0 Deich
+20 0 Feuer
+20 0 Blitz
+20 0 Rabatt
+20 0 Gurke
+20 0 Besen
+20 0 Honig
+20 0 Fluch
+20 0 Hecke
+20 0 Geier
+20 0 Linse
+20 0 Brief
+20 0 Depp
+20 0 Narbe
+20 0 Pause
+20 0 Warum
+20 0 Knall
+20 0 Mauer
+20 0 Kleid
+20 0 Anker
+20 0 Jacke
+20 0 Lurch
+20 0 Komet
+20 0 Leber
+20 0 Paket
+20 0 Kugel
+20 0 Kamel
+20 0 Lolli
+20 0 Alien
+20 0 Nagel
+20 0 Feige
+20 0 Bohne
+20 0 Beule
+20 0 Warze
+20 0 Virus
+20 0 Fritz
+20 0 Grill
+20 0 Klirr
+21 0 Dreck
+21 0 Wunde
+21 0 Schuss
+21 0 Weg da
+21 0 Decke
+21 0 Wasser
+21 0 Ziege
+21 0 Kr@te
+21 0 Laster
+21 0 Onkel
+21 0 Kr#he
+21 0 H@lle
+21 0 Maden
+21 0 Magen
+21 0 Quark
+21 0 H#?
+21 0 Molch
+21 0 Na los
+21 0 Sonne
+21 0 Kanne
+21 0 Heinz
+21 0 Ruine
+21 0 Kerze
+21 0 Dattel
+21 0 Ach je
+21 0 Wanne
+21 0 Eimer
+21 0 Unfug
+21 0 Biene
+21 0 Bingo
+21 0 Kaktus
+21 0 Tulpe
+21 0 Nebel
+21 0 Notiz
+21 0 F#hre
+21 0 Kreuz
+21 0 Milch
+21 0 Wespe
+21 0 Apfel
+21 0 Birne
+21 0 Nudel
+21 0 Regen
+21 0 N%sse
+21 0 Moder
+22 0 K#fer
+22 0 Sumpf
+22 0 Sp#ti
+22 0 Panik
+22 0 Gebiss
+22 0 M%sli
+22 0 Jawohl
+22 0 Mumie
+22 0 Matsch
+22 0 Antrag
+22 0 M@hre
+22 0 Husten
+22 0 Zecke
+22 0 Sabber
+22 0 Brause
+22 0 Bestie
+22 0 Opfer
+22 0 S%lze
+22 0 Ampel
+22 0 Butter
+22 0 Rakete
+22 0 Steuer
+22 0 Lampe
+22 0 Kutter
+22 0 Matjes
+22 0 Tomate
+22 0 Stulle
+22 0 Dussel
+22 0 Stopp
+22 0 F#ule
+23 0 Sudoku
+23 0 Detlef
+23 0 Zettel
+23 0 Waffel
+23 0 Ticket
+23 0 Horror
+23 0 Doktor
+23 0 Frosch
+23 0 Messer
+23 0 Na und
+23 0 Glatze
+23 0 Tapete
+23 0 Garten
+23 0 Silber
+23 0 Gretel
+23 0 Leiter
+23 0 Buh!
+23 0 Dieter
+23 0 Schiff
+23 0 M%tze
+23 0 Geheul
+23 0 Mutant
+23 0 Kissen
+23 0 Urlaub
+23 0 Schere
+23 0 Ramsch
+23 0 Diesel
+23 0 Hey!
+23 0 Suppe
+23 0 Teufel
+23 0 Seuche
+23 0 Bagger
+23 0 Pizza
+23 0 Radler
+23 0 Kaffee
+23 0 Furcht
+23 0 Schrei
+23 0 Imbiss
+23 0 Herrje
+23 0 Grusel
+23 0 Moped
+24 0 Leiche
+24 0 B%rste
+24 0 Unheil
+24 0 Roller
+24 0 Popel
+24 0 Schnee
+24 0 Fackel
+24 0 Bruder
+24 0 D%ster
+24 0 Kirmes
+24 0 Glotze
+24 0 Kirche
+24 0 Orange
+24 0 Wippe
+24 0 Krypta
+24 0 Rippe
+24 0 Rosine
+24 0 Fieber
+24 0 Spaten
+24 0 Halsweh
+24 0 Kobold
+24 0 Toupet
+24 0 Hammer
+24 0 Banane
+24 0 Flinte
+24 0 Fliege
+24 0 Kleber
+24 0 D#mon
+24 0 Humbug
+24 0 Ballon
+24 0 Kerker
+24 0 Keller
+24 0 Hexhex
+25 0 Reifen
+25 0 Wecker
+25 0 Schloss
+25 0 Skelett
+25 0 R%hrei
+25 0 Windel
+25 0 Traktor
+25 0 K@lsch
+25 0 Gondel
+25 0 H#nsel
+25 0 Karotte
+25 0 Kost%m
+25 0 Fahrrad
+25 0 Semmel
+25 0 Fu*bad
+25 0 Pleite
+25 0 G%rtel
+25 0 Tinnef
+25 0 Kuchen
+25 0 Lametta
+25 0 Klinik
+25 0 K%rbis
+25 0 Brezel
+25 0 Qualle
+25 0 Halt!
+25 0 Tr@del
+25 0 Na klar
+25 0 Termin
+25 0 Dunkel
+25 0 Trottel
+26 0 Strudel
+26 0 Walnuss
+26 0 Zombie
+26 0 Stiefel
+26 0 Bulette
+26 0 Rummel
+26 0 Gestank
+26 0 B@ller
+26 0 Melone
+26 0 G%nter
+26 0 Absturz
+26 0 Altbier
+26 0 Zucker
+26 0 Bonbon
+26 0 Bahnhof
+26 0 Wurscht
+26 0 Rotkohl
+26 0 Gulasch
+26 0 Joghurt
+26 0 Kutsche
+26 0 Ahoi!
+26 0 Rutsche
+26 0 L@ffel
+26 0 Tastatur
+26 0 Blutbad
+26 0 Kreatur
+26 0 Pinsel
+27 0 Nummer
+27 0 Erdnuss
+27 0 Untoter
+27 0 Zahnweh
+27 0 Kratzer
+27 0 Schorle
+27 0 Beamter
+27 0 Laterne
+27 0 Saustall
+27 0 Notfall
+27 0 Kr%mel
+27 0 Vampir
+27 0 Tat%tata
+27 0 Losbude
+27 0 Freibad
+27 0 Oh Graus
+27 0 Quatsch
+27 0 Fenster
+27 0 Pickel
+27 0 Kn@del
+27 0 Treppe
+27 0 Kneipe
+27 0 Gruftie
+27 0 Lakritz
+27 0 Stollen
+27 0 Pflock
+27 0 Pommes
+27 0 G#hnen
+27 0 W%rmer
+27 0 Kirsche
+27 0 Nachbar
+27 0 Kreisel
+27 0 Hotline
+27 0 Schrank
+27 0 Notarzt
+27 0 Pfanne
+27 0 Benzin
+27 0 Lauf!
+27 0 Na sowas
+27 0 Halsbiss
+27 0 Unkraut
+27 0 Spinne
+28 0 $chzen
+28 0 Angeber
+28 0 Schlamm
+28 0 Zahnfee
+28 0 Knaller
+28 0 Kollege
+28 0 Geranie
+28 0 Schleim
+28 0 Gardine
+28 0 Blitzer
+28 0 Niemals
+28 0 Tablette
+28 0 Pistole
+28 0 Glibber
+28 0 Muschel
+28 0 Monster
+28 0 Ohrwurm
+28 0 Handk#s
+28 0 Schwamm
+28 0 Verlies
+28 0 Lappen
+28 0 Werwolf
+28 0 Wirsing
+28 0 Pupsen
+28 0 Puzzle
+28 0 Vorhang
+28 0 Krabben
+28 0 Labskaus
+28 0 Schmalz
+28 0 Eisbein
+28 0 Lenkrad
+28 0 Spargel
+28 0 Parkuhr
+28 0 Glatteis
+28 0 Rentier
+28 0 Kantine
+28 0 Gest@hn
+28 0 K%mmel
+28 0 Pf%tze
+29 0 Kopfweh
+29 0 Eselsohr
+29 0 Sprudel
+29 0 Spiegel
+29 0 Klingel
+29 0 Blinker
+29 0 Hornhaut
+29 0 Dachsbau
+29 0 Schussel
+29 0 Stempel
+29 0 Zwiebel
+29 0 Drucker
+29 0 Schalter
+29 0 Kompost
+29 0 Eckzahn
+29 0 Schritte
+29 0 Mahnung
+29 0 Knarren
+29 0 Autobahn
+29 0 Ketchup
+29 0 Isomatte
+29 0 Verband
+29 0 Spritze
+29 0 Kapelle
+29 0 Meeting
+29 0 Neustart
+29 0 Alaaf!
+29 0 Zitrone
+29 0 Schisser
+29 0 Schatten
+29 0 Zu sp#t
+29 0 Sch#del
+29 0 K#se!
+29 0 St@hnen
+29 0 Beh@rde
+bank Z000L030 400
+30 0 Fuchsbau
+30 0 Paprika
+30 0 Bauchweh
+30 0 Gehstock
+30 0 Heugabel
+30 0 Kommode
+30 0 Schaufel
+30 0 Krapfen
+30 0 Eintopf
+30 0 Pflaume
+30 0 Matratze
+30 0 Keksdose
+30 0 Schwager
+30 0 Rasierer
+30 0 Wattwurm
+30 0 Holla!
+30 0 Rollator
+30 0 Schraube
+30 0 Pfeffer
+30 0 Seestern
+30 0 Oma Erna
+30 0 Helau!
+30 0 Albtraum
+30 0 Haarnetz
+30 0 Senfglas
+30 0 Bis dann
+30 0 Kohlrabi
+30 0 Praline
+30 0 Geizhals
+30 0 Kuckuck
+30 0 Tropfen
+30 0 Klimbim
+30 0 Schaukel
+30 0 Schaurig
+30 0 Spukhaus
+30 0 Partyhut
+30 0 Knochen
+31 0 Postbote
+31 0 Plunder
+31 0 Sellerie
+31 0 Eisdiele
+31 0 Spie*er
+31 0 Konfetti
+31 0 Angsthase
+31 0 Friedhof
+31 0 Pudding
+31 0 Nikolaus
+31 0 Sp#tzle
+31 0 Hochzeit
+31 0 Hufeisen
+31 0 Vokuhila
+31 0 Seekrank
+31 0 Duftbaum
+31 0 Pflaster
+31 0 Hau ab!
+31 0 Rotznase
+31 0 Sandalen
+31 0 Neumond
+31 0 Zahnarzt
+31 0 Gruselig
+31 0 Polizei
+31 0 R@cheln
+31 0 Alarm!
+31 0 Sandburg
+31 0 Blutegel
+31 0 Lackaffe
+31 0 Teppich
+31 0 R%lpser
+31 0 Fasching
+32 0 Strohhalm
+32 0 Fahrkarte
+32 0 W%hlmaus
+32 0 Mumpitz
+32 0 Wilde Sau
+32 0 Formular
+32 0 Kotzt%te
+32 0 Maulwurf
+32 0 Fu*matte
+32 0 Himbeere
+32 0 Prost!
+32 0 Hohlkopf
+32 0 Karneval
+32 0 Sturkopf
+32 0 Gespenst
+32 0 Blutspur
+32 0 Schmarrn
+32 0 Waschb#r
+32 0 Rote Bete
+32 0 Gerippe
+32 0 Klorolle
+32 0 Opa Horst
+32 0 Erdbeere
+32 0 Klopause
+32 0 Bratwurst
+32 0 Leseratte
+32 0 Hasenfu*
+33 0 Gejammer
+33 0 Plattfu*
+33 0 Holzbein
+33 0 Bahnsteig
+33 0 Na servus
+33 0 Wer da?
+33 0 Fu*pilz
+33 0 Nasenhaar
+33 0 D@skopp
+33 0 Feigling
+33 0 Oma Hilde
+33 0 Berliner
+33 0 Funkloch
+33 0 Biotonne
+33 0 Handschuh
+33 0 Schn@sel
+33 0 Per%cke
+33 0 Teddyb#r
+33 0 Flugzeug
+33 0 Kugel Eis
+33 0 Baustelle
+33 0 Schwester
+33 0 Gezeiten
+33 0 Limonade
+33 0 Kaugummi
+33 0 Haarspray
+33 0 Furunkel
+33 0 Blutwurst
+33 0 Streusalz
+33 0 Karussell
+33 0 Kleeblatt
+33 0 Schminke
+33 0 &belkeit
+33 0 Holzwurm
+33 0 Akku leer
+33 0 Rindvieh
+34 0 Unterhose
+34 0 Holzkopf
+34 0 H@rger#t
+34 0 Schlitten
+34 0 Stockbrot
+34 0 Skatrunde
+34 0 Blaulicht
+34 0 Mistgabel
+34 0 Rei*zahn
+34 0 Gro*maul
+34 0 Grauslich
+34 0 Silvester
+34 0 Popcorn
+34 0 Apfelsaft
+34 0 Chefetage
+34 0 Krautsalat
+34 0 Zu Befehl
+34 0 Mohrr%be
+34 0 Hexenhaus
+34 0 Eiswaffel
+34 0 Grabstein
+34 0 Fehlalarm
+34 0 Kartoffel
+34 0 Faulpelz
+34 0 Gefahr!
+34 0 Kakerlake
+34 0 Rollmops
+34 0 Mein Gott
+34 0 Giftpilz
+34 0 Gr%nkohl
+34 0 Teebeutel
+34 0 Kreuzung
+34 0 Postkarte
+34 0 Br@tchen
+34 0 Grablicht
+34 0 Flohmarkt
+34 0 Zahnpasta
+34 0 Sargnagel
+34 0 Wei*bier
+34 0 Gl%hwein
+35 0 Drohbrief
+35 0 Fundb%ro
+35 0 Rosenkohl
+35 0 Holzkohle
+35 0 Fernseher
+35 0 Hexenkuss
+35 0 Kokolores
+35 0 Alte Gruft
+35 0 Hausschuhe
+35 0 Halloween
+35 0 Tagesschau
+35 0 Sanit#ter
+35 0 W%hltisch
+35 0 Dickkopf
+35 0 Alles klar
+35 0 Schl%ssel
+35 0 Hornochse
+35 0 Kuhfladen
+35 0 Vollmond
+35 0 Hohlbirne
+35 0 Salzgurke
+35 0 Rubbellos
+35 0 Kegelbahn
+35 0 Feuerwehr
+35 0 Fluchwort
+35 0 Zeltlager
+35 0 Hitzefrei
+35 0 Schrippe
+35 0 Total irre
+35 0 G#nsehaut
+35 0 Schaffner
+35 0 Kalte Hand
+35 0 Paketbote
+35 0 Sparfuchs
+35 0 Bierbauch
+35 0 Kehrwoche
+35 0 Riesenrad
+35 0 Rastst#tte
+35 0 Bockwurst
+35 0 Nachteule
+35 0 Wasserbett
+35 0 Bl@dsinn
+35 0 Ruckzuck
+36 0 Gummib#r
+36 0 Schnuller
+36 0 Arbeitsamt
+36 0 Giftzwerg
+36 0 Sauerkraut
+36 0 Trinkgeld
+36 0 Schwindel
+36 0 Hexennase
+36 0 Tohuwabohu
+36 0 Friss Blei
+36 0 Dachboden
+36 0 Milchreis
+36 0 Alte Socke
+36 0 T%r zu!
+36 0 Standesamt
+36 0 Schnorrer
+36 0 Klob%rste
+36 0 Weihwasser
+36 0 Geburtstag
+36 0 Omas Kekse
+36 0 Sahnetorte
+36 0 Notbremse
+36 0 Schnitzel
+36 0 Gr%* Gott
+36 0 Kein Bock
+36 0 Todesangst
+36 0 D@sbaddel
+36 0 Klebeband
+36 0 Immer ich
+36 0 Senfgurke
+36 0 Marmelade
+36 0 Schleimer
+36 0 Gute Nacht
+36 0 Pappnase
+36 0 Ach herrje
+36 0 Schnauzer
+36 0 Knoblauch
+36 0 Blutdruck
+36 0 Pf@rtner
+37 0 Leberk#se
+37 0 Kaffeesatz
+37 0 Currybude
+37 0 Stammtisch
+37 0 /lwechsel
+37 0 Pantoffel
+37 0 Schaschlik
+37 0 Spiegelei
+37 0 Rattengift
+37 0 Liegestuhl
+37 0 Brotkasten
+37 0 Ab ins Bett
+37 0 F#ustling
+37 0 Tankstelle
+37 0 Feuerzeug
+37 0 Resteessen
+37 0 B%rgeramt
+37 0 Steckr%be
+37 0 Zauberstab
+37 0 Privat!
+37 0 Finanzamt
+37 0 Totenkopf
+37 0 Nudelsalat
+37 0 Kohldampf
+37 0 Bewerbung
+37 0 Butterbrot
+37 0 Klodeckel
+37 0 Altpapier
+37 0 Lahme Ente
+37 0 Blutsauger
+37 0 Faule Eier
+37 0 W%rstchen
+37 0 Schlafsack
+37 0 Todesfalle
+37 0 Alles K#se
+37 0 Vermieter
+37 0 Sandkasten
+37 0 Firlefanz
+37 0 Zombiekuh
+37 0 Onkel Otto
+37 0 Honigtopf
+37 0 Spukgurke
+37 0 Kleingeld
+37 0 Blutprobe
+37 0 Hilfe Mama
+37 0 Lass das!
+37 0 Lebkuchen
+37 0 Ger%mpel
+38 0 Toter Mann
+38 0 Strandkorb
+38 0 Christbaum
+38 0 Frau Meier
+38 0 Tollpatsch
+38 0 Dr. Frost
+38 0 Hackbraten
+38 0 Trinkhalle
+38 0 Misthaufen
+38 0 Simsalabim
+38 0 Parkplatz
+38 0 Sportschau
+38 0 Regenwurm
+38 0 Zombieoma
+38 0 Tunichtgut
+38 0 Eiszapfen
+38 0 Kerzen aus
+38 0 Apfelwein
+38 0 Fischmarkt
+38 0 Grie*brei
+38 0 Nachtigall
+38 0 Badekappe
+38 0 Potzblitz
+38 0 Leberwurst
+38 0 Notausgang
+38 0 Auf geht's
+38 0 Knallkopf
+38 0 Fenster zu
+38 0 Essiggurke
+38 0 Dicke Luft
+38 0 Gesundheit
+38 0 Blinde Kuh
+38 0 Hei*e Luft
+38 0 Los geht's
+38 0 Eierlik@r
+38 0 Gl%hbirne
+38 0 H@r auf!
+39 0 Achtung!
+39 0 Sargdeckel
+39 0 Oh nein!
+39 0 Gurkenglas
+39 0 Klopapier
+39 0 Nie wieder
+39 0 Radieschen
+39 0 Lesebrille
+39 0 Pechvogel
+39 0 Rabenvater
+39 0 Leuchtturm
+39 0 Piratenhut
+39 0 Kaffeetasse
+39 0 Hokuspokus
+39 0 Finsternis
+39 0 Restposten
+39 0 Hitzewelle
+39 0 Krimskrams
+39 0 Abrakadabra
+39 0 Voll eklig
+39 0 Torte essen
+39 0 Finger weg
+39 0 Schleicher
+39 0 Feueralarm
+39 0 Toter Fisch
+39 0 Schneeball
+39 0 Dumme Gans
+39 0 Geheimzahl
+39 0 Erste Hilfe
+39 0 Recycling
+39 0 Schluckauf
+39 0 Bademantel
+39 0 Geisterzug
+39 0 Fledermaus
+39 0 Omas Gebiss
+39 0 Gie*kanne
+39 0 Na endlich
+39 0 Eiterbeule
+39 0 Blutorange
+39 0 Schnupfen
+39 0 Lagerfeuer
+39 0 Biergarten
+39 0 Zieh Leine
+39 0 Luftballon
+39 0 Zombieopa
+39 0 Mach Platz
+39 0 Schafskopf
+39 0 Enterhaken
+39 0 Geldbeutel
+39 0 Dauerwelle
+39 0 Frikadelle
+39 0 Erdbeereis
+39 0 Was soll das
+39 0 Currywurst
+39 0 Staubsauger
+39 0 H#nde hoch
+39 0 Zahnl%cke
+39 0 Hundeh%tte
+39 0 D@nerbude
+39 0 L@wenzahn
+39 0 Bis sp#ter
+bank Z000L040 416
+40 0 Kr#utertee
+40 0 Briefmarke
+40 0 Petersilie
+40 0 Supermarkt
+40 0 Bitte nicht
+40 0 Tankdeckel
+40 0 Waschk%che
+40 0 Tante K#the
+40 0 Werbepause
+40 0 Hausmeister
+40 0 Stempeluhr
+40 0 Schatzkarte
+40 0 Kalte F%*e
+40 0 H%hnerauge
+40 0 Kamelle!
+40 0 Sch#delweh
+40 0 Wischmopp
+40 0 Kr@tenkuss
+40 0 Ohren steif
+40 0 Kn@llchen
+40 0 Moment mal
+40 0 Ententeich
+40 0 Labertasche
+40 0 H#ngematte
+40 0 Fr%chtetee
+40 0 Mach's gut
+40 0 Kalter Hund
+40 0 Zombiefu*
+40 0 Bildschirm
+40 0 Kofferraum
+40 0 Strafzettel
+40 0 Clownsnase
+40 0 Na warte!
+40 0 Schnarchen
+40 0 Vielleicht
+40 0 Mittagsruhe
+40 0 Stinkek#se
+40 0 Papierstau
+40 0 Saure Gurke
+40 0 B%rokratie
+40 0 M%lltonne
+40 0 Fauler Atem
+40 0 Nasser Hund
+40 0 Feierabend
+40 0 Pfoten weg
+40 0 Schatztruhe
+40 0 Blo* nicht
+40 0 Bonbonglas
+40 0 Sperrm%ll
+40 0 K%ndigung
+40 0 Vanilleeis
+40 0 Gartenzaun
+40 0 Nagelfeile
+40 0 Zahnb%rste
+41 0 Eis am Stiel
+41 0 Hexenwarze
+41 0 Kriechspur
+41 0 Gl%ckskeks
+41 0 Geisterhand
+41 0 Geisterbahn
+41 0 Blumenkohl
+41 0 Regenjacke
+41 0 Augenblick
+41 0 Schie*bude
+41 0 Stirnlampe
+41 0 Mund zu!
+41 0 Miesepeter
+41 0 Hexenbesen
+41 0 Kellerassel
+41 0 Zombiebaby
+41 0 Krampfader
+41 0 Lauf weg!
+41 0 Grabr#uber
+41 0 Zeckenbiss
+41 0 Mikrowelle
+41 0 Brotkrumen
+41 0 Wespennest
+41 0 Herrjemine
+41 0 Quietschen
+41 0 Hei*hunger
+41 0 Autoscooter
+41 0 Ausverkauft
+41 0 Goldm%nze
+41 0 Moorleiche
+41 0 Bierdeckel
+41 0 Bluescreen
+41 0 Zombiehand
+41 0 Kreditkarte
+41 0 Nicht hauen
+41 0 Gurkensalat
+41 0 Kellerkind
+41 0 Totenstille
+41 0 Rasenm#her
+41 0 Hai in Sicht
+41 0 Pl#tzchen
+41 0 Gelber Sack
+41 0 Homeoffice
+41 0 Zahnspange
+41 0 Unheimlich
+41 0 M#usefalle
+41 0 Roter Faden
+42 0 H%hnerstall
+42 0 Mohnkuchen
+42 0 Leere Augen
+42 0 Seeschlange
+42 0 Kekskr%mel
+42 0 Donnerkeil
+42 0 Hupkonzert
+42 0 Kuscheltier
+42 0 Zombiehund
+42 0 Gartenlaube
+42 0 Daumen hoch
+42 0 Taschengeld
+42 0 Platzregen
+42 0 H#ngebacke
+42 0 Schneemann
+42 0 Zombiepost
+42 0 Hexenschuss
+42 0 Bettelbrief
+42 0 Tsch@ mit @
+42 0 Abholschein
+42 0 Schnell weg
+42 0 Feiger Hund
+42 0 Tippfehler
+42 0 Mundgeruch
+42 0 Mach hin!
+42 0 Kalter Hauch
+42 0 Speckrolle
+42 0 Zombieente
+42 0 B%geleisen
+42 0 Stumpfe Axt
+42 0 Wei*e Weste
+42 0 Kr%ckstock
+42 0 Briefkasten
+42 0 K#sekuchen
+42 0 Mitternacht
+42 0 Opas Brille
+42 0 Durchschlag
+42 0 Keinesfalls
+42 0 Paniermehl
+42 0 Spielplatz
+42 0 Regenbogen
+42 0 Streichholz
+42 0 Tante Gisela
+42 0 Zombiechef
+42 0 Bademeister
+42 0 Schnurrbart
+42 0 Schl#fchen
+42 0 Giftschrank
+42 0 Geschlossen
+42 0 Marshmallow
+42 0 Wolfsgeheul
+42 0 Dienstreise
+42 0 Spukschloss
+42 0 Muskelkater
+43 0 Bleigie*en
+43 0 K%rbiskopf
+43 0 Schwei*fu*
+43 0 Martinshorn
+43 0 Blutgruppe
+43 0 Holzpflock
+43 0 Mahlzeit!
+43 0 Vorsicht!
+43 0 Wechselgeld
+43 0 Rote Gr%tze
+43 0 Armer Tropf
+43 0 Kn@delbrei
+43 0 Fressattacke
+43 0 Sek%ndchen
+43 0 B%cherwurm
+43 0 Kaffeepause
+43 0 Weihnachten
+43 0 Opas Socken
+43 0 Zuckerwatte
+43 0 Raus hier!
+43 0 Gruselgurke
+43 0 Liebesbrief
+43 0 Packstation
+43 0 Kettenbrief
+43 0 Nickerchen
+43 0 Pommesbude
+43 0 Zaubertrank
+43 0 Bitte warten
+43 0 Jogginghose
+43 0 Silberkugel
+43 0 Untote Tante
+43 0 Pillepalle
+43 0 Giftmischer
+43 0 Kontoauszug
+43 0 Totenschein
+43 0 Tintenfisch
+43 0 Fr%hschicht
+43 0 Hexenkessel
+43 0 Nimm das!
+43 0 Einmachglas
+43 0 Dosensuppe
+43 0 Matschbirne
+43 0 Hausordnung
+43 0 Papierkram
+43 0 Hohle Z#hne
+43 0 Rabenmutter
+43 0 Entenhausen
+43 0 Licht aus!
+43 0 Komm her!
+43 0 Ziegenk#se
+44 0 Fleischk#se
+44 0 Verdufte!
+44 0 T%tensuppe
+44 0 Kaffeefleck
+44 0 Bleib stehen
+44 0 Kamillentee
+44 0 Alles Banane
+44 0 Gruselonkel
+44 0 Leg dich hin
+44 0 Spaghettieis
+44 0 Schiefe Bahn
+44 0 Sp#tschicht
+44 0 Gro*es Kino
+44 0 Kuchengabel
+44 0 Herr M%ller
+44 0 Besserwisser
+44 0 Bienenstich
+44 0 Ordnungsamt
+44 0 Mottenkugel
+44 0 K%hlschrank
+44 0 Zwiebelmett
+44 0 Igelfamilie
+44 0 B@ser Blick
+44 0 Ach Gottchen
+44 0 Versp#tung
+44 0 Sprungbrett
+44 0 Nervens#ge
+44 0 Onkel Heinz
+44 0 M#usespeck
+44 0 Sparschwein
+44 0 Wertstoffhof
+44 0 Ruhest@rung
+44 0 Kopf runter
+44 0 Vorstellung
+44 0 Winterjacke
+44 0 Frau Schmidt
+44 0 Gartenzwerg
+45 0 Schnittlauch
+45 0 Totengr#ber
+45 0 Besenkammer
+45 0 Rettungsboot
+45 0 G#nsebraten
+45 0 Nachtschicht
+45 0 Kassenzettel
+45 0 Wolkenbruch
+45 0 Doppelkorn
+45 0 Kaffeek%che
+45 0 Wasserkocher
+45 0 Polterabend
+45 0 Offenes Grab
+45 0 Rasierschaum
+45 0 Kein Zutritt
+45 0 Grabbeltisch
+45 0 W#rmflasche
+45 0 Wartezimmer
+45 0 Bienenstock
+45 0 Quarkspeise
+45 0 Augen auf!
+45 0 Gl%ckspilz
+45 0 Nicht treten
+45 0 Kinderwagen
+45 0 Wachtmeister
+45 0 Keine Panik
+45 0 Treppenhaus
+45 0 Brennnessel
+45 0 Radiergummi
+45 0 Mittagspause
+45 0 Schlafm%tze
+45 0 Stinkstiefel
+45 0 Warndreieck
+45 0 Hubschrauber
+45 0 Pudelm%tze
+45 0 Ist mir Wurst
+45 0 Nieselregen
+45 0 Wartenummer
+45 0 Blauer Brief
+45 0 Zombiekatze
+45 0 Luftmatratze
+45 0 Regenschirm
+46 0 Gurkenwasser
+46 0 Zwiebelring
+46 0 Sonnenbrand
+46 0 Froschk@nig
+46 0 Warum ich?
+46 0 Knochenmark
+46 0 Doppelkinn
+46 0 Schon wieder
+46 0 Filterkaffee
+46 0 Schrumpelig
+46 0 Unterschrift
+46 0 Schweinshaxe
+46 0 Kaffeefilter
+46 0 Bleib weg!
+46 0 Federwei*er
+46 0 Selbstredend
+46 0 Luftschlange
+46 0 Wunderkerze
+46 0 Goldene Gans
+46 0 Doppelkopf
+46 0 &berstunden
+46 0 Herr Lehmann
+47 0 Erbsensuppe
+47 0 Nicht st@ren
+47 0 Leichenhalle
+47 0 Stubenhocker
+47 0 Flaschenpost
+47 0 Verzieh dich
+47 0 Kalter Kaffee
+47 0 Dosen@ffner
+47 0 Stubenfliege
+47 0 Gespenstisch
+47 0 Nachbar Klaus
+47 0 Dornr@schen
+47 0 Apfelstrudel
+47 0 Familienfest
+47 0 Seeungeheuer
+47 0 Ruhe bitte!
+47 0 Falschparker
+47 0 Land in Sicht
+47 0 Augenklappe
+47 0 Scharfe Sense
+47 0 Amtsschimmel
+47 0 Schwimmweste
+47 0 Thermoskanne
+47 0 Dritte Z#hne
+47 0 Aschenputtel
+47 0 Meckerziege
+47 0 Duck dich!
+47 0 Mittagsschlaf
+47 0 M%ckenstich
+47 0 Eingemachtes
+47 0 Sonnenblume
+47 0 Schneeketten
+47 0 Ansichtskarte
+47 0 S%*e Tr#ume
+48 0 Du liebe Zeit
+48 0 Schlabberhose
+48 0 Dienstschluss
+48 0 Leiser Schrei
+48 0 Kuscheldecke
+48 0 Sonnencreme
+48 0 Mir doch egal
+48 0 Beglaubigung
+48 0 Pfandflasche
+48 0 Zombiepudel
+48 0 Linsensuppe
+48 0 Bin gleich da
+48 0 Donnerwetter
+48 0 Dosenravioli
+48 0 Pappkamerad
+48 0 Gummistiefel
+48 0 Geisterfahrer
+48 0 Knochenmann
+48 0 Krumme Gurke
+48 0 Bohnenkaffee
+48 0 Fliegenpilz
+48 0 Topfpflanze
+48 0 Echt jetzt?
+48 0 Guten Morgen
+48 0 Taschenlampe
+48 0 Mensch Meier
+48 0 Reifenpanne
+48 0 Mumienbinde
+48 0 Ich will heim
+48 0 Kaffeeklatsch
+48 0 Blutkonserve
+48 0 Wackeldackel
+48 0 G@tterspeise
+48 0 Satt und m%de
+48 0 H%ttenzauber
+48 0 Sch%tzenfest
+48 0 M%tze auf!
+48 0 Ausgeb%xt!
+48 0 K#sesp#tzle
+49 0 Gleich fertig
+49 0 Wie peinlich
+49 0 Klugschei*er
+49 0 Fauler Zauber
+49 0 Spinnennetz
+49 0 Leichenwagen
+49 0 Krankenwagen
+49 0 Wo bin ich?
+49 0 Geisterstunde
+49 0 Harzer Roller
+49 0 Wetterbericht
+49 0 Nicht bei*en
+49 0 Warteschlange
+49 0 Aktenzeichen
+49 0 Verschimmelt
+49 0 Socken aus!
+49 0 Ebbe im Konto
+49 0 Schleich dich
+49 0 Schweinestall
+49 0 Cousin Kevin
+49 0 Blaues Wunder
+49 0 Warteschleife
+49 0 Katzenjammer
+49 0 Standstreifen
+49 0 Kundendienst
+49 0 Kuddelmuddel
+49 0 Speisekammer
+49 0 Schl%ssel weg
+49 0 B@ser Zombie
+49 0 F%hrerschein
+49 0 Schwei*f%*e
+49 0 Mettbr@tchen
+49 0 Bommelm%tze
+49 0 Langschl#fer
+49 0 Fr%haufsteher
+49 0 Gehirnw#sche
+49 0 G#nse im Bett
+bank Z000L050 388
+50 0 Zombie im Bus
+50 0 Lehrerzimmer
+50 0 Zombie im Amt
+50 0 Schimmelk#se
+50 0 Kartoffelsalat
+50 0 Mineralwasser
+50 0 Mir ist so kalt
+50 0 Das wird schon
+50 0 Toupet weg!
+50 0 Wanderstiefel
+50 0 Wattwanderung
+50 0 Das h#lt schon
+50 0 Das Ende ist da
+50 0 Rattenschwanz
+50 0 Gelber Schein
+50 0 Tief einatmen
+50 0 Fieber messen
+50 0 Puls bei null
+50 0 Schwimmnudel
+50 0 Vereinsmeier
+50 0 Gesundheit!
+50 0 Mach es gut!
+50 0 Feuerspucker
+50 0 Simsalabim!
+50 0 Sumpfmonster
+50 0 Eisige Finger
+50 0 Spitze Z#hne
+50 0 Warze am Kinn
+50 0 Sarg zu schwer
+50 0 Fleischspie*
+50 0 Zombiefallen
+50 0 Zombie im Hof
+50 0 Pizza im Bett
+50 0 Leiche mit Hut
+51 0 Blutige H#nde
+51 0 Werwolfgeheul
+51 0 Vollsperrung
+51 0 T&V bestanden
+51 0 Dusche ist kalt
+51 0 Kopfschuss!
+51 0 Achselschwei*
+51 0 Schiff ahoi!
+51 0 Klabautermann
+51 0 Zwei f%r eins
+51 0 Ein Prosit!
+51 0 Knoblauchbrot
+51 0 Kessel brodelt
+51 0 Mohnbr@tchen
+51 0 Halsschmerzen
+51 0 Morgenmuffel
+51 0 Huhn aus Gummi
+51 0 Arschbombe!
+51 0 Neue Nachbarn
+51 0 Fahrstuhlmusik
+51 0 Die Kurve tobt
+51 0 Schnitzeljagd
+51 0 Sechs Richtige
+51 0 Hokuspokus!
+51 0 Abrakadabra!
+51 0 Es war schon so
+51 0 Leere Batterie
+51 0 Schwarzer Sarg
+51 0 Rostige N#gel
+51 0 Nebel im Moor
+51 0 Thema verfehlt
+51 0 S%*er Zombie
+51 0 Magenknurren
+51 0 Butter ist alle
+51 0 H#nde hoch!
+51 0 Toaster brennt
+51 0 Schupfnudeln
+51 0 Finger weg!
+51 0 Murmeltiertag
+51 0 Leiche im Bett
+51 0 Kuh am Lenkrad
+52 0 Kein Anschluss
+52 0 Rasen betreten
+52 0 Pfand zur%ck
+52 0 Knarrende T%r
+52 0 Braver Zombie
+52 0 Zombie mit Hut
+52 0 Faulige Z#hne
+52 0 Gammelfleisch
+52 0 Leitungswasser
+52 0 Kittelsch%rze
+52 0 Kantinenessen
+52 0 Pflaster drauf
+52 0 Gut gemacht!
+52 0 Gew%rzgurken
+52 0 Niete gezogen
+52 0 Helau und Alaaf
+52 0 Gl%hweinstand
+52 0 Zombie im Zoo
+52 0 Zombie im Zug
+52 0 Quietscheente
+52 0 Potz Blitz!
+52 0 Gabi hat Hunger
+52 0 Fenster auf!
+52 0 Uno! Uno!
+52 0 Joker gezogen
+52 0 Pech im Spiel
+52 0 Alka-Seltzer
+52 0 Lokalrunde!
+52 0 Ab Montag Di#t
+52 0 Dunkle Wolken
+52 0 Rostiger Nagel
+52 0 Heulen im Wald
+52 0 Klamme Finger
+52 0 Roller geklaut
+52 0 Pfoten weg!
+52 0 Grab mit Blick
+52 0 Schwein im Bus
+52 0 Biss in den Po
+53 0 Sitzenbleiben
+53 0 Gummib#rchen
+53 0 Freitag ab eins
+53 0 Kamera bitte an
+53 0 Glatze mit Stil
+53 0 Rahmso*e extra
+53 0 Tisch f%r zwei
+53 0 Maden im Bauch
+53 0 Kirmes im Dorf
+53 0 Lebkuchenherz
+53 0 Aschermittwoch
+53 0 F#llt heute aus
+53 0 Besen geblitzt
+53 0 PIN vergessen
+53 0 Gehirnjogging
+53 0 Freischwimmer
+53 0 Doch, tun sie
+53 0 Nachspielzeit
+53 0 Verl#ngerung
+53 0 Bier im Becher
+53 0 Leberwurstbrot
+53 0 In Deckung!
+53 0 Nur Ketchup da
+53 0 Milch ist sauer
+53 0 Flensburg ruft
+53 0 Fahrrad geklaut
+53 0 Sonntagsbraten
+53 0 Sarg mit Kissen
+53 0 Sarg aus Pappe
+54 0 Nummer ziehen
+54 0 Vollmondnacht
+54 0 Streuselkuchen
+54 0 Chips und Bier
+54 0 Verbandskasten
+54 0 Fahrradklingel
+54 0 Platter Reifen
+54 0 Gep#cktr#ger
+54 0 T%rst@rung!
+54 0 Schrebergarten
+54 0 Atem im Nacken
+54 0 Letzte Patrone
+54 0 Leeres Magazin
+54 0 Neue Frisur?
+54 0 Im Watt stecken
+54 0 Bello, aus!
+54 0 Gl%cksschwein
+54 0 Nur Barzahlung
+54 0 Wagen mit Chip
+54 0 Zum Mitnehmen
+54 0 Nikolaus kommt
+54 0 Zombie im Taxi
+54 0 Das Ende ist nah
+54 0 Nacht der Toten
+54 0 Kr@tenschleim
+54 0 Kneif mich mal
+54 0 Sockenstopfen
+54 0 Wo tut es weh?
+54 0 Zwiebelsocken
+54 0 Schattenparker
+54 0 Bausparvertrag
+54 0 Konto gesperrt
+54 0 Schnupfennase
+54 0 Alter Falter!
+54 0 Du bist dran!
+54 0 Lotto am Samstag
+54 0 Zwiebelkuchen
+54 0 Tomaten werfen
+54 0 Di#t ab morgen
+54 0 W#rmepflaster
+54 0 Gr%ner Daumen
+54 0 Schwarzes Schaf
+54 0 Tippfehler!
+54 0 Mehr Gehirn!
+54 0 Kaiserschmarrn
+54 0 Schrei nicht so
+54 0 Kr%mel im Bett
+55 0 Der Keller ruft
+55 0 Amt geschlossen
+55 0 Fernbedienung
+55 0 Schneeschippe
+55 0 Blinker setzen
+55 0 R%ckw#rtsgang
+55 0 Sie sind im Haus
+55 0 Lockenwickler
+55 0 H#keldeckchen
+55 0 Linseneintopf
+55 0 Wackelpudding
+55 0 Knapp daneben
+55 0 Ostsee im Nebel
+55 0 Piratenzombie
+55 0 Schaufel her!
+55 0 Haare im Abfluss
+55 0 Dinner for One
+55 0 Pfui Teufel!
+55 0 Froschschenkel
+55 0 Werbungskosten
+55 0 Ehrlich wahr!
+55 0 Das war der Hund
+55 0 Flaschendrehen
+55 0 Pumpernickel
+55 0 Getrennte Kasse
+55 0 Clown im Gully
+55 0 Massage, bitte
+55 0 Schwarzer Mann
+55 0 Leichenschmaus
+55 0 Der Sarg klopft
+55 0 Riecht noch gut
+55 0 Toast verbrannt
+55 0 Schweinebraten
+55 0 Zeh im Eintopf
+55 0 Gruft im Garten
+55 0 Affe mit Brille
+55 0 Oma im Holzsarg
+55 0 Kaffee mit Hirn
+56 0 Untoter Beamter
+56 0 Feierabendbier
+56 0 Stau auf der A7
+56 0 Montagsmeeting
+56 0 Betriebsausflug
+56 0 Gehirn mit Senf
+56 0 Vegane Zombies
+56 0 Verschlafen!
+56 0 Volltreffer!
+56 0 Funktionsjacke
+56 0 Seniorenteller
+56 0 Nebelhorn tutet
+56 0 Kettenkarussell
+56 0 Weihnachtsmarkt
+56 0 Same procedure
+56 0 Zombie im Kino
+56 0 Was willst du?
+56 0 Hast du Feuer?
+56 0 Br@tchen holen
+56 0 Schal vergessen
+56 0 Lange Unterhose
+56 0 Rentenbescheid
+56 0 Kein Kleingeld
+56 0 Katerfr%hst%ck
+56 0 Nachos mit K#se
+56 0 Er dreht sich um
+56 0 Fu*bad mit Salz
+56 0 Morsche Bretter
+56 0 Ich hab Durst!
+56 0 Warnweste an!
+56 0 Hund schl#gt an
+56 0 Zombie mit Dutt
+56 0 Zombie mit Bart
+56 0 Zombie im Rock
+56 0 Mach die T%r zu
+57 0 Formular B12
+57 0 D@ner mit alles
+57 0 Paketbote war da
+57 0 Weihnachtsfeier
+57 0 Blut an der Wand
+57 0 Shampoo ist alle
+57 0 Nudeln gehortet
+57 0 Keine Panik!
+57 0 Tief durchatmen
+57 0 Das schaffen wir
+57 0 Wir schaffen das
+57 0 Marder im Motor
+57 0 Rollatorrennen
+57 0 Fass, Bello!
+57 0 Hauptgewinn!
+57 0 Gr%ner Schleim
+57 0 B#h, eklig!
+57 0 Was guckst du?
+57 0 Muss das sein?
+57 0 Rache der Mumie
+57 0 Museumsw#chter
+57 0 Sarkophag offen
+57 0 Kaffee ist durch
+57 0 Hai im Baggersee
+57 0 Unter uns gesagt
+57 0 Leergut abgeben
+57 0 Fangen spielen
+57 0 Rote Clownsnase
+57 0 Hei*e Kartoffel
+57 0 Ruhe in Frieden
+57 0 Leertaste kaputt
+57 0 Die Taste klemmt
+57 0 Selbst gestrickt
+57 0 Eier abgelaufen
+57 0 Gib mir Hirn!
+57 0 Feuer im Keller
+57 0 Hoppelpoppel
+57 0 Kl@*e mit So*e
+57 0 Affe im Smoking
+57 0 Wurstbrot im Bus
+57 0 Gruft mit Garage
+58 0 Fliegender Affe
+58 0 Kuchen f%r alle
+58 0 Schwiegermutter
+58 0 Ab ins K@rbchen
+58 0 Zombie am Grill
+58 0 Abschleppwagen
+58 0 Stehplatz am Klo
+58 0 Zombie auf Di#t
+58 0 Halt: Friedhof
+58 0 Faxger#t kaputt
+58 0 Die Kuh ist untot
+58 0 Schaf mit Hunger
+58 0 Kerzen im Kreis
+58 0 J#gerschnitzel
+58 0 Schluss jetzt!
+58 0 Der fr%he Vogel
+58 0 Schreckschraube
+58 0 Fluch der Mumie
+58 0 Sockenschl#fer
+58 0 Frauenversteher
+58 0 Das Inkasso droht
+58 0 Nachbarin guckt
+58 0 Bundesliga live
+58 0 Antrag abgelehnt
+58 0 Kaffeekasse leer
+58 0 Stimmenthaltung
+58 0 Zombie spielen
+58 0 L@wenb#ndiger
+58 0 Mach ich morgen
+58 0 Notgroschen weg
+58 0 Zack, zack!
+58 0 Ciao, Kakao!
+58 0 Sanduhr l#uft ab
+58 0 Feststelltaste an
+58 0 Grablicht ist aus
+58 0 Feuerwehr kommt
+58 0 Psst, leise!
+59 0 M%lltonne voll
+59 0 Zur%ck ins Grab
+59 0 Tatort am Sonntag
+59 0 Rechts vor links
+59 0 Endstation Gruft
+59 0 Antrag auf Antrag
+59 0 Im Keller ist was
+59 0 Zimmer 214
+59 0 Hecke schneiden
+59 0 Wecker klingelt
+59 0 Hosenstall zu!
+59 0 Gib nicht auf!
+59 0 Qualle am Strand
+59 0 Unter der Leiter
+59 0 Pommes mit Mayo
+59 0 Knecht Ruprecht
+59 0 Adventskalender
+59 0 Vanillekipferl
+59 0 Glibber %berall
+59 0 Schreckensnacht
+59 0 Ratten im Keller
+59 0 Passwort123
+59 0 Zugang gesperrt
+59 0 Stecker gezogen
+59 0 Nur mit M%nzen
+59 0 Public Viewing
+59 0 Alter Schwede!
+59 0 Zur%ck auf Start
+59 0 Sekt oder Selters
+59 0 Deckel bezahlen
+59 0 Hupe des Grauens
+59 0 Zirkus der Toten
+59 0 Tauben im $rmel
+59 0 Wimmern im Wald
+59 0 Ruck, zuck!
+59 0 Grabstein schief
+59 0 Der Tod klingelt
+59 0 Weihnachtspulli
+59 0 Nur noch Senf da
+59 0 Moped ohne Helm
+59 0 Schloss geknackt
+59 0 Lauter, Opa!
+59 0 Murmeln im Grab
+59 0 Gruft mit Balkon
+59 0 Falsche Schlange
+59 0 Hirn mit Pommes
+59 0 Zahn im Graubrot
+59 0 Zombie mit Kamm
+bank Z000L060 374
+60 0 Leihunterw#sche
+60 0 Kaffee mit Schuss
+60 0 Brot von gestern
+60 0 Pflaumenkuchen
+60 0 Regen am Sonntag
+60 0 Glas nur werktags
+60 0 Der Flur ist dran
+60 0 Sie sind %berall
+60 0 Opa ist wieder da
+60 0 Pudding mit Haut
+60 0 Ruhe bewahren!
+60 0 Munition knapp
+60 0 Tauben im Anflug
+60 0 Gratis Heizdecke
+60 0 Handwerker ist da
+60 0 D%bel vergessen
+60 0 Schrank aufbauen
+60 0 Pommes Schranke
+60 0 Lederhose zu eng
+60 0 Ostereier suchen
+60 0 Zombie im Anzug
+60 0 Donnerwetter!
+60 0 Meine Herren!
+60 0 Mumie im Museum
+60 0 Sagen Sie mal Aaah
+60 0 Weichei mit Helm
+60 0 Ein blauer Brief
+60 0 Spie*er am Zaun
+60 0 Ist nicht wahr!
+60 0 Alles Gute, Opa
+60 0 Torte ins Gesicht
+60 0 Weinfest im Dorf
+60 0 Ein Letztes noch
+60 0 Nie hingegangen
+60 0 R@cheln im Flur
+60 0 Husch, husch!
+60 0 Ruhe sanft, Opa
+60 0 Zeit l#uft ab!
+61 0 Frisch vom Grill
+61 0 Das Klo ist defekt
+61 0 Kurze R%ckfrage
+61 0 Da bewegt sich was
+61 0 Toilettenpapier
+61 0 Bergfest im B%ro
+61 0 Fr%hbucherrabatt
+61 0 Mostrich, bitte
+61 0 Zombie mit Teddy
+61 0 Nacht des Grauens
+61 0 Klopapiermumie
+61 0 K@rnerbr@tchen
+61 0 Kekse in der Dose
+61 0 Steuererkl#rung
+61 0 Belege gesammelt
+61 0 Mahnung erhalten
+61 0 Falsches Passwort
+61 0 Handy auf dem Klo
+61 0 Funkloch im Wald
+61 0 Bikini mit Algen
+61 0 Ausfahrt gesperrt
+61 0 Komm gut heim!
+61 0 Prosecco auf Eis
+61 0 Aperol im Garten
+61 0 Popcorn, s%*
+61 0 Zauberer mit Hase
+61 0 Kaninchen im Hut
+61 0 Der Bus kam nicht
+61 0 Spardose ist leer
+61 0 Irrlicht im Moor
+61 0 Countdown l#uft
+62 0 Hallo? Hallo?
+62 0 Sitz! Platz!
+62 0 Zombie im Urlaub
+62 0 Zombie beim Arzt
+62 0 Wasch dich mal!
+62 0 Killerkaninchen
+62 0 Krabbenbr@tchen
+62 0 K#se in Scheiben
+62 0 Silvesterknaller
+62 0 Zombie im Garten
+62 0 Kakerlake im Brot
+62 0 Aua, das war echt
+62 0 Rosinenschnecke
+62 0 Router blinkt rot
+62 0 Streusel drauf?
+62 0 Gardinen zucken
+62 0 Gro*es Ehrenwort
+62 0 Ich schw@r es dir
+62 0 Ich hab es gesehen
+62 0 Das Fenster ist zu
+62 0 Vorstandssitzung
+62 0 Zw@lf rote Rosen
+62 0 Trapez ohne Netz
+62 0 Zauberstab kaputt
+62 0 Hopp, hopp!
+62 0 Dalli, dalli!
+62 0 Uwe ist ausgeb%xt
+62 0 Deine Zeit ist um
+63 0 Frische Br@tchen
+63 0 Hund an die Leine
+63 0 Wandelnde Leiche
+63 0 Falsches Formular
+63 0 Ich bin nur m%de
+63 0 Papagei sagt Hirn
+63 0 Katze auf dem Sarg
+63 0 Schwein gehabt!
+63 0 Kreuz an der Wand
+63 0 Abfluss verstopft
+63 0 Sonderangebot!
+63 0 Haar in der Suppe
+63 0 Zombie im Keller
+63 0 Ach du Schreck!
+63 0 H#nde waschen!
+63 0 Frag deine Mutter
+63 0 Der fr%he Zombie
+63 0 Alles hat ein Ende
+63 0 Riesenspinne!
+63 0 &berall tut es weh
+63 0 Alle akzeptieren
+63 0 Kleiner Hasenfu*
+63 0 Hirnfrost vom Eis
+63 0 Badehose zu klein
+63 0 Es riecht nach Tod
+63 0 Fahnen schwenken
+63 0 Guten Appetit!
+63 0 Kerzen auspusten
+63 0 Monopoly-Geld
+63 0 Loge, Reihe acht
+63 0 Unter der Treppe
+63 0 Kirschkernkissen
+63 0 Rubbellos gekauft
+63 0 Nichts wie weg!
+64 0 Warten auf den Bus
+64 0 Gleitzeit ist toll
+64 0 Das Licht flackert
+64 0 Sie kommen n#her
+64 0 Der Zombie stinkt
+64 0 Fleck auf der Hose
+64 0 Wird schon wieder
+64 0 Nicht auf mich!
+64 0 Ich sehe nur so aus
+64 0 Waschb#r im M%ll
+64 0 Sieben Jahre Pech
+64 0 Der Geist ist sauer
+64 0 Ein bisschen mehr
+64 0 Karneval in K@ln
+64 0 Z#hne putzen!
+64 0 Frag deinen Vater
+64 0 Grauen im Angebot
+64 0 Partyfrikadellen
+64 0 Omas N#hk#stchen
+64 0 Krankgeschrieben
+64 0 Wartezimmer voll
+64 0 Was ist hier los?
+64 0 Schnorchel im Ohr
+64 0 Glaub mir doch!
+64 0 Eine Gegenstimme
+64 0 Uwe isst gern Hirn
+64 0 Halbe Stadionwurst
+64 0 Wohl bekomm es!
+64 0 Gute Besserung!
+64 0 W%nsch dir was!
+64 0 Handk#s mit Musik
+64 0 Auf dem Dachboden
+64 0 Bravo, bravo!
+64 0 Gleich, Mama!
+64 0 Krankengymnastik
+64 0 H%hnerauge am Zeh
+64 0 Quietschende T%r
+64 0 Friedhofsg#rtner
+64 0 Der Tod an der T%r
+65 0 Hilfe, Steuer!
+65 0 Toter Brieftr#ger
+65 0 Kopie vom Ausweis
+65 0 Zu still hier drin
+65 0 Das Amt hat heute zu
+65 0 Omas Gebiss ist weg
+65 0 Rote So*e %berall
+65 0 Das schaffst du nie
+65 0 Kost%m als Zombie
+65 0 Zombie am Fenster
+65 0 Zombie mit M%tze
+65 0 Was machst du da?
+65 0 Wie sp#t ist es?
+65 0 Jetzt reicht es!
+65 0 Fledermausfl%gel
+65 0 Tr#um was Sch@nes
+65 0 Berliner mit Senf
+65 0 Mett mit Zwiebeln
+65 0 Kaffee und Kuchen
+65 0 Falsches Ladekabel
+65 0 Freibad im Sommer
+65 0 Was schwimmt da?
+65 0 Detlef, nein!
+65 0 Ernsthaft jetzt?
+65 0 Wer hat gefurzt?
+65 0 Das war der Zombie
+65 0 Fu*ball am Samstag
+65 0 Ich war live dabei
+65 0 Prost Mahlzeit!
+65 0 Mogeln gilt nicht
+65 0 Nur noch ein Bier
+65 0 Nicht hinsehen!
+65 0 Buckel am R%cken
+65 0 Tsch%ssikowski!
+65 0 Sense geschliffen
+65 0 Duden aufschlagen
+66 0 Ausweis abgelaufen
+66 0 H@ren Sie mich?
+66 0 Der Keller ist nass
+66 0 H#nde aus der Erde
+66 0 Er ist nicht tot!
+66 0 Zombie im Freibad
+66 0 Joghurt aussp%len
+66 0 Kein hei*es Wasser
+66 0 Selbst geschnitten
+66 0 Brusthaar-Toupet
+66 0 Fauliger Atemhauch
+66 0 Baumarkt am Samstag
+66 0 Nur Kartenzahlung
+66 0 Wo ist der Chip?
+66 0 Fleischpflanzerl
+66 0 Zahlen, bitte!
+66 0 Riesiger Teddyb#r
+66 0 Zombie im Schrank
+66 0 Zombie mit Brille
+66 0 Zombie mit Schirm
+66 0 Hast du mal Zeit?
+66 0 Hast du mal Hirn?
+66 0 Wo bin ich hier?
+66 0 Hexe auf dem Besen
+66 0 Frankfurter Kranz
+66 0 Pendlerpauschale
+66 0 Tee mit viel Honig
+66 0 Die Neuen sind tot
+66 0 Das Fenster klemmt
+66 0 Keller Minus zwei
+66 0 Elfmeterschie*en
+66 0 Pralinen und Sekt
+66 0 Runde f%r alle!
+66 0 Kleingeld z#hlen
+66 0 Dompteur ohne Arm
+66 0 Wecker ging nicht
+66 0 R%ckenschmerzen
+66 0 Tote Hose hier drin
+66 0 Kratzende Krallen
+66 0 Seufzen im Keller
+66 0 Setzen, sechs!
+67 0 Personen im Gleis
+67 0 Die Toten erwachen
+67 0 Zwei linke Socken
+67 0 Ich bin ganz ruhig
+67 0 Hier ist die Kuh los
+67 0 M@rderische M@we
+67 0 Leere Augenh@hlen
+67 0 M@we auf dem Kopf
+67 0 Ein Loch im Garten
+67 0 Der Hund will Gassi
+67 0 Poltergeist im Bad
+67 0 Kennen wir uns?
+67 0 Sonst gibt es Regen
+67 0 Weil ich es sage!
+67 0 Sch#fchen z#hlen
+67 0 Kein Empfang hier
+67 0 Mettigel mit Augen
+67 0 Totenstille im Haus
+67 0 Pommes im Freibad
+67 0 Herr M%ller bei*t
+67 0 Hier ist dicke Luft
+67 0 Schranke bleibt zu
+67 0 Absacker an der Bar
+67 0 Zers#gte Jungfrau
+67 0 Badelatschen an!
+67 0 Graue Maus im B%ro
+67 0 Gummistiefel voll
+67 0 Bestatter mit Humor
+67 0 Sargtr#ger gesucht
+67 0 Diktat geschrieben
+68 0 Nicht schie*en!
+68 0 Lauf um dein Leben
+68 0 Hausmeister gesucht
+68 0 Wasserrohrbruch!
+68 0 Juckt ein bisschen
+68 0 Wer will Gehirn?
+68 0 Klimaanlage kaputt
+68 0 Kommen Sie morgen
+68 0 Pause bis 14 Uhr
+68 0 Grillkohle ist alle
+68 0 Das ist nur Ketchup
+68 0 Handtuch vergessen
+68 0 Klopapier ist alle
+68 0 Zu sp#t zur Arbeit
+68 0 Kaffee versch%ttet
+68 0 Mann %ber Bord!
+68 0 Hundesteuer zahlen
+68 0 Gl%ck im Ungl%ck
+68 0 Mitternachtsimbiss
+68 0 D@nerbude um drei
+68 0 Gebrannte Mandeln
+68 0 Pl#tzchen backen
+68 0 Zombie mit Gitarre
+68 0 Pharao mit Kopfweh
+68 0 Monster im Schrank
+68 0 Oder doch nicht?
+68 0 Alles nur getr#umt
+68 0 Bettruhe verordnet
+68 0 H%hnersuppe hilft
+68 0 Zombiehaftpflicht
+68 0 Passwort vergessen
+68 0 Na, du Zombie?
+68 0 Eierlik@r von Oma
+68 0 Reis hilft bestimmt
+68 0 Chlor in den Augen
+68 0 Ich war es nicht!
+68 0 Unter der Fu*matte
+68 0 Bambini-Turnier
+68 0 B@se &berraschung
+68 0 Ich z#hle bis zehn
+68 0 Niete, wie immer
+68 0 Hinter dem Vorhang
+68 0 Oma hatte Geburtstag
+68 0 Laufband im Keller
+68 0 Jetzt aber flott!
+68 0 Kranz mit Schleife
+68 0 Klopf, klopf!
+69 0 Bitte nicht bei*en
+69 0 Achtung, Stufe!
+69 0 Pommes rot-wei*
+69 0 Schon wieder Regen
+69 0 Bahncard vergessen
+69 0 Haltestelle verlegt
+69 0 Wer hat mein Fax?
+69 0 Ihr Bild friert ein
+69 0 Kaution zur%ck?
+69 0 Sie ist nicht tot!
+69 0 Zombie an der Kasse
+69 0 Zur%ckbleiben!
+69 0 Milchreis mit Zimt
+69 0 Kaffee auf dem Hemd
+69 0 Ganz ruhig bleiben
+69 0 Kuhglocken l#uten
+69 0 Kapit#n ohne Kopf
+69 0 Toi, toi, toi!
+69 0 Hand aus dem Abfluss
+69 0 Inbusschl%ssel weg
+69 0 Wurstbrot mit Gurke
+69 0 Suppe mit Fingern
+69 0 Stiefel geputzt?
+69 0 Zombie unterm Bett
+69 0 Donnerlittchen!
+69 0 Steh endlich auf!
+69 0 Blutdruck bei null
+69 0 Finanzamt schreibt
+69 0 Bitte neu anmelden
+69 0 WLAN-Passwort?
+69 0 Steht auf dem Router
+69 0 Internet ist kaputt
+69 0 Nudelsalat mit Mayo
+69 0 Husten Sie bitte mal
+69 0 Ein echter Schisser
+69 0 Ist das absetzbar?
+69 0 Bademeister pfeift
+69 0 Das glaubst du nicht
+69 0 Hand aufs kalte Herz
+69 0 Mahlzeit allerseits
+69 0 Verstecken im Wald
+69 0 Ich komme jetzt!
+69 0 Rausgeschmissen!
+69 0 Sechs gew%rfelt!
+69 0 Popcorn, salzig
+69 0 Der L@we hat Hunger
+69 0 Stau auf der Br%cke
+69 0 Knackende Gelenke
+69 0 Wachsam bleiben!
+69 0 Tipp schneller!
+bank Z000L070 329
+70 0 Wo ist mein Hirn?
+70 0 Sparpreis verpasst
+70 0 Da sitzt ein Zombie
+70 0 Hier sind Sie falsch
+70 0 Die T%r war eben zu
+70 0 Wiederauferstanden
+70 0 Fenster kippen!
+70 0 Gebiss im Wasserglas
+70 0 Kleingartenverein
+70 0 Noch f%nf Minuten
+70 0 Panik! Panik!
+70 0 Das ist mein Gesicht
+70 0 Auf zum Wandern!
+70 0 Nordsee ist Mordsee
+70 0 T%te f%r zehn Cent
+70 0 Aufschnitt am St%ck
+70 0 Riesenrad bei Nacht
+70 0 Zombie im Fahrstuhl
+70 0 Zombie mit Krawatte
+70 0 Heiliger Bimbam!
+70 0 Wer bist du denn?
+70 0 Vampir mit Zahnweh
+70 0 Werwolf mit Fl@hen
+70 0 Bowle mit Fr%chten
+70 0 Kuchen von gestern
+70 0 Bleich wie die Wand
+70 0 Kein Hai, nur Hans
+70 0 Wer hat die Kekse?
+70 0 Zum Geburtstag Hirn
+70 0 Gehe nicht %ber Los
+70 0 Gl%ck in der Liebe
+70 0 Ebbelwoi im Bembel
+70 0 Zehn Euro f%r Kino
+70 0 Montag fange ich an
+70 0 Ganz kleines St%ck
+71 0 Bearbeitungsgeb%hr
+71 0 Untot ist kein Status
+71 0 Geh nicht allein!
+71 0 Er hat mich gebissen
+71 0 Gartenzwerg mit Axt
+71 0 Aua, mein Knie!
+71 0 Friseur geschlossen
+71 0 Sandburg mit Graben
+71 0 Sand in der Badehose
+71 0 Leuchtturm im Sturm
+71 0 Daumen dr%cken!
+71 0 Was kommt da hoch?
+71 0 Pfandbon verloren
+71 0 Frikadelle mit Senf
+71 0 Kein Kost%m, echt
+71 0 Gl%hwein mit Schuss
+71 0 Zombie auf dem Dach
+71 0 Die Apokalypse naht
+71 0 Vampir im Solarium
+71 0 Monster unterm Bett
+71 0 B#cker um die Ecke
+71 0 Warum gerade ich?
+71 0 Das bleibt unter uns
+71 0 Parkhaus Ebene drei
+71 0 Eis am Stiel, bitte
+71 0 Pass auf dich auf!
+71 0 Zusatzzahl verpasst
+71 0 Kneipe um die Ecke
+71 0 Das Internet war weg
+71 0 Ich wollte eh gerade
+71 0 Bauch einziehen!
+72 0 Gefahr? Welche?
+72 0 Schon wieder Montag
+72 0 Ihr Anschluss ist weg
+72 0 Mein Joghurt ist weg
+72 0 Nachzahlung f#llig
+72 0 Hast du das geh@rt?
+72 0 Hirn zum Fr%hst%ck
+72 0 Zombie mit Rollator
+72 0 Zombie auf dem Mofa
+72 0 Das ist kein Ketchup
+72 0 Blut im Waschbecken
+72 0 Heute Fischst#bchen
+72 0 Nur keine Panik!
+72 0 Socken mit Sandalen
+72 0 Sandalen mit Socken
+72 0 Laub fegen im Herbst
+72 0 Zollfrei einkaufen
+72 0 Um sechs Uhr am Pool
+72 0 Matjes mit Zwiebeln
+72 0 Kackbeutel dabei?
+72 0 Die Toilette gurgelt
+72 0 M@belhaus am Samstag
+72 0 Pfandautomat kaputt
+72 0 Nudelholz der Rache
+72 0 Wer sch@n sein will
+72 0 Croissant mit Butter
+72 0 Nur ein b@ser Traum
+72 0 Mehrweg statt Einweg
+72 0 Ultras auf dem Platz
+72 0 Nicht schummeln!
+72 0 Rollmops am Morgen
+73 0 Schwarzw#lder Torte
+73 0 Ohne Ticket erwischt
+73 0 Bitte warten Sie hier
+73 0 Kaffeemaschine leer
+73 0 Name auf dem Joghurt
+73 0 Paket beim Nachbarn
+73 0 Das war nur die Katze
+73 0 Bitte nicht l#cheln
+73 0 Schn%rsenkel offen
+73 0 Per%cke verrutscht
+73 0 Spiegel zerbrochen
+73 0 Doppelt h#lt besser
+73 0 Eine Schraube %brig
+73 0 Riesenrad steht still
+73 0 Schon wieder Socken
+73 0 Zombie in Unterhose
+73 0 Gummihuhn mit Rolle
+73 0 Ach du liebe Zeit!
+73 0 Ende gut, alles gut
+73 0 Kalt wie eine Leiche
+73 0 Lebensversicherung
+73 0 Display gesprungen
+73 0 Na sowas aber auch!
+73 0 &bung macht Meister
+73 0 Donauwelle f%r alle
+73 0 Nachteule am Laptop
+73 0 Stubenhocker am Sofa
+73 0 Sterbegeld beantragt
+73 0 Erdbeereis mit Sahne
+73 0 Was riecht hier so?
+73 0 Fahrstuhl zum Keller
+73 0 Tor! Tor! Tor!
+73 0 Kreisliga am Sonntag
+73 0 Taschengeld erh@hen
+73 0 Handy aus, bitte!
+73 0 Augen zu, Hand vor
+73 0 Fu*pilz im Freibad
+74 0 Fahrkarte, bitte!
+74 0 Die Ampel bleibt rot
+74 0 Meldebescheinigung
+74 0 B%rgeramt um sieben
+74 0 Schlange bis zur T%r
+74 0 Der gelbe Sack rei*t
+74 0 Treppenhaus putzen
+74 0 Stromz#hler ablesen
+74 0 Zombie im Ballkleid
+74 0 Schritte auf dem Dach
+74 0 Alles halb so schlimm
+74 0 Haare wie ein Zombie
+74 0 Fuchs im H%hnerstall
+74 0 Starrer Zombieblick
+74 0 Hier liegt der Schatz
+74 0 Der Hund war es nicht
+74 0 Hundert Gramm Salami
+74 0 Gr%*e aus der K%che
+74 0 Fliege in der Suppe
+74 0 Trinkgeld vergessen
+74 0 Romantisches Dinner
+74 0 Bratpfanne des Todes
+74 0 Mach mal halblang!
+74 0 Morgenstund hat Gold
+74 0 Wegen Regen abgesagt
+74 0 Spinne an der Decke
+74 0 Kein Traum, leider
+74 0 Wach auf, Schatz!
+74 0 Bienenstich mit Biss
+74 0 Mucksm#uschenstill
+74 0 Rentenversicherung
+74 0 Zahlungserinnerung
+74 0 Nicht ausschalten!
+74 0 Eisdiele an der Ecke
+74 0 Drei Kugeln Vanille
+74 0 Hans, bist du das?
+74 0 Wo steht mein Auto?
+74 0 Spaghettieis, gro*
+74 0 Danke, gleichfalls
+74 0 Reise nach Jerusalem
+74 0 Zirkuszelt im Nebel
+75 0 Schwarzfahrer im Zug
+75 0 Passfoto biometrisch
+75 0 &berstunden abbauen
+75 0 Ruhezeit ab 22 Uhr
+75 0 Ich hole nur kurz was
+75 0 Nur ein kleiner Biss
+75 0 Der Gartenzwerg lebt
+75 0 Das Fleisch lebt noch
+75 0 Sonntagsspaziergang
+75 0 Rentner mit Rollator
+75 0 Zombie mit Holzbein
+75 0 Knoblauch am Fenster
+75 0 Schnitzel Wiener Art
+75 0 Scharfe Paprikaso*e
+75 0 Herr Ober, bitte!
+75 0 Brezn und Wei*wurst
+75 0 Osterhase mit Z#hnen
+75 0 Zombie in der K%che
+75 0 Schleim an der Decke
+75 0 Ratte im Sp%lbecken
+75 0 Albtraum mit Zombies
+75 0 Fr%hst%ck ist fertig
+75 0 Elster ist abgest%rzt
+75 0 Brief vom Finanzamt
+75 0 Das Internet ist voll
+75 0 Schuhe aus im Flur!
+75 0 Tag der toten Beamten
+75 0 Halsband gegen Fl@he
+75 0 Lass das Nachtlicht an
+75 0 Russisch Brot zum Tee
+75 0 Schnarchnase im Zelt
+75 0 Schwimmbad bei Nacht
+75 0 Durchzug, bitte!
+75 0 Schiri, Telefon!
+75 0 Kassenwart ist pleite
+75 0 Kopfschmerztablette
+75 0 Stammtisch am Freitag
+76 0 Zweite Klasse, voll
+76 0 Der Kollege ist krank
+76 0 Stempel f%r Zombies
+76 0 W%rstchen verbrannt
+76 0 Ketchup oder Blut?
+76 0 Montagmorgengesicht
+76 0 Schatzkarte gefunden
+76 0 Jutebeutel vergessen
+76 0 Bulette mit Br@tchen
+76 0 Bis dass der Tod kommt
+76 0 Brautstrau* gefangen
+76 0 Igitt, was ist das?
+76 0 Ach du meine G%te!
+76 0 Wer hat das gemacht?
+76 0 T%r zu, es zieht!
+76 0 Bereue deine S%nden
+76 0 Werwolf beim Friseur
+76 0 Krapfen mit Pflaume
+76 0 Cookies akzeptieren
+76 0 Schlafm%tze im B%ro
+76 0 Updates installieren
+76 0 Das gibt es doch nicht
+76 0 Parkticket verloren
+76 0 Das war nie Abseits!
+76 0 Kleine &berraschung
+76 0 Gro*er Kopf vor mir
+76 0 Hinter der Kellert%r
+76 0 Puppe mit Glasaugen
+77 0 Wichteln mit Zombies
+77 0 Wer hat geklingelt?
+77 0 Wir haben keine Katze
+77 0 Rasenm#hen verboten
+77 0 Hirn auf Toast, bitte
+77 0 Gartenzaun streichen
+77 0 Starthilfe, bitte!
+77 0 Spinat mit Spiegelei
+77 0 Heizdecke im Angebot
+77 0 Der Papagei ist untot
+77 0 Kassenzettel behalten
+77 0 Kasse drei, bitte!
+77 0 Mir wird schwindelig
+77 0 Dirndl mit Blutfleck
+77 0 Zombie mit L#tzchen
+77 0 Nur die Wurst hat zwei
+77 0 Spinne in der Dusche
+77 0 R%ckw#rtseinparker
+77 0 Jacke an, es ist kalt
+77 0 Butterbrezel, bitte
+77 0 Toast Hawaii zum Abend
+77 0 Ohrenw#rmer aus Fell
+77 0 F#ustlinge verloren
+77 0 Frau Schmidt ist untot
+77 0 Klatsch am Gartenzaun
+77 0 Es riecht nach F%*en
+77 0 Sixpack zum Fu*ball
+77 0 Wahrheit oder Pflicht
+77 0 Gr%nkohl mit Pinkel
+77 0 Tresen voller Gl#ser
+77 0 Clown mit Luftballon
+78 0 Totenschein beantragt
+78 0 Der Chef ist im Urlaub
+78 0 Zombie im Bademantel
+78 0 Zombie beim Zahnarzt
+78 0 Mein Hamster ist untot
+78 0 Zahnb%rste vergessen
+78 0 Hemd falsch gekn@pft
+78 0 Liegestuhl reserviert
+78 0 Knoblauch hilft nicht
+78 0 Weihwasser? Leer!
+78 0 Einkaufswagen klemmt
+78 0 Probieren Sie mal!
+78 0 Mit scharf, bitte!
+78 0 Weihnachtsbaum schief
+78 0 Zombie mit Schnuller
+78 0 Solange du hier wohnst
+78 0 R%ckkehr der Untoten
+78 0 Wir sind nicht Kr@sus
+78 0 Faulpelz auf dem Sofa
+78 0 Erz#hl das keinem!
+78 0 Tsch%ss, bis bald!
+78 0 Werbung vor dem Film
+78 0 Ich hab nichts gesehen
+78 0 Nur ein St%ck Kuchen
+78 0 R%ckzug, sofort!
+78 0 Tsch@ mit @, Uwe!
+78 0 Blaulicht vor der T%r
+79 0 Urlaubsantrag gestellt
+79 0 Lasst uns aufteilen!
+79 0 Zombie im Supermarkt
+79 0 Laubbl#ser am Sonntag
+79 0 Rei*verschluss offen
+79 0 Zielen, nicht raten
+79 0 Vollbart mit Kr%meln
+79 0 Die Oma bei*t zur%ck
+79 0 Wandertag mit Zombies
+79 0 Handtuch auf der Liege
+79 0 Der Handwerker ist weg
+79 0 Junggesellenabschied
+79 0 Zombie mit Nudelholz
+79 0 Vampir beim Zahnarzt
+79 0 Stricken f%r Zombies
+79 0 Kein Puls, alles gut
+79 0 Beckenrandschwimmer
+79 0 Neustart erforderlich
+79 0 Na und? Mir egal!
+79 0 Weltuntergang vertagt
+79 0 Sahnetorte mit Kirsche
+79 0 Waffel oder Becher?
+79 0 Seepferdchen gemacht
+79 0 Neugierige Nachbarin
+79 0 Wir haben keinen Hund
+79 0 Zombies furzen nicht
+79 0 Protokoll, bitte!
+79 0 Echt jetzt, Leute?
+79 0 Bollerwagen im Matsch
+79 0 Nie wieder Alkohol!
+79 0 F%hrerschein, bitte
+bank Z000L080 245
+80 0 Platz besetzt, sorry
+80 0 Der Drucker ist kaputt
+80 0 Papierstau im Fach 2
+80 0 Br%ckentag genommen
+80 0 Nachbar beschwert sich
+80 0 Nachschlag, bitte!
+80 0 Wildschwein im Garten
+80 0 Grie*brei mit Zucker
+80 0 Geisterschiff in Sicht
+80 0 Hufeisen %ber der T%r
+80 0 Hotdog f%r einen Euro
+80 0 Ankreuzen, bitte!
+80 0 Geht das auch leiser?
+80 0 Ein Mischbrot, bitte
+80 0 Keksdose mit Kn@pfen
+80 0 Zaubertrank mit Schuss
+80 0 Warmduscher im Winter
+80 0 Schon neu gestartet?
+80 0 Wo ist das Ladekabel?
+80 0 Ein Zombie im Becken
+80 0 Klaus ist komisch heute
+80 0 Die T%r ist abgesperrt
+80 0 Zombies auf dem Platz
+80 0 Mau-Mau mit Leichen
+80 0 Federwei*er im Herbst
+80 0 Ducken! Schnell!
+80 0 Blaues Wunder erleben
+81 0 Ich bin im Homeoffice
+81 0 Zettel im Treppenhaus
+81 0 Zombie mit Dauerwelle
+81 0 Zombie mit Schluckauf
+81 0 Kalter Hauch im Nacken
+81 0 All inclusive, bitte
+81 0 Freitag, der 13.
+81 0 Viel Gl%ck, Kumpel
+81 0 Wer sp%lt da nachts?
+81 0 Erstes Date im Friedhof
+81 0 Liebesbrief an Zombie
+81 0 Schlecht vom Karussell
+81 0 Socken zu Weihnachten
+81 0 Iss deinen Teller leer
+81 0 Weltuntergang abgesagt
+81 0 Gruseln f%r Anf#nger
+81 0 Hexe mit F%hrerschein
+81 0 Licht anlassen, bitte
+81 0 Nehmen Sie zwei davon
+81 0 Handy ins Klo gefallen
+81 0 Akku bei zwei Prozent
+81 0 Kalter Hund zum Kaffee
+81 0 Leichenblasses Gesicht
+81 0 Luftmatratze verloren
+81 0 Die Neuen sind seltsam
+81 0 Schl%sseldienst kostet
+81 0 Er war es, ehrlich!
+81 0 Rote Karte, sofort!
+81 0 Schaukelpferd wackelt
+81 0 Labskaus mit Spiegelei
+81 0 Wer zahlt die Zeche?
+81 0 Nur ein einziger Keks
+81 0 Angriff, Zombies!
+81 0 Pf#nnchen voll K#se
+82 0 Gleis 7 statt Gleis 3
+82 0 Bordbistro geschlossen
+82 0 Mein Sitzplatz ist weg
+82 0 Sperrm%ll am Dienstag
+82 0 Mittagsruhe, bitte!
+82 0 Heizung pfeift wieder
+82 0 Warum ist es so still?
+82 0 Zombies hassen Montage
+82 0 Zahnseide f%r Zombies
+82 0 Ich bin nicht ruhig!
+82 0 Die M@we klaut Pommes
+82 0 Donaudampfschifffahrt
+82 0 Sammeln Sie Punkte?
+82 0 Kundenkarte vergessen
+82 0 T%rchen Nummer 24
+82 0 Zombie mit Kettens#ge
+82 0 Ohne Flei* kein Preis
+82 0 Aller Anfang ist schwer
+82 0 Spinne im Badezimmer
+82 0 Erk#ltung im Anmarsch
+82 0 Nicht mit vollem Mund
+82 0 K#seigel auf der Party
+82 0 Couchpotato im Pyjama
+82 0 Hast du schon geh@rt?
+82 0 Bis morgen, Leute!
+82 0 Applaus, Applaus!
+82 0 Morgen ist auch ein Tag
+82 0 Tastatur voller Kr%mel
+82 0 Rotes Tuch f%r Zombies
+82 0 Brot ins Fondue fallen
+83 0 Unterschrift fehlt hier
+83 0 Sie waren nicht zuhause
+83 0 Ich war doch zuhause!
+83 0 Schlechte Idee, Leute
+83 0 Ich bin gleich zur%ck
+83 0 Zombie mit Zahnspange
+83 0 Eintopf mit W%rstchen
+83 0 Fischbr@tchen, bitte
+83 0 Haben Sie es passend?
+83 0 Fr%her war mehr Lametta
+83 0 Zombie mit Bratpfanne
+83 0 Apokalypse am Dienstag
+83 0 Gute Nacht, schlaf gut
+83 0 Zehn Br@tchen, bitte
+83 0 Unterhemd anziehen!
+83 0 Ab ins Bett, sofort!
+83 0 Die Mumie wickelt sich
+83 0 Kreidebleich vor Angst
+83 0 Wo ist der Schl%ssel?
+83 0 Barfu* im Treppenhaus
+83 0 Kiste Wasser schleppen
+83 0 Die Runde geht auf mich
+83 0 Fauler Zauber, das!
+83 0 Auf Nimmerwiedersehen
+84 0 Der Zug hat Versp#tung
+84 0 Zugbindung aufgehoben
+84 0 Gr%ne Welle? Nie!
+84 0 Liebe Nachbarn, bitte
+84 0 Zombie im Kinderwagen
+84 0 Nicht in den Keller!
+84 0 Kratzspuren an der T%r
+84 0 Mundgeruch des Grauens
+84 0 Schnurrbart des Grauens
+84 0 Die Taube guckt komisch
+84 0 Umtausch ausgeschlossen
+84 0 Die Geisterbahn ist echt
+84 0 Zombie auf Rollschuhen
+84 0 Bellende Hunde bei*en
+84 0 Werwolf im Fellwechsel
+84 0 Pullover f%r den Hund
+84 0 Haftpflicht zahlt nicht
+84 0 Willkommen im Viertel
+84 0 Ein Euro f%r den Wagen
+84 0 Gelbe Karte f%r Zombie
+84 0 Sparschwein schlachten
+84 0 Spieluhr spielt allein
+84 0 Flammkuchen mit Speck
+84 0 Beerdigung verschoben
+84 0 Wer ist da? Der Tod!
+84 0 Hirn, Hirn, Hirn!
+85 0 Reservierung ung%ltig
+85 0 Termin in drei Monaten
+85 0 Stempel drauf, fertig
+85 0 Bitte Wartemarke ziehen
+85 0 Abholung in der Filiale
+85 0 Sto*l%ften ist Pflicht
+85 0 Ein Zombie mit Schlips
+85 0 Verdauungsspaziergang
+85 0 Leinenpflicht im Park
+85 0 Ketchup, Mayo, Senf
+85 0 Der Koch ist ein Zombie
+85 0 Candlelight mit Zombie
+85 0 Badewanne voll Schleim
+85 0 Licht aus, Strom kostet
+85 0 Der N#chste, bitte!
+85 0 Von der Steuer absetzen
+85 0 Empfang nur am Fenster
+85 0 Hier wird nicht gerannt
+85 0 Wadenwickel bei Fieber
+85 0 Du Dummerchen, du!
+85 0 Ich sag ja nichts, aber
+85 0 Der Fahrstuhl steckt fest
+85 0 Nur bis zum Erdgeschoss
+85 0 Einstimmig beschlossen
+85 0 Sch@nen Feierabend!
+85 0 Sch@nes Wochenende!
+85 0 Morgen, versprochen
+85 0 Stille Post mit Zombies
+86 0 Ziehen Sie eine Nummer
+86 0 Kopierer frisst Papier
+86 0 Toner leer, wie immer
+86 0 Wer hat Milch geklaut?
+86 0 Nebenkostenabrechnung
+86 0 Ich hab Appetit auf Hirn
+86 0 Zombie sucht Parkplatz
+86 0 Ein Deo f%r den Zombie
+86 0 Kopf hoch, Kumpel!
+86 0 Schie* doch endlich!
+86 0 Ich bin kein Zombie!
+86 0 Zombiekuh auf der Weide
+86 0 Kaffeefahrt nach Bingen
+86 0 Sonnenbrand am R%cken
+86 0 Sonnencreme vergessen
+86 0 Wer hat hier gegraben?
+86 0 Bohrmaschine am Sonntag
+86 0 Ich liebe dich trotzdem
+86 0 Neues Jahr, neues Hirn
+86 0 Woher kennst du mich?
+86 0 Wer A sagt, muss B sagen
+86 0 Ich kann nicht schlafen
+86 0 Etwas ber%hrt mein Bein
+86 0 Jahreshauptversammlung
+86 0 Enthaltung, wie immer
+86 0 Kisten auf dem Speicher
+86 0 Fitnessstudio-Vertrag
+86 0 Faule Ausrede, Kumpel
+86 0 Ich war krank, ehrlich
+86 0 Batterie im Rauchmelder
+87 0 Wagen 12 fehlt leider
+87 0 Signalst@rung bei Fulda
+87 0 Altglas, bitte leise!
+87 0 Zombie im Fitnessstudio
+87 0 Ravioli kalt aus der Dose
+87 0 Ist doch nur ein Kratzer
+87 0 Augenklappe verrutscht
+87 0 Panzertape hilft immer
+87 0 Brauchen Sie den Bon?
+87 0 Schmetterlinge im Bauch
+87 0 Dein Herz schl#gt nicht
+87 0 Lebkuchen im September
+87 0 T@dliche Quietscheente
+87 0 Horror zum halben Preis
+87 0 Steuernummer vergessen
+87 0 Familie Meier zieht ein
+87 0 Sixpack im K%hlschrank
+88 0 Bus f#hrt einfach weiter
+88 0 Ohne Stempel geht nichts
+88 0 Wohin mit dem Deckel?
+88 0 Mietvertrag verl#ngert
+88 0 Gestolpert und gefallen
+88 0 Lichtschutzfaktor 50
+88 0 Strandkorb Nummer 12
+88 0 Der Hund bringt Knochen
+88 0 Mit Kabelbinder fixiert
+88 0 N#hzeug in der Keksdose
+88 0 Angsthase, Pfeffernase
+88 0 Mahlzeit, Kollegen!
+89 0 Ersatzverkehr mit Bussen
+89 0 Bitte deutlich schreiben
+89 0 Sie sind stumm geschaltet
+89 0 Wo sind meine Socken?
+89 0 Das Auto springt nicht an
+89 0 Gartenzwerge greifen an
+89 0 Anleitung auf Schwedisch
+89 0 Liebe auf den ersten Biss
+89 0 Ja, Nein, Vielleicht
+89 0 Bollerwagen voller Bier
+89 0 Heute leider kein Grauen
+89 0 Vampir mit Sonnenbrand
+89 0 Herzschlag? Keiner!
+89 0 Puppe auf dem Speicher
+89 0 Montag f#llt heute aus.
+89 0 Hast du das auch geh@rt?
+89 0 Die Glaskugel ist tr%b.
+bank Z000L090 201
+90 0 Kaffee ist auch Gem%se.
+90 0 Mama, der Opa bei*t!
+90 0 Der Keks ist eine L%ge.
+90 0 Opa sucht seine Z#hne.
+90 0 Die Gans hat ein Messer.
+90 0 Im Freibad ist es ruhig.
+90 0 Die Trompete hat Asthma.
+90 0 Der Zombie hat Heimweh.
+90 0 Ein Stern ist gefallen.
+90 0 Das war ein super Film.
+90 0 Ich habe Hirn auf Lager.
+90 0 Das ist nicht mein Arm!
+90 0 Der Daumen ist im Salat.
+91 0 Lieber tot als Teilzeit.
+91 0 Bitte hinten anstellen.
+91 0 Mein Wecker hasst mich.
+91 0 Tausche Arm gegen Bein.
+91 0 Ihre Fahrkarte, bitte!
+91 0 Mathe ist mein Endboss!
+91 0 Das Internet ist kaputt.
+91 0 Zombie mit Schluckauf.
+91 0 Bratwurst nur mit Senf!
+91 0 Das Pferd will Pommes.
+91 0 Die G#ste sind alle tot.
+91 0 Die Disco hat ge@ffnet.
+91 0 Der Spiegel beschl#gt.
+91 0 Die Wurst ist beleidigt.
+91 0 Gl%ck bringt er keins.
+91 0 Ich bin nur ein Statist.
+91 0 Der Fisch stinkt vorne.
+91 0 Der Zombie hat R%cken.
+92 0 Heute nur Hirn vom Fass.
+92 0 Gehirn gegen Quittung.
+92 0 Lauf, Forrest, lauf!
+92 0 Der Pudel tr#gt Trauer.
+92 0 Der Briefkasten knurrt.
+92 0 Der Igel will kuscheln.
+92 0 Der Kater spielt Schach.
+92 0 Der Kaffee ist zu d%nn.
+92 0 Die Sterne sind zu laut.
+92 0 Rock ist tot, ich auch.
+92 0 Bitte keine Polonaise!
+92 0 Das Klopapier ist alle!
+92 0 Die T%r ist zu, #tsch.
+92 0 Die Kr#he hat es gewusst.
+92 0 Ruhe in der Bibliothek!
+92 0 Leise st@hnen, bitte!
+92 0 Das Brot ist hart wie ich.
+92 0 Ich habe nichts gesehen.
+92 0 Mein Hirn ist zu klein.
+93 0 Der Zombie hat Vorfahrt.
+93 0 Mein Navi ist verwirrt.
+93 0 Das Sp%lmittel ist alle.
+93 0 Der Friedhof hat Ruhetag.
+93 0 Der Bademeister pfeift.
+93 0 Ihr Hund hat meinen Arm.
+93 0 Die Krawatte ist zu bunt.
+93 0 Der Spatz hat es gesehen.
+93 0 Die Qualle ist schlapp.
+93 0 Das Krokodil weint echt.
+93 0 Das Klavier spielt solo.
+93 0 Ich tanze wie ein Toter.
+93 0 Wer r#umt das alles auf?
+93 0 Die Spinne zahlt Miete.
+93 0 Ich zahle mit Kn@pfen.
+93 0 Das Lesezeichen ist weg.
+93 0 Ein Kopf ist kein Ball!
+93 0 Das Auge isst mit, echt.
+94 0 Wo ist blo* der Ausgang?
+94 0 Mein Hirn ist im Urlaub.
+94 0 Nur Barzahlung, bitte.
+94 0 Bis sp#ter, Alligator.
+94 0 Das Brot ist von gestern.
+94 0 Der Zug hat Versp#tung.
+94 0 Wer drehte da an der Uhr?
+94 0 Das Schnitzel lebt noch.
+94 0 Der Chef ist im Meeting.
+94 0 Mein Hund kann Steuern.
+94 0 Das hab ich nie bestellt!
+94 0 Wer st@hnt, hat Hunger.
+94 0 Wer hinkt, ist langsam.
+94 0 Der Ring passt nie mehr.
+94 0 Die Geige ist verstimmt.
+94 0 Der Abwasch wartet schon.
+94 0 Der Elektriker hat Angst.
+94 0 Mein Kopf ist im Eimer.
+94 0 Der Abspann ist zu lang.
+94 0 Mein Sarg ist ein Kombi.
+94 0 Der Pfarrer ist nerv@s.
+94 0 Der Mops schnarcht laut.
+94 0 Wer hat den Opa gesehen?
+94 0 Bitte da drau*en warten.
+94 0 Mir fehlt da ein Daumen.
+94 0 Ich bin ganz Ohr, fast.
+94 0 Ich will auch mal leben.
+94 0 Ich bin ein Tagtr#umer.
+94 0 Die Gruft ist renoviert.
+94 0 Lass das, das ist meins!
+95 0 Der Sarg ist leider voll.
+95 0 Der Drucker hat Gef%hle.
+95 0 Ein Zombie in Sandalen.
+95 0 Die Ampel ist immer rot.
+95 0 Der Hase legt keine Eier.
+95 0 Bitte zweimal klingeln.
+95 0 Das Kissen hat Albtr#ume.
+95 0 Der Fahrstuhl steckt fest.
+95 0 Das Lama spuckt Zombies.
+95 0 Danke f%r Ihren Besuch!
+95 0 Es zieht wie Hechtsuppe.
+95 0 Der Gl%ckskeks ist leer.
+95 0 Der L@we springt nicht.
+95 0 Ich h#tte gern ein Hirn.
+95 0 Ich hab den Bus verpasst.
+95 0 Der Zombie hat Migr#ne.
+96 0 Mittagspause bis morgen.
+96 0 Bitte die F%*e abtreten.
+96 0 Heute ist kein Sprechtag.
+96 0 Die Rutsche ist gesperrt.
+96 0 Frankenstein macht Yoga.
+96 0 Das Altglas klirrt so laut.
+96 0 Die Wurst hat zwei Enden.
+96 0 Papierstau im Fach drei.
+96 0 Die Sahne ist schon steif.
+96 0 Alle aussteigen, bitte!
+96 0 Heimweh nach dem Keller.
+96 0 Die Ratte hat einen Plan.
+96 0 Der B%rostuhl quietscht.
+96 0 Das Sparschwein ist leer.
+96 0 Mir ist kalt bis ins Mark.
+96 0 Wer singt da im Geb%sch?
+96 0 Das Buch ist %berf#llig.
+96 0 Der Zombie mag Schlager.
+96 0 Ich wei* von gar nichts.
+96 0 Der Zombie hat Fu*pilz.
+96 0 Die Lebenden nerven so.
+96 0 Die Gruft ist sehr feucht.
+96 0 Wer klingelt da um drei?
+96 0 Der Zombie liebt Sudoku.
+97 0 Wer rastet, der verwest.
+97 0 Tote reden nicht so viel.
+97 0 Der Kopf ist in der Post.
+97 0 Mein Toast ist verbrannt.
+97 0 Das Rathaus ist umzingelt.
+97 0 Mehr Hirn in den Kaffee!
+97 0 Der Lehrer ist auch untot.
+97 0 K@nnen Sie mich h@ren?
+97 0 Nachts ist es kalt im Grab.
+97 0 Der B#r hat Winterschlaf.
+97 0 Der Hering ist beleidigt.
+97 0 Das Wetter ist heute untot.
+97 0 Zombies zahlen in Raten.
+97 0 Der Kompost hat gest@hnt.
+97 0 Die Kasse ist geschlossen.
+97 0 Bitte die T%r schlie*en.
+97 0 Der Kater hat einen Kater.
+97 0 Ich habe es kommen sehen.
+97 0 Unter der Leiter steht er.
+97 0 Der Clown ist nie lustig.
+97 0 Der Film ist zu gruselig.
+97 0 Der Sarg hat jetzt Rollen.
+98 0 Mein Hamster ist Veganer.
+98 0 Der Toaster wei* zu viel.
+98 0 Ich hab Hunger auf Kultur.
+98 0 Hirn ist auch nur Gem%se.
+98 0 Hunger ist der beste Koch.
+98 0 Heute leider kein Grusel.
+98 0 Hier wird nicht gebissen.
+98 0 Mit Mayo oder ohne Kopf?
+98 0 Tasten sind keine Waffen.
+98 0 Das Komma ist ein Zombie.
+98 0 Das Sofa will nicht gehen.
+98 0 Die Suppe ist versalzen.
+98 0 Das Trinkgeld ist ein Ohr.
+98 0 Ich bin der Neue im Grab.
+98 0 Das hat ja nicht geklappt.
+98 0 Die Seife ist ein Zombie.
+98 0 Der Klempner kommt nie.
+98 0 Heute ist Waschtag im Grab.
+98 0 Wo ist der Notausgang?!
+98 0 Heute ist Hirn im Angebot.
+98 0 Der Gruselfaktor ist hoch.
+98 0 Der Zirkus ist da, oh je.
+98 0 Wo ist mein anderes Auge?
+99 0 Hier wohnt Familie Moder.
+99 0 Wo ist mein linker Schuh?
+99 0 Ende gut, alles verwest.
+99 0 &bung macht den Untoten.
+99 0 Suche Hirn, biete Kekse.
+99 0 Wer suchet, der verwest.
+99 0 Die Bahn bittet um Geduld.
+99 0 Sie sehen heute frisch aus.
+99 0 Das Ohr h#ngt nur noch so.
+99 0 Sie sind stummgeschaltet!
+99 0 Die Grillparty eskaliert.
+99 0 Die Kuh hat Lampenfieber.
+99 0 Die Katze ist hier Chefin.
+99 0 Kein Hirn, keine Kekse.
+99 0 Ich habe Angst vor Montag.
+99 0 Zahnseide gegen Zombies.
+99 0 Ich will hier sofort raus!
+99 0 Der Zombie geht zum Yoga.
+bank Z000L100 294
+100 0 M%ll wird montags geholt.
+100 0 Mein Kopf, mein Kopf!
+100 0 Der Fuchs hat das Formular.
+100 0 Hirn macht schlau und satt.
+101 0 Haribo macht Zombies froh.
+101 0 Schuhe aus, Herr Zombie!
+101 0 Die Kantine hat Hirnwoche.
+101 0 Wer klaute den Spaten?!
+101 0 Sind Sie neu hier im Grab?
+101 0 Der Mond ist mein Wecker.
+101 0 Wer hat die Kekse gez#hlt?
+101 0 Im Kino l#uft nur Horror.
+102 0 Ich esse nur Bio-Gehirn.
+102 0 Kein Zutritt f%r Lebende.
+102 0 Da war doch was im Geb%sch.
+102 0 Die Schildkr@te %berholt.
+102 0 Der Papagei spricht Hirn.
+102 0 Die Zahnb%rste ist meine!
+102 0 Oma backt Hirnpl#tzchen.
+102 0 Freitag, der Dreizehnte.
+102 0 Die B%cherei ist ein Grab.
+103 0 Das war mein Lieblingsarm.
+103 0 Wo ist die Fernbedienung?
+103 0 Kann ich mit Karte zahlen?
+103 0 Der Dorfpolizist schl#ft.
+103 0 Grabpflege ist Ehrensache.
+103 0 Das Bier ist warm und schal.
+103 0 Ich will nicht, ich muss.
+103 0 Der Pfau tr#gt Trauerflor.
+104 0 Heute wird es richtig %bel.
+104 0 Dracula hat Zahnschmerzen.
+104 0 Der Schrank ist ein Portal.
+104 0 Ihr Bild friert gerade ein.
+104 0 Kaffee und Kuchen um drei.
+104 0 Du bist mein Ein und Alles.
+104 0 Die Nachbarin guckt schon.
+104 0 Psst, der Film f#ngt an!
+105 0 Dieser Friedhof ist privat.
+105 0 Das Schaf z#hlt jetzt Leute.
+105 0 Ersatzverkehr mit Zombies.
+105 0 Der Totengr#ber hat Urlaub.
+105 0 Ihr Kind hat mich gebissen!
+105 0 Hirn hat jetzt Mittagspause.
+105 0 Ich bin ein Morgenmuffel.
+105 0 Mein Horoskop: Zombies.
+105 0 Abrakadabra, Kopf ist weg.
+105 0 Das Handy bitte ausschalten!
+105 0 Die Mahngeb%hr ist zu hoch.
+106 0 Zombies haften f%r Kinder.
+106 0 Das Leben ist kein Ponyhof.
+106 0 Hast du Hunger? Ich schon.
+106 0 Der Pfarrer hat Feierabend.
+106 0 Der B#cker ist ein Zombie.
+106 0 Der M%lleimer ist zu voll.
+106 0 Die M@hre macht gute Augen.
+106 0 Mein Zahnarzt ist in Rente.
+106 0 Die Torte ist f%r die G#ste.
+106 0 Die Torte hat scharfe Z#hne.
+106 0 Unsere Ehe ist leider untot.
+106 0 Viele Gr%*e aus der Gruft!
+106 0 Der Rasen ist viel zu gr%n.
+106 0 Das Ende ist nah, ganz nah.
+107 0 Alles Gute kommt von unten.
+107 0 Untote zahlen halben Preis.
+107 0 Kein Hirn, kein Problem.
+107 0 Da wei* man, was man hatte.
+107 0 Das Hirn ist im K%hlschrank.
+107 0 Die Gebisse sind vertauscht.
+107 0 Die Maus kauft Katzenfutter.
+107 0 Das Skelett hat keinen Mumm.
+107 0 Der Wirt schmei*t alle raus.
+107 0 Mein Auto springt nicht an.
+107 0 Das Grundst%ck geh@rt mir!
+107 0 Die Pyramide ist leider zu.
+107 0 Schatz, der Zombie ist da!
+107 0 Der Chor singt nur St@hnen.
+107 0 Wir haben heute geschlossen.
+107 0 Opa sucht schon sein Gebiss.
+107 0 Die Uhr tickt nicht richtig.
+107 0 Wer hat meinen Sarg gesaugt?
+107 0 Wo sind all die L@ffel hin?
+107 0 Mein Schlafsack ist besetzt.
+107 0 Die Fortsetzung kommt bald.
+108 0 Mein Schatten ist beleidigt.
+108 0 Auch Kleinvieh hat ein Hirn.
+108 0 Biete Nachhilfe in St@hnen.
+108 0 Die K%he gucken so komisch.
+108 0 Silvester gibt es Hirnbowle.
+108 0 Einmal Currywurst mit Hirn.
+108 0 Nase weg, Problem gel@st.
+108 0 Sie parken auf meinem Grab.
+108 0 Es ist nach zehn Uhr, Ruhe!
+108 0 Der Brokkoli schaut mich an.
+108 0 Ein Zombie mit Dauerwelle?
+108 0 Der Kuchen ist leider untot.
+108 0 Der Biber baut jetzt Gr%fte.
+108 0 Wer bestellt, bezahlt auch.
+108 0 Beehren Sie uns bald wieder.
+108 0 Mein Mann st@hnt im Schlaf.
+108 0 Der Hochzeitstag ist morgen.
+108 0 Die Socke ist verschwunden.
+108 0 Das Kaninchen bleibt im Hut.
+109 0 Kehrwoche trotz Apokalypse.
+109 0 Mein Gulasch bei*t zur%ck.
+109 0 Mein Toaster spricht Latein.
+109 0 Ich war schon immer so blass.
+109 0 Die Milch ist sauer auf mich.
+109 0 Die Videokonferenz st@hnt.
+109 0 Der Anzug riecht nach Gruft.
+109 0 Die Haare fallen von allein.
+109 0 Der Bart w#chst auch im Grab.
+109 0 Der Arzt sagt: Sie sind tot.
+109 0 Kneipenschluss ist um zwei.
+109 0 Endstation Zentralfriedhof.
+109 0 Im Aufzug riecht es komisch.
+109 0 Das Kn@llchen klebt am Sarg.
+109 0 Das Steak war mal ein Zombie.
+109 0 Bis dass der Tod uns scheidet.
+109 0 Familie ist alles, sagt Oma.
+109 0 Der DJ legt nur Schlager auf.
+109 0 Der Grill ist an, lauf weg!
+109 0 Die Ziege mag Hirn mit Senf.
+109 0 Er lebt! Oder fast. Na ja.
+109 0 Der Sommer f#llt ins Wasser.
+109 0 Der Wald hat Augen und Ohren.
+109 0 Der Spiegel ist zerbrochen.
+110 0 Die Schnecke %berholt mich.
+110 0 Wer hat ins Becken gest@hnt?
+110 0 Mein Zombie ist stubenrein.
+110 0 Die Lampe hat Lampenfieber.
+110 0 F%nf Minuten noch, Mama!
+110 0 Ich trage heute Leichenblass.
+110 0 Die Diagnose ist ein Zombie.
+110 0 Der Tank ist leer, ich auch.
+110 0 Willst du mein Zombie sein?
+110 0 Ich war das nicht, ehrlich!
+110 0 Niemals ohne Helm ins Freie.
+110 0 Bitte husten Sie mal kr#ftig.
+110 0 Wer hat hier so laut gest@hnt?
+110 0 Ich sehe Zombies, %berall.
+110 0 Der Pilz ist giftig, oder?
+110 0 Der Schl%ssel ist im Zombie.
+110 0 Der Schornsteinfeger kommt.
+110 0 Der Zauberer ist verzaubert.
+110 0 Wer raschelt da mit der T%te?
+111 0 Ich habe meinen Arm verlegt.
+111 0 Die Tante ist schon wieder da.
+111 0 Gro*schreibung ist Pflicht.
+111 0 Die Schule f#llt aus, juhu!
+111 0 Ich habe eine Sechs in Leben.
+111 0 Das WLAN ist im Keller besser.
+111 0 Das Passwort ist Hirn123.
+111 0 Die Hose ist zu eng geworden.
+111 0 Der Kellner schaut nicht her.
+111 0 Der Wein ist von 1802.
+111 0 Wer hat das Fass ausgetrunken?
+111 0 Parken nur mit Parkscheibe.
+111 0 Die Werkstatt hat Wartezeiten.
+111 0 Wer hat die Ente aufgeblasen?
+111 0 Bitte nicht bei*en, danke.
+111 0 Der Brautstrau* ist verwelkt.
+111 0 Ich habe Gehirnfrost vom Eis.
+111 0 Der Wasserhahn tropft im Takt.
+111 0 Wer klopft da nachts im Sarg?
+111 0 Der Zombie hat leider Karies.
+111 0 Sieben Jahre Pech, na toll.
+112 0 Die GEZ findet dich %berall.
+112 0 Ich nehme das Hirn ohne So*e.
+112 0 Pfand gibt es nur auf K@pfe.
+112 0 Der Weihnachtsmann ist untot.
+112 0 Das Licht am Ende ist ein Zug.
+112 0 Kalorien z#hlen auch im Tod.
+112 0 Die Sonne meint es nicht gut.
+112 0 Tipp schneller, er kommt!
+112 0 Die Hexe f#hrt jetzt Elektro.
+112 0 Mein Bett ist voller Kr%mel.
+112 0 Der K#se riecht nach Zombie.
+112 0 Ich bin auf Di#t. Nur Hirn.
+112 0 Zombie sein ist auch ein Job.
+112 0 Der Friseur hat Angst vor mir.
+112 0 Haben Sie eine Krankenkarte?
+112 0 Gute Besserung, du Zombie!
+112 0 Ich h#tte gern die Rechnung.
+112 0 Prost, auf das ewige Leben!
+112 0 Der Pool ist voller Zombies.
+112 0 Wir haben nur noch die Gruft.
+112 0 Wer laut g#hnt, ist bald tot.
+112 0 Gute Nacht, schlaf schlecht.
+112 0 Meine Frau bei*t nur selten.
+112 0 Die Flitterwochen im Keller.
+112 0 Das Handtuch ist nass und lebt.
+112 0 Der Fernseher schaut zur%ck.
+112 0 Die Brille sitzt auf der Nase.
+112 0 Er ist hinter mir, oder?!
+112 0 Die Beeren sind nicht essbar.
+113 0 Ich bin nur zum Gucken hier.
+113 0 Sonntags wird nicht gebissen.
+113 0 Leere Flaschen bitte zur%ck.
+113 0 Die Toten tanzen heute Polka.
+113 0 In der Ruhe liegt der Zombie.
+113 0 Zombies essen gern regional.
+113 0 Sandalen mit wei*en Socken!
+113 0 Mein Bein ist eingeschlafen.
+113 0 Lachen ist die beste Medizin.
+113 0 Hinter dir! Nein, links!
+113 0 Der Wecker klingelt zu fr%h.
+113 0 Was ist das auf meinem Teller?
+113 0 Das Handy hat keinen Empfang.
+113 0 Die Luftmatratze hat ein Loch.
+113 0 Der Zombie macht Feierabend.
+113 0 Die Band hei*t Hirn und Hirn.
+113 0 Die Heizung macht Ger#usche.
+113 0 Wer hat meinen Kopf gesehen?
+113 0 Mein Kaktus hat Durst auf Hirn.
+113 0 Der Dompteur ist ein Zombie.
+114 0 Alles muss raus, auch Organe.
+114 0 Vorsicht, bissiger Nachbar!
+114 0 Geteiltes Hirn ist halbes Hirn.
+114 0 Der Onkel erz#hlt vom Krieg.
+114 0 Stau auf der A7, wie immer.
+114 0 Der Besen ist in der Werkstatt.
+114 0 Opa will nicht ins Altenheim.
+114 0 Ich bin gerade nicht zu Hause.
+114 0 Am Lagerfeuer sitzt ein Toter.
+114 0 Das Kleeblatt hat drei Bl#tter.
+114 0 Teil zwei ist noch schlimmer.
+115 0 Frisch gewischt, du Zombie!
+115 0 Bitte nicht hupen, ich lade.
+115 0 Morgenstund hat Hirn im Mund.
+115 0 Nachmieter f%r Gruft gesucht.
+115 0 Der Staubsauger hat meine Hand.
+115 0 Der Geist im Flur ist neu hier.
+115 0 Die Mensa serviert Mysterium.
+115 0 Das Ei ist schlauer als das Huhn.
+115 0 Haben Sie es mal neu gestartet?
+115 0 Der Apotheker hat Hirnpillen.
+115 0 Haben Sie etwas zu verzollen?
+115 0 Wer schl#ft, s%ndigt nicht.
+115 0 Die Kinder sind auch Zombies.
+115 0 Ostern ist abgesagt, sagt Opa.
+115 0 Ab heute gibt es nur noch Salat.
+115 0 Die Popcornmaschine knallt.
+116 0 Wer zuerst st@hnt, verliert.
+116 0 Bitte trennen Sie Ihren M%ll.
+116 0 Untote bitte links einordnen.
+116 0 Verkaufe Sarg, kaum benutzt.
+116 0 Mein Goldfisch ist depressiv.
+116 0 Klingeln zwecklos, bin tot.
+116 0 Ist es wirklich schon so sp#t?
+116 0 Die Pausenglocke rettet mich.
+116 0 Mein Akku ist leer, ich auch.
+116 0 Ketchup ist kein Blut, Kind.
+116 0 Der Eiffelturm ist umzingelt.
+116 0 Sei kein Frosch, sei Zombie.
+116 0 Ich hab dich zum Fressen gern.
+116 0 Der Postbote hat Angst vor mir.
+117 0 Der Gartenzwerg ist bewaffnet.
+117 0 Der Rasen w#chst schon wieder.
+117 0 Gebrauchter Spaten abzugeben.
+117 0 Gibt es ein Leben vor dem Tod?
+117 0 Mein Leben ist eine Baustelle.
+117 0 Mein Schwager ist ein Werwolf.
+117 0 Die Gespenster streiken heute.
+117 0 Der Untote spielt Blockfl@te.
+117 0 Die Grabkerze ist ausgegangen.
+117 0 Ich will meinen Sarg zur%ck!
+117 0 Die Hausordnung gilt f%r alle.
+117 0 Der T%rsteher l#sst mich rein.
+117 0 Tr#um was Totes, mein Schatz.
+117 0 Bitte nicht wecken, bin tot!
+117 0 Wer schnell tippt, gewinnt.
+118 0 St@hnen verboten ab 22 Uhr.
+118 0 Wer hat das Universum bestellt?
+118 0 Der gelbe Sack ist voller Hirn.
+118 0 Das Altenheim ist ein Bollwerk.
+118 0 All inclusive hei*t auch Hirn.
+118 0 Ich habe Fernweh nach dem Grab.
+118 0 Der Mond ist aus K#se und Hirn.
+118 0 Haben Sie abgenommen? Toll!
+118 0 Ich bin im Stand-by-Modus.
+119 0 Bitte l#cheln, Kamera l#uft.
+119 0 Ich bin Beamter, ich darf das.
+119 0 Heute gibt es Hirn mit Sp#tzle.
+119 0 Der Werwolf braucht eine Rasur.
+119 0 Die Fingern#gel sind zu lang.
+119 0 Der T&V mag meinen Sarg nicht.
+119 0 Die Hecke ist zu hoch, sagt er.
+119 0 Das Gartenfest f#llt ins Wasser.
+119 0 Kommen Sie gut heim, Zombie.
+119 0 Die Brezel hat Augen und Ohren.
+119 0 Wer zahlt, bestimmt das Men%.
+119 0 Im Badezimmer wohnt ein Geist.
+119 0 Die Fliege lebt ewig, leider.
+119 0 Was macht der Zombie im Kamin?
+bank Z000L110 294
+100 0 M%ll wird montags geholt.
+100 0 Mein Kopf, mein Kopf!
+100 0 Der Fuchs hat das Formular.
+100 0 Hirn macht schlau und satt.
+101 0 Haribo macht Zombies froh.
+101 0 Schuhe aus, Herr Zombie!
+101 0 Die Kantine hat Hirnwoche.
+101 0 Wer klaute den Spaten?!
+101 0 Sind Sie neu hier im Grab?
+101 0 Der Mond ist mein Wecker.
+101 0 Wer hat die Kekse gez#hlt?
+101 0 Im Kino l#uft nur Horror.
+102 0 Ich esse nur Bio-Gehirn.
+102 0 Kein Zutritt f%r Lebende.
+102 0 Da war doch was im Geb%sch.
+102 0 Die Schildkr@te %berholt.
+102 0 Der Papagei spricht Hirn.
+102 0 Die Zahnb%rste ist meine!
+102 0 Oma backt Hirnpl#tzchen.
+102 0 Freitag, der Dreizehnte.
+102 0 Die B%cherei ist ein Grab.
+103 0 Das war mein Lieblingsarm.
+103 0 Wo ist die Fernbedienung?
+103 0 Kann ich mit Karte zahlen?
+103 0 Der Dorfpolizist schl#ft.
+103 0 Grabpflege ist Ehrensache.
+103 0 Das Bier ist warm und schal.
+103 0 Ich will nicht, ich muss.
+103 0 Der Pfau tr#gt Trauerflor.
+104 0 Heute wird es richtig %bel.
+104 0 Dracula hat Zahnschmerzen.
+104 0 Der Schrank ist ein Portal.
+104 0 Ihr Bild friert gerade ein.
+104 0 Kaffee und Kuchen um drei.
+104 0 Du bist mein Ein und Alles.
+104 0 Die Nachbarin guckt schon.
+104 0 Psst, der Film f#ngt an!
+105 0 Dieser Friedhof ist privat.
+105 0 Das Schaf z#hlt jetzt Leute.
+105 0 Ersatzverkehr mit Zombies.
+105 0 Der Totengr#ber hat Urlaub.
+105 0 Ihr Kind hat mich gebissen!
+105 0 Hirn hat jetzt Mittagspause.
+105 0 Ich bin ein Morgenmuffel.
+105 0 Mein Horoskop: Zombies.
+105 0 Abrakadabra, Kopf ist weg.
+105 0 Das Handy bitte ausschalten!
+105 0 Die Mahngeb%hr ist zu hoch.
+106 0 Zombies haften f%r Kinder.
+106 0 Das Leben ist kein Ponyhof.
+106 0 Hast du Hunger? Ich schon.
+106 0 Der Pfarrer hat Feierabend.
+106 0 Der B#cker ist ein Zombie.
+106 0 Der M%lleimer ist zu voll.
+106 0 Die M@hre macht gute Augen.
+106 0 Mein Zahnarzt ist in Rente.
+106 0 Die Torte ist f%r die G#ste.
+106 0 Die Torte hat scharfe Z#hne.
+106 0 Unsere Ehe ist leider untot.
+106 0 Viele Gr%*e aus der Gruft!
+106 0 Der Rasen ist viel zu gr%n.
+106 0 Das Ende ist nah, ganz nah.
+107 0 Alles Gute kommt von unten.
+107 0 Untote zahlen halben Preis.
+107 0 Kein Hirn, kein Problem.
+107 0 Da wei* man, was man hatte.
+107 0 Das Hirn ist im K%hlschrank.
+107 0 Die Gebisse sind vertauscht.
+107 0 Die Maus kauft Katzenfutter.
+107 0 Das Skelett hat keinen Mumm.
+107 0 Der Wirt schmei*t alle raus.
+107 0 Mein Auto springt nicht an.
+107 0 Das Grundst%ck geh@rt mir!
+107 0 Die Pyramide ist leider zu.
+107 0 Schatz, der Zombie ist da!
+107 0 Der Chor singt nur St@hnen.
+107 0 Wir haben heute geschlossen.
+107 0 Opa sucht schon sein Gebiss.
+107 0 Die Uhr tickt nicht richtig.
+107 0 Wer hat meinen Sarg gesaugt?
+107 0 Wo sind all die L@ffel hin?
+107 0 Mein Schlafsack ist besetzt.
+107 0 Die Fortsetzung kommt bald.
+108 0 Mein Schatten ist beleidigt.
+108 0 Auch Kleinvieh hat ein Hirn.
+108 0 Biete Nachhilfe in St@hnen.
+108 0 Die K%he gucken so komisch.
+108 0 Silvester gibt es Hirnbowle.
+108 0 Einmal Currywurst mit Hirn.
+108 0 Nase weg, Problem gel@st.
+108 0 Sie parken auf meinem Grab.
+108 0 Es ist nach zehn Uhr, Ruhe!
+108 0 Der Brokkoli schaut mich an.
+108 0 Ein Zombie mit Dauerwelle?
+108 0 Der Kuchen ist leider untot.
+108 0 Der Biber baut jetzt Gr%fte.
+108 0 Wer bestellt, bezahlt auch.
+108 0 Beehren Sie uns bald wieder.
+108 0 Mein Mann st@hnt im Schlaf.
+108 0 Der Hochzeitstag ist morgen.
+108 0 Die Socke ist verschwunden.
+108 0 Das Kaninchen bleibt im Hut.
+109 0 Kehrwoche trotz Apokalypse.
+109 0 Mein Gulasch bei*t zur%ck.
+109 0 Mein Toaster spricht Latein.
+109 0 Ich war schon immer so blass.
+109 0 Die Milch ist sauer auf mich.
+109 0 Die Videokonferenz st@hnt.
+109 0 Der Anzug riecht nach Gruft.
+109 0 Die Haare fallen von allein.
+109 0 Der Bart w#chst auch im Grab.
+109 0 Der Arzt sagt: Sie sind tot.
+109 0 Kneipenschluss ist um zwei.
+109 0 Endstation Zentralfriedhof.
+109 0 Im Aufzug riecht es komisch.
+109 0 Das Kn@llchen klebt am Sarg.
+109 0 Das Steak war mal ein Zombie.
+109 0 Bis dass der Tod uns scheidet.
+109 0 Familie ist alles, sagt Oma.
+109 0 Der DJ legt nur Schlager auf.
+109 0 Der Grill ist an, lauf weg!
+109 0 Die Ziege mag Hirn mit Senf.
+109 0 Er lebt! Oder fast. Na ja.
+109 0 Der Sommer f#llt ins Wasser.
+109 0 Der Wald hat Augen und Ohren.
+109 0 Der Spiegel ist zerbrochen.
+110 0 Die Schnecke %berholt mich.
+110 0 Wer hat ins Becken gest@hnt?
+110 0 Mein Zombie ist stubenrein.
+110 0 Die Lampe hat Lampenfieber.
+110 0 F%nf Minuten noch, Mama!
+110 0 Ich trage heute Leichenblass.
+110 0 Die Diagnose ist ein Zombie.
+110 0 Der Tank ist leer, ich auch.
+110 0 Willst du mein Zombie sein?
+110 0 Ich war das nicht, ehrlich!
+110 0 Niemals ohne Helm ins Freie.
+110 0 Bitte husten Sie mal kr#ftig.
+110 0 Wer hat hier so laut gest@hnt?
+110 0 Ich sehe Zombies, %berall.
+110 0 Der Pilz ist giftig, oder?
+110 0 Der Schl%ssel ist im Zombie.
+110 0 Der Schornsteinfeger kommt.
+110 0 Der Zauberer ist verzaubert.
+110 0 Wer raschelt da mit der T%te?
+111 0 Ich habe meinen Arm verlegt.
+111 0 Die Tante ist schon wieder da.
+111 0 Gro*schreibung ist Pflicht.
+111 0 Die Schule f#llt aus, juhu!
+111 0 Ich habe eine Sechs in Leben.
+111 0 Das WLAN ist im Keller besser.
+111 0 Das Passwort ist Hirn123.
+111 0 Die Hose ist zu eng geworden.
+111 0 Der Kellner schaut nicht her.
+111 0 Der Wein ist von 1802.
+111 0 Wer hat das Fass ausgetrunken?
+111 0 Parken nur mit Parkscheibe.
+111 0 Die Werkstatt hat Wartezeiten.
+111 0 Wer hat die Ente aufgeblasen?
+111 0 Bitte nicht bei*en, danke.
+111 0 Der Brautstrau* ist verwelkt.
+111 0 Ich habe Gehirnfrost vom Eis.
+111 0 Der Wasserhahn tropft im Takt.
+111 0 Wer klopft da nachts im Sarg?
+111 0 Der Zombie hat leider Karies.
+111 0 Sieben Jahre Pech, na toll.
+112 0 Die GEZ findet dich %berall.
+112 0 Ich nehme das Hirn ohne So*e.
+112 0 Pfand gibt es nur auf K@pfe.
+112 0 Der Weihnachtsmann ist untot.
+112 0 Das Licht am Ende ist ein Zug.
+112 0 Kalorien z#hlen auch im Tod.
+112 0 Die Sonne meint es nicht gut.
+112 0 Tipp schneller, er kommt!
+112 0 Die Hexe f#hrt jetzt Elektro.
+112 0 Mein Bett ist voller Kr%mel.
+112 0 Der K#se riecht nach Zombie.
+112 0 Ich bin auf Di#t. Nur Hirn.
+112 0 Zombie sein ist auch ein Job.
+112 0 Der Friseur hat Angst vor mir.
+112 0 Haben Sie eine Krankenkarte?
+112 0 Gute Besserung, du Zombie!
+112 0 Ich h#tte gern die Rechnung.
+112 0 Prost, auf das ewige Leben!
+112 0 Der Pool ist voller Zombies.
+112 0 Wir haben nur noch die Gruft.
+112 0 Wer laut g#hnt, ist bald tot.
+112 0 Gute Nacht, schlaf schlecht.
+112 0 Meine Frau bei*t nur selten.
+112 0 Die Flitterwochen im Keller.
+112 0 Das Handtuch ist nass und lebt.
+112 0 Der Fernseher schaut zur%ck.
+112 0 Die Brille sitzt auf der Nase.
+112 0 Er ist hinter mir, oder?!
+112 0 Die Beeren sind nicht essbar.
+113 0 Ich bin nur zum Gucken hier.
+113 0 Sonntags wird nicht gebissen.
+113 0 Leere Flaschen bitte zur%ck.
+113 0 Die Toten tanzen heute Polka.
+113 0 In der Ruhe liegt der Zombie.
+113 0 Zombies essen gern regional.
+113 0 Sandalen mit wei*en Socken!
+113 0 Mein Bein ist eingeschlafen.
+113 0 Lachen ist die beste Medizin.
+113 0 Hinter dir! Nein, links!
+113 0 Der Wecker klingelt zu fr%h.
+113 0 Was ist das auf meinem Teller?
+113 0 Das Handy hat keinen Empfang.
+113 0 Die Luftmatratze hat ein Loch.
+113 0 Der Zombie macht Feierabend.
+113 0 Die Band hei*t Hirn und Hirn.
+113 0 Die Heizung macht Ger#usche.
+113 0 Wer hat meinen Kopf gesehen?
+113 0 Mein Kaktus hat Durst auf Hirn.
+113 0 Der Dompteur ist ein Zombie.
+114 0 Alles muss raus, auch Organe.
+114 0 Vorsicht, bissiger Nachbar!
+114 0 Geteiltes Hirn ist halbes Hirn.
+114 0 Der Onkel erz#hlt vom Krieg.
+114 0 Stau auf der A7, wie immer.
+114 0 Der Besen ist in der Werkstatt.
+114 0 Opa will nicht ins Altenheim.
+114 0 Ich bin gerade nicht zu Hause.
+114 0 Am Lagerfeuer sitzt ein Toter.
+114 0 Das Kleeblatt hat drei Bl#tter.
+114 0 Teil zwei ist noch schlimmer.
+115 0 Frisch gewischt, du Zombie!
+115 0 Bitte nicht hupen, ich lade.
+115 0 Morgenstund hat Hirn im Mund.
+115 0 Nachmieter f%r Gruft gesucht.
+115 0 Der Staubsauger hat meine Hand.
+115 0 Der Geist im Flur ist neu hier.
+115 0 Die Mensa serviert Mysterium.
+115 0 Das Ei ist schlauer als das Huhn.
+115 0 Haben Sie es mal neu gestartet?
+115 0 Der Apotheker hat Hirnpillen.
+115 0 Haben Sie etwas zu verzollen?
+115 0 Wer schl#ft, s%ndigt nicht.
+115 0 Die Kinder sind auch Zombies.
+115 0 Ostern ist abgesagt, sagt Opa.
+115 0 Ab heute gibt es nur noch Salat.
+115 0 Die Popcornmaschine knallt.
+116 0 Wer zuerst st@hnt, verliert.
+116 0 Bitte trennen Sie Ihren M%ll.
+116 0 Untote bitte links einordnen.
+116 0 Verkaufe Sarg, kaum benutzt.
+116 0 Mein Goldfisch ist depressiv.
+116 0 Klingeln zwecklos, bin tot.
+116 0 Ist es wirklich schon so sp#t?
+116 0 Die Pausenglocke rettet mich.
+116 0 Mein Akku ist leer, ich auch.
+116 0 Ketchup ist kein Blut, Kind.
+116 0 Der Eiffelturm ist umzingelt.
+116 0 Sei kein Frosch, sei Zombie.
+116 0 Ich hab dich zum Fressen gern.
+116 0 Der Postbote hat Angst vor mir.
+117 0 Der Gartenzwerg ist bewaffnet.
+117 0 Der Rasen w#chst schon wieder.
+117 0 Gebrauchter Spaten abzugeben.
+117 0 Gibt es ein Leben vor dem Tod?
+117 0 Mein Leben ist eine Baustelle.
+117 0 Mein Schwager ist ein Werwolf.
+117 0 Die Gespenster streiken heute.
+117 0 Der Untote spielt Blockfl@te.
+117 0 Die Grabkerze ist ausgegangen.
+117 0 Ich will meinen Sarg zur%ck!
+117 0 Die Hausordnung gilt f%r alle.
+117 0 Der T%rsteher l#sst mich rein.
+117 0 Tr#um was Totes, mein Schatz.
+117 0 Bitte nicht wecken, bin tot!
+117 0 Wer schnell tippt, gewinnt.
+118 0 St@hnen verboten ab 22 Uhr.
+118 0 Wer hat das Universum bestellt?
+118 0 Der gelbe Sack ist voller Hirn.
+118 0 Das Altenheim ist ein Bollwerk.
+118 0 All inclusive hei*t auch Hirn.
+118 0 Ich habe Fernweh nach dem Grab.
+118 0 Der Mond ist aus K#se und Hirn.
+118 0 Haben Sie abgenommen? Toll!
+118 0 Ich bin im Stand-by-Modus.
+119 0 Bitte l#cheln, Kamera l#uft.
+119 0 Ich bin Beamter, ich darf das.
+119 0 Heute gibt es Hirn mit Sp#tzle.
+119 0 Der Werwolf braucht eine Rasur.
+119 0 Die Fingern#gel sind zu lang.
+119 0 Der T&V mag meinen Sarg nicht.
+119 0 Die Hecke ist zu hoch, sagt er.
+119 0 Das Gartenfest f#llt ins Wasser.
+119 0 Kommen Sie gut heim, Zombie.
+119 0 Die Brezel hat Augen und Ohren.
+119 0 Wer zahlt, bestimmt das Men%.
+119 0 Im Badezimmer wohnt ein Geist.
+119 0 Die Fliege lebt ewig, leider.
+119 0 Was macht der Zombie im Kamin?
+bank Z000L120 187
+120 0 Kann ich mal Ihren Kopf haben?
+120 0 Ich wollte nur Br@tchen holen.
+120 0 Der Poltergeist ist umgezogen.
+120 0 Der Fahrlehrer ist ausgestiegen.
+120 0 Das Schwein tr#gt Lippenstift.
+120 0 Sch@nen Tag noch, du Zombie.
+120 0 Die Gruft hat Fu*bodenheizung.
+120 0 Ich bin der Zombie vom Dienst.
+120 0 Mein Kopf brummt wie ein B#r.
+121 0 Das Fahrrad steht im Wohnzimmer.
+121 0 Lieber ein Ende mit Schrecken.
+121 0 Wer nichts wird, wird Zombie.
+121 0 Das Hotel hat keine Zimmer frei.
+121 0 Du hast sch@ne Augen. Lecker!
+121 0 Ich liebe dich mit Haut und Haar.
+121 0 Der Tango ist mein sicherer Tod.
+121 0 Ein schwarzer Kater, oh nein!
+121 0 Das Buch war viel besser, echt.
+122 0 Bitte keine Werbung einwerfen.
+122 0 Der K%hlschrank summt Schlager.
+122 0 Wo gehobelt wird, fallen Arme.
+122 0 Z#hneputzen nicht vergessen!
+122 0 Ich fahre schwarz, ich bin tot.
+122 0 Es regnet schon wieder Fr@sche.
+122 0 Bitte nicht auf dem Grab tanzen.
+122 0 Die Leichenhalle ist ausgebucht.
+122 0 Ich habe nur noch einen Balken.
+122 0 Noch eine Runde Hirn f%r alle!
+122 0 Ich kann, aber ich will nicht.
+122 0 Das tut mir aber aufrichtig leid.
+122 0 Ich bin dann mal tot, tsch%ss!
+122 0 Gardinen sind zum Spionieren.
+122 0 Der B%cherwurm ist ein Zombie.
+123 0 Geiz ist geil, Hirn ist geiler.
+123 0 Die M%lltonne ist mein Revier.
+123 0 Die Oma tanzt Tango mit Zombies.
+123 0 Der Spiegel l%gt nie, leider.
+123 0 Das Zelt ist undicht, na super.
+123 0 Die Seite 13 fehlt mal wieder.
+123 0 Bitte stellen Sie sich hinten an.
+124 0 Meine Socke hat ein Eigenleben.
+124 0 Der Schrebergarten ist gesperrt.
+124 0 Bitte bewahren Sie Ruhe und Hirn.
+124 0 Die Waschmaschine frisst Socken.
+124 0 Sie sind die Nummer 9000.
+124 0 Ich sortiere Zombies nach Farbe.
+124 0 Der Sperrm%ll ist aufgestanden.
+124 0 Iss deinen Spinat, du Zombie!
+124 0 Die Oma hat den Zombie verhauen.
+124 0 Der Parkplatz ist voller S#rge.
+124 0 Die M@we will Pommes, sofort.
+124 0 Heute Damenwahl, auch f%r Tote.
+124 0 Wir sehen uns im Grab, Kumpel.
+124 0 Die Dusche ist eiskalt, wie ich.
+124 0 Das Hirn ist alle, tut mir leid!
+124 0 Ihnen fehlt da %brigens ein Ohr.
+124 0 Der Hamster rennt um sein Leben.
+124 0 Das Fenster klemmt schon wieder.
+125 0 Ein Zombie kommt selten allein.
+125 0 Wer A sagt, muss auch Hirn sagen.
+125 0 Der Zombie liest Zeitung im Bus.
+125 0 Wer hat die Gruft aufgeschlossen?
+125 0 Machen Sie mal die Musik leiser!
+125 0 Schnell, die Pause ist vorbei!
+125 0 Der Drucker druckt nur Zombies.
+125 0 Der Taxifahrer will nicht halten.
+125 0 Die Liegen sind alle reserviert.
+125 0 In Rom gibt es zu viele Zombies.
+125 0 Die Koffer sind voller Knochen.
+126 0 Wohin geht der Zombie im Urlaub?
+126 0 Der Pizzabote kommt nie wieder.
+126 0 Die Wolken sehen verd#chtig aus.
+126 0 Die Vampire zahlen keine Miete.
+126 0 Die Mumie hat Klopapier geklaut.
+126 0 Schwarz macht schlank, auch tot.
+126 0 Die Rolltreppe will nach unten.
+126 0 Mein Rasenm#her ist ein Zombie.
+126 0 Muss das ausgerechnet jetzt sein?
+126 0 Der Sarg hat kein WLAN, wie @de.
+126 0 Die Taube hat mein Brot gestohlen.
+127 0 Zu Risiken fragen Sie Ihren Arzt.
+127 0 Den Letzten bei*en die Zombies.
+127 0 Quadratisch, praktisch, Hirn.
+127 0 Das Finanzamt kennt keine Gnade.
+127 0 Der Hausmeister hat den Schl%ssel.
+127 0 Nehmen Sie zwei vor dem Bei*en.
+127 0 Herr Ober, ein Zombie im Salat!
+127 0 Blinker setzen nicht vergessen!
+127 0 Wer hat die W%rstchen vertauscht?
+127 0 Der Strand ist voller Handt%cher.
+127 0 Der Dachboden ist tabu, Kinder!
+128 0 Das Leben ist zu kurz f%r Socken.
+128 0 Nicht immer, aber immer @fter.
+128 0 Geduld ist eine Zombie-Tugend.
+128 0 Der Sensenmann macht Kurzarbeit.
+128 0 Biotonne nur f%r Bio-Zombies.
+128 0 Brokkoli macht stark, Hirn klug.
+128 0 Mein Kopf passt nicht in den Hut.
+128 0 Treppe oder Zombie, du w#hlst.
+128 0 Dienst ist Dienst, Hirn ist Hirn.
+128 0 Das Formular ist schon wieder weg.
+128 0 Die Eule ist Notarin im Ruhestand.
+128 0 Bitte die Zombies nicht f%ttern!
+128 0 Wer lacht, verliert einen Zahn.
+128 0 Aller Anfang ist schwer und untot.
+128 0 Wo ist denn blo* mein Grabstein?
+128 0 Weihnachten f#llt dieses Jahr aus.
+129 0 Der Teppich lebt, ich schw@re!
+129 0 Abschleppen auf Kosten des Toten.
+129 0 Der Urlaub war zum Sterben sch@n.
+129 0 Der Zoll will meinen Kopf sehen.
+129 0 Der Bus kommt nie, nur Zombies.
+129 0 Die Party ist vorbei, geht heim!
+129 0 Die Autobahn ist voll mit Zombies.
+130 0 Kein Anschluss unter dieser Gruft.
+130 0 Ich glaub, mein Schwein pfeift.
+130 0 Zombies m%ssen drau*en bleiben.
+130 0 Warum gibt es keinen Hirnjoghurt?
+130 0 Der Hausmeister kehrt die Arme weg.
+130 0 Montags bei*en Zombies doppelt.
+130 0 Ich f%hle mich wie neu gestorben.
+130 0 Der Reiseleiter ist verschwunden.
+130 0 Der Hai ist neuerdings Vegetarier.
+130 0 Heute schon ordentlich gegruselt?
+131 0 Ich suche einen Zombie mit Humor.
+131 0 Der fr%he Zombie f#ngt den Wurm.
+131 0 Wer hat die Treppe nicht geputzt?
+131 0 Es zuckt noch, also ist es frisch.
+131 0 Ein Hirn am Tag h#lt Zombies fern.
+131 0 Wer Zombie wird, bleibt Zombie.
+131 0 Bitte nicht in die Suppe st@hnen.
+131 0 Zur Gruft, bitte, und schnell!
+132 0 Oma f#hrt im H%hnerstall Motorrad.
+132 0 Die Klassenfahrt geht zum Friedhof.
+132 0 Alles hat ein Ende, nur die Wurst.
+132 0 Null Prozent Zinsen auf Ihr Hirn.
+132 0 Stimmt so, behalten Sie den Kopf.
+132 0 Wer hat den Deckel offen gelassen?
+132 0 Der Keller ruft mich schon wieder.
+132 0 Die Pommes sind kalt und matschig.
+132 0 Der Gummibaum ist tot, ich nicht.
+133 0 Blaukraut bleibt Blaukraut. Basta!
+133 0 Bingo! Der Zombie hat gewonnen.
+133 0 Bitte nicht st@ren, ich verwese!
+133 0 Bitte warten Sie hier, f%r immer.
+133 0 Der Wal singt Schlager unter Wasser.
+134 0 Alles hat ein Ende, nur ich nicht.
+134 0 Darf ich Ihnen den Kopf abnehmen?
+134 0 Im Keller wohnt ein netter Zombie.
+134 0 Herein, wenn es kein Zombie ist!
+134 0 Ich habe verschlafen. F%r immer.
+134 0 Hausaufgaben hat der Hund gefressen.
+134 0 Der Bus f#hrt nur bis zum Friedhof.
+134 0 Nur ein bisschen Hirn, f%r mich.
+134 0 Der Schaffner bei*t ohne Fahrkarte.
+134 0 Die Decke ist zu kurz f%r Zombies.
+134 0 Mein Name ist Hase, ich wei* nix.
+135 0 Frisch gestorben ist halb gewonnen.
+135 0 Nicht umdrehen, einfach tippen.
+135 0 Wer hat mir in die Suppe gespuckt?
+135 0 Ich habe keinen F%hrerschein mehr.
+135 0 Der Esel ist Beamter auf Lebenszeit.
+135 0 Meine Brille ist weg, wo bin ich?
+136 0 Mein Nachbar m#ht nachts den Rasen.
+136 0 Der B%rgermeister ist leider untot.
+136 0 Der G%rtel h#lt nur noch Hoffnung.
+136 0 Die Rentner verteidigen ihr Bingo.
+136 0 Wer hat das Bad schon wieder besetzt?
+136 0 Ich hab die Augen zu, sag Bescheid.
+136 0 Die Kehrwoche gilt auch f%r Untote!
+136 0 Die Nachbarn st@hnen nachts so laut.
+137 0 Ein Hirn, bitte. Zum Mitnehmen.
+137 0 Wohnung mit Blick auf den Friedhof.
+137 0 Ein Zombie ist auch nur ein Mensch.
+137 0 Meine Finger sind schneller als du.
+137 0 Das Wartezimmer ist voller Zombies.
+137 0 Mach mal das Licht aus, ich schlafe.
+137 0 Mein Steuerberater ist wieder untot.
+138 0 Viele K@che verderben den Zombie.
+138 0 Kettens#ge, wenig gelaufen, VB.
+138 0 Der Sargdeckel klemmt schon wieder.
+138 0 Das Huhn war zuerst da, sagt das Huhn.
+139 0 Warum hat der Zombie keine Freunde?
+139 0 Der Apfel f#llt nicht weit vom Sarg.
+139 0 Reden ist Silber, St@hnen ist Gold.
+139 0 Nichts ist unm@glich, nur der Tod.
+139 0 Gehen Sie %ber Los, und zwar flott.
+bank Z000L130 187
+120 0 Kann ich mal Ihren Kopf haben?
+120 0 Ich wollte nur Br@tchen holen.
+120 0 Der Poltergeist ist umgezogen.
+120 0 Der Fahrlehrer ist ausgestiegen.
+120 0 Das Schwein tr#gt Lippenstift.
+120 0 Sch@nen Tag noch, du Zombie.
+120 0 Die Gruft hat Fu*bodenheizung.
+120 0 Ich bin der Zombie vom Dienst.
+120 0 Mein Kopf brummt wie ein B#r.
+121 0 Das Fahrrad steht im Wohnzimmer.
+121 0 Lieber ein Ende mit Schrecken.
+121 0 Wer nichts wird, wird Zombie.
+121 0 Das Hotel hat keine Zimmer frei.
+121 0 Du hast sch@ne Augen. Lecker!
+121 0 Ich liebe dich mit Haut und Haar.
+121 0 Der Tango ist mein sicherer Tod.
+121 0 Ein schwarzer Kater, oh nein!
+121 0 Das Buch war viel besser, echt.
+122 0 Bitte keine Werbung einwerfen.
+122 0 Der K%hlschrank summt Schlager.
+122 0 Wo gehobelt wird, fallen Arme.
+122 0 Z#hneputzen nicht vergessen!
+122 0 Ich fahre schwarz, ich bin tot.
+122 0 Es regnet schon wieder Fr@sche.
+122 0 Bitte nicht auf dem Grab tanzen.
+122 0 Die Leichenhalle ist ausgebucht.
+122 0 Ich habe nur noch einen Balken.
+122 0 Noch eine Runde Hirn f%r alle!
+122 0 Ich kann, aber ich will nicht.
+122 0 Das tut mir aber aufrichtig leid.
+122 0 Ich bin dann mal tot, tsch%ss!
+122 0 Gardinen sind zum Spionieren.
+122 0 Der B%cherwurm ist ein Zombie.
+123 0 Geiz ist geil, Hirn ist geiler.
+123 0 Die M%lltonne ist mein Revier.
+123 0 Die Oma tanzt Tango mit Zombies.
+123 0 Der Spiegel l%gt nie, leider.
+123 0 Das Zelt ist undicht, na super.
+123 0 Die Seite 13 fehlt mal wieder.
+123 0 Bitte stellen Sie sich hinten an.
+124 0 Meine Socke hat ein Eigenleben.
+124 0 Der Schrebergarten ist gesperrt.
+124 0 Bitte bewahren Sie Ruhe und Hirn.
+124 0 Die Waschmaschine frisst Socken.
+124 0 Sie sind die Nummer 9000.
+124 0 Ich sortiere Zombies nach Farbe.
+124 0 Der Sperrm%ll ist aufgestanden.
+124 0 Iss deinen Spinat, du Zombie!
+124 0 Die Oma hat den Zombie verhauen.
+124 0 Der Parkplatz ist voller S#rge.
+124 0 Die M@we will Pommes, sofort.
+124 0 Heute Damenwahl, auch f%r Tote.
+124 0 Wir sehen uns im Grab, Kumpel.
+124 0 Die Dusche ist eiskalt, wie ich.
+124 0 Das Hirn ist alle, tut mir leid!
+124 0 Ihnen fehlt da %brigens ein Ohr.
+124 0 Der Hamster rennt um sein Leben.
+124 0 Das Fenster klemmt schon wieder.
+125 0 Ein Zombie kommt selten allein.
+125 0 Wer A sagt, muss auch Hirn sagen.
+125 0 Der Zombie liest Zeitung im Bus.
+125 0 Wer hat die Gruft aufgeschlossen?
+125 0 Machen Sie mal die Musik leiser!
+125 0 Schnell, die Pause ist vorbei!
+125 0 Der Drucker druckt nur Zombies.
+125 0 Der Taxifahrer will nicht halten.
+125 0 Die Liegen sind alle reserviert.
+125 0 In Rom gibt es zu viele Zombies.
+125 0 Die Koffer sind voller Knochen.
+126 0 Wohin geht der Zombie im Urlaub?
+126 0 Der Pizzabote kommt nie wieder.
+126 0 Die Wolken sehen verd#chtig aus.
+126 0 Die Vampire zahlen keine Miete.
+126 0 Die Mumie hat Klopapier geklaut.
+126 0 Schwarz macht schlank, auch tot.
+126 0 Die Rolltreppe will nach unten.
+126 0 Mein Rasenm#her ist ein Zombie.
+126 0 Muss das ausgerechnet jetzt sein?
+126 0 Der Sarg hat kein WLAN, wie @de.
+126 0 Die Taube hat mein Brot gestohlen.
+127 0 Zu Risiken fragen Sie Ihren Arzt.
+127 0 Den Letzten bei*en die Zombies.
+127 0 Quadratisch, praktisch, Hirn.
+127 0 Das Finanzamt kennt keine Gnade.
+127 0 Der Hausmeister hat den Schl%ssel.
+127 0 Nehmen Sie zwei vor dem Bei*en.
+127 0 Herr Ober, ein Zombie im Salat!
+127 0 Blinker setzen nicht vergessen!
+127 0 Wer hat die W%rstchen vertauscht?
+127 0 Der Strand ist voller Handt%cher.
+127 0 Der Dachboden ist tabu, Kinder!
+128 0 Das Leben ist zu kurz f%r Socken.
+128 0 Nicht immer, aber immer @fter.
+128 0 Geduld ist eine Zombie-Tugend.
+128 0 Der Sensenmann macht Kurzarbeit.
+128 0 Biotonne nur f%r Bio-Zombies.
+128 0 Brokkoli macht stark, Hirn klug.
+128 0 Mein Kopf passt nicht in den Hut.
+128 0 Treppe oder Zombie, du w#hlst.
+128 0 Dienst ist Dienst, Hirn ist Hirn.
+128 0 Das Formular ist schon wieder weg.
+128 0 Die Eule ist Notarin im Ruhestand.
+128 0 Bitte die Zombies nicht f%ttern!
+128 0 Wer lacht, verliert einen Zahn.
+128 0 Aller Anfang ist schwer und untot.
+128 0 Wo ist denn blo* mein Grabstein?
+128 0 Weihnachten f#llt dieses Jahr aus.
+129 0 Der Teppich lebt, ich schw@re!
+129 0 Abschleppen auf Kosten des Toten.
+129 0 Der Urlaub war zum Sterben sch@n.
+129 0 Der Zoll will meinen Kopf sehen.
+129 0 Der Bus kommt nie, nur Zombies.
+129 0 Die Party ist vorbei, geht heim!
+129 0 Die Autobahn ist voll mit Zombies.
+130 0 Kein Anschluss unter dieser Gruft.
+130 0 Ich glaub, mein Schwein pfeift.
+130 0 Zombies m%ssen drau*en bleiben.
+130 0 Warum gibt es keinen Hirnjoghurt?
+130 0 Der Hausmeister kehrt die Arme weg.
+130 0 Montags bei*en Zombies doppelt.
+130 0 Ich f%hle mich wie neu gestorben.
+130 0 Der Reiseleiter ist verschwunden.
+130 0 Der Hai ist neuerdings Vegetarier.
+130 0 Heute schon ordentlich gegruselt?
+131 0 Ich suche einen Zombie mit Humor.
+131 0 Der fr%he Zombie f#ngt den Wurm.
+131 0 Wer hat die Treppe nicht geputzt?
+131 0 Es zuckt noch, also ist es frisch.
+131 0 Ein Hirn am Tag h#lt Zombies fern.
+131 0 Wer Zombie wird, bleibt Zombie.
+131 0 Bitte nicht in die Suppe st@hnen.
+131 0 Zur Gruft, bitte, und schnell!
+132 0 Oma f#hrt im H%hnerstall Motorrad.
+132 0 Die Klassenfahrt geht zum Friedhof.
+132 0 Alles hat ein Ende, nur die Wurst.
+132 0 Null Prozent Zinsen auf Ihr Hirn.
+132 0 Stimmt so, behalten Sie den Kopf.
+132 0 Wer hat den Deckel offen gelassen?
+132 0 Der Keller ruft mich schon wieder.
+132 0 Die Pommes sind kalt und matschig.
+132 0 Der Gummibaum ist tot, ich nicht.
+133 0 Blaukraut bleibt Blaukraut. Basta!
+133 0 Bingo! Der Zombie hat gewonnen.
+133 0 Bitte nicht st@ren, ich verwese!
+133 0 Bitte warten Sie hier, f%r immer.
+133 0 Der Wal singt Schlager unter Wasser.
+134 0 Alles hat ein Ende, nur ich nicht.
+134 0 Darf ich Ihnen den Kopf abnehmen?
+134 0 Im Keller wohnt ein netter Zombie.
+134 0 Herein, wenn es kein Zombie ist!
+134 0 Ich habe verschlafen. F%r immer.
+134 0 Hausaufgaben hat der Hund gefressen.
+134 0 Der Bus f#hrt nur bis zum Friedhof.
+134 0 Nur ein bisschen Hirn, f%r mich.
+134 0 Der Schaffner bei*t ohne Fahrkarte.
+134 0 Die Decke ist zu kurz f%r Zombies.
+134 0 Mein Name ist Hase, ich wei* nix.
+135 0 Frisch gestorben ist halb gewonnen.
+135 0 Nicht umdrehen, einfach tippen.
+135 0 Wer hat mir in die Suppe gespuckt?
+135 0 Ich habe keinen F%hrerschein mehr.
+135 0 Der Esel ist Beamter auf Lebenszeit.
+135 0 Meine Brille ist weg, wo bin ich?
+136 0 Mein Nachbar m#ht nachts den Rasen.
+136 0 Der B%rgermeister ist leider untot.
+136 0 Der G%rtel h#lt nur noch Hoffnung.
+136 0 Die Rentner verteidigen ihr Bingo.
+136 0 Wer hat das Bad schon wieder besetzt?
+136 0 Ich hab die Augen zu, sag Bescheid.
+136 0 Die Kehrwoche gilt auch f%r Untote!
+136 0 Die Nachbarn st@hnen nachts so laut.
+137 0 Ein Hirn, bitte. Zum Mitnehmen.
+137 0 Wohnung mit Blick auf den Friedhof.
+137 0 Ein Zombie ist auch nur ein Mensch.
+137 0 Meine Finger sind schneller als du.
+137 0 Das Wartezimmer ist voller Zombies.
+137 0 Mach mal das Licht aus, ich schlafe.
+137 0 Mein Steuerberater ist wieder untot.
+138 0 Viele K@che verderben den Zombie.
+138 0 Kettens#ge, wenig gelaufen, VB.
+138 0 Der Sargdeckel klemmt schon wieder.
+138 0 Das Huhn war zuerst da, sagt das Huhn.
+139 0 Warum hat der Zombie keine Freunde?
+139 0 Der Apfel f#llt nicht weit vom Sarg.
+139 0 Reden ist Silber, St@hnen ist Gold.
+139 0 Nichts ist unm@glich, nur der Tod.
+139 0 Gehen Sie %ber Los, und zwar flott.
+bank Z000L140 80
+140 0 Der Antrag auf Leben wurde abgelehnt.
+140 0 Die Ente hat gelogen, schon wieder.
+140 0 Der Salat hat Gef%hle, iss ihn nicht.
+140 0 Die Gabel hat Vorrang vor dem Messer.
+140 0 Ruhe im Treppenhaus, Herr Zombie!
+140 0 Der Hausmeister war es, ganz sicher.
+141 0 Wer hat den letzten Joghurt gegessen?
+142 0 Ich arbeite im Homeoffice. Im Grab.
+142 0 Bitte nicht anfassen, ich zerfalle!
+142 0 Das B%rgeramt @ffnet nur im Februar.
+142 0 Warum st@hnen Zombies so dramatisch?
+143 0 Ich habe den Zombie nur gestreichelt.
+143 0 Die Beh@rde @ffnet erst nach dem Tod.
+143 0 Haben Sie schon an Ihre Rente gedacht?
+143 0 Der Dackel hat das Testament gefressen.
+143 0 Rechts vor links, auch f%r Zombies.
+143 0 Bitte eine Nummer ziehen und warten.
+144 0 Ich bin kein Zombie, ich bin m%de.
+144 0 Wer sch@n sein will, muss verwesen.
+144 0 Kommen Sie n#chsten Dienstag wieder.
+144 0 Formular in dreifacher Ausfertigung!
+144 0 Quengelnde Quallen quatschen quer.
+144 0 Ich habe Kopfweh, aber keinen Kopf.
+145 0 Bitte f%llen Sie das Formular B7 aus.
+145 0 Stille Wasser sind tief, Gr#ber auch.
+145 0 Warum riechen Zombies nach Mittwoch?
+145 0 Fischers Fritz frisst frische Zombies.
+145 0 Nimm 2, zahl 3. Ja, wirklich!
+145 0 Der F@hn ist kaputt, die Frisur auch.
+145 0 Der D@ner ist vegan, der Wirt nicht.
+146 0 Postzombie Peter packt 99 Pakete.
+146 0 Ich bin nicht tot, ich bin nur m%de.
+147 0 Die Mikrowelle schaut mich komisch an.
+147 0 Kann man Zombies eigentlich impfen?
+147 0 Die Wahrsagerin ist tot. Wer ahnte das?
+148 0 Die Rente ist sicher, sagt der Zombie.
+148 0 Der Zombie unten trennt keinen M%ll.
+149 0 Der Zombie hat sich korrekt angemeldet.
+149 0 Ruhest@rung durch St@hnen ist strafbar.
+149 0 Der Gartenzwerg hat den Boten gebissen.
+149 0 Ich bin nicht betrunken, ich bin tot.
+149 0 Ihr Antrag auf Untod ist unvollst#ndig.
+149 0 Zombies im Kleingarten sind verboten.
+149 0 Wer hat dem Zombie Tanzen beigebracht?
+149 0 Die Schwiegermutter kommt, Hirn weg!
+150 0 Der Stempel fehlt, Sie sind ung%ltig.
+150 0 Sonnencreme sch%tzt nicht vor Bissen.
+150 0 Wer sagt hier Zombie? Ich bin Mensch.
+151 0 Wer hat den Opa in den Keller gesperrt?
+151 0 Bitte legen Sie eine Sterbeurkunde vor.
+151 0 Vox populi, vox zombie? Quatsch!
+151 0 Der Zaun steht f%nf Zentimeter zu weit.
+151 0 Nehmen Sie Ihren Kopf bitte wieder mit.
+152 0 Mein K%hlschrank ist schon wieder leer.
+152 0 Der Hausmeister hat den Zombie verwarnt.
+153 0 Gehirn im Angebot, nur solange Vorrat.
+153 0 Ich bin nicht faul, ich spare Energie.
+153 0 Das Meeting h#tte eine Mail sein sollen.
+154 0 Wer zuletzt lacht, hat es nicht kapiert.
+154 0 Ohne Flei* kein Preis, ohne Hirn nix.
+155 0 Hier bin ich Zombie, hier kauf ich ein.
+155 0 Daf%r bin ich nicht zust#ndig, sorry!
+155 0 Zuerst zahlen, dann zappeln, bitte!
+155 0 Zwanzig Zwerge machen Handstand im Zug.
+155 0 Zimtzicke Zita zieht zum Zombiezirkus.
+156 0 Rasen betreten verboten, auch f%r Tote.
+156 0 Zack, zack, Zombie! Zeit ist Hirn!
+156 0 Max mixt Mixgetr#nke im Taxi: Prost!
+156 0 Wer zuerst kommt, wird zuerst gebissen.
+156 0 Kann man Gehirn eigentlich einfrieren?
+157 0 Wer anderen eine Grube gr#bt, wohnt da.
+157 0 Mein Wellensittich spricht Klingonisch.
+157 0 Rabatt: 50 Prozent auf alle K@pfe!
+158 0 L%gen haben kurze Beine, Zombies auch.
+158 0 Wir lieben Lebensmittel, besonders Sie.
+158 0 Zwischen Zwetschgen zwitschern Zombies.
+158 0 Pfiffige Pfifferlinge pfeifen im Wald.
+158 0 Der Zombie macht meine Steuererkl#rung.
+159 0 Wenn das Leben dir Zitronen gibt, lauf!
+159 0 Quiz: Was ist gr%n, st@hnt und hinkt?
+bank Z000L150 80
+140 0 Der Antrag auf Leben wurde abgelehnt.
+140 0 Die Ente hat gelogen, schon wieder.
+140 0 Der Salat hat Gef%hle, iss ihn nicht.
+140 0 Die Gabel hat Vorrang vor dem Messer.
+140 0 Ruhe im Treppenhaus, Herr Zombie!
+140 0 Der Hausmeister war es, ganz sicher.
+141 0 Wer hat den letzten Joghurt gegessen?
+142 0 Ich arbeite im Homeoffice. Im Grab.
+142 0 Bitte nicht anfassen, ich zerfalle!
+142 0 Das B%rgeramt @ffnet nur im Februar.
+142 0 Warum st@hnen Zombies so dramatisch?
+143 0 Ich habe den Zombie nur gestreichelt.
+143 0 Die Beh@rde @ffnet erst nach dem Tod.
+143 0 Haben Sie schon an Ihre Rente gedacht?
+143 0 Der Dackel hat das Testament gefressen.
+143 0 Rechts vor links, auch f%r Zombies.
+143 0 Bitte eine Nummer ziehen und warten.
+144 0 Ich bin kein Zombie, ich bin m%de.
+144 0 Wer sch@n sein will, muss verwesen.
+144 0 Kommen Sie n#chsten Dienstag wieder.
+144 0 Formular in dreifacher Ausfertigung!
+144 0 Quengelnde Quallen quatschen quer.
+144 0 Ich habe Kopfweh, aber keinen Kopf.
+145 0 Bitte f%llen Sie das Formular B7 aus.
+145 0 Stille Wasser sind tief, Gr#ber auch.
+145 0 Warum riechen Zombies nach Mittwoch?
+145 0 Fischers Fritz frisst frische Zombies.
+145 0 Nimm 2, zahl 3. Ja, wirklich!
+145 0 Der F@hn ist kaputt, die Frisur auch.
+145 0 Der D@ner ist vegan, der Wirt nicht.
+146 0 Postzombie Peter packt 99 Pakete.
+146 0 Ich bin nicht tot, ich bin nur m%de.
+147 0 Die Mikrowelle schaut mich komisch an.
+147 0 Kann man Zombies eigentlich impfen?
+147 0 Die Wahrsagerin ist tot. Wer ahnte das?
+148 0 Die Rente ist sicher, sagt der Zombie.
+148 0 Der Zombie unten trennt keinen M%ll.
+149 0 Der Zombie hat sich korrekt angemeldet.
+149 0 Ruhest@rung durch St@hnen ist strafbar.
+149 0 Der Gartenzwerg hat den Boten gebissen.
+149 0 Ich bin nicht betrunken, ich bin tot.
+149 0 Ihr Antrag auf Untod ist unvollst#ndig.
+149 0 Zombies im Kleingarten sind verboten.
+149 0 Wer hat dem Zombie Tanzen beigebracht?
+149 0 Die Schwiegermutter kommt, Hirn weg!
+150 0 Der Stempel fehlt, Sie sind ung%ltig.
+150 0 Sonnencreme sch%tzt nicht vor Bissen.
+150 0 Wer sagt hier Zombie? Ich bin Mensch.
+151 0 Wer hat den Opa in den Keller gesperrt?
+151 0 Bitte legen Sie eine Sterbeurkunde vor.
+151 0 Vox populi, vox zombie? Quatsch!
+151 0 Der Zaun steht f%nf Zentimeter zu weit.
+151 0 Nehmen Sie Ihren Kopf bitte wieder mit.
+152 0 Mein K%hlschrank ist schon wieder leer.
+152 0 Der Hausmeister hat den Zombie verwarnt.
+153 0 Gehirn im Angebot, nur solange Vorrat.
+153 0 Ich bin nicht faul, ich spare Energie.
+153 0 Das Meeting h#tte eine Mail sein sollen.
+154 0 Wer zuletzt lacht, hat es nicht kapiert.
+154 0 Ohne Flei* kein Preis, ohne Hirn nix.
+155 0 Hier bin ich Zombie, hier kauf ich ein.
+155 0 Daf%r bin ich nicht zust#ndig, sorry!
+155 0 Zuerst zahlen, dann zappeln, bitte!
+155 0 Zwanzig Zwerge machen Handstand im Zug.
+155 0 Zimtzicke Zita zieht zum Zombiezirkus.
+156 0 Rasen betreten verboten, auch f%r Tote.
+156 0 Zack, zack, Zombie! Zeit ist Hirn!
+156 0 Max mixt Mixgetr#nke im Taxi: Prost!
+156 0 Wer zuerst kommt, wird zuerst gebissen.
+156 0 Kann man Gehirn eigentlich einfrieren?
+157 0 Wer anderen eine Grube gr#bt, wohnt da.
+157 0 Mein Wellensittich spricht Klingonisch.
+157 0 Rabatt: 50 Prozent auf alle K@pfe!
+158 0 L%gen haben kurze Beine, Zombies auch.
+158 0 Wir lieben Lebensmittel, besonders Sie.
+158 0 Zwischen Zwetschgen zwitschern Zombies.
+158 0 Pfiffige Pfifferlinge pfeifen im Wald.
+158 0 Der Zombie macht meine Steuererkl#rung.
+159 0 Wenn das Leben dir Zitronen gibt, lauf!
+159 0 Quiz: Was ist gr%n, st@hnt und hinkt?
+bank Z000L160 54
+150 0 Der Stempel fehlt, Sie sind ung%ltig.
+150 0 Sonnencreme sch%tzt nicht vor Bissen.
+150 0 Wer sagt hier Zombie? Ich bin Mensch.
+151 0 Wer hat den Opa in den Keller gesperrt?
+151 0 Bitte legen Sie eine Sterbeurkunde vor.
+151 0 Vox populi, vox zombie? Quatsch!
+151 0 Der Zaun steht f%nf Zentimeter zu weit.
+151 0 Nehmen Sie Ihren Kopf bitte wieder mit.
+152 0 Mein K%hlschrank ist schon wieder leer.
+152 0 Der Hausmeister hat den Zombie verwarnt.
+153 0 Gehirn im Angebot, nur solange Vorrat.
+153 0 Ich bin nicht faul, ich spare Energie.
+153 0 Das Meeting h#tte eine Mail sein sollen.
+154 0 Wer zuletzt lacht, hat es nicht kapiert.
+154 0 Ohne Flei* kein Preis, ohne Hirn nix.
+155 0 Hier bin ich Zombie, hier kauf ich ein.
+155 0 Daf%r bin ich nicht zust#ndig, sorry!
+155 0 Zuerst zahlen, dann zappeln, bitte!
+155 0 Zwanzig Zwerge machen Handstand im Zug.
+155 0 Zimtzicke Zita zieht zum Zombiezirkus.
+156 0 Rasen betreten verboten, auch f%r Tote.
+156 0 Zack, zack, Zombie! Zeit ist Hirn!
+156 0 Max mixt Mixgetr#nke im Taxi: Prost!
+156 0 Wer zuerst kommt, wird zuerst gebissen.
+156 0 Kann man Gehirn eigentlich einfrieren?
+157 0 Wer anderen eine Grube gr#bt, wohnt da.
+157 0 Mein Wellensittich spricht Klingonisch.
+157 0 Rabatt: 50 Prozent auf alle K@pfe!
+158 0 L%gen haben kurze Beine, Zombies auch.
+158 0 Wir lieben Lebensmittel, besonders Sie.
+158 0 Zwischen Zwetschgen zwitschern Zombies.
+158 0 Pfiffige Pfifferlinge pfeifen im Wald.
+158 0 Der Zombie macht meine Steuererkl#rung.
+159 0 Wenn das Leben dir Zitronen gibt, lauf!
+159 0 Quiz: Was ist gr%n, st@hnt und hinkt?
+160 0 Zehn zahme Ziegen zogen Zucker zum Zoo.
+161 0 Achtung, Achtung! Kasse 3 hat Zombies.
+162 0 Verschenke Schwiegermutter, bei*t kaum.
+163 0 Der Kl%gere gibt nach, der Zombie nicht.
+163 0 Ohne Passierschein A38 geht hier nichts.
+163 0 Ich bin nicht dick, ich bin aufgedunsen.
+163 0 Hilfe! Polizei! Pizza! Ach, egal.
+163 0 Pizzazombie Paul packt pikante Pizzen.
+163 0 Mein Bein ist eingeschlafen. F%r immer.
+164 0 Zombie sucht Zombie, gern auch mit Kopf.
+164 0 Mmmh, Hirn... mit Zimt und Zucker!
+165 0 Zw@lf Zombies zupfen zw@lf Zupfkuchen.
+167 0 Punkt, Komma, Strich: Zombiegesicht!
+168 0 Bellende Hunde bei*en nicht. Zombies ja!
+168 0 Ihr Antrag wird bearbeitet. Bis 2097.
+168 0 Pack die Pizza, Papa, pack die Pizza!
+169 0 Komplizierte Zombies zappeln im Kompott.
+170 0 Haben Sie einen Termin? Nein? Dann weg.
+170 0 Meine PIN ist 1234. Psst! Geheim!
+bank Z000L170 54
+150 0 Der Stempel fehlt, Sie sind ung%ltig.
+150 0 Sonnencreme sch%tzt nicht vor Bissen.
+150 0 Wer sagt hier Zombie? Ich bin Mensch.
+151 0 Wer hat den Opa in den Keller gesperrt?
+151 0 Bitte legen Sie eine Sterbeurkunde vor.
+151 0 Vox populi, vox zombie? Quatsch!
+151 0 Der Zaun steht f%nf Zentimeter zu weit.
+151 0 Nehmen Sie Ihren Kopf bitte wieder mit.
+152 0 Mein K%hlschrank ist schon wieder leer.
+152 0 Der Hausmeister hat den Zombie verwarnt.
+153 0 Gehirn im Angebot, nur solange Vorrat.
+153 0 Ich bin nicht faul, ich spare Energie.
+153 0 Das Meeting h#tte eine Mail sein sollen.
+154 0 Wer zuletzt lacht, hat es nicht kapiert.
+154 0 Ohne Flei* kein Preis, ohne Hirn nix.
+155 0 Hier bin ich Zombie, hier kauf ich ein.
+155 0 Daf%r bin ich nicht zust#ndig, sorry!
+155 0 Zuerst zahlen, dann zappeln, bitte!
+155 0 Zwanzig Zwerge machen Handstand im Zug.
+155 0 Zimtzicke Zita zieht zum Zombiezirkus.
+156 0 Rasen betreten verboten, auch f%r Tote.
+156 0 Zack, zack, Zombie! Zeit ist Hirn!
+156 0 Max mixt Mixgetr#nke im Taxi: Prost!
+156 0 Wer zuerst kommt, wird zuerst gebissen.
+156 0 Kann man Gehirn eigentlich einfrieren?
+157 0 Wer anderen eine Grube gr#bt, wohnt da.
+157 0 Mein Wellensittich spricht Klingonisch.
+157 0 Rabatt: 50 Prozent auf alle K@pfe!
+158 0 L%gen haben kurze Beine, Zombies auch.
+158 0 Wir lieben Lebensmittel, besonders Sie.
+158 0 Zwischen Zwetschgen zwitschern Zombies.
+158 0 Pfiffige Pfifferlinge pfeifen im Wald.
+158 0 Der Zombie macht meine Steuererkl#rung.
+159 0 Wenn das Leben dir Zitronen gibt, lauf!
+159 0 Quiz: Was ist gr%n, st@hnt und hinkt?
+160 0 Zehn zahme Ziegen zogen Zucker zum Zoo.
+161 0 Achtung, Achtung! Kasse 3 hat Zombies.
+162 0 Verschenke Schwiegermutter, bei*t kaum.
+163 0 Der Kl%gere gibt nach, der Zombie nicht.
+163 0 Ohne Passierschein A38 geht hier nichts.
+163 0 Ich bin nicht dick, ich bin aufgedunsen.
+163 0 Hilfe! Polizei! Pizza! Ach, egal.
+163 0 Pizzazombie Paul packt pikante Pizzen.
+163 0 Mein Bein ist eingeschlafen. F%r immer.
+164 0 Zombie sucht Zombie, gern auch mit Kopf.
+164 0 Mmmh, Hirn... mit Zimt und Zucker!
+165 0 Zw@lf Zombies zupfen zw@lf Zupfkuchen.
+167 0 Punkt, Komma, Strich: Zombiegesicht!
+168 0 Bellende Hunde bei*en nicht. Zombies ja!
+168 0 Ihr Antrag wird bearbeitet. Bis 2097.
+168 0 Pack die Pizza, Papa, pack die Pizza!
+169 0 Komplizierte Zombies zappeln im Kompott.
+170 0 Haben Sie einen Termin? Nein? Dann weg.
+170 0 Meine PIN ist 1234. Psst! Geheim!
+bank Z000L180 38
+160 0 Zehn zahme Ziegen zogen Zucker zum Zoo.
+161 0 Achtung, Achtung! Kasse 3 hat Zombies.
+162 0 Verschenke Schwiegermutter, bei*t kaum.
+163 0 Der Kl%gere gibt nach, der Zombie nicht.
+163 0 Ohne Passierschein A38 geht hier nichts.
+163 0 Ich bin nicht dick, ich bin aufgedunsen.
+163 0 Hilfe! Polizei! Pizza! Ach, egal.
+163 0 Pizzazombie Paul packt pikante Pizzen.
+163 0 Mein Bein ist eingeschlafen. F%r immer.
+164 0 Zombie sucht Zombie, gern auch mit Kopf.
+164 0 Mmmh, Hirn... mit Zimt und Zucker!
+165 0 Zw@lf Zombies zupfen zw@lf Zupfkuchen.
+167 0 Punkt, Komma, Strich: Zombiegesicht!
+168 0 Bellende Hunde bei*en nicht. Zombies ja!
+168 0 Ihr Antrag wird bearbeitet. Bis 2097.
+168 0 Pack die Pizza, Papa, pack die Pizza!
+169 0 Komplizierte Zombies zappeln im Kompott.
+170 0 Haben Sie einen Termin? Nein? Dann weg.
+170 0 Meine PIN ist 1234. Psst! Geheim!
+173 0 Mama, Papa, Opa: Alle 3 sind Zombies!
+174 0 Wer "Zombie" sagt, muss 5 Euro zahlen.
+174 0 Panik? Nein! Na ja, ein bisschen. Ja!
+179 0 Pi ist 3,14. Zombies sind sehr hungrig.
+180 0 Komm, Zombie! Mach Platz! Sitz! Brav!
+181 0 Zack! Peng! Puff! Der Zombie ist platt!
+182 0 Mixi, Maxi, Moxi: Wer zuckt, verliert!
+185 0 Herr Zimmermann, Ihr Zombie, Zimmer 12!
+185 0 1, 2, 3, 4, Zombie, wir sind hier!
+187 0 Hirn? Hirn! Hirn?! Na gut, dann Pizza.
+190 0 Zipp, zapp, zack: Kopf ab, Hut ab, weg!
+196 0 Achtung: 3 Zombies, 2 Spaten, 1 Problem!
+202 0 H#? Wie? Was? Wo? Ich? Nein! Doch! Oh!
+203 0 "Nein!", rief er. "Doch!", rief es.
+204 0 "Hirn?" - "Nein, danke, ich bin satt."
+210 0 IQ: 12. Hunger: 100 Prozent. Mahlzeit!
+212 0 Ruf 0800 - 666 an, Zombie-Notdienst!
+223 0 Am 31.12. um 23:59 Uhr kommt der Zombie.
+238 0 Termin: 07:30 Uhr, Zimmer 404. Ohne Kopf?
+bank Z000L190 38
+160 0 Zehn zahme Ziegen zogen Zucker zum Zoo.
+161 0 Achtung, Achtung! Kasse 3 hat Zombies.
+162 0 Verschenke Schwiegermutter, bei*t kaum.
+163 0 Der Kl%gere gibt nach, der Zombie nicht.
+163 0 Ohne Passierschein A38 geht hier nichts.
+163 0 Ich bin nicht dick, ich bin aufgedunsen.
+163 0 Hilfe! Polizei! Pizza! Ach, egal.
+163 0 Pizzazombie Paul packt pikante Pizzen.
+163 0 Mein Bein ist eingeschlafen. F%r immer.
+164 0 Zombie sucht Zombie, gern auch mit Kopf.
+164 0 Mmmh, Hirn... mit Zimt und Zucker!
+165 0 Zw@lf Zombies zupfen zw@lf Zupfkuchen.
+167 0 Punkt, Komma, Strich: Zombiegesicht!
+168 0 Bellende Hunde bei*en nicht. Zombies ja!
+168 0 Ihr Antrag wird bearbeitet. Bis 2097.
+168 0 Pack die Pizza, Papa, pack die Pizza!
+169 0 Komplizierte Zombies zappeln im Kompott.
+170 0 Haben Sie einen Termin? Nein? Dann weg.
+170 0 Meine PIN ist 1234. Psst! Geheim!
+173 0 Mama, Papa, Opa: Alle 3 sind Zombies!
+174 0 Wer "Zombie" sagt, muss 5 Euro zahlen.
+174 0 Panik? Nein! Na ja, ein bisschen. Ja!
+179 0 Pi ist 3,14. Zombies sind sehr hungrig.
+180 0 Komm, Zombie! Mach Platz! Sitz! Brav!
+181 0 Zack! Peng! Puff! Der Zombie ist platt!
+182 0 Mixi, Maxi, Moxi: Wer zuckt, verliert!
+185 0 Herr Zimmermann, Ihr Zombie, Zimmer 12!
+185 0 1, 2, 3, 4, Zombie, wir sind hier!
+187 0 Hirn? Hirn! Hirn?! Na gut, dann Pizza.
+190 0 Zipp, zapp, zack: Kopf ab, Hut ab, weg!
+196 0 Achtung: 3 Zombies, 2 Spaten, 1 Problem!
+202 0 H#? Wie? Was? Wo? Ich? Nein! Doch! Oh!
+203 0 "Nein!", rief er. "Doch!", rief es.
+204 0 "Hirn?" - "Nein, danke, ich bin satt."
+210 0 IQ: 12. Hunger: 100 Prozent. Mahlzeit!
+212 0 Ruf 0800 - 666 an, Zombie-Notdienst!
+223 0 Am 31.12. um 23:59 Uhr kommt der Zombie.
+238 0 Termin: 07:30 Uhr, Zimmer 404. Ohne Kopf?
+bank Z000L200 38
+160 0 Zehn zahme Ziegen zogen Zucker zum Zoo.
+161 0 Achtung, Achtung! Kasse 3 hat Zombies.
+162 0 Verschenke Schwiegermutter, bei*t kaum.
+163 0 Der Kl%gere gibt nach, der Zombie nicht.
+163 0 Ohne Passierschein A38 geht hier nichts.
+163 0 Ich bin nicht dick, ich bin aufgedunsen.
+163 0 Hilfe! Polizei! Pizza! Ach, egal.
+163 0 Pizzazombie Paul packt pikante Pizzen.
+163 0 Mein Bein ist eingeschlafen. F%r immer.
+164 0 Zombie sucht Zombie, gern auch mit Kopf.
+164 0 Mmmh, Hirn... mit Zimt und Zucker!
+165 0 Zw@lf Zombies zupfen zw@lf Zupfkuchen.
+167 0 Punkt, Komma, Strich: Zombiegesicht!
+168 0 Bellende Hunde bei*en nicht. Zombies ja!
+168 0 Ihr Antrag wird bearbeitet. Bis 2097.
+168 0 Pack die Pizza, Papa, pack die Pizza!
+169 0 Komplizierte Zombies zappeln im Kompott.
+170 0 Haben Sie einen Termin? Nein? Dann weg.
+170 0 Meine PIN ist 1234. Psst! Geheim!
+173 0 Mama, Papa, Opa: Alle 3 sind Zombies!
+174 0 Wer "Zombie" sagt, muss 5 Euro zahlen.
+174 0 Panik? Nein! Na ja, ein bisschen. Ja!
+179 0 Pi ist 3,14. Zombies sind sehr hungrig.
+180 0 Komm, Zombie! Mach Platz! Sitz! Brav!
+181 0 Zack! Peng! Puff! Der Zombie ist platt!
+182 0 Mixi, Maxi, Moxi: Wer zuckt, verliert!
+185 0 Herr Zimmermann, Ihr Zombie, Zimmer 12!
+185 0 1, 2, 3, 4, Zombie, wir sind hier!
+187 0 Hirn? Hirn! Hirn?! Na gut, dann Pizza.
+190 0 Zipp, zapp, zack: Kopf ab, Hut ab, weg!
+196 0 Achtung: 3 Zombies, 2 Spaten, 1 Problem!
+202 0 H#? Wie? Was? Wo? Ich? Nein! Doch! Oh!
+203 0 "Nein!", rief er. "Doch!", rief es.
+204 0 "Hirn?" - "Nein, danke, ich bin satt."
+210 0 IQ: 12. Hunger: 100 Prozent. Mahlzeit!
+212 0 Ruf 0800 - 666 an, Zombie-Notdienst!
+223 0 Am 31.12. um 23:59 Uhr kommt der Zombie.
+238 0 Termin: 07:30 Uhr, Zimmer 404. Ohne Kopf?
+bank ZE01L101 19
+108 0 Welches ist ein Bundesland?
+24 0 Bayern
+22 0 Hessen
+26 0 Sachsen
+38 0 Th%ringen
+29 0 Saarland
+26 0 Bremen
+51 0 Niedersachsen
+45 0 Brandenburg
+32 0 Mallorca
+19 0 Tirol
+20 0 Elsass
+29 0 Franken
+25 0 Allg#u
+36 0 Ostsachsen
+41 0 Nordbayern
+42 0 Th%ringien
+34 0 Wurstland
+51 0 Bad Hessenfeld
+bank ZE01L102 19
+130 0 Welches ist eine Landeshauptstadt?
+33 0 M%nchen
+16 0 Kiel
+22 0 Mainz
+33 0 Hannover
+28 0 Dresden
+23 0 Erfurt
+32 0 Schwerin
+36 0 Magdeburg
+19 0 K@ln
+35 0 Frankfurt
+36 0 N%rnberg
+18 0 Bonn
+31 0 Leipzig
+27 0 Rostock
+30 0 Augsburg
+27 0 L%beck
+71 0 Klein Kleckersdorf
+53 0 Schnarchhausen
+bank ZE01L103 19
+142 0 Welcher Fluss flie*t in Deutschland?
+20 0 Rhein
+16 0 Elbe
+20 0 Donau
+19 0 Weser
+17 0 Main
+20 0 Mosel
+16 0 Oder
+25 0 Neckar
+13 0 Nil
+22 0 Themse
+19 0 Wolga
+20 0 Seine
+31 0 Amazonas
+45 0 Mississippi
+19 0 Tiber
+32 0 Bodensee
+23 0 Ganges
+61 0 Schokoladenfluss
+bank ZE01L104 19
+108 0 Welches ist eine Wurstsorte?
+32 0 Bratwurst
+38 0 Leberwurst
+36 0 Wei*wurst
+33 0 Mettwurst
+35 0 Bockwurst
+33 0 Blutwurst
+29 0 Teewurst
+39 0 Knackwurst
+32 0 Hanswurst
+54 0 Kaiserschmarrn
+36 0 Schnitzel
+39 0 Frikadelle
+55 0 Pumpernickel
+43 0 Zuckerwatte
+43 0 Wurstfinger
+43 0 Sockenwurst
+25 0 Brezel
+26 0 Gulasch
+bank ZE01L105 19
+105 0 Welches ist eine Brotsorte?
+49 0 Vollkornbrot
+40 0 Roggenbrot
+55 0 Pumpernickel
+42 0 Schwarzbrot
+33 0 Wei*brot
+39 0 Bauernbrot
+40 0 Dinkelbrot
+35 0 Mischbrot
+37 0 Brotkasten
+35 0 Abendbrot
+31 0 Brotzeit
+54 0 Br@tchengeber
+37 0 Lebkuchen
+37 0 Spiegelei
+44 0 Ziegelstein
+36 0 Sauerkraut
+24 0 Toaster
+38 0 Butterberg
+bank ZE01L106 19
+93 0 Welches ist ein Kuchen?
+42 0 K#sekuchen
+44 0 Bienenstich
+54 0 Streuselkuchen
+50 0 Marmorkuchen
+37 0 Gugelhupf
+47 0 Butterkuchen
+65 0 Zwetschgenkuchen
+42 0 R%hrkuchen
+45 0 Kuchenblech
+37 0 Leberk#se
+60 0 Kartoffelpuffer
+25 0 Brezel
+36 0 Schnitzel
+44 0 Kuchengabel
+41 0 Gurkensalat
+36 0 Senfgurke
+53 0 Bratkartoffeln
+40 0 Hackepeter
+bank ZE01L107 19
+99 0 Was geh@rt in einen Sarg?
+24 0 Leiche
+27 0 Vampir
+25 0 Skelett
+30 0 Knochen
+35 0 Totenhemd
+23 0 Kissen
+44 0 Graf Dracula
+46 0 Seidenfutter
+36 0 Badewanne
+44 0 K%hlschrank
+35 0 Fernseher
+25 0 Fahrrad
+52 0 Hochzeitstorte
+41 0 Rasenm#her
+28 0 Klavier
+35 0 Wasserbett
+27 0 Elefant
+38 0 Strandkorb
+bank ZE01L108 19
+130 0 Woran erkennt man einen Zombie?
+57 0 Fauliger Geruch
+34 0 Graue Haut
+47 0 Leerer Blick
+29 0 St@hnen
+66 0 Schlurfender Gang
+55 0 Hunger auf Hirn
+53 0 Offene Wunden
+59 0 Fehlende Finger
+37 0 Gute Laune
+48 0 Rosiger Teint
+53 0 Sonnenbr#une
+55 0 P%nktlichkeit
+48 0 Frischer Duft
+51 0 Gute Manieren
+59 0 Klare Aussprache
+70 0 Vegetarisches Essen
+58 0 Perfekte Z#hne
+60 0 Flie*end Latein
+bank ZE01L109 19
+101 0 Welches Tier lebt im Wald?
+11 0 Reh
+44 0 Wildschwein
+19 0 Fuchs
+18 0 Dachs
+51 0 Eichh@rnchen
+24 0 Specht
+22 0 Hirsch
+16 0 Eule
+10 0 Hai
+20 0 Kamel
+32 0 Pinguin
+25 0 Delfin
+31 0 K#nguru
+11 0 Wal
+27 0 Giraffe
+19 0 Krake
+20 0 Zebra
+47 0 Waldpinguin
+bank ZE01L110 19
+121 0 Welches Tier ist ein S#ugetier?
+16 0 Hund
+19 0 Katze
+11 0 Wal
+39 0 Fledermaus
+15 0 Maus
+27 0 Elefant
+25 0 Delfin
+22 0 Pferd
+10 0 Hai
+15 0 Huhn
+23 0 Frosch
+31 0 Schlange
+32 0 Krokodil
+28 0 Forelle
+20 0 Spatz
+28 0 Libelle
+32 0 Pinguin
+44 0 Schildkr@te
+bank ZE01L111 19
+106 0 Welches Tier ist ein Vogel?
+19 0 Amsel
+20 0 Spatz
+32 0 Pinguin
+23 0 Strau*
+16 0 Eule
+19 0 Adler
+22 0 Storch
+28 0 Kolibri
+39 0 Fledermaus
+28 0 Libelle
+32 0 Flughund
+51 0 Schmetterling
+48 0 Vogelspinne
+34 0 Maik#fer
+42 0 Flugsaurier
+21 0 Biene
+41 0 Vogelbeere
+25 0 Hummel
+bank ZE01L112 19
+108 0 Welches Tier ist ein Insekt?
+21 0 Biene
+23 0 Ameise
+22 0 K#fer
+24 0 Fliege
+24 0 M%cke
+28 0 Libelle
+43 0 Heuschrecke
+51 0 Schmetterling
+27 0 Spinne
+22 0 Zecke
+34 0 Skorpion
+38 0 Regenwurm
+33 0 Schnecke
+50 0 Tausendf%*er
+17 0 Assel
+25 0 Hummer
+19 0 Krake
+16 0 Igel
+bank ZE01L113 19
+103 0 Welches Tier lebt im Meer?
+10 0 Hai
+11 0 Wal
+25 0 Delfin
+19 0 Krake
+25 0 Qualle
+30 0 Seestern
+24 0 Hering
+20 0 Robbe
+28 0 Forelle
+30 0 Karpfen
+20 0 Biber
+23 0 Frosch
+20 0 Kamel
+32 0 Maulwurf
+62 0 Meerschweinchen
+40 0 Flusspferd
+43 0 Meerrettich
+32 0 Waschb#r
+bank ZE01L114 19
+128 0 Welches ist ein Musikinstrument?
+20 0 Geige
+28 0 Klavier
+33 0 Trompete
+26 0 Gitarre
+21 0 Fl@te
+14 0 Tuba
+18 0 Harfe
+39 0 Schlagzeug
+32 0 Taktstock
+50 0 Notenst#nder
+47 0 Lautsprecher
+39 0 Kopfh@rer
+57 0 Plattenspieler
+32 0 Dirigent
+47 0 Geigenkasten
+39 0 Staubsauger
+40 0 Zahnb%rste
+39 0 Gie*kanne
+bank ZE01L115 19
+116 0 Welches Instrument hat Saiten?
+20 0 Geige
+26 0 Gitarre
+18 0 Harfe
+21 0 Cello
+29 0 Bratsche
+36 0 Kontrabass
+28 0 Klavier
+23 0 Zither
+33 0 Trompete
+21 0 Fl@te
+14 0 Tuba
+29 0 Posaune
+29 0 Trommel
+31 0 Triangel
+35 0 Xylophon
+33 0 Saxophon
+53 0 Mundharmonika
+42 0 Blockfl@te
+bank ZE01L116 19
+111 0 Welches ist ein K@rperteil?
+42 0 Ellenbogen
+17 0 Knie
+30 0 Schulter
+15 0 Nase
+11 0 Ohr
+18 0 Kinn
+19 0 Ferse
+12 0 Zeh
+33 0 Handschuh
+28 0 Ohrring
+40 0 Nasenspray
+46 0 Kniestrumpf
+29 0 Fu*ball
+28 0 Armband
+28 0 Ohrwurm
+43 0 Armleuchter
+28 0 Halstuch
+40 0 Schuhcreme
+bank ZE01L117 19
+119 0 Welches ist ein inneres Organ?
+16 0 Herz
+20 0 Leber
+21 0 Lunge
+21 0 Niere
+21 0 Magen
+18 0 Milz
+16 0 Darm
+24 0 Gehirn
+44 0 Kniescheibe
+50 0 Ohrl#ppchen
+45 0 Fingernagel
+42 0 Ellenbogen
+39 0 Augenbraue
+39 0 Bauchnabel
+20 0 Orgel
+37 0 Leberk#se
+33 0 Herzblatt
+27 0 Wimper
+bank ZE01L118 19
+101 0 Welches ist ein Werkzeug?
+24 0 Hammer
+21 0 Zange
+17 0 S#ge
+59 0 Schraubenzieher
+20 0 Feile
+23 0 Bohrer
+27 0 Mei*el
+19 0 Hobel
+30 0 Schraube
+20 0 Nagel
+22 0 D%bel
+18 0 Brett
+31 0 Werkstatt
+39 0 Handwerker
+35 0 Bohrinsel
+41 0 S#gesp#ne
+34 0 Hammerhai
+49 0 Zangengeburt
+bank ZE01L119 19
+102 0 Welches ist ein Schulfach?
+18 0 Mathe
+26 0 Deutsch
+32 0 Biologie
+33 0 Erdkunde
+24 0 Physik
+25 0 Chemie
+38 0 Geschichte
+20 0 Sport
+20 0 Pause
+40 0 Hausmeister
+43 0 Klassenfahrt
+29 0 Zeugnis
+40 0 Nachsitzen
+40 0 Pausenbrot
+30 0 Schulhof
+43 0 Abschreiben
+40 0 Schw#nzen
+18 0 Tafel
+bank ZE01L120 19
+133 0 Welches ist ein Grimm-M#rchen?
+50 0 Rotk#ppchen
+65 0 H#nsel und Gretel
+55 0 Schneewittchen
+35 0 Rapunzel
+47 0 Aschenputtel
+47 0 Dornr@schen
+63 0 Rumpelstilzchen
+36 0 Frau Holle
+40 0 Pinocchio
+37 0 Peter Pan
+90 0 Die kleine Meerjungfrau
+87 0 Des Kaisers neue Kleider
+74 0 Alice im Wunderland
+19 0 Heidi
+55 0 Max und Moritz
+73 0 Der Zauberer von Oz
+51 0 Struwwelpeter
+44 0 Harry Potter
+bank ZE01L121 19
+123 0 Was kommt in Rotk#ppchen vor?
+16 0 Wolf
+41 0 Gro*mutter
+22 0 J#ger
+16 0 Korb
+17 0 Wein
+25 0 Kuchen
+15 0 Wald
+40 0 Rote Kappe
+51 0 Sieben Zwerge
+53 0 Zauberspiegel
+50 0 Lebkuchenhaus
+46 0 Froschk@nig
+30 0 Spindel
+32 0 Glasschuh
+31 0 Goldesel
+47 0 Bohnenstange
+23 0 Drache
+22 0 Rakete
+bank ZE01L122 19
+122 0 Welches ist ein Wetterereignis?
+30 0 Gewitter
+21 0 Regen
+24 0 Schnee
+18 0 Hagel
+21 0 Nebel
+19 0 Sturm
+28 0 Glatteis
+45 0 Nieselregen
+33 0 Erdbeben
+55 0 Vulkanausbruch
+65 0 Sonnenfinsternis
+16 0 Ebbe
+45 0 Wetterfrosch
+45 0 Regenschirm
+39 0 Donnerstag
+42 0 Schneemann
+50 0 Blitzableiter
+44 0 Hagelzucker
+bank ZE01L123 19
+104 0 Was zieht man an die F%*e?
+25 0 Socken
+22 0 Schuhe
+26 0 Stiefel
+31 0 Sandalen
+35 0 Hausschuhe
+38 0 Turnschuhe
+48 0 Gummistiefel
+50 0 Flip-Flops
+37 0 Handschuhe
+23 0 M%tze
+18 0 Schal
+28 0 Krawatte
+25 0 G%rtel
+30 0 Fu*note
+29 0 Fu*ball
+53 0 Ohrensch%tzer
+44 0 Hosentr#ger
+33 0 Fu*pilz
+bank ZE01L124 19
+107 0 Was tr#gt man auf dem Kopf?
+10 0 Hut
+23 0 M%tze
+23 0 Kappe
+16 0 Helm
+21 0 Krone
+33 0 Per%cke
+35 0 Stirnband
+34 0 Zylinder
+25 0 Socken
+25 0 G%rtel
+30 0 Sch%rze
+33 0 Handschuh
+18 0 Weste
+34 0 Kopfsalat
+56 0 Kopfschmerzen
+45 0 Badelatschen
+43 0 Strumpfhose
+33 0 Kopfnuss
+bank ZE01L125 19
+103 0 Welches ist ein Wochentag?
+24 0 Montag
+30 0 Dienstag
+31 0 Mittwoch
+39 0 Donnerstag
+26 0 Freitag
+24 0 Samstag
+27 0 Sonntag
+37 0 Sonnabend
+30 0 Feiertag
+36 0 Geburtstag
+42 0 Wochenende
+40 0 Feierabend
+34 0 Bundestag
+23 0 Januar
+28 0 Mondtag
+50 0 Fronleichnam
+48 0 Donnerwetter
+53 0 Sonntagsbraten
+bank ZE01L126 19
+88 0 Welches ist ein Monat?
+23 0 Januar
+27 0 Februar
+20 0 M#rz
+21 0 April
+12 0 Mai
+17 0 Juni
+27 0 Oktober
+34 0 Dezember
+25 0 Sommer
+23 0 Ostern
+24 0 Montag
+43 0 Weihnachten
+21 0 Herbst
+34 0 Silvester
+24 0 Junuar
+34 0 Dezimber
+28 0 Mailand
+45 0 Aprilscherz
+bank ZE01L127 19
+102 0 Welches ist eine Sportart?
+29 0 Fu*ball
+30 0 Handball
+24 0 Tennis
+38 0 Schwimmen
+25 0 Rudern
+25 0 Turnen
+22 0 Boxen
+28 0 Fechten
+53 0 Schiedsrichter
+22 0 Trikot
+25 0 Torwart
+26 0 Stadion
+40 0 Sportwagen
+24 0 Abseits
+32 0 Elfmeter
+36 0 Fernsehen
+55 0 Kartoffelchips
+43 0 Sportbeutel
+bank ZE01L128 19
+98 0 Was gibt es beim Fu*ball?
+11 0 Tor
+15 0 Ball
+32 0 Elfmeter
+24 0 Abseits
+28 0 Eckball
+53 0 Schiedsrichter
+40 0 Gelbe Karte
+29 0 Einwurf
+33 0 Aufschlag
+16 0 Korb
+33 0 Schl#ger
+36 0 Touchdown
+29 0 Satzball
+30 0 Boxring
+36 0 Schachmatt
+40 0 Zielflagge
+35 0 Ruderboot
+36 0 Sahnetorte
+bank ZE01L129 19
+110 0 Welches Wort ist Amtsdeutsch?
+72 0 Lichtzeichenanlage
+61 0 Postwertzeichen
+85 0 Fahrtrichtungsanzeiger
+89 0 Wertstoffsammelbeh#lter
+73 0 Personenkraftwagen
+77 0 Bef@rderungsentgelt
+68 0 Nichtzutreffendes
+73 0 Bedarfsgemeinschaft
+30 0 Klimbim
+39 0 Krimskrams
+57 0 Schnickschnack
+43 0 Pillepalle
+36 0 Dingsbums
+30 0 Larifari
+49 0 Kuddelmuddel
+39 0 Hokuspokus
+37 0 Firlefanz
+53 0 Tsch%ssikowski
+bank ZE01L130 19
+113 0 Was findet man im B%rgeramt?
+32 0 Formular
+45 0 Wartenummer
+29 0 Stempel
+44 0 Aktenordner
+52 0 Sachbearbeiter
+22 0 Antrag
+55 0 Kugelschreiber
+49 0 Warteschlange
+37 0 Achterbahn
+37 0 Whirlpool
+32 0 Freibier
+43 0 Zuckerwatte
+35 0 H%pfburg
+40 0 Discokugel
+57 0 Kurze Wartezeit
+37 0 Liegestuhl
+33 0 Karussell
+56 0 Konfettikanone
+bank ZE01L131 19
+98 0 Was ist ein Teil vom Auto?
+28 0 Lenkrad
+40 0 Kofferraum
+25 0 Reifen
+38 0 Motorhaube
+59 0 Scheibenwischer
+28 0 Auspuff
+37 0 Kupplung
+29 0 Blinker
+20 0 Sattel
+29 0 Klingel
+19 0 Segel
+40 0 Propeller
+41 0 Fahrradkorb
+23 0 Z%gel
+40 0 Steigb%gel
+40 0 Lenkdrache
+20 0 Ruder
+31 0 Hufeisen
+bank ZE01L132 19
+142 0 Welches Fahrzeug f#hrt auf Schienen?
+43 0 Stra*enbahn
+13 0 Zug
+12 0 Lok
+13 0 ICE
+29 0 S-Bahn
+30 0 U-Bahn
+34 0 G%terzug
+31 0 Draisine
+11 0 Bus
+15 0 Taxi
+25 0 Fahrrad
+12 0 Lkw
+25 0 Traktor
+16 0 Mofa
+23 0 Schiff
+56 0 Hei*luftballon
+34 0 Rollschuh
+32 0 Bobbycar
+bank ZE01L133 19
+106 0 Was geh@rt ins Badezimmer?
+40 0 Zahnb%rste
+30 0 Handtuch
+19 0 Seife
+36 0 Badewanne
+23 0 Dusche
+44 0 Waschbecken
+29 0 Spiegel
+39 0 Klopapier
+33 0 Kochtopf
+41 0 Rasenm#her
+41 0 Bratpfanne
+41 0 Kaminfeuer
+45 0 M#hdrescher
+53 0 Gartenschlauch
+42 0 Briefkasten
+44 0 Kuckucksuhr
+37 0 Dachrinne
+36 0 Sauerkraut
+bank ZE01L134 19
+94 0 Welches ist ein Gem%se?
+22 0 M@hre
+20 0 Gurke
+24 0 Spinat
+32 0 Brokkoli
+19 0 Lauch
+30 0 Kohlrabi
+29 0 Zwiebel
+41 0 Blumenkohl
+24 0 Banane
+21 0 Apfel
+27 0 Kirsche
+32 0 Erdbeere
+30 0 Pflaume
+22 0 Ananas
+39 0 Weintraube
+32 0 Bratwurst
+53 0 Gummib#rchen
+56 0 Gem%seh#ndler
+bank ZE01L135 19
+104 0 Welches ist eine Obstsorte?
+21 0 Apfel
+21 0 Birne
+27 0 Kirsche
+30 0 Pflaume
+24 0 Banane
+21 0 Mango
+32 0 Aprikose
+45 0 Stachelbeere
+34 0 Kartoffel
+22 0 M@hre
+29 0 Zwiebel
+28 0 Spargel
+39 0 Radieschen
+36 0 Knoblauch
+33 0 Erdapfel
+26 0 Obstler
+30 0 Obstkorb
+34 0 Kopfsalat
+bank ZE01L136 19
+107 0 Welches ist eine K#sesorte?
+19 0 Gouda
+41 0 Emmentaler
+37 0 Camembert
+24 0 Edamer
+33 0 Parmesan
+14 0 Feta
+29 0 Tilsiter
+23 0 Harzer
+37 0 Leberk#se
+22 0 Butter
+22 0 Salami
+42 0 K#seglocke
+37 0 K#sef%*e
+42 0 K#sekuchen
+24 0 Mozart
+26 0 Joghurt
+36 0 Margarine
+87 0 Schweizer Taschenmesser
+bank ZE01L137 19
+127 0 Welches Getr#nk ist alkoholfrei?
+34 0 Apfelsaft
+21 0 Wasser
+21 0 Milch
+33 0 Limonade
+18 0 Kakao
+11 0 Tee
+22 0 Spezi
+48 0 Apfelschorle
+16 0 Bier
+17 0 Wein
+14 0 Sekt
+28 0 Schnaps
+34 0 Gl%hwein
+17 0 Korn
+38 0 Eierlik@r
+42 0 Weizenbier
+13 0 Rum
+51 0 Kr#uterlik@r
+bank ZE01L138 19
+133 0 Was braucht man zum Kuchenbacken?
+16 0 Mehl
+26 0 Zucker
+16 0 Eier
+22 0 Butter
+43 0 Backpulver
+21 0 Milch
+48 0 R%hrsch%ssel
+33 0 Backofen
+16 0 Senf
+38 0 Essiggurke
+30 0 Motor@l
+45 0 Rasierschaum
+47 0 Bohrmaschine
+26 0 Zement
+36 0 Sauerkraut
+29 0 Ketchup
+40 0 Schuhcreme
+24 0 Hering
+bank ZE01L139 19
+129 0 Womit verjagt man einen Vampir?
+36 0 Knoblauch
+21 0 Kreuz
+34 0 Kruzifix
+43 0 Holzpflock
+36 0 Weihwasser
+45 0 Sonnenlicht
+36 0 Tageslicht
+20 0 Pfahl
+48 0 Blutkonserve
+28 0 Rotwein
+14 0 Sarg
+39 0 Fledermaus
+42 0 Mondschein
+24 0 Umhang
+33 0 Blutwurst
+40 0 Tomatensaft
+42 0 Kuscheltier
+45 0 Nachtschicht
+bank ZE01L140 19
+133 0 Was findet man auf einem Friedhof?
+34 0 Grabstein
+15 0 Grab
+19 0 Gruft
+34 0 Grablicht
+21 0 Kranz
+29 0 Kapelle
+39 0 Gie*kanne
+44 0 Engelsfigur
+37 0 Achterbahn
+35 0 H%pfburg
+40 0 Discokugel
+27 0 Freibad
+37 0 Tankstelle
+53 0 W%rstchenbude
+42 0 Sprungturm
+58 0 Kinderkarussell
+41 0 Autoscooter
+44 0 Bowlingbahn
+bank ZE01L141 19
+94 0 Welches Wesen ist untot?
+26 0 Zombie
+27 0 Vampir
+22 0 Mumie
+15 0 Ghul
+51 0 Wiederg#nger
+34 0 Nosferatu
+27 0 Dracula
+55 0 Lebende Leiche
+28 0 Werwolf
+16 0 Hexe
+19 0 Troll
+24 0 Kobold
+29 0 Einhorn
+21 0 Zwerg
+23 0 Drache
+55 0 Weihnachtsmann
+31 0 Osterhase
+28 0 Zahnfee
+bank ZE01L142 19
+115 0 Welches ist eine Gru*formel?
+18 0 Hallo
+18 0 Moin
+23 0 Servus
+36 0 Gr%* Gott
+32 0 Guten Tag
+26 0 Tsch%ss
+31 0 Mahlzeit
+7 0 Hi
+20 0 Danke
+18 0 Bitte
+38 0 Gesundheit
+20 0 Prost
+10 0 Aua
+26 0 Hoppla
+15 0 Huch
+18 0 Pfui
+24 0 Hatschi
+20 0 $tsch
+bank ZE01L143 19
+93 0 Welches ist ein Planet?
+25 0 Merkur
+21 0 Venus
+16 0 Erde
+15 0 Mars
+29 0 Jupiter
+22 0 Saturn
+23 0 Uranus
+27 0 Neptun
+21 0 Pluto
+18 0 Mond
+21 0 Sonne
+22 0 Sirius
+44 0 Milchstra*e
+36 0 Andromeda
+18 0 Titan
+39 0 Plutonium
+40 0 Venusfalle
+20 0 Komet
+bank ZE01L144 19
+91 0 Welches ist eine Farbe?
+11 0 Rot
+15 0 Blau
+19 0 Gr%n
+16 0 Gelb
+15 0 Lila
+24 0 Orange
+24 0 T%rkis
+20 0 Braun
+19 0 Leise
+17 0 Rund
+21 0 Eckig
+20 0 Weich
+18 0 Sauer
+27 0 Langsam
+29 0 Dreieck
+36 0 Farbeimer
+26 0 Pinsel
+26 0 Kariert
+bank ZE01L145 19
+138 0 Welches ist eine geometrische Form?
+19 0 Kreis
+29 0 Dreieck
+27 0 Quadrat
+32 0 Rechteck
+18 0 Raute
+32 0 F%nfeck
+25 0 Trapez
+29 0 Ellipse
+24 0 Lineal
+25 0 Zirkel
+41 0 Geodreieck
+33 0 Bleistift
+36 0 Kreiss#ge
+47 0 Kreisverkehr
+57 0 Bermudadreieck
+45 0 Radiergummi
+34 0 Kreisliga
+48 0 Pfannkuchen
+bank ZE01L146 19
+122 0 Welcher Beruf ist ein Handwerk?
+27 0 B#cker
+30 0 Tischler
+24 0 Maurer
+36 0 Klempner
+40 0 Dachdecker
+27 0 Friseur
+29 0 Metzger
+63 0 Schornsteinfeger
+22 0 Anwalt
+23 0 Lehrer
+15 0 Arzt
+21 0 Pilot
+24 0 Banker
+37 0 Politiker
+32 0 Astronaut
+43 0 Influencer
+28 0 Zahnfee
+53 0 B%rgermeister
+bank ZE01L147 19
+75 0 Was hat ein Fahrrad?
+20 0 Sattel
+25 0 Lenker
+25 0 Pedale
+18 0 Kette
+29 0 Klingel
+34 0 Speichen
+24 0 Bremse
+54 0 Gep#cktr#ger
+28 0 Lenkrad
+40 0 Kofferraum
+28 0 Auspuff
+38 0 Motorhaube
+22 0 Airbag
+42 0 Schiebedach
+19 0 Segel
+40 0 Propeller
+41 0 Z%ndkerze
+43 0 Schornstein
+bank ZE01L148 19
+104 0 Was geh@rt zu Weihnachten?
+41 0 Tannenbaum
+25 0 Lametta
+41 0 Pl#tzchen
+28 0 Krippe
+48 0 Adventskranz
+49 0 Christstollen
+47 0 Wunschzettel
+37 0 Lebkuchen
+26 0 Osterei
+31 0 Osterhase
+52 0 K%rbislaterne
+36 0 Feuerwerk
+28 0 Maibaum
+59 0 Karnevalsprinz
+48 0 Sonnencreme
+29 0 Badehose
+34 0 Maik#fer
+49 0 Wasserpistole
+bank ZE01L149 19
+84 0 Was geh@rt zu Ostern?
+26 0 Osterei
+31 0 Osterhase
+34 0 Osterkorb
+38 0 Osterfeuer
+35 0 Eiersuche
+42 0 Ostermontag
+37 0 Karfreitag
+35 0 Osterlamm
+41 0 Tannenbaum
+25 0 Lametta
+48 0 Adventskranz
+55 0 Weihnachtsmann
+28 0 Rentier
+25 0 K%rbis
+44 0 Sankt Martin
+27 0 Laterne
+36 0 Feuerwerk
+44 0 Rosenmontag
+bank ZE01L150 19
+96 0 Was geh@rt zu Halloween?
+25 0 K%rbis
+25 0 Kost%m
+47 0 S%*igkeiten
+32 0 Gespenst
+31 0 Hexenhut
+49 0 Spinnennetz
+37 0 Totenkopf
+39 0 Fledermaus
+31 0 Osterhase
+39 0 Christkind
+28 0 Maibaum
+53 0 Weihnachtsbaum
+50 0 Sonnenschirm
+31 0 Badeente
+47 0 Wunschzettel
+35 0 Schult%te
+25 0 Lametta
+38 0 Strandkorb
+bank ZE01L151 19
+128 0 Wer war ein deutscher Komponist?
+15 0 Bach
+36 0 Beethoven
+22 0 Brahms
+26 0 H#ndel
+24 0 Wagner
+33 0 Schumann
+33 0 Telemann
+44 0 Mendelssohn
+29 0 Vivaldi
+27 0 Chopin
+21 0 Verdi
+44 0 Tschaikowsky
+26 0 Debussy
+20 0 Elvis
+28 0 Picasso
+22 0 Goethe
+31 0 Schiller
+22 0 D%rer
+bank ZE01L152 19
+117 0 Wer war ein deutscher Dichter?
+22 0 Goethe
+31 0 Schiller
+20 0 Heine
+20 0 Rilke
+27 0 Lessing
+38 0 H@lderlin
+28 0 Fontane
+45 0 Eichendorff
+41 0 Shakespeare
+19 0 Dante
+25 0 Tolstoi
+36 0 Cervantes
+15 0 Bach
+36 0 Beethoven
+22 0 D%rer
+32 0 Einstein
+15 0 Kant
+28 0 Picasso
+bank ZE01L153 19
+90 0 Was sieht man am Strand?
+15 0 Sand
+33 0 Muscheln
+31 0 Sandburg
+37 0 Liegestuhl
+50 0 Sonnenschirm
+38 0 Strandkorb
+25 0 Wellen
+24 0 M@wen
+42 0 Schneemann
+26 0 Skilift
+38 0 Eiszapfen
+35 0 Rodelbahn
+43 0 Rolltreppe
+40 0 Kachelofen
+46 0 Aktenschrank
+34 0 Kopierer
+58 0 Schlittschuhbahn
+56 0 Weihnachtsmarkt
+bank ZE01L154 19
+126 0 Welches ist eine Wintersportart?
+34 0 Skifahren
+25 0 Rodeln
+35 0 Eishockey
+30 0 Biathlon
+46 0 Skispringen
+54 0 Eisschnelllauf
+44 0 Snowboarden
+35 0 Bobfahren
+24 0 Surfen
+25 0 Rudern
+59 0 Beachvolleyball
+24 0 Segeln
+24 0 Tennis
+16 0 Golf
+36 0 Wasserball
+39 0 Kanufahren
+46 0 Sonnenbaden
+29 0 Grillen
+bank ZE01L155 19
+138 0 Welches Land grenzt an Deutschland?
+40 0 Frankreich
+23 0 Polen
+40 0 /sterreich
+28 0 Schweiz
+35 0 D#nemark
+29 0 Belgien
+45 0 Niederlande
+39 0 Tschechien
+27 0 Italien
+30 0 Spanien
+25 0 Ungarn
+32 0 Schweden
+30 0 Slowakei
+30 0 Russland
+29 0 England
+32 0 Portugal
+51 0 Liechtenstein
+24 0 Bayern
+bank ZE01L156 19
+139 0 Welche Insel geh@rt zu Deutschland?
+14 0 Sylt
+23 0 R%gen
+17 0 F@hr
+21 0 Amrum
+35 0 Helgoland
+24 0 Usedom
+28 0 Fehmarn
+38 0 Norderney
+32 0 Mallorca
+33 0 Sizilien
+18 0 Kreta
+20 0 Texel
+33 0 Bornholm
+27 0 Gotland
+26 0 Korsika
+23 0 Island
+42 0 Schatzinsel
+51 0 Verkehrsinsel
+bank ZE01L157 19
+136 0 Welches Gebirge ist in Deutschland?
+15 0 Harz
+20 0 Eifel
+42 0 Schwarzwald
+41 0 Erzgebirge
+22 0 Taunus
+18 0 Rh@n
+57 0 Allg#uer Alpen
+55 0 Fichtelgebirge
+38 0 Pyren#en
+29 0 Himalaya
+21 0 Anden
+32 0 Karpaten
+59 0 Rocky Mountains
+15 0 Ural
+32 0 Apennin
+37 0 Dolomiten
+55 0 Kilimandscharo
+56 0 Maulwurfsh%gel
+bank ZE01L158 19
+136 0 Welche deutsche Stadt liegt am Meer?
+16 0 Kiel
+27 0 Rostock
+23 0 Wismar
+33 0 Stralsund
+34 0 Cuxhaven
+36 0 Flensburg
+51 0 Wilhelmshaven
+45 0 Bremerhaven
+27 0 Hamburg
+26 0 Bremen
+33 0 M%nchen
+30 0 Stuttgart
+21 0 Kassel
+33 0 Dortmund
+13 0 Ulm
+36 0 Meersburg
+36 0 Meerbusch
+35 0 W%rzburg
+bank ZE01L159 19
+122 0 Was gibt es in einer Ritterburg?
+16 0 Turm
+28 0 Zinnen
+40 0 Burggraben
+40 0 Zugbr%cke
+28 0 Verlies
+36 0 Bergfried
+35 0 Rittersaal
+31 0 Wehrgang
+31 0 Fahrstuhl
+37 0 Tiefgarage
+41 0 Solaranlage
+37 0 Whirlpool
+28 0 Parkuhr
+28 0 Dreht%r
+68 0 Satellitensch%ssel
+22 0 Ampel
+35 0 H%pfburg
+41 0 Waschanlage
+bank ZE01L160 19
+72 0 Was hat ein Ritter?
+26 0 Schwert
+29 0 R%stung
+23 0 Schild
+16 0 Helm
+21 0 Lanze
+22 0 Pferd
+28 0 Knappe
+28 0 Wappen
+44 0 Laserschwert
+19 0 Handy
+38 0 Turnschuhe
+36 0 Skateboard
+50 0 Sonnenbrille
+40 0 Kettens#ge
+36 0 Schnuller
+45 0 Badelatschen
+55 0 Lockenwickler
+41 0 Rasenm#her
+bank ZE01L161 19
+108 0 Was braucht man zum Zelten?
+16 0 Zelt
+37 0 Schlafsack
+29 0 Isomatte
+24 0 Hering
+48 0 Taschenlampe
+34 0 Gaskocher
+32 0 Rucksack
+45 0 Luftmatratze
+48 0 Kronleuchter
+28 0 Klavier
+35 0 Wasserbett
+40 0 Kachelofen
+48 0 Zahnarztstuhl
+40 0 B%gelbrett
+35 0 Stehlampe
+45 0 Billardtisch
+33 0 Aquarium
+28 0 Ehering
+bank ZE01L162 19
+114 0 Was steht auf einem Bauernhof?
+28 0 Scheune
+17 0 Stall
+25 0 Traktor
+38 0 Misthaufen
+35 0 Heuballen
+45 0 M#hdrescher
+42 0 H%hnerstall
+37 0 Futtersilo
+52 0 Wolkenkratzer
+30 0 U-Bahn
+35 0 Flughafen
+35 0 Riesenrad
+21 0 B@rse
+61 0 Kreuzfahrtschiff
+28 0 Kaufhaus
+43 0 Fernsehturm
+36 0 Opernhaus
+41 0 Raumstation
+bank ZE01L163 19
+138 0 Welches Tier lebt auf dem Bauernhof?
+11 0 Kuh
+28 0 Schwein
+15 0 Huhn
+22 0 Pferd
+18 0 Schaf
+21 0 Ziege
+15 0 Gans
+16 0 Ente
+18 0 L@we
+32 0 Pinguin
+27 0 Giraffe
+27 0 Elefant
+32 0 Krokodil
+25 0 Eisb#r
+27 0 Nashorn
+18 0 Koala
+10 0 Hai
+35 0 Pandab#r
+bank ZE01L164 19
+91 0 Welches Tier legt Eier?
+15 0 Huhn
+16 0 Ente
+44 0 Schildkr@te
+32 0 Krokodil
+31 0 Schlange
+23 0 Frosch
+23 0 Strau*
+46 0 Schnabeltier
+11 0 Kuh
+16 0 Hund
+19 0 Katze
+22 0 Pferd
+11 0 Wal
+39 0 Fledermaus
+25 0 Delfin
+51 0 Eichh@rnchen
+31 0 Osterhase
+15 0 Maus
+bank ZE01L165 19
+95 0 Was ist ein M@belst%ck?
+18 0 Tisch
+17 0 Stuhl
+27 0 Schrank
+14 0 Sofa
+14 0 Bett
+30 0 Kommode
+19 0 Regal
+21 0 Sessel
+28 0 Gardine
+23 0 Tapete
+43 0 M@belwagen
+49 0 M@belpacker
+29 0 Heizung
+38 0 T%rklinke
+34 0 Steckdose
+61 0 Teppichklopfer
+36 0 Fu*leiste
+30 0 Kuckuck
+bank ZE01L166 19
+101 0 Was gibt es auf der Kirmes?
+35 0 Riesenrad
+41 0 Autoscooter
+33 0 Karussell
+43 0 Zuckerwatte
+27 0 Losbude
+41 0 Schie*bude
+37 0 Achterbahn
+68 0 Gebrannte Mandeln
+48 0 Steuerberater
+45 0 Wartezimmer
+44 0 Aktenordner
+33 0 Faxger#t
+44 0 Elternabend
+54 0 Zahnarztbohrer
+40 0 Mathearbeit
+45 0 Stromz#hler
+54 0 Bausparvertrag
+48 0 Grundbuchamt
+bank ZE01L167 19
+119 0 Was steckt im Federm#ppchen?
+33 0 Bleistift
+45 0 Radiergummi
+24 0 Lineal
+29 0 Spitzer
+26 0 F%ller
+33 0 Buntstift
+55 0 Kugelschreiber
+39 0 Textmarker
+40 0 Pausenbrot
+39 0 Turnbeutel
+45 0 Schulranzen
+18 0 Tafel
+40 0 Hausmeister
+31 0 Federboa
+34 0 Federbett
+45 0 Schreibtisch
+35 0 Goldfisch
+30 0 Schulbus
+bank ZE01L168 19
+112 0 Welches ist ein Kartenspiel?
+13 0 Skat
+46 0 Doppelkopf
+35 0 Mau-Mau
+22 0 Poker
+36 0 Schafkopf
+13 0 Uno
+25 0 Canasta
+30 0 Quartett
+22 0 Schach
+22 0 M%hle
+18 0 Halma
+16 0 Dame
+26 0 Domino
+24 0 Mikado
+34 0 Landkarte
+42 0 Speisekarte
+34 0 Postkarte
+34 0 Kartoffel
+bank ZE01L169 19
+108 0 Was geh@rt in einen Garten?
+44 0 Gartenzwerg
+19 0 Rasen
+41 0 Blumenbeet
+39 0 Gie*kanne
+52 0 Komposthaufen
+20 0 Hecke
+53 0 Gartenschlauch
+37 0 Apfelbaum
+42 0 B%geleisen
+24 0 Toaster
+50 0 Waschmaschine
+34 0 Kopierer
+55 0 Gefrierschrank
+41 0 Mikrowelle
+37 0 Sofakissen
+35 0 Bettdecke
+37 0 Nachttisch
+59 0 Schreibmaschine
+bank ZE01L170 19
+93 0 Welches ist eine Blume?
+15 0 Rose
+21 0 Tulpe
+21 0 Nelke
+47 0 Sonnenblume
+58 0 G#nsebl%mchen
+20 0 Lilie
+34 0 Veilchen
+39 0 L@wenzahn
+20 0 Eiche
+20 0 Tanne
+16 0 Moos
+16 0 Farn
+41 0 Blumenkohl
+43 0 Blumentopf
+48 0 Blumenkasten
+29 0 Grashalm
+35 0 Rosenkohl
+46 0 L@wenm#hne
+bank ZE01L171 19
+99 0 Welches ist ein Laubbaum?
+20 0 Eiche
+20 0 Buche
+21 0 Linde
+19 0 Ahorn
+20 0 Birke
+29 0 Kastanie
+19 0 Esche
+29 0 Pappel
+20 0 Tanne
+23 0 Fichte
+24 0 Kiefer
+26 0 L#rche
+16 0 Eibe
+22 0 Palme
+21 0 Kaktus
+35 0 Stammbaum
+53 0 Weihnachtsbaum
+43 0 Purzelbaum
+bank ZE01L172 19
+104 0 Welches ist ein Nadelbaum?
+20 0 Tanne
+23 0 Fichte
+24 0 Kiefer
+26 0 L#rche
+16 0 Eibe
+34 0 Douglasie
+21 0 Zeder
+41 0 Mammutbaum
+20 0 Eiche
+20 0 Buche
+20 0 Birke
+21 0 Linde
+19 0 Ahorn
+39 0 Stecknadel
+34 0 N#hnadel
+16 0 Igel
+21 0 Kaktus
+52 0 Tannenzapfen
+bank ZE01L173 19
+108 0 Welches Tier lebt in Afrika?
+18 0 L@we
+27 0 Elefant
+27 0 Giraffe
+20 0 Zebra
+27 0 Nashorn
+35 0 Nilpferd
+13 0 Gnu
+25 0 Gepard
+31 0 K#nguru
+25 0 Eisb#r
+21 0 Panda
+18 0 Koala
+16 0 Elch
+15 0 Lama
+32 0 Waschb#r
+20 0 Biber
+30 0 Faultier
+25 0 Walross
+bank ZE01L174 19
+115 0 Was geh@rt zu einer Hochzeit?
+38 0 Brautkleid
+21 0 Ringe
+52 0 Hochzeitstorte
+41 0 Brautstrau*
+35 0 Trauzeuge
+36 0 Standesamt
+45 0 Polterabend
+51 0 Flitterwochen
+36 0 Scheidung
+29 0 Zeugnis
+34 0 Grabstein
+53 0 Steuerbescheid
+55 0 Abiturpr%fung
+47 0 Mahnbescheid
+32 0 Elfmeter
+26 0 Osterei
+35 0 Schult%te
+41 0 Zahnspange
+bank ZE01L175 19
+71 0 Was braucht Strom?
+39 0 Staubsauger
+50 0 Waschmaschine
+44 0 K%hlschrank
+24 0 Toaster
+42 0 B%geleisen
+18 0 F@hn
+22 0 Mixer
+58 0 Geschirrsp%ler
+20 0 Besen
+35 0 Kehrblech
+54 0 W#scheklammer
+40 0 B%gelbrett
+45 0 Topflappen
+40 0 Wischmopp
+44 0 Gartenzwerg
+47 0 Sp%llappen
+37 0 Nudelholz
+63 0 Kartoffelsch#ler
+bank ZE01L176 19
+101 0 Was geh@rt zum Computer?
+26 0 Tastatur
+15 0 Maus
+40 0 Bildschirm
+37 0 Festplatte
+37 0 Prozessor
+58 0 Arbeitsspeicher
+41 0 Grafikkarte
+32 0 Netzteil
+28 0 Lenkrad
+31 0 Vergaser
+37 0 Tintenfass
+44 0 W#hlscheibe
+24 0 Kurbel
+44 0 Dampfkessel
+36 0 Hamsterrad
+38 0 Mausefalle
+34 0 Spinnrad
+21 0 Abakus
+bank ZE01L177 19
+115 0 Was gibt es in einem Spukhaus?
+44 0 Spinnweben
+32 0 Gespenst
+40 0 Geheimgang
+66 0 Knarrende Treppe
+25 0 Skelett
+39 0 Fledermaus
+50 0 Ahnenportr#t
+57 0 Kerzenleuchter
+33 0 B#llebad
+31 0 Eisdiele
+48 0 Sonnenstudio
+43 0 Pommesbude
+48 0 Fitnessstudio
+39 0 Tanzschule
+45 0 Rosa Einhorn
+50 0 Schlagerparty
+45 0 Kinderdisco
+45 0 Wellnessoase
+bank ZE01L178 19
+70 0 Was hat eine Hexe?
+20 0 Besen
+31 0 Spitzhut
+22 0 Kessel
+52 0 Schwarze Katze
+20 0 Warze
+43 0 Zaubertrank
+40 0 Zauberbuch
+43 0 Knusperhaus
+56 0 Heiligenschein
+50 0 Engelsfl%gel
+62 0 Rentierschlitten
+34 0 Osterkorb
+51 0 Polizeimarke
+51 0 Fu*ballschuhe
+41 0 Zahnspange
+54 0 Bausparvertrag
+30 0 Rollator
+28 0 Krawatte
+bank ZE01L179 19
+123 0 Welches Wort reimt sich auf Haus?
+15 0 Maus
+14 0 Laus
+18 0 Klaus
+14 0 raus
+23 0 Strau*
+26 0 Schmaus
+18 0 Graus
+29 0 Applaus
+14 0 Hose
+13 0 Hase
+13 0 Haut
+14 0 Hans
+16 0 Maul
+15 0 Mais
+10 0 Hut
+18 0 Kraut
+16 0 Baum
+15 0 Laub
+bank ZE01L180 19
+121 0 Welches Wort reimt sich auf Tod?
+15 0 Brot
+12 0 Not
+11 0 rot
+15 0 Boot
+11 0 Lot
+22 0 Schrot
+27 0 Angebot
+31 0 Abendrot
+11 0 Tor
+9 0 Tat
+12 0 Ton
+17 0 Topf
+14 0 Gott
+17 0 Trost
+14 0 Rost
+18 0 Mond
+16 0 Toast
+22 0 Tomate
+bank ZE01L181 19
+120 0 Welche Zahl ist eine Primzahl?
+17 0 Zwei
+16 0 Drei
+19 0 F%nf
+24 0 Sieben
+12 0 Elf
+33 0 Dreizehn
+32 0 Siebzehn
+35 0 Neunzehn
+16 0 Eins
+17 0 Vier
+18 0 Sechs
+14 0 Acht
+18 0 Neun
+17 0 Zehn
+23 0 Zw@lf
+36 0 F%nfzehn
+56 0 Einundzwanzig
+30 0 Zwanzig
+bank ZE01L182 19
+109 0 Welches ist eine Hunderasse?
+24 0 Dackel
+22 0 Pudel
+21 0 Boxer
+18 0 Mops
+45 0 Sch#ferhund
+38 0 Dobermann
+38 0 Rottweiler
+39 0 Dalmatiner
+25 0 Perser
+34 0 Siamkatze
+41 0 Maine Coon
+35 0 Haflinger
+25 0 Hamster
+45 0 Hundekuchen
+27 0 Seehund
+24 0 Hot Dog
+44 0 Pr#riehund
+48 0 Schweinehund
+bank ZE01L183 19
+104 0 Welches Tier ist ein Fisch?
+28 0 Forelle
+24 0 Hering
+30 0 Karpfen
+10 0 Hai
+18 0 Lachs
+10 0 Aal
+34 0 Thunfisch
+30 0 Kabeljau
+11 0 Wal
+25 0 Delfin
+43 0 Tintenfisch
+30 0 Seestern
+25 0 Qualle
+23 0 Krabbe
+20 0 Robbe
+27 0 Seehund
+37 0 Fischotter
+25 0 Walross
+bank ZE01L184 19
+127 0 Was gibt es in einem Krankenhaus?
+15 0 Arzt
+62 0 Krankenschwester
+29 0 Spritze
+33 0 Rollstuhl
+31 0 Pflaster
+53 0 Operationssaal
+43 0 Notaufnahme
+43 0 Krankenbett
+35 0 Kegelbahn
+42 0 Tanzfl#che
+25 0 Manege
+30 0 Boxring
+45 0 Rennstrecke
+28 0 Kuhstall
+41 0 Kletterwald
+39 0 Spielhalle
+35 0 Rodelbahn
+38 0 Startrampe
+bank ZE01L185 19
+106 0 Welches ist eine Krankheit?
+28 0 Grippe
+24 0 Masern
+23 0 Mumps
+45 0 Windpocken
+39 0 Schnupfen
+26 0 R@teln
+42 0 Keuchhusten
+70 0 Mandelentz%ndung
+31 0 Pflaster
+67 0 Fieberthermometer
+35 0 Hustensaft
+45 0 Wartezimmer
+46 0 Krankenkasse
+49 0 Krankenwagen
+45 0 Wadenwickel
+48 0 H%hnersuppe
+53 0 Krankenschein
+48 0 Hustenbonbon
+bank ZE01L186 19
+123 0 Welcher Tag ist bundesweit frei?
+27 0 Neujahr
+37 0 Karfreitag
+42 0 Ostermontag
+48 0 Tag der Arbeit
+53 0 Pfingstmontag
+70 0 Christi Himmelfahrt
+90 0 Tag der Deutschen Einheit
+71 0 Erster Weihnachtstag
+43 0 Heiligabend
+34 0 Silvester
+44 0 Rosenmontag
+46 0 Valentinstag
+35 0 Halloween
+50 0 Fronleichnam
+51 0 Allerheiligen
+41 0 Weltspartag
+44 0 Sankt Martin
+25 0 Zahltag
+bank ZE01L187 19
+84 0 Welches ist ein Tanz?
+24 0 Walzer
+19 0 Tango
+30 0 Foxtrott
+16 0 Salsa
+21 0 Polka
+18 0 Samba
+55 0 Cha-Cha-Cha
+20 0 Rumba
+39 0 Tanzschule
+30 0 Tanzb#r
+42 0 Tanzfl#che
+35 0 Ballkleid
+48 0 Spitzenschuh
+38 0 Taktgef%hl
+43 0 Purzelbaum
+39 0 Schluckauf
+37 0 Kniebeuge
+43 0 Hampelmann
+bank ZE01L188 19
+100 0 Welches ist eine Sprache?
+26 0 Deutsch
+32 0 Englisch
+45 0 Franz@sisch
+32 0 Spanisch
+34 0 Polnisch
+32 0 T%rkisch
+36 0 Japanisch
+23 0 Latein
+40 0 Frankreich
+30 0 Spanien
+23 0 Polen
+25 0 T%rkei
+21 0 Japan
+25 0 Europa
+35 0 Sprachlos
+48 0 Sprechstunde
+55 0 Zungenbrecher
+48 0 Dosentelefon
+bank ZE01L189 19
+108 0 Was ist ein Kleidungsst%ck?
+14 0 Hose
+16 0 Hemd
+35 0 Pullover
+20 0 Jacke
+17 0 Rock
+19 0 Bluse
+20 0 Kleid
+24 0 Mantel
+50 0 Kleiderb%gel
+55 0 Kleiderschrank
+41 0 Waschmittel
+23 0 Knopf
+56 0 Rei*verschluss
+46 0 N#hmaschine
+46 0 W#scheleine
+36 0 Schneider
+44 0 Mottenkugel
+39 0 Stecknadel
+bank ZE01L190 19
+87 0 Was braucht ein Maler?
+26 0 Pinsel
+19 0 Farbe
+23 0 Leiter
+35 0 Farbrolle
+44 0 Abdeckfolie
+42 0 Malerkittel
+31 0 Spachtel
+40 0 Kreppband
+37 0 Stethoskop
+32 0 Skalpell
+31 0 Hufeisen
+35 0 Angelrute
+47 0 Sch@pfkelle
+32 0 Taktstock
+38 0 Mikroskop
+32 0 Teleskop
+47 0 Handschellen
+45 0 Melkschemel
+bank ZE01L191 19
+115 0 Welche Einheit misst L#ngen?
+20 0 Meter
+41 0 Zentimeter
+36 0 Kilometer
+41 0 Millimeter
+21 0 Meile
+17 0 Zoll
+14 0 Fu*
+16 0 Elle
+37 0 Kilogramm
+19 0 Liter
+15 0 Grad
+28 0 Sekunde
+16 0 Volt
+13 0 Watt
+21 0 Gramm
+23 0 Pfund
+27 0 Kalorie
+21 0 Hektar
+bank ZE01L192 19
+99 0 Welches ist ein Getreide?
+26 0 Weizen
+25 0 Roggen
+22 0 Gerste
+18 0 Hafer
+25 0 Dinkel
+15 0 Mais
+15 0 Reis
+18 0 Hirse
+16 0 Raps
+34 0 Kartoffel
+47 0 Sonnenblume
+44 0 Zuckerr%be
+19 0 Erbse
+20 0 Linse
+20 0 Bohne
+26 0 Hopfen
+31 0 Sojaso*e
+27 0 Strohhut
+bank ZE01L193 19
+100 0 Was gibt es beim Zahnarzt?
+23 0 Bohrer
+27 0 Plombe
+60 0 Behandlungsstuhl
+47 0 R@ntgenbild
+29 0 Spritze
+22 0 Karies
+35 0 Zahnstein
+41 0 Mundschutz
+43 0 Zuckerwatte
+53 0 Gummib#rchen
+49 0 Melkmaschine
+69 0 Schienbeinschoner
+57 0 Steuerkn%ppel
+44 0 Nussknacker
+58 0 Kaugummiautomat
+41 0 Zapfanlage
+38 0 Trampolin
+66 0 Popcornmaschine
+bank ZE01L194 19
+107 0 Welches ist ein Fabelwesen?
+29 0 Einhorn
+23 0 Drache
+21 0 Zwerg
+12 0 Fee
+19 0 Riese
+24 0 Kobold
+19 0 Troll
+20 0 Greif
+22 0 Pferd
+31 0 Eidechse
+27 0 Nashorn
+32 0 Krokodil
+44 0 Gartenzwerg
+44 0 Komodowaran
+19 0 Pony
+40 0 G%rteltier
+46 0 Schnabeltier
+68 0 Riesenschildkr@te
+bank ZE01L195 19
+112 0 Welche Stadt liegt in Bayern?
+33 0 M%nchen
+36 0 N%rnberg
+30 0 Augsburg
+40 0 Regensburg
+35 0 W%rzburg
+37 0 Ingolstadt
+22 0 Passau
+28 0 Bamberg
+30 0 Stuttgart
+13 0 Ulm
+31 0 Salzburg
+38 0 Innsbruck
+35 0 Frankfurt
+39 0 Heidelberg
+28 0 Dresden
+34 0 Mannheim
+27 0 Hamburg
+58 0 Wei*wursthausen
+bank ZE01L196 19
+126 0 Welche Stadt liegt im Ruhrgebiet?
+33 0 Dortmund
+19 0 Essen
+25 0 Bochum
+31 0 Duisburg
+53 0 Gelsenkirchen
+38 0 Oberhausen
+20 0 Herne
+72 0 M%lheim an der Ruhr
+19 0 K@ln
+40 0 D%sseldorf
+18 0 Bonn
+30 0 M%nster
+23 0 Aachen
+36 0 Bielefeld
+24 0 Siegen
+21 0 Kassel
+33 0 Hannover
+22 0 Mainz
+bank ZE01L197 19
+95 0 Welches ist ein Gew%rz?
+30 0 Pfeffer
+17 0 Zimt
+30 0 Paprika
+22 0 Muskat
+28 0 K%mmel
+28 0 Oregano
+27 0 Thymian
+29 0 Vanille
+16 0 Mehl
+47 0 Gew%rzgurke
+50 0 Pfefferspray
+36 0 Zimtstern
+22 0 Butter
+48 0 Haferflocken
+22 0 Grie*
+42 0 Muskelkater
+48 0 Speisest#rke
+55 0 Pfefferkuchen
+bank ZE01L198 19
+102 0 Welches Wort ist ein Verb?
+24 0 laufen
+19 0 essen
+32 0 schreien
+27 0 bei*en
+36 0 schlurfen
+28 0 tippen
+29 0 st@hnen
+31 0 schlafen
+18 0 Tisch
+28 0 schnell
+13 0 Haus
+19 0 gr%n
+26 0 Zombie
+24 0 leider
+13 0 und
+24 0 Gehirn
+27 0 langsam
+40 0 vielleicht
+bank ZE03L101 120
+58 0 Rhabarberbarbara
+51 0 Bananenananas
+70 0 Zwetschgenwetschge
+72 0 Schnitzelschnetzel
+75 0 Dreizehnhunzwanzig
+69 0 Gespensterpenster
+66 0 Fischerfritzfisch
+56 0 Blaukrautbleibt
+53 0 Brautkleidblau
+67 0 Kaffeekaffeekanne
+79 0 Zombiezombiezimmer
+58 0 Mumienmumumie
+63 0 Vampirpirampir
+61 0 Gruftgrufftgruft
+38 0 Sargsagsarg
+71 0 Leichenleichenzug
+42 0 Untotototen
+56 0 Spukspuckspuk
+49 0 Graberbaugrab
+53 0 Friedhofhofhof
+72 0 Knoblauchlauchknob
+67 0 Fledermausmermaus
+48 0 Hexehexehexe
+56 0 Schauerschauder
+53 0 Grusel-Gusel
+54 0 Moderdermoder
+64 0 Kartoffelpfoffel
+55 0 Streuselstrudel
+50 0 Brezelbr@sel
+67 0 Gummib#rchenb#r
+66 0 Schokoladenkolade
+72 0 Pfannekuchekuchen
+52 0 Apfelsaftfasel
+60 0 Erdbeerbeerbeer
+63 0 Kirschkirschkern
+72 0 Wei*wurstwurstwei*
+54 0 Sauerkrautkraus
+62 0 Mettbr@tchentett
+48 0 Bahnbahnsteig
+65 0 Versp#tungssp#t
+63 0 Ersatzzerverkehr
+59 0 Fahrkartenkarter
+65 0 Schaffnerschaffer
+63 0 Wartewartezimmer
+47 0 Antragsantrag
+64 0 Formularformular
+62 0 Stempelstempler
+62 0 B%rokratiekratie
+62 0 Finanzamtsamtamt
+68 0 Beh@rdenh@rdenbe
+62 0 Personalaulsweis
+79 0 Meldebeschneinigung
+66 0 Krankenkrankkasse
+56 0 Arztterminterm
+52 0 Rezeptrezept
+56 0 Zahnartzpraxis
+60 0 Urlaubaubsurlaub
+55 0 Mallorcarcalla
+70 0 Sonnencremecreme
+54 0 Strandkorbkorb
+60 0 Koffekofferraum
+58 0 Autobahnbahnauto
+59 0 Tankstellestelle
+76 0 Parkplatzplatzpark
+39 0 Staustaustau
+70 0 Schwiegermuttermut
+50 0 Omaopaomaopa
+49 0 Geburtstagstag
+56 0 Weihnachtsnacht
+51 0 Osterhasterhase
+52 0 Silversterster
+64 0 Karnevalnevalkar
+74 0 Montagmorgenmontag
+60 0 Feierabendabend
+48 0 Chefchefchef
+39 0 Kaffepause
+51 0 Besprechnung
+43 0 Konferrenz
+34 0 Rechnugn
+31 0 Wekrstatt
+70 0 Mittwoch-Mitwoch
+65 0 Donnerstagdonner
+58 0 Fliegenfliegen
+57 0 Hinterhinterhof
+58 0 Ottos Mops kotzt
+57 0 Kotzende Mopse
+43 0 Ochs am Berg
+38 0 Esel am Sel
+50 0 Krabbelkrabbe
+66 0 Schneckeschnecke
+53 0 Lauflaufmasche
+70 0 Streichholzsch#cht
+62 0 Sch%ttelsch%ttel
+42 0 Nudelnodel
+55 0 Wurstbrotsturbe
+51 0 Kopfsalatsalto
+70 0 Zickzackzickzack
+60 0 Blitzblankblitz
+46 0 Tsch%ssch%ss
+63 0 Pustekuchenkuste
+65 0 Schlafschlafanzug
+64 0 Gutnachtgeschicht
+63 0 Abrakadabraleiche
+50 0 Simsalabimbam
+66 0 Hokuspokusfidibus
+41 0 Abrakadaver
+52 0 Halloweenween
+68 0 Geisterstundestund
+61 0 Mitternachtnacht
+171 0 12345678910111312
+106 0 9876543120
+117 0 31415296535
+148 0 0815-0518-1508
+104 0 11880 1188 0
+162 0 2468101214161812
+138 0 13579111315191
+82 0 08154711
+97 0 007 700 070
+102 0 1A2B3C4D5E6F7H
+75 0 Blumentopferdeerde
+bank ZE04L101 4
+153 0 Mein Nachbar ist seit Jahren ein Zombie.
+136 0 Letzte Woche war er beim B%rgeramt.
+140 0 Er wollte einen neuen Ausweis holen.
+148 0 Er wartet immer noch auf einen Termin.
+bank ZE04L102 4
+148 0 Ein Vampir steigt in K@ln in den ICE.
+143 0 Der Schaffner fragt nach seiner Karte.
+148 0 Der Vampir zeigt nur auf seine Z#hne.
+149 0 Er f#hrt seitdem mit dem Blut-Ticket.
+bank ZE04L103 4
+139 0 Fritzchen kommt nach Hause und sagt:
+144 0 Mama, mich hat ein Zombie gebissen!
+151 0 Die Mutter fragt: Hast du dich gewehrt?
+144 0 Nein, ich hatte ja noch Hausaufgaben.
+bank ZE04L104 4
+149 0 Warum gehen Mumien nie in den Urlaub?
+145 0 Sie haben Angst, sich zu entspannen.
+128 0 Sonst f#llt am Ende noch alles ab.
+147 0 Und Koffer packen dauert drei Wochen.
+bank ZE04L105 4
+143 0 Ein Gespenst geht zum Arzt und klagt:
+157 0 Herr Doktor, mich sieht einfach keiner!
+151 0 Der Arzt ruft laut: Der N#chste bitte!
+145 0 Das Gespenst seufzt und schwebt davon.
+bank ZE04L106 4
+135 0 Treffen sich zwei Zombies im Park.
+144 0 Sagt der eine: Du siehst schlecht aus.
+144 0 Sagt der andere: Danke, ich gebe mir
+132 0 wirklich jeden Tag sehr viel M%he.
+bank ZE04L107 4
+132 0 Die Deutsche Bahn hat jetzt einen Zug
+113 0 nur f%r Zombies eingef%hrt.
+133 0 Er ist langsam, riecht etwas komisch
+140 0 und kommt trotzdem p%nktlicher an.
+bank ZE04L108 4
+122 0 Ein Vampir bestellt im Restaurant
+104 0 ein Glas mit hei*em Wasser.
+125 0 Der Kellner fragt: Nur Wasser?
+151 0 Er h#ngt einen Blutbeutel rein: Tee!
+bank ZE04L109 4
+136 0 Mein Opa ist letztes Jahr gestorben.
+113 0 Seit Dienstag ist er wieder da.
+130 0 Die Rentenkasse will jetzt wissen,
+124 0 ob er r%ckwirkend Anspruch hat.
+bank ZE04L110 4
+154 0 Warum spielen Geister gern Verstecken?
+100 0 Weil sie immer gewinnen.
+76 0 Na ja, fast immer.
+124 0 Au*er gegen die Steuerfahndung.
+bank ZE04L111 4
+128 0 Ein Zombie hat ein Jobinterview.
+152 0 Der Chef fragt: Was sind Ihre St#rken?
+128 0 Ich arbeite sehr lange ohne Pause.
+148 0 Und Schw#chen? Ich fresse Kollegen.
+bank ZE04L112 4
+147 0 Wie nennt man einen Vampir im B%ro?
+71 0 Einen Blutsauger.
+136 0 Wie nennt man einen Chef im B%ro?
+117 0 Genauso, nur mit mehr Gehalt.
+bank ZE04L113 4
+126 0 Die Mumie fragt in der Apotheke:
+124 0 Haben Sie etwas gegen Verb#nde?
+146 0 Der Apotheker sagt: Nur Mullbinden.
+155 0 Die Mumie nimmt gleich vierzig Rollen.
+bank ZE04L114 4
+136 0 Ein Geist will ein Konto er@ffnen.
+131 0 Die Bank verlangt einen Nachweis.
+125 0 Er legt seine Sterbeurkunde vor.
+136 0 Jetzt hat er ein Girokonto mit Spuk.
+bank ZE04L115 4
+127 0 Fritzchen, was ist ein Untoter?
+153 0 Das ist einer, der tot ist, aber l#uft.
+93 0 Und was ist ein Beamter?
+144 0 Einer, der lebt, aber nicht l#uft.
+bank ZE04L116 4
+121 0 Ein Zombie macht Fahrpr%fung.
+146 0 Er f#hrt korrekt durch die ganze Stadt.
+126 0 Am Ende f#llt er trotzdem durch.
+118 0 Er hat den Pr%fer aufgegessen.
+bank ZE04L117 4
+140 0 Warum hat der Vampir keine Freunde?
+93 0 Er ist so ein Blutsauger.
+127 0 Und warum hat er keine Freundin?
+135 0 Er geht nur nachts aus und zahlt nie.
+bank ZE04L118 4
+119 0 Zwei Gespenster stehen im Stau.
+134 0 Sagt das eine: Wir schweben doch!
+113 0 Sagt das andere: Ja, aber wir
+135 0 sind halt beide in der Gewerkschaft.
+bank ZE04L119 4
+148 0 Meine Schwiegermutter ist ein Vampir.
+149 0 Das merkt man vor allem an Weihnachten.
+117 0 Sie kommt nicht durch die T%r,
+157 0 solange niemand sie einl#dt. Herrlich.
+bank ZE04L120 4
+130 0 Ein Zombie steht an der K#setheke.
+129 0 Die Frau fragt: Was darf es sein?
+83 0 Er st@hnt: Hiiirn!
+142 0 Sie sagt: Ich gebe Ihnen Leberk#se.
+bank ZE04L121 4
+136 0 Was macht eine Mumie beim Wandern?
+103 0 Sie wickelt die Strecke ab.
+136 0 Was macht ein Zombie beim Wandern?
+123 0 Er verliert unterwegs ein Bein.
+bank ZE04L122 4
+115 0 Ein Vampir geht ins Solarium.
+138 0 Die Dame fragt: Zwanzig Minuten?
+130 0 Er sagt: Machen Sie lieber zwei.
+122 0 Jetzt ist er ein H#ufchen Asche.
+bank ZE04L123 4
+126 0 Fritzchen zeichnet einen Geist.
+146 0 Die Lehrerin sagt: Das Blatt ist leer!
+101 0 Fritzchen sagt: Na und?
+134 0 Der Geist ist halt gerade unsichtbar.
+bank ZE04L124 4
+131 0 Ein Zombie geht ins Fitnessstudio.
+141 0 Der Trainer fragt: Was ist Ihr Ziel?
+126 0 Der Zombie sagt: Mehr Muskeln.
+129 0 Am liebsten Ihre, mit etwas Senf.
+bank ZE04L125 4
+153 0 Ein Gespenst wird im Schloss gek%ndigt.
+130 0 Grund: Es hat nur noch gest@hnt.
+110 0 Es klagt beim Arbeitsgericht.
+152 0 Das Urteil: Gespenstische K%ndigung.
+bank ZE04L126 4
+142 0 Ein Zombie liest nur alte Zeitungen.
+151 0 Seine Frau fragt: Warum nie die neue?
+132 0 Er sagt: Die ist mir zu lebendig.
+136 0 Ich mag Nachrichten gut abgehangen.
+bank ZE04L127 4
+119 0 Wie viele Zombies braucht man,
+125 0 um eine Gl%hbirne zu wechseln?
+139 0 Keinen, Zombies m@gen es dunkel.
+120 0 Und sie k@nnen keine Leitern.
+bank ZE04L128 4
+124 0 Ein Vampir sitzt beim Zahnarzt.
+152 0 Der Arzt sagt: Zwei Eckz#hne zu lang.
+152 0 Der Vampir sagt: Bitte nicht k%rzen!
+103 0 Ich brauche die beruflich.
+bank ZE04L129 4
+123 0 Die Mumie fliegt nach $gypten.
+146 0 Am Flughafen fragt man nach dem Grund.
+145 0 Sie sagt: Ich besuche meine Familie.
+107 0 Alle liegen dort im Museum.
+bank ZE04L130 4
+120 0 Ein Geist kommt in die Kneipe.
+145 0 Der Wirt sagt: Wir haben geschlossen.
+121 0 Der Geist sagt: Kein Problem.
+135 0 Und schwebt einfach durch die Wand.
+bank ZE04L131 4
+105 0 Fritzchen fragt den Vater:
+108 0 Papa, gibt es Gespenster?
+137 0 Der Vater sagt: Nein, mein Sohn.
+121 0 Hinter ihm sagt der Opa: Doch.
+bank ZE04L132 4
+129 0 Warum ist der Friedhof so beliebt?
+131 0 Weil die Leute sich dort totlachen.
+109 0 Und weil keiner je auszieht.
+106 0 Die Miete ist auch sehr fair.
+bank ZE04L133 4
+122 0 Ein Zombie geht zum B%rgeramt.
+115 0 Er will sich wieder anmelden.
+151 0 Die Beamtin sagt: Sie sind abgemeldet.
+152 0 Er sagt: Ich bin nur kurz abgestorben.
+bank ZE04L134 4
+131 0 Zwei Vampire treffen sich nachts.
+140 0 Sagt der eine: Ich hatte heute AB-.
+131 0 Sagt der andere: Mir ist das egal.
+152 0 Ich bin Veganer, ich trinke Rote Bete.
+bank ZE04L135 4
+143 0 Mein Kollege ist seit Mai ein Zombie.
+114 0 Bisher hat es niemand bemerkt.
+108 0 Er sitzt jeden Tag in Meetings
+152 0 und st@hnt: Daaas kl###ren wir noch.
+bank ZE04L136 4
+124 0 Ein Geist zieht in ein altes Haus.
+130 0 Er spukt jede Nacht ganz flei*ig.
+138 0 Die Familie bleibt trotzdem wohnen.
+144 0 Die Miete in M%nchen ist zu g%nstig.
+bank ZE04L137 4
+136 0 Was ist gr%n und klopft an die T%r?
+106 0 Ein Zombie mit Schnupfen.
+129 0 Was ist gr%n und klopft nicht an?
+102 0 Ein Zombie mit Schl%ssel.
+bank ZE04L138 4
+138 0 Ein Vampir kauft einen Rollkoffer.
+153 0 Der Verk#ufer fragt: F%r den Urlaub?
+155 0 Der Vampir sagt: Nein, f%r den Sarg.
+120 0 Ich ziehe n#mlich ins Ausland.
+bank ZE04L139 4
+108 0 Die Mumie geht zum Hautarzt.
+123 0 Der Arzt wickelt sie langsam aus.
+121 0 Nach drei Stunden sagt er: Hm.
+121 0 Hier ist ja gar nichts mehr drin.
+bank ZE04L140 4
+141 0 Warum kann ein Zombie nicht l%gen?
+122 0 Weil man ihn sofort durchschaut.
+128 0 Er hat n#mlich ein Loch im Bauch.
+132 0 Und die Wahrheit f#llt dann heraus.
+bank ZE04L141 4
+154 0 Ein Zombie kauft eine Bahncard 100.
+141 0 Der Mann am Schalter fragt: Wof%r?
+128 0 Er sagt: Ich habe sehr viel Zeit.
+137 0 Und der Zug hat sowieso Versp#tung.
+bank ZE04L142 4
+114 0 Fritzchen sagt in der Schule:
+91 0 Mein Papa ist Vampir!
+133 0 Die Lehrerin fragt: Was macht er?
+134 0 Er arbeitet nachts bei der Blutbank.
+bank ZE04L143 4
+126 0 Was sagt der Zombie zum Kellner?
+106 0 Bitte einmal das Tagesmen%.
+143 0 Der Kellner fragt: Was soll es sein?
+140 0 Er zeigt auf den Gast am Nachbartisch.
+bank ZE04L144 4
+127 0 Ein Gespenst sucht eine Wohnung.
+117 0 Der Makler zeigt einen Altbau.
+139 0 Das Gespenst fragt: Gibt es Ketten?
+133 0 Der Makler sagt: Nur Hotelketten.
+bank ZE04L145 4
+131 0 Der Vampir war beim Blutspenden.
+93 0 Er hat nichts gespendet,
+98 0 aber sehr viel genommen.
+140 0 Jetzt hat er beim Roten Kreuz Verbot.
+bank ZE04L146 4
+134 0 Warum essen Zombies keine Clowns?
+109 0 Weil sie komisch schmecken.
+109 0 Und warum keine Politiker?
+87 0 Weil sie hohl klingen.
+bank ZE04L147 4
+129 0 Ein Zombie f#hrt mit dem Fahrrad.
+137 0 Ein Polizist h#lt ihn an und fragt:
+66 0 Wo ist Ihr Licht?
+142 0 Der Zombie sagt: Das ging lange aus.
+bank ZE04L148 4
+105 0 Die Mumie geht ins Freibad.
+112 0 Der Bademeister ruft: Halt!
+94 0 Hier gilt Badekleidung!
+158 0 Die Mumie sagt: Das ist mein Bademantel.
+bank ZE04L149 4
+112 0 Mein Onkel ist ein Gespenst.
+138 0 Auf Familienfesten ist er sehr ruhig.
+83 0 Niemand h@rt ihm zu.
+141 0 Ehrlich gesagt war das fr%her genauso.
+bank ZE04L150 4
+155 0 Ein Vampir arbeitet in der Nachtschicht.
+138 0 Sein Chef sagt: Sie sehen m%de aus.
+165 0 Der Vampir sagt: Nur blass, nicht m%de.
+120 0 Das ist mein nat%rlicher Teint.
+bank ZE04L151 4
+127 0 Wo wohnt ein Zombie am liebsten?
+94 0 In einer Altbauwohnung.
+119 0 Und wo arbeitet er am liebsten?
+105 0 Im Hirnforschungsinstitut.
+bank ZE04L152 4
+131 0 Ein Geist will mit der Bahn fahren.
+121 0 Er kauft nat%rlich kein Ticket.
+132 0 Der Kontrolleur sieht ihn ja nicht.
+130 0 Trotzdem: Die Bahn kommt nicht.
+bank ZE04L153 4
+107 0 Fritzchen fragt die Mumie:
+118 0 Warum bist du so eingewickelt?
+151 0 Die Mumie sagt: Ich bin ein Geschenk.
+155 0 Fritzchen sagt: Dann will ich den Bon.
+bank ZE04L154 4
+142 0 Zwei Zombies sitzen im Wartezimmer.
+131 0 Der eine fragt: Was hast du denn?
+150 0 Sagt der andere: Mir f#llt der Arm ab.
+149 0 Sagt der erste: Gib her, ich halt ihn.
+bank ZE04L155 4
+149 0 Warum trinken Vampire keinen Kaffee?
+123 0 Sie sind eh die ganze Nacht wach.
+125 0 Und morgens sind sie sowieso tot.
+115 0 Koffein bringt da nicht viel.
+bank ZE04L156 4
+151 0 Ein Zombie meldet sich beim Arbeitsamt.
+149 0 Die Beraterin fragt: Was k@nnen Sie?
+129 0 Er sagt: Schlurfen und st@hnen.
+145 0 Sie sagt: Ich habe eine Stelle im Amt.
+bank ZE04L157 4
+112 0 Eine Mumie geht zum Friseur.
+147 0 Der Friseur fragt: Wie h#tten Sie es?
+134 0 Sie sagt: Einmal alles abwickeln.
+135 0 Er sagt: Dann wird es eine Glatze.
+bank ZE04L158 4
+115 0 Was isst ein Geist am liebsten?
+104 0 Spukhetti mit Tomatenso*e.
+77 0 Und zum Nachtisch?
+122 0 Buh-Berry-Kuchen mit Sahne.
+bank ZE04L159 4
+121 0 Ein Vampir trifft eine M%cke.
+127 0 Sagt die M%cke: Hallo Kollege!
+144 0 Der Vampir sagt: H@r mal, Kleine,
+128 0 wir sind nicht in derselben Liga.
+bank ZE04L160 4
+149 0 Mein Zombie-Nachbar m#ht den Rasen.
+129 0 Jeden Sonntag um sieben Uhr fr%h.
+93 0 Ich habe mich beschwert.
+148 0 Er sagte: Ich schlafe nie, du schon.
+bank ZE04L161 4
+137 0 Ein Gespenst geht zum Psychologen.
+127 0 Es sagt: Ich f%hle mich so leer.
+143 0 Der Psychologe sagt: Das ist normal.
+113 0 Sie sind ja auch durchsichtig.
+bank ZE04L162 4
+147 0 Warum gehen Zombies nicht zur Schule?
+131 0 Sie haben ihr Hirn schon verloren.
+134 0 Und warum gehen Lehrer zur Schule?
+124 0 Na ja, die Frage ist berechtigt.
+bank ZE04L163 4
+144 0 Ein Vampir steht am Fahrkartenautomat.
+125 0 Er dr%ckt alle Kn@pfe zehnmal.
+141 0 Nach zwei Stunden geht die Sonne auf.
+121 0 Er hat es leider nicht geschafft.
+bank ZE04L164 4
+141 0 Fritzchen kommt zu sp#t zur Schule.
+129 0 Die Lehrerin fragt: Wo warst du?
+117 0 Ein Zombie hat mich verfolgt!
+152 0 Warum bist du nicht schneller gelaufen?
+bank ZE04L165 4
+139 0 Was macht ein Zombie im Supermarkt?
+123 0 Er sucht die Abteilung f%r Hirn.
+141 0 Die Verk#uferin sagt: Gibts nicht.
+160 0 Er sagt: Dann nehm ich den Filialleiter.
+bank ZE04L166 4
+142 0 Ein Geist will eine Krankschreibung.
+128 0 Der Arzt fragt: Was fehlt Ihnen?
+119 0 Der Geist sagt: Mein K@rper.
+141 0 Der Arzt schreibt ihn drei Tage krank.
+bank ZE04L167 4
+109 0 Die Mumie bestellt ein Taxi.
+150 0 Der Fahrer fragt: Wohin soll es gehen?
+119 0 Sie sagt: Ins Museum, bitte.
+108 0 Ich habe dort Schicht ab acht.
+bank ZE04L168 4
+147 0 Warum ist der Vampir immer so pleite?
+103 0 Weil er nur Blut verdient.
+106 0 Und die Steuer saugt ihn aus.
+112 0 Da ist er mal selbst das Opfer.
+bank ZE04L169 4
+143 0 Ein Zombie stellt sich beim Chor vor.
+149 0 Der Chorleiter fragt: Was singen Sie?
+110 0 Der Zombie st@hnt: Uuuuh!
+146 0 Der Chorleiter sagt: Bass, perfekt.
+bank ZE04L170 4
+124 0 Zwei Gespenster gehen ins Kino.
+144 0 Sagt das eine: Der Film ist gruselig.
+131 0 Sagt das andere: Pst, sei leise.
+117 0 Hinter uns sitzt ein Lebender.
+bank ZE04L171 4
+143 0 Mein Opa ist Zombie und sehr sparsam.
+107 0 Er kauft nie neue Kleidung.
+112 0 Er sagt: Die alte h#lt noch.
+117 0 Bei ihm h#lt sonst nichts mehr.
+bank ZE04L172 4
+121 0 Ein Vampir geht zum Augenarzt.
+143 0 Der Arzt sagt: Bitte in den Spiegel.
+142 0 Der Vampir sagt: Da sehe ich nichts.
+158 0 Der Arzt sagt: Dann brauchen Sie Brille.
+bank ZE04L173 4
+128 0 Was ist schlimmer als ein Zombie?
+58 0 Zwei Zombies.
+135 0 Was ist schlimmer als zwei Zombies?
+111 0 Ein Zombie mit Elternabend.
+bank ZE04L174 4
+122 0 Ein Zombie kommt zur Hochzeit.
+160 0 Der Pfarrer fragt: Bis dass der Tod...
+161 0 Der Zombie unterbricht: Schon passiert.
+114 0 Wir k@nnen gleich zur Torte.
+bank ZE04L175 4
+130 0 Die Mumie f#hrt in den Skiurlaub.
+137 0 Nach einem Tag fliegt sie nach Hause.
+133 0 Ihre Freundin fragt: Was war los?
+147 0 Ich hab mich auf der Piste abgewickelt.
+bank ZE04L176 4
+117 0 Ein Geist kommt ins Fundb%ro.
+132 0 Der Beamte fragt: Was suchen Sie?
+111 0 Der Geist sagt: Mich selbst.
+144 0 Der Beamte sagt: Formular B, bitte.
+bank ZE04L177 4
+161 0 Fritzchen, wie viel ist zwei plus zwei?
+93 0 Fritzchen sagt: Vier.
+144 0 Und zwei Zombies plus zwei Zombies?
+143 0 Vier, aber nur noch bis heute Abend.
+bank ZE04L178 4
+139 0 Warum ist es auf dem Friedhof so laut?
+64 0 Ist es gar nicht.
+103 0 Es ist dort sogar sehr ruhig.
+147 0 Das war ein Anti-Witz. Tut mir leid.
+bank ZE04L179 4
+126 0 Ein Vampir geht in den Baumarkt.
+120 0 Er fragt nach einem neuen Sarg.
+163 0 Der Verk#ufer sagt: Nur Werkzeugkisten.
+142 0 Er nimmt die gr@*te mit Polsterung.
+bank ZE04L180 4
+121 0 Zwei Zombies spielen Fu*ball.
+150 0 Der eine schie*t, der Fu* fliegt mit.
+113 0 Der Schiedsrichter pfeift ab.
+122 0 Er sagt: Das war leider Abseits.
+bank ZE04L181 4
+111 0 Mein Bruder ist ein Werwolf.
+126 0 Bei Vollmond wird er sehr haarig.
+89 0 Meine Mutter sagt nur:
+139 0 Bitte nicht schon wieder auf das Sofa.
+bank ZE04L182 4
+121 0 Ein Gespenst macht Homeoffice.
+133 0 Seine Kamera bleibt immer schwarz.
+117 0 Der Chef sagt: Bitte Bild an!
+112 0 Das Gespenst sagt: Es ist an.
+bank ZE04L183 4
+128 0 Wie begr%*en sich zwei Mumien?
+147 0 Sie sagen: Na, alles gut gewickelt?
+123 0 Und wie verabschieden sie sich?
+131 0 Mach's gut und bleib eingepackt.
+bank ZE04L184 4
+142 0 Ein Zombie bewirbt sich bei der Bahn.
+104 0 Er wird sofort eingestellt.
+130 0 Er ist langsam, st#ndig versp#tet
+151 0 und kein Mensch versteht seine Ansagen.
+bank ZE04L185 4
+132 0 Was sagt ein Vampir beim Abschied?
+104 0 Bis bald, du warst lecker.
+146 0 Und was sagt ein Zombie beim Abschied?
+142 0 Gar nichts, er hat keine Zunge mehr.
+bank ZE04L186 4
+113 0 Ein Geist will Lotto spielen.
+145 0 Die Dame am Kiosk sagt: Ausweis bitte.
+147 0 Der Geist sagt: Ich bin %ber hundert.
+131 0 Sie sagt: Dann zu alt f%r Gl%ck.
+bank ZE04L187 4
+157 0 Fritzchen bringt einen Zombie mit heim.
+119 0 Die Mutter fragt: Wer ist das?
+135 0 Fritzchen sagt: Ein Schulfreund.
+139 0 Mama sagt: Wasch ihm mal die H#nde.
+bank ZE04L188 4
+143 0 Die Mumie ruft beim Kundendienst an.
+127 0 Bitte bleiben Sie in der Leitung.
+152 0 Nach dreitausend Jahren meldet sich wer.
+134 0 Die Mumie ist trotzdem nicht sauer.
+bank ZE04L189 4
+127 0 Ein Vampir geht zur Blutabnahme.
+134 0 Die Schwester sagt: Kleiner Piks.
+148 0 Der Vampir sagt: Lassen Sie mich mal.
+134 0 Seitdem ist die Schwester im Urlaub.
+bank ZE04L190 4
+145 0 Warum hat der Zombie keinen Job mehr?
+126 0 Er hat sich nicht gut eingebracht.
+106 0 Nur seine H#nde und F%*e.
+125 0 Und die lagen dann im Kopierer.
+bank ZE04L191 4
+137 0 Ein Gespenst geht ins Sonnenstudio.
+129 0 Nach einer Stunde kommt es heraus.
+156 0 Die Dame sagt: Sie sind noch ganz wei*.
+150 0 Das Gespenst sagt: Ich bin zufrieden.
+bank ZE04L192 4
+118 0 Was ist ein Zombie ohne Beine?
+118 0 Ein Fall f%r die Krankenkasse.
+106 0 Und ein Zombie ohne Kopf?
+114 0 Ein Fall f%r die Rentenkasse.
+bank ZE04L193 4
+126 0 Der Vampir bestellt eine Pizza.
+128 0 Der Bote klingelt um Mitternacht.
+125 0 Der Vampir @ffnet und l#chelt.
+135 0 Den Boten gab es als Trinkgeld dazu.
+bank ZE04L194 4
+140 0 Zwei Mumien sitzen im Wartezimmer.
+147 0 Die eine fragt: Wie lange wartest du?
+115 0 Sagt die andere: Seit Ramses.
+123 0 Heute bin ich aber endlich dran.
+bank ZE04L195 4
+132 0 Ein Zombie geht in die Bibliothek.
+136 0 Er fragt nach einem Buch %ber Hirn.
+144 0 Die Bibliothekarin sagt: Regal drei.
+166 0 Er sagt: Nein, zum Essen, nicht Lesen.
+bank ZE04L196 4
+137 0 Mein Vater ist Geist und sehr streng.
+134 0 Wenn ich zu sp#t nach Hause komme,
+87 0 steht er schon im Flur.
+125 0 Mitten in der Wand, wie immer.
+bank ZE04L197 4
+136 0 Ein Vampir f#hrt Fahrrad bei Nacht.
+97 0 Die Polizei h#lt ihn an.
+128 0 Sie fragt: Haben Sie getrunken?
+162 0 Er sagt: Ja, aber nur den Fahrer vorhin.
+bank ZE04L198 4
+120 0 Warum lieben Zombies Montage?
+110 0 Weil alle so aussehen wie sie.
+113 0 Grau, m%de und schlurfend.
+126 0 Im B%ro fallen sie gar nicht auf.
+bank ZE04L199 4
+131 0 Eine Mumie tritt beim Casting auf.
+135 0 Die Jury fragt: Was ist Ihr Talent?
+142 0 Sie sagt: Ich kann mich auswickeln.
+126 0 Die Jury sagt: Bitte nicht hier.
+bank ZE04L200 4
+122 0 Ein Geist putzt das Spukschloss.
+116 0 Er findet nirgends mehr Staub.
+134 0 Er ruft: Wer hat hier aufger#umt?
+136 0 Eine Stimme sagt: Der Hausmeister.
+bank ZE04L201 4
+124 0 Fritzchen sagt beim Abendessen:
+151 0 Papa, ich will auch ein Vampir sein!
+130 0 Papa sagt: Dann iss erst Gem%se.
+155 0 Fritzchen sagt: Nur wenn es blutig ist.
+bank ZE04L202 4
+102 0 Ein Zombie wird geblitzt.
+111 0 Mit drei Stundenkilometern.
+150 0 Die Polizei schreibt ihm einen Zettel.
+147 0 Behinderung des flie*enden Verkehrs.
+bank ZE04L203 4
+139 0 Was trinkt ein Gespenst am liebsten?
+75 0 Spukwasser mit Eis.
+134 0 Was trinkt ein Vampir am liebsten?
+112 0 Bluttee mit einem Schuss Rum.
+bank ZE04L204 4
+152 0 Die Mumie war beim Sport und ist fertig.
+131 0 Sie sagt: Ich bin total geschafft.
+120 0 Ihre Freundin sagt: Du bist seit
+132 0 viertausend Jahren total geschafft.
+bank ZE04L205 4
+133 0 Ein Vampir trifft einen Zahnarzt.
+137 0 Der Zahnarzt sagt: Zeigen Sie mal.
+120 0 Der Vampir zeigt seine Z#hne.
+139 0 Seitdem arbeitet der Zahnarzt nachts.
+bank ZE04L206 4
+128 0 Zwei Zombies essen im Restaurant.
+129 0 Sagt der eine: Der Koch ist toll.
+133 0 Sagt der andere: Ja, aber probier
+147 0 mal den Kellner, der ist noch besser.
+bank ZE04L207 4
+144 0 Ein Gespenst hat eine Steuerpr%fung.
+142 0 Der Pr%fer sagt: Einkommen null?
+133 0 Das Gespenst sagt: Ich spuke nur.
+154 0 Der Pr%fer sagt: Das ist Schwarzarbeit.
+bank ZE04L208 4
+107 0 Fritzchen fragt im Museum:
+128 0 Mama, warum liegt die Mumie da?
+133 0 Die Mutter sagt: Sie ist schon tot.
+144 0 Da @ffnet die Mumie ein Auge: Psst.
+bank ZE04L209 4
+114 0 Ein Zombie geht zum Optiker.
+128 0 Er sagt: Mir f#llt das Auge raus.
+146 0 Der Optiker sagt: Dann kein Gestell.
+153 0 Ich empfehle Ihnen ein Glas mit Deckel.
+bank ZE04L210 4
+136 0 Warum z#hlt der Vampir die Schafe?
+125 0 Er kann tags%ber nicht schlafen.
+109 0 Und nachts hat er keine Zeit.
+132 0 Also z#hlt er sie und isst sie dann.
+bank ZE04L211 4
+151 0 Mein Zombie-Kollege hatte Geburtstag.
+124 0 Wir haben ihm eine Torte gekauft.
+91 0 Er hat sich sehr gefreut.
+149 0 Den Konditor hat er gleich mitgegessen.
+bank ZE04L212 4
+113 0 Ein Geist ruft den Klempner.
+143 0 Der Klempner fragt: Was ist kaputt?
+136 0 Der Geist sagt: Die Ketten rasseln.
+159 0 Der Klempner sagt: Ich mache nur Rohre.
+bank ZE04L213 4
+131 0 Die Mumie hat eine neue Freundin.
+116 0 Sie stellt sie der Familie vor.
+134 0 Die Familie fragt: Wie habt ihr euch
+164 0 kennengelernt? Im Erste-Hilfe-Kurs.
+bank ZE04L214 4
+134 0 Ein Vampir sucht einen Babysitter.
+119 0 Viele Bewerber sagen sofort ab.
+116 0 Einer fragt: Was zahlen Sie?
+146 0 Der Vampir sagt: Wir zahlen in Blut.
+bank ZE04L215 4
+146 0 Was macht ein Zombie nach Feierabend?
+88 0 Er geht in die Kneipe.
+135 0 Dort trifft er die anderen Zombies.
+136 0 Und alle reden nur %ber die Arbeit.
+bank ZE04L216 4
+110 0 Ein Gespenst wird Busfahrer.
+127 0 Die Fahrg#ste schreien vor Angst.
+136 0 Der Bus f#hrt n#mlich ganz allein.
+148 0 Und h#lt trotzdem an jeder Haltestelle.
+bank ZE04L217 4
+154 0 Warum gehen Vampire nicht in die Sauna?
+92 0 Weil es dort zu hell ist.
+114 0 Und weil sie nicht schwitzen.
+148 0 Au*erdem sind alle nackt. Peinlich.
+bank ZE04L218 4
+141 0 Ein Zombie schreibt eine Bewerbung.
+144 0 Unter Hobbys schreibt er: Menschen.
+118 0 Unter F#higkeiten: Bei*en.
+87 0 Er wird Personalchef.
+bank ZE04L219 4
+127 0 Fritzchen sagt zu seinem Lehrer:
+131 0 Ich glaube, Sie sind ein Zombie.
+152 0 Der Lehrer fragt: Warum glaubst du das?
+124 0 Sie haben noch nie Hirn benutzt.
+bank ZE04L220 4
+120 0 Die Mumie geht in den Baumarkt.
+125 0 Sie kauft zehn Rollen Klebeband.
+121 0 Der Verk#ufer fragt: Umzug?
+86 0 Nein, nur Kosmetik.
+bank ZE04L221 4
+155 0 Ein Vampir geht beim B#cker einkaufen.
+125 0 Er fragt nach Blutwurstbr@tchen.
+135 0 Der B#cker sagt: Haben wir nicht.
+152 0 Er sagt: Dann bitte ein Mohnbr@tchen.
+bank ZE04L222 4
+136 0 Zwei Geister sitzen im Spukschloss.
+137 0 Sagt der eine: Mir ist langweilig.
+131 0 Sagt der andere: Dann spuk doch.
+137 0 Sagt der erste: Ich hab Feierabend.
+bank ZE04L223 4
+150 0 Ein Zombie geht in den Urlaub ans Meer.
+128 0 Er liegt den ganzen Tag am Strand.
+87 0 Abends ist er krebsrot.
+145 0 Seine Frau sagt: Endlich etwas Farbe.
+bank ZE04L224 4
+123 0 Was sagt der Vampir an der Kasse?
+109 0 Haben Sie eine Kundenkarte?
+156 0 Er sagt: Nein, aber eine Blutgruppe.
+142 0 Die Kassiererin flieht in den Keller.
+bank ZE04L225 4
+130 0 Mein Opa war fr%her Totengr#ber.
+116 0 Heute ist er selbst ein Zombie.
+120 0 Er sagt: Endlich sehe ich mal,
+130 0 wie die Arbeit von innen aussieht.
+bank ZE04L226 4
+118 0 Ein Gespenst lernt Autofahren.
+154 0 Der Fahrlehrer sagt: Bitte anschnallen.
+130 0 Der Gurt f#llt durch das Gespenst.
+156 0 Die Pr%fung wird drei Jahre verschoben.
+bank ZE04L227 4
+155 0 Die Mumie geht zum Bewerbungsgespr#ch.
+154 0 Die Chefin fragt: Haben Sie Erfahrung?
+140 0 Die Mumie sagt: F%nftausend Jahre.
+132 0 Die Chefin sagt: Leider zu jung.
+bank ZE04L228 4
+113 0 Ein Vampir zieht in eine WG.
+132 0 Der Putzplan h#ngt in der K%che.
+151 0 Er streicht jeden Tag den Knoblauch weg.
+120 0 Keiner wei* bis heute, warum.
+bank ZE04L229 4
+126 0 Warum hat der Zombie nie Hunger?
+47 0 Hat er doch.
+99 0 Er hat sogar immer Hunger.
+94 0 Das war der Witz. Lauf!
+bank ZE04L230 4
+92 0 Ein Geist geht zur Bank.
+134 0 Er sagt: Ich m@chte Geld abheben.
+142 0 Der Berater sagt: Ihr Konto ist leer.
+113 0 Der Geist sagt: Wie passend.
+bank ZE04L231 4
+97 0 Fritzchen fragt die Oma:
+136 0 Oma, warum hast du so lange Z#hne?
+160 0 Die Oma sagt: Damit ich dich besser...
+155 0 Fritzchen sagt: Oma, du bist Vampir!
+bank ZE04L232 4
+130 0 Ein Zombie steht vor dem Spiegel.
+120 0 Er sagt: Heute sehe ich gut aus.
+91 0 Der Spiegel zerbricht.
+150 0 Er sagt: Okay, also ein normaler Tag.
+bank ZE04L233 4
+95 0 Die Mumie hat Geburtstag.
+113 0 Sie bekommt viele Geschenke.
+132 0 Jedes ist in Papier eingewickelt.
+132 0 Sie f%hlt sich einfach verstanden.
+bank ZE04L234 4
+160 0 Ein Vampir nimmt an einem Kochkurs teil.
+164 0 Die Lehrerin sagt: Heute Knoblauchsuppe.
+142 0 Der Vampir verl#sst sofort den Raum.
+138 0 Er bekommt trotzdem ein Zertifikat.
+bank ZE04L235 4
+132 0 Was sagt ein Zombie beim Zahnarzt?
+91 0 Bitte keine Bet#ubung.
+120 0 Ich sp%re ohnehin nichts mehr.
+127 0 Und bohren Sie ruhig etwas tiefer.
+bank ZE04L236 4
+127 0 Ein Gespenst geht auf eine Party.
+98 0 Niemand spricht mit ihm.
+117 0 Es schwebt traurig in die Ecke.
+129 0 Dort steht schon der Steuerberater.
+bank ZE04L237 4
+151 0 Mein Zombie-Mitbewohner kocht gern.
+85 0 Heute gab es Spaghetti.
+131 0 Ich fragte: Wo ist der Parmesan?
+134 0 Er sagte: Dein Ohr? Schon drin.
+bank ZE04L238 4
+127 0 Ein Vampir fliegt nach Spanien.
+125 0 Am Flughafen piept der Scanner.
+112 0 Der Beamte sagt: Was ist das?
+137 0 Er sagt: Mein Sarg. Handgep#ck.
+bank ZE04L239 4
+148 0 Warum war die Mumie beim Elternabend?
+120 0 Ihr Sohn hat in Mathe eine F%nf.
+157 0 Die Lehrerin sagt: Er wickelt nichts ab.
+160 0 Die Mumie sagt: Er kommt nach dem Vater.
+bank ZE04L240 4
+142 0 Ein Zombie sucht die Toilette im Zug.
+102 0 Er l#uft durch alle Wagen.
+86 0 Am Ende findet er sie.
+124 0 Nat%rlich ist sie au*er Betrieb.
+bank ZE04L241 4
+128 0 Zum Schluss noch ein Gruselwitz:
+134 0 Was ist das Schlimmste f%r Zombies?
+90 0 Eine Steuererkl#rung.
+146 0 Denn Steuern %berleben sogar den Tod.
+bank ZE04L242 4
+145 0 Ein Vampir kommt zur Steuerberatung.
+126 0 Er sagt: Ich arbeite nur nachts.
+140 0 Die Beraterin sagt: Nachtzuschlag!
+140 0 Seitdem ist sie seine beste Freundin.
+bank ZE04L243 4
+150 0 Ein Zombie will in den Bus einsteigen.
+154 0 Der Fahrer sagt: Nur vorne einsteigen.
+115 0 Der Zombie sagt: Geht nicht.
+115 0 Mein Vorne ist gerade hinten.
+bank ZE04L244 4
+167 0 Fritzchen fragt: Papa, was ist ein Ghul?
+151 0 Der Vater sagt: Ein Zombie mit Abitur.
+163 0 Fritzchen fragt: Und was ist ein Zombie?
+144 0 Ein Ghul nach der dritten Ehrenrunde.
+bank ZE04L245 4
+145 0 Die Mumie bestellt beim Lieferdienst.
+151 0 Die Lieferung kommt nach zwei Stunden.
+153 0 Der Bote sagt: Sorry f%r die Wartezeit.
+167 0 Die Mumie sagt: Zwei Stunden? Ein Witz.
+bank ZE04L246 4
+153 0 Ein Gespenst kauft sich ein neues Laken.
+158 0 Die Verk#uferin fragt: Welche Gr@*e?
+159 0 Das Gespenst sagt: Eine Nummer gr@*er.
+150 0 Ich habe %ber Weihnachten zugenommen.
+bank ZE04L247 4
+136 0 Ein Zombie wird beim Arzt gewogen.
+135 0 Die Waage zeigt jede Woche weniger.
+145 0 Der Arzt sagt: Toll, Sie nehmen ab!
+168 0 Der Zombie sagt: Nein, ich verliere was.
+bank ZE05L101 10
+20 0 Hanni
+22 0 Nanni
+21 0 Fanni
+23 0 Conni
+22 0 Jenni
+21 0 Henni
+22 0 Benni
+22 0 Lenni
+21 0 Danni
+24 0 Penni
+bank ZE05L102 10
+16 0 Anna
+19 0 Hanna
+16 0 Lena
+16 0 Lina
+17 0 Mina
+17 0 Nina
+15 0 Tina
+14 0 Rita
+18 0 Greta
+23 0 Frieda
+bank ZE05L103 10
+21 0 Bruno
+15 0 Hugo
+14 0 Otto
+12 0 Udo
+16 0 Timo
+18 0 Nico
+14 0 Theo
+12 0 Leo
+17 0 Ingo
+16 0 Arno
+bank ZE05L104 10
+17 0 Horst
+21 0 Heinz
+26 0 G%nter
+23 0 Dieter
+29 0 Manfred
+18 0 Klaus
+25 0 Werner
+23 0 Helmut
+35 0 Siegfried
+26 0 Gerhard
+bank ZE05L105 10
+16 0 Erna
+19 0 Hilde
+27 0 Gertrud
+32 0 Elfriede
+28 0 Irmgard
+22 0 Ursula
+29 0 Waltraud
+36 0 Brunhilde
+34 0 Edeltraud
+36 0 Hannelore
+bank ZE05L106 10
+24 0 Bayern
+22 0 Hessen
+26 0 Sachsen
+38 0 Th%ringen
+45 0 Brandenburg
+29 0 Saarland
+51 0 Niedersachsen
+69 0 Rheinland-Pfalz
+82 0 Nordrhein-Westfalen
+76 0 Baden-W%rttemberg
+bank ZE05L107 10
+32 0 Bratwurst
+38 0 Leberwurst
+33 0 Blutwurst
+36 0 Wei*wurst
+33 0 Mettwurst
+29 0 Teewurst
+35 0 Bockwurst
+39 0 Currywurst
+39 0 Knackwurst
+34 0 Gelbwurst
+bank ZE05L108 10
+17 0 Pils
+22 0 Helles
+26 0 Weizen
+25 0 K@lsch
+10 0 Alt
+17 0 Bock
+25 0 Dunkel
+26 0 Export
+29 0 M#rzen
+23 0 Radler
+bank ZE05L109 10
+49 0 Vollkornbrot
+40 0 Roggenbrot
+39 0 Bauernbrot
+30 0 Graubrot
+33 0 Wei*brot
+40 0 Dinkelbrot
+55 0 Pumpernickel
+42 0 Schwarzbrot
+44 0 Zwiebelbrot
+37 0 Kastenbrot
+bank ZE05L110 10
+42 0 K#sekuchen
+44 0 Bienenstich
+54 0 Streuselkuchen
+47 0 Apfelstrudel
+50 0 Marmorkuchen
+66 0 Frankfurter Kranz
+40 0 Donauwelle
+65 0 Zwetschgendatschi
+47 0 Butterkuchen
+44 0 Eierschecke
+bank ZE05L111 10
+50 0 Rotk#ppchen
+35 0 Rapunzel
+55 0 Schneewittchen
+47 0 Aschenputtel
+47 0 Dornr@schen
+36 0 Frau Holle
+63 0 Rumpelstilzchen
+65 0 H#nsel und Gretel
+60 0 Der Froschk@nig
+56 0 Stadtmusikanten
+bank ZE05L112 10
+24 0 Hammer
+21 0 Zange
+17 0 S#ge
+20 0 Feile
+27 0 Mei*el
+58 0 Schraubendreher
+47 0 Bohrmaschine
+39 0 Wasserwaage
+36 0 Rohrzange
+45 0 Schraubstock
+bank ZE05L113 10
+19 0 Amsel
+26 0 Drossel
+17 0 Fink
+13 0 Star
+20 0 Meise
+20 0 Spatz
+22 0 Elster
+21 0 Kr#he
+43 0 Rotkehlchen
+40 0 Zaunk@nig
+bank ZE05L114 10
+20 0 Rhein
+20 0 Donau
+16 0 Elbe
+19 0 Weser
+17 0 Main
+20 0 Mosel
+25 0 Neckar
+16 0 Oder
+21 0 Spree
+14 0 Isar
+bank ZE05L115 10
+27 0 Vampir
+28 0 Werwolf
+26 0 Zombie
+22 0 Mumie
+32 0 Gespenst
+15 0 Ghul
+16 0 Hexe
+24 0 D#mon
+43 0 Poltergeist
+51 0 Wiederg#nger
+bank ZE05L116 10
+24 0 Abseits
+32 0 Elfmeter
+28 0 Eckball
+32 0 Freisto*
+29 0 Einwurf
+24 0 Flanke
+33 0 Kopfball
+58 0 Fallr%ckzieher
+53 0 Nachspielzeit
+35 0 Rote Karte
+bank ZE05L117 10
+57 0 Antragsformular
+71 0 Bearbeitungsgeb%hr
+74 0 Meldebescheinigung
+53 0 Zust#ndigkeit
+71 0 Fristverl#ngerung
+46 0 Durchschrift
+49 0 Aktenzeichen
+52 0 Sachbearbeiter
+45 0 Wartenummer
+35 0 Dienstweg
+bank ZE05L118 10
+22 0 Dussel
+25 0 Trottel
+20 0 Depp
+36 0 Pappnase
+35 0 Hornochse
+43 0 Dumpfbacke
+36 0 Knallt%te
+29 0 Schussel
+44 0 Flitzpiepe
+20 0 Hirni
+bank ZE05L119 10
+14 0 Mast
+15 0 Mist
+15 0 Most
+13 0 Rast
+14 0 Rost
+14 0 Rest
+13 0 Last
+14 0 List
+14 0 Lust
+16 0 Post
+bank ZE05L120 10
+15 0 Hand
+16 0 Hund
+16 0 Hemd
+15 0 Held
+15 0 Hold
+15 0 Huld
+13 0 Halt
+16 0 Holz
+13 0 Hals
+12 0 Hast
+bank ZE05L121 10
+21 0 Kanne
+20 0 Tanne
+23 0 Panne
+21 0 Wanne
+27 0 Pfanne
+26 0 Spanne
+20 0 Hanne
+20 0 Sanne
+22 0 Manne
+25 0 Granne
+bank ZE05L122 10
+13 0 Haus
+15 0 Maus
+14 0 Laus
+18 0 Klaus
+23 0 Strau*
+26 0 Schmaus
+18 0 Graus
+18 0 Kraus
+18 0 Braus
+29 0 Applaus
+bank ZE05L123 10
+41 0 Emmentaler
+19 0 Gouda
+29 0 Tilsiter
+24 0 Edamer
+33 0 Bergk#se
+23 0 Harzer
+37 0 Limburger
+39 0 Butterk#se
+40 0 Frischk#se
+32 0 Handk#se
+bank ZE05L124 10
+22 0 M@hre
+19 0 Erbse
+20 0 Bohne
+19 0 Lauch
+15 0 Kohl
+28 0 Wirsing
+24 0 Spinat
+31 0 Sellerie
+30 0 Kohlrabi
+32 0 Rote Bete
+bank ZE05L125 10
+21 0 Apfel
+21 0 Birne
+27 0 Kirsche
+30 0 Pflaume
+33 0 Pfirsich
+32 0 Aprikose
+32 0 Erdbeere
+32 0 Himbeere
+45 0 Stachelbeere
+51 0 Johannisbeere
+bank ZE05L126 10
+30 0 Pfeffer
+15 0 Salz
+30 0 Paprika
+28 0 K%mmel
+17 0 Zimt
+21 0 Nelke
+22 0 Muskat
+28 0 Majoran
+27 0 Thymian
+28 0 Oregano
+bank ZE05L127 10
+53 0 Bratkartoffeln
+60 0 Kartoffelpuffer
+50 0 Kartoffelsalat
+57 0 Pellkartoffeln
+54 0 Salzkartoffeln
+50 0 Kartoffelbrei
+27 0 Pommes
+24 0 Kl@*e
+20 0 R@sti
+35 0 Kroketten
+bank ZE05L128 10
+53 0 Gummib#rchen
+27 0 Lakritz
+37 0 Schokokuss
+35 0 Marzipan
+37 0 Lebkuchen
+49 0 Brausepulver
+33 0 Kaugummi
+30 0 Lutscher
+26 0 Bonbon
+23 0 Nougat
+bank ZE05L129 10
+48 0 Apfelschorle
+33 0 Limonade
+22 0 Spezi
+33 0 Malzbier
+18 0 Kakao
+22 0 Eistee
+29 0 Sprudel
+45 0 Holundersaft
+43 0 Buttermilch
+40 0 Kr#utertee
+bank ZE05L130 10
+27 0 Schrank
+30 0 Kommode
+14 0 Sofa
+21 0 Sessel
+24 0 Hocker
+19 0 Regal
+29 0 Vitrine
+37 0 Nachttisch
+32 0 Sekret#r
+41 0 Ohrensessel
+bank ZE05L131 10
+24 0 Toaster
+22 0 Mixer
+45 0 Wasserkocher
+55 0 Kaffeemaschine
+41 0 Mikrowelle
+40 0 Eierkocher
+43 0 Waffeleisen
+53 0 Handr%hrger#t
+33 0 Fritteuse
+41 0 P%rierstab
+bank ZE05L132 10
+25 0 Berlin
+17 0 Wien
+17 0 Bern
+20 0 Paris
+13 0 Rom
+24 0 Madrid
+30 0 Lissabon
+17 0 Prag
+29 0 Warschau
+42 0 Kopenhagen
+bank ZE05L133 10
+27 0 Hamburg
+33 0 M%nchen
+19 0 K@ln
+35 0 Frankfurt
+30 0 Stuttgart
+40 0 D%sseldorf
+31 0 Leipzig
+33 0 Dortmund
+19 0 Essen
+26 0 Bremen
+bank ZE05L134 10
+14 0 Sylt
+17 0 F@hr
+21 0 Amrum
+35 0 Helgoland
+25 0 Borkum
+18 0 Juist
+38 0 Norderney
+32 0 Langeoog
+23 0 R%gen
+28 0 Fehmarn
+bank ZE05L135 10
+22 0 Alpen
+15 0 Harz
+20 0 Eifel
+22 0 Taunus
+42 0 Schwarzwald
+41 0 Erzgebirge
+18 0 Rh@n
+29 0 Spessart
+32 0 Odenwald
+55 0 Fichtelgebirge
+bank ZE05L136 10
+25 0 Merkur
+21 0 Venus
+16 0 Erde
+15 0 Mars
+29 0 Jupiter
+22 0 Saturn
+23 0 Uranus
+27 0 Neptun
+21 0 Sonne
+18 0 Mond
+bank ZE05L137 10
+24 0 Widder
+18 0 Stier
+38 0 Zwillinge
+19 0 Krebs
+18 0 L@we
+32 0 Jungfrau
+18 0 Waage
+34 0 Skorpion
+29 0 Sch%tze
+36 0 Steinbock
+bank ZE05L138 10
+11 0 Rot
+15 0 Blau
+19 0 Gr%n
+16 0 Gelb
+24 0 Orange
+15 0 Lila
+24 0 T%rkis
+21 0 Ocker
+20 0 Beige
+27 0 Magenta
+bank ZE05L139 10
+20 0 Geige
+29 0 Bratsche
+21 0 Cello
+21 0 Fl@te
+38 0 Klarinette
+33 0 Trompete
+29 0 Posaune
+14 0 Tuba
+18 0 Harfe
+36 0 Akkordeon
+bank ZE05L140 10
+24 0 Walzer
+21 0 Polka
+19 0 Tango
+30 0 Foxtrott
+20 0 Rumba
+18 0 Samba
+55 0 Cha-Cha-Cha
+39 0 Quickstep
+49 0 Schuhplattler
+33 0 Discofox
+bank ZE05L141 10
+30 0 Handball
+25 0 Turnen
+25 0 Rudern
+38 0 Schwimmen
+26 0 Ringen
+28 0 Fechten
+25 0 Kegeln
+30 0 Biathlon
+35 0 Bobfahren
+46 0 Skispringen
+bank ZE05L142 10
+32 0 Lehrerin
+15 0 Arzt
+33 0 Polizist
+36 0 B#ckerin
+29 0 Pfarrer
+34 0 Anw#ltin
+28 0 F@rster
+45 0 Brieftr#ger
+59 0 Krankenpfleger
+40 0 Hausmeister
+bank ZE05L143 10
+30 0 Tischler
+24 0 Maurer
+40 0 Dachdecker
+36 0 Klempner
+39 0 Elektriker
+48 0 Fliesenleger
+63 0 Schornsteinfeger
+45 0 Zimmermann
+22 0 Glaser
+33 0 Schlosser
+bank ZE05L144 10
+39 0 Schnupfen
+22 0 Husten
+37 0 Heiserkeit
+29 0 Kopfweh
+30 0 Bauchweh
+42 0 Muskelkater
+39 0 Schluckauf
+46 0 Sonnenbrand
+44 0 Blase am Fu*
+30 0 Zerrung
+bank ZE05L145 10
+18 0 Kopf
+13 0 Hals
+30 0 Schulter
+42 0 Ellenbogen
+40 0 Handgelenk
+17 0 Knie
+31 0 Kn@chel
+19 0 Ferse
+15 0 Wade
+41 0 Schienbein
+bank ZE05L146 10
+14 0 Hose
+16 0 Hemd
+19 0 Bluse
+35 0 Pullover
+43 0 Strickjacke
+24 0 Mantel
+18 0 Weste
+17 0 Rock
+18 0 Schal
+23 0 M%tze
+bank ZE05L147 10
+26 0 Stiefel
+26 0 Sandale
+37 0 Pantoffel
+34 0 Turnschuh
+48 0 Gummistiefel
+34 0 Holzschuh
+45 0 Badelatschen
+32 0 Halbschuh
+42 0 Wanderschuh
+31 0 Hausschuh
+bank ZE05L148 10
+16 0 Hund
+19 0 Katze
+38 0 Kaninchen
+62 0 Meerschweinchen
+25 0 Hamster
+50 0 Wellensittich
+35 0 Goldfisch
+44 0 Schildkr@te
+33 0 Rennmaus
+35 0 Frettchen
+bank ZE05L149 10
+11 0 Reh
+22 0 Hirsch
+44 0 Wildschwein
+19 0 Fuchs
+18 0 Dachs
+51 0 Eichh@rnchen
+16 0 Igel
+24 0 Marder
+19 0 Luchs
+32 0 Waschb#r
+bank ZE05L150 10
+23 0 Ameise
+21 0 Biene
+21 0 Wespe
+25 0 Hummel
+24 0 M%cke
+24 0 Fliege
+22 0 K#fer
+28 0 Libelle
+41 0 Grash%pfer
+47 0 Marienk#fer
+bank ZE05L151 10
+28 0 Forelle
+30 0 Karpfen
+18 0 Hecht
+25 0 Zander
+22 0 Barsch
+10 0 Aal
+24 0 Hering
+18 0 Lachs
+23 0 Dorsch
+27 0 Scholle
+bank ZE05L152 10
+20 0 Eiche
+20 0 Buche
+20 0 Birke
+21 0 Linde
+19 0 Ahorn
+19 0 Esche
+29 0 Kastanie
+23 0 Fichte
+20 0 Tanne
+24 0 Kiefer
+bank ZE05L153 10
+15 0 Rose
+21 0 Tulpe
+21 0 Nelke
+20 0 Lilie
+31 0 Narzisse
+34 0 Veilchen
+58 0 G#nsebl%mchen
+47 0 Sonnenblume
+65 0 Vergissmeinnicht
+39 0 L@wenzahn
+bank ZE05L154 10
+21 0 Regen
+24 0 Schnee
+18 0 Hagel
+21 0 Nebel
+29 0 Graupel
+45 0 Nieselregen
+30 0 Gewitter
+28 0 Glatteis
+19 0 Sturm
+26 0 Schauer
+bank ZE05L155 10
+41 0 Bratpfanne
+37 0 Nudelholz
+45 0 Regenschirm
+24 0 Spaten
+20 0 Besen
+61 0 Kricketschl#ger
+49 0 Feuerl@scher
+42 0 B%geleisen
+46 0 Gartenschere
+50 0 Kleiderb%gel
+bank ZE05L156 10
+34 0 Grabstein
+19 0 Gruft
+14 0 Sarg
+21 0 Kranz
+34 0 Grablicht
+45 0 Totengr#ber
+47 0 Leichenhalle
+29 0 Kapelle
+39 0 Gie*kanne
+42 0 Trauerweide
+bank ZE05L157 10
+48 0 Gruselschloss
+39 0 Geisterhaus
+41 0 Moorleiche
+54 0 Kellergew@lbe
+36 0 Dachboden
+24 0 Krypta
+45 0 Irrenanstalt
+41 0 Geisterbahn
+63 0 Verlassene M%hle
+32 0 Spukwald
+bank ZE05L158 10
+22 0 Schach
+22 0 M%hle
+16 0 Dame
+18 0 Halma
+36 0 Monopoly
+23 0 Risiko
+31 0 Scrabble
+25 0 Cluedo
+29 0 Kniffel
+27 0 Siedler
+bank ZE05L159 10
+13 0 Skat
+46 0 Doppelkopf
+36 0 Schafkopf
+26 0 Rommee
+35 0 Mau-Mau
+25 0 Canasta
+22 0 Poker
+30 0 Quartett
+58 0 Schwarzer Peter
+36 0 Elfer raus
+bank ZE05L160 10
+41 0 Verstecken
+25 0 Fangen
+48 0 Topfschlagen
+38 0 Blinde Kuh
+40 0 Stille Post
+43 0 Sackh%pfen
+40 0 Eierlaufen
+63 0 Himmel und H@lle
+43 0 Plumpssack
+74 0 Reise nach Jerusalem
+bank ZE05L161 10
+40 0 Volkswagen
+18 0 Opel
+15 0 Audi
+13 0 BMW
+29 0 Porsche
+33 0 Mercedes
+25 0 Trabant
+30 0 Wartburg
+31 0 Borgward
+27 0 Maybach
+bank ZE05L162 10
+25 0 Fahrrad
+24 0 Roller
+23 0 Moped
+31 0 Motorrad
+43 0 Stra*enbahn
+11 0 Bus
+33 0 Lastwagen
+25 0 Traktor
+37 0 Wohnmobil
+23 0 Bagger
+bank ZE05L163 10
+44 0 Versp#tung
+38 0 Zugausfall
+46 0 Gleiswechsel
+58 0 Weichenst@rung
+55 0 Schienenersatz
+46 0 Anschlusszug
+33 0 Bahnsteig
+32 0 Fahrkarte
+35 0 Schaffner
+44 0 Speisewagen
+bank ZE05L164 10
+24 0 Locher
+23 0 Tacker
+25 0 Ordner
+45 0 Radiergummi
+33 0 Bleistift
+39 0 Textmarker
+47 0 B%roklammer
+59 0 Briefbeschwerer
+52 0 Stempelkissen
+39 0 Kaffeetasse
+bank ZE05L165 10
+18 0 Mathe
+26 0 Deutsch
+32 0 Englisch
+24 0 Physik
+25 0 Chemie
+32 0 Biologie
+33 0 Erdkunde
+38 0 Geschichte
+19 0 Kunst
+20 0 Sport
+bank ZE05L166 10
+30 0 Bairisch
+35 0 S#chsisch
+40 0 Schw#bisch
+28 0 Hessisch
+25 0 K@lsch
+48 0 Berlinerisch
+45 0 Plattdeutsch
+38 0 Fr#nkisch
+40 0 Pf#lzisch
+26 0 Badisch
+bank ZE05L167 10
+48 0 Adventskranz
+41 0 Tannenbaum
+25 0 Lametta
+49 0 Christstollen
+41 0 Pl#tzchen
+28 0 Krippe
+47 0 Wunschzettel
+56 0 Weihnachtsmarkt
+34 0 Gl%hwein
+44 0 Nussknacker
+bank ZE05L168 10
+18 0 Helau
+17 0 Alaaf
+28 0 Kamelle
+44 0 Rosenmontag
+31 0 Konfetti
+41 0 B%ttenrede
+63 0 Funkenmariechen
+49 0 Prinzenpaar
+48 0 Narrenkappe
+56 0 Weiberfastnacht
+bank ZE05L169 10
+14 0 Ma*
+22 0 Brezn
+25 0 Dirndl
+34 0 Lederhose
+20 0 Hendl
+32 0 Bierzelt
+53 0 Lebkuchenherz
+43 0 Blaskapelle
+20 0 Wiesn
+50 0 Steckerlfisch
+bank ZE05L170 10
+29 0 H#schen
+35 0 M#uschen
+35 0 K#tzchen
+31 0 B#rchen
+35 0 H%ndchen
+40 0 V@gelchen
+45 0 Schweinchen
+29 0 Entchen
+36 0 Fischchen
+36 0 W%rmchen
+bank ZE05L171 10
+37 0 Zauberstab
+41 0 Hexenbesen
+22 0 Kessel
+43 0 Zaubertrank
+20 0 Fluch
+54 0 Kr@tenschleim
+65 0 Fledermausfl%gel
+49 0 Kristallkugel
+49 0 Spinnenbein
+49 0 Zauberspruch
+bank ZE05L172 10
+32 0 Einstein
+31 0 R@ntgen
+23 0 Diesel
+18 0 Benz
+16 0 Zuse
+36 0 Gutenberg
+31 0 Humboldt
+26 0 Kepler
+27 0 Planck
+16 0 Koch
+bank ZE05L173 10
+15 0 Bach
+36 0 Beethoven
+22 0 Brahms
+24 0 Wagner
+26 0 H#ndel
+24 0 Mozart
+30 0 Schubert
+33 0 Schumann
+19 0 Haydn
+33 0 Telemann
+bank ZE05L174 10
+22 0 Goethe
+31 0 Schiller
+20 0 Heine
+27 0 Lessing
+22 0 Kleist
+38 0 H@lderlin
+28 0 Fontane
+20 0 Rilke
+23 0 Brecht
+18 0 Kafka
+bank ZE05L175 10
+21 0 Boing
+19 0 Peng
+21 0 Wumms
+17 0 Zack
+19 0 Krach
+20 0 Klirr
+27 0 Platsch
+20 0 Knall
+16 0 Rums
+18 0 Bumm
+bank ZE05L176 10
+12 0 Muh
+14 0 M#h
+11 0 Wau
+16 0 Miau
+32 0 Kikeriki
+17 0 Quak
+22 0 Grunz
+20 0 Piep
+30 0 Kuckuck
+10 0 Iah
+bank ZE06L101 4
+136 0 Was bedeutet Valentinstag f%r dich?
+85 1 Folter f%r alle Singles
+117 0 Ein romantischer Abend zu zweit
+128 2 Ich esse Pralinen allein im Keller
+bank ZE06L102 4
+149 0 Dein Date hat Spinat im Zahn, du...
+118 0 sagst es ihm freundlich und leise
+98 2 isst den Spinat einfach mit
+92 1 lachst und machst ein Foto
+bank ZE06L103 4
+97 0 Beschreibe deinen Chef:
+98 2 Er riecht nachts nach Moder
+109 0 Streng, aber eigentlich fair
+111 1 Ein Faulpelz mit Firmenwagen
+bank ZE06L104 4
+163 0 Was machst du, wenn ein Zombie klingelt?
+101 0 Ich rufe sofort die Polizei
+121 1 Ich tue so, als w#re ich nicht da
+124 2 Ich biete ihm Kaffee und Kuchen an
+bank ZE06L105 4
+174 0 Der Zug ist 90 Minuten zu sp#t, du...
+99 0 liest in Ruhe ein gutes Buch
+116 2 sprichst mit den Tauben am Gleis
+127 1 beschwerst dich laut beim Schaffner
+bank ZE06L106 4
+146 0 Was isst du am liebsten zum Fr%hst%ck?
+126 2 Kalte Leberwurst direkt aus der Dose
+115 1 Nichts, ich schlafe bis mittags
+86 0 M%sli mit frischem Obst
+bank ZE06L107 4
+145 0 Dein Nachbar bohrt sonntags um 7 Uhr.
+129 0 Ich frage h@flich, ob es n@tig ist
+125 1 Ich drehe den Schlager auf Anschlag
+127 2 Ich bohre von meiner Seite zur%ck
+bank ZE06L108 4
+146 0 Was machst du an einem freien Sonntag?
+120 1 Ich bleibe den ganzen Tag im Bett
+111 2 Ich grabe im Wald nach Knochen
+91 0 Ich besuche meine Eltern
+bank ZE06L109 4
+64 0 Was sammelst du?
+116 2 Zehenn#gel in Einmachgl#sern
+101 1 Pfandflaschen der Nachbarn
+142 0 Briefmarken und sch@ne Erinnerungen
+bank ZE06L110 4
+131 0 Was tust du bei einem Stromausfall?
+125 0 Kerzen anz%nden und Brettspiele
+98 1 Den K%hlschrank leer essen
+133 2 Im Dunkeln Geistern Witze erz#hlen
+bank ZE06L111 4
+147 0 Wie verh#ltst du dich im Wartezimmer?
+95 2 Ich huste allen ins Gesicht
+101 1 Ich dr#ngle mich frech vor
+112 0 Ich lese still eine Zeitschrift
+bank ZE06L112 4
+141 0 Du findest 50 Euro auf der Stra*e.
+105 0 Ich bringe sie zum Fundb%ro
+82 2 Ich esse den Schein auf
+95 1 Ich stecke sie schnell ein
+bank ZE06L113 4
+141 0 Die Schwiegermutter kommt zu Besuch.
+98 0 Ich backe ihr einen Kuchen
+126 1 Ich bin pl@tzlich auf Dienstreise
+137 2 Ich verstecke mich im Kleiderschrank
+bank ZE06L114 4
+117 0 Was machst du im Fitnessstudio?
+100 0 Ein vern%nftiges Training
+82 2 Die Hanteln streicheln
+74 1 An der Saftbar sitzen
+bank ZE06L115 4
+161 0 Beschreibe dein Zimmer mit 15 Jahren:
+101 2 Schwarz gestrichen mit Altar
+115 0 Ordentlich mit vielen B%chern
+120 1 Ein Saustall voller Pizzakartons
+bank ZE06L116 4
+154 0 Ein Mann in Lumpen torkelt auf dich zu.
+124 1 Ich renne und lasse die anderen da
+116 2 Ich torkle ihm einfach entgegen
+112 0 Ich frage, ob er Hilfe braucht
+bank ZE06L117 4
+133 0 Was sagst du an der Supermarktkasse?
+93 0 Guten Tag und danke sch@n
+120 1 Gar nichts, ich starre aufs Handy
+131 2 Haben Sie auch Gehirne im Angebot?
+bank ZE06L118 4
+114 0 Dein Lieblingsplatz im Haus?
+93 1 Das Sofa vor dem Fernseher
+80 0 Die gem%tliche K%che
+131 2 Der feuchte Keller hinter dem Kessel
+bank ZE06L119 4
+140 0 Du wirst von einem Vampir gebissen.
+86 0 Ich gehe sofort zum Arzt
+115 1 Endlich nie wieder Fr%hschicht
+120 2 Ich bei*e zur Sicherheit zur%ck
+bank ZE06L120 4
+102 0 Was machst du an Silvester?
+114 2 Ich gie*e Blei in meine Suppe
+125 1 Um zehn ins Bett, B@ller nerven
+115 0 Mit Freunden gem%tlich feiern
+bank ZE06L121 4
+112 0 Wie trennst du deinen M%ll?
+99 1 Alles in die Restm%lltonne
+79 2 Ich behalte ihn lieber
+88 0 Gewissenhaft nach Farben
+bank ZE06L122 4
+131 0 Der Bus f#hrt dir vor der Nase weg.
+130 0 Ich warte geduldig auf den n#chsten
+146 1 Ich nehme mir ein Taxi auf Firmenkosten
+124 2 Ich jage ihm auf allen vieren nach
+bank ZE06L123 4
+129 0 Wie verbringst du deinen Urlaub?
+123 2 Auf Friedh@fen in Transsilvanien
+131 1 Am Pool mit Cocktail, sonst nichts
+79 0 Wandern in den Alpen
+bank ZE06L124 4
+131 0 Was gibst du Kindern an Halloween?
+79 0 Selbstgebackene Kekse
+114 1 Nichts, ich mache das Licht aus
+87 2 Eingelegte H%hnerf%*e
+bank ZE06L125 4
+131 0 Du hast eine Woche Zeit. Du...
+109 1 schaust alle Staffeln von vorn
+91 0 lernst eine neue Sprache
+96 2 baust einen Sarg aus Pappe
+bank ZE06L126 4
+114 0 Was ist dein liebstes Haustier?
+113 2 Eine zahme Ratte namens Herbert
+142 1 Ein Goldfisch, der macht keine Arbeit
+56 0 Ein treuer Hund
+bank ZE06L127 4
+128 0 Dein Kollege isst deinen Joghurt.
+112 0 Ich spreche ihn ruhig darauf an
+112 1 Ich esse daf%r sein Mittagessen
+118 2 Ich lecke ab jetzt alle Deckel ab
+bank ZE06L128 4
+116 0 Wie reagierst du auf Spinnen?
+116 2 Ich gebe ihnen Namen und Futter
+123 1 Ich rufe jemanden, der das macht
+102 0 Ich trage sie vorsichtig raus
+bank ZE06L129 4
+102 0 Was ist im Gefrierschrank?
+96 2 Dar%ber spreche ich nicht
+120 0 Gem%se und selbstgekochte Suppe
+98 1 Nur Tiefk%hlpizza und Eis
+bank ZE06L130 4
+140 0 Beim Grillen f#ngt es an zu regnen.
+126 1 Ich nehme das Fleisch und gehe heim
+90 2 Ich tanze nackt im Regen
+100 0 Wir gehen alle in die Garage
+bank ZE06L131 4
+144 0 Dein Handy-Akku ist leer. Du...
+61 0 genie*t die Ruhe
+121 1 leihst dir eins und gibst es nie ab
+111 2 l#dst es an einer Kartoffel auf
+bank ZE06L132 4
+98 0 Was ist dein Lebensmotto?
+115 1 Wer zuerst kommt, mahlt zuerst
+83 0 Leben und leben lassen
+91 2 Untot ist auch nur halb tot
+bank ZE06L133 4
+125 0 Im Kino redet jemand hinter dir.
+105 0 Ich bitte ihn h@flich um Ruhe
+103 1 Ich rede einfach noch lauter
+105 2 Ich drehe mich um und knurre
+bank ZE06L134 4
+125 0 Was machst du auf einer Hochzeit?
+141 2 Ich fange den Brautstrau* mit dem Mund
+115 1 Ich bin nur wegen des Buffets da
+104 0 Ich halte eine r%hrende Rede
+bank ZE06L135 4
+111 0 Wie putzt du deine Wohnung?
+88 0 Jeden Samstag gr%ndlich
+151 2 Gar nicht, der Schimmel ist mein Freund
+117 1 Wenn Besuch kommt, unters Sofa
+bank ZE06L136 4
+115 0 Ein Formular hat 30 Seiten.
+130 1 Ich lasse das meinen Partner machen
+104 2 Ich falte daraus einen Schwan
+99 0 Ich f%lle es sorgf#ltig aus
+bank ZE06L137 4
+134 0 Wo versteckst du dich vor Zombies?
+124 2 Zwischen den Zombies, als einer
+104 0 Im Rathaus mit allen Nachbarn
+109 1 Hinter dem langsamsten Freund
+bank ZE06L138 4
+117 0 Was singst du unter der Dusche?
+82 0 Ein sch@nes Volkslied
+106 2 Ich gurgle die Nationalhymne
+112 1 Nichts, ich dusche nur selten
+bank ZE06L139 4
+110 0 Dein bester Freund zieht um.
+115 2 Ich ziehe in eine seiner Kisten
+84 1 Ich habe leider R%cken
+131 0 Ich helfe ihm beim Kistenschleppen
+bank ZE06L140 4
+116 0 Wie bestellst du beim B#cker?
+90 0 Freundlich und mit Bitte
+135 1 Ich zeige nur stumm auf die Br@tchen
+130 2 Ich frage nach Brot vom letzten Jahr
+bank ZE06L141 4
+152 0 Was machst du, wenn das Licht flackert?
+130 2 Ich fl%stere: Bist du es, Opa?
+137 1 Ich warte, bis es jemand anders macht
+95 0 Ich wechsle die Gl%hbirne
+bank ZE06L142 4
+131 0 Beschreibe deinen Kleidungsstil:
+88 1 Jogginghose, jeden Tag
+87 0 Schlicht und ordentlich
+123 2 Ich trage die Gardinen meiner Oma
+bank ZE06L143 4
+128 0 Wie feierst du deinen Geburtstag?
+112 2 Mit einer Kerze auf einem Grab
+108 1 Ich lasse mich nur beschenken
+98 0 Mit der Familie und Kuchen
+bank ZE06L144 4
+111 0 Was liest du im Wartebereich?
+73 0 Einen dicken Roman
+115 2 Das Telefonbuch von 1987
+109 1 Die Nachrichten anderer Leute
+bank ZE06L145 4
+153 0 Was machst du, wenn du dich verl#ufst?
+116 0 Ich frage jemanden nach dem Weg
+107 1 Ich behaupte, das war Absicht
+130 2 Ich folge dem Geruch von Verwesung
+bank ZE06L146 4
+106 0 Dein Auto springt nicht an.
+131 2 Ich spreche ein ernstes Wort mit ihm
+76 1 Ich melde mich krank
+98 0 Ich rufe den Pannendienst
+bank ZE06L147 4
+103 0 Was trinkst du am liebsten?
+79 2 Lauwarme Gurkenbr%he
+78 0 Ein Glas k%hles Wasser
+70 1 Was andere bezahlen
+bank ZE06L148 4
+112 0 Was tust du beim Elternabend?
+83 0 Ich h@re aufmerksam zu
+116 2 Ich bringe einen Totenkopf mit
+116 1 Ich schlafe in der letzten Reihe
+bank ZE06L149 4
+127 0 Ein Fremder bittet dich um Hilfe.
+125 1 Was springt f%r mich dabei raus?
+147 2 Ich frage zuerst nach seiner Blutgruppe
+105 0 Ich helfe ihm nat%rlich gern
+bank ZE06L150 4
+118 0 Was machst du mit alten Socken?
+80 0 Ich stopfe die L@cher
+140 1 Ich trage sie weiter, wer merkt das?
+105 2 Ich mache daraus Handpuppen
+bank ZE06L151 4
+140 0 Was tust du, wenn es nachts poltert?
+73 2 Ich poltere zur%ck
+138 1 Ich wecke meinen Partner und schlafe
+141 0 Ich schaue mit einer Taschenlampe nach
+bank ZE06L152 4
+115 0 Wie verh#ltst du dich im Stau?
+73 0 Ich h@re ruhig Radio
+118 1 Ich fahre %ber den Standstreifen
+102 2 Ich steige aus und mache Yoga
+bank ZE06L153 4
+118 0 Was ist dein liebstes M#rchen?
+114 2 Ich mag das mit der Hexe im Ofen
+112 1 Das, in dem der Faule gewinnt
+65 0 H#nsel und Gretel
+bank ZE06L154 4
+120 0 Wie w%rdest du die Welt retten?
+111 0 Mit Freundlichkeit und Geduld
+123 1 Gar nicht, das ist nicht mein Job
+124 2 Mit einer Armee aus Gartenzwergen
+bank ZE06L155 4
+110 0 Dein Partner schnarcht laut.
+110 2 Ich schnarche zweistimmig mit
+110 1 Ich nehme mir die ganze Decke
+81 0 Ich stupse ihn sanft an
+bank ZE06L156 4
+128 0 Was machst du in der Mittagspause?
+87 0 Ein kurzer Spaziergang
+138 2 Ich schlafe unter meinem Schreibtisch
+115 1 Zwei Stunden, keiner merkt es
+bank ZE06L157 4
+103 0 Wie gehst du mit Kritik um?
+115 2 Ich schreibe sie mir auf den Arm
+101 0 Ich nehme sie mir zu Herzen
+115 1 Ich gebe den anderen die Schuld
+bank ZE06L158 4
+145 0 Dein Hund bringt einen Knochen heim.
+99 2 Ich koche daraus eine Br%he
+131 1 Egal, Hauptsache er ist besch#ftigt
+143 0 Ich frage den Nachbarn, wem er geh@rt
+bank ZE06L159 4
+123 0 Was machst du an einem Regentag?
+106 1 Im Bett liegen und nichts tun
+77 2 Regenw%rmer z#hlen
+112 0 Tee trinken und ein Buch lesen
+bank ZE06L160 4
+92 0 Wie gibst du Trinkgeld?
+101 1 Nie, die verdienen genug
+84 0 Zehn Prozent, immer
+80 2 In Form von Kn@pfen
+bank ZE06L161 4
+118 0 Was hast du immer in der Tasche?
+90 2 Einen eingelegten Fisch
+119 0 Ein Taschentuch und ein Pflaster
+80 1 Die Kekse aus dem B%ro
+bank ZE06L162 4
+145 0 Du wachst in einem Sarg auf. Du...
+114 2 machst es dir richtig gem%tlich
+86 1 schl#fst einfach weiter
+111 0 klopfst und rufst laut um Hilfe
+bank ZE06L163 4
+147 0 Was machst du bei der Steuererkl#rung?
+126 1 Ich schiebe sie bis zur Mahnung auf
+115 2 Ich setze den Hamster als Kind ab
+122 0 Ich mache sie p%nktlich im M#rz
+bank ZE06L164 4
+121 0 Wie begr%*t du neue Kollegen?
+131 1 Gar nicht, die gehen eh bald wieder
+129 0 Mit einem H#ndedruck und L#cheln
+110 2 Ich schnuppere kurz an ihnen
+bank ZE06L165 4
+144 0 Was tust du, wenn der Chef dich lobt?
+118 1 Ich frage gleich nach mehr Gehalt
+123 2 Ich weine und umarme den Drucker
+103 0 Ich bedanke mich bescheiden
+bank ZE06L166 4
+94 0 Was f%r ein Gast bist du?
+152 0 Ich bringe Blumen und helfe beim Sp%len
+120 2 Ich bleibe drei Wochen im Keller
+123 1 Ich esse alles und gehe dann sofort
+bank ZE06L167 4
+108 0 Im Wald h@rst du ein Heulen.
+134 1 Ich schubse meinen Freund nach vorn
+116 0 Ich gehe z%gig zur%ck zum Auto
+128 2 Ich heule zur%ck, so gut ich kann
+bank ZE06L168 4
+129 0 Wie siehst du dich in zehn Jahren?
+92 0 Mit Familie und H#uschen
+113 2 Als Gespenst in diesem Geb#ude
+111 1 Reich, ohne viel zu arbeiten

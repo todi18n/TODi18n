@@ -925,7 +925,8 @@ void Aggression(World::Impl& w, Boss4Task& b) {
 void EngineSound(World::Impl& w, Boss4Task& b) {
     const int cam = w.runner->camera.camId, t = w.runner->camera.tick;
     int what = 0;  // 1 on, 2 off
-    if (cam == 0xB9) {
+    // Todus.exe 0x0048D8C0 (same ticks): the truck cameras 0xB9 / 0xC1 are TOD's 0xDB / 0xDC
+    if (cam == Cam(w.typingReferenceActive, 0xB9, 0xDB)) {
         if (0x3C0 < t) {
             if (t == 0x433 || t == 0x4D3) what = 2;
             else if (t == 0x456 || t == 0x500) what = 1;
@@ -939,7 +940,7 @@ void EngineSound(World::Impl& w, Boss4Task& b) {
         } else if (t == 0x3A2) {
             what = 2;
         }
-    } else if (cam == 0xC1) {
+    } else if (cam == Cam(w.typingReferenceActive, 0xC1, 0xDC)) {
         if (t < 0x2F9) {
             if (t == 0x2F8 || t == 0x136 || t == 0x208) what = 1;
             else if (t == 500 || t == 0xF0 || t == 700) what = 2;
@@ -949,6 +950,7 @@ void EngineSound(World::Impl& w, Boss4Task& b) {
             what = 1;
         }
     }
+    if (what != 0 && getenv("HOTD2_RUNLOG")) fprintf(stderr, "ENGINESOUND %s cam %X tick %d\n", what == 1 ? "on" : "off", cam, t);  // debug
     if (what == 1) SoundOn(w, b);
     else if (what == 2) SoundOff(w, b);
 }
@@ -1081,7 +1083,9 @@ void St4(World::Impl& w, Boss4Task& b) {
     if (w.cfg.portTyping) {
         if (c.sub == 0) {
             PickAttack(w, b);
-            if (b.anim.motion[0] != 0x6D) w.AnimBlendTo(b, 0x6D, 0, 10);
+            // Todus 0x0048E110 blends to its motion 0x6D; Todus numbers this block 2 above the port's bank (0x6B..0x7C -> 0x6D..0x7E:
+            // state 0 0x6B -> 0x6D, flinch 0x73 -> 0x75, measured in the original), so the port's id is 0x6B (HOTD2's walk), not 0x6D.
+            if (b.anim.motion[0] != 0x6B) w.AnimBlendTo(b, 0x6B, 0, 10);
             ++c.sub;
         }
         return;
@@ -1184,6 +1188,18 @@ void St5(World::Impl& w, Boss4Task& b) {
 void St6(World::Impl& w, Boss4Task& b) {
     Boss4Ctl& c = b.c;
     if (c.sub == 0) {
+        if (w.typingReferenceActive) {
+            // Todus 0x0048E4D0: only phases 8 / 0x11 roar (0x7F = native 0x7D); the other phases keep the current motion and
+            // stay silent. +0x74 += 0x0048BB90 (4 while the hp is above the phase threshold, else 1), then -1.
+            if (c.phase == 8 || c.phase == 0x11) {
+                if (b.anim.motion[0] != 0x7D) w.AnimBlendTo(b, 0x7D, 0, 3);
+                if (!(c.flags & 8)) w.Sound(0x271BA9);
+            }
+            c.c74 += AtPhaseHp(w, b, c.phase) ? 1 : 4;
+            --c.c74;
+            ++c.sub;
+            return;
+        }
         if (c.phase == 8 || c.phase == 0x11) {
             if (b.anim.motion[0] != 0x7D) w.AnimBlendTo(b, 0x7D, 0, 3);
             if (!(c.flags & 8)) w.Sound(0x271BA9);
@@ -1209,6 +1225,11 @@ void St6(World::Impl& w, Boss4Task& b) {
 // 0x004944A0 (state 7): walk at the players; facing them (< 0x800) and past point 1: attack pick, state 4 sub 1
 void St7(World::Impl& w, Boss4Task& b) {
     Boss4Ctl& c = b.c;
+    if (w.typingReferenceActive) {  // Todus 0x0048E5A0: state 4, sub 0 (the strength camera does the walking)
+        c.state = 4;
+        c.sub = 0;
+        return;
+    }
     if (!(c.flags & 8) && !(b.anim.flags[0] & 1)) TurnToPlayers(w, b, 0x100);
     if (b.flags34 & 0x10000) return;
     int a = LocalAngle(w, b, b.pos[0] - w.playerPos[0], b.pos[2] - w.playerPos[2]);
@@ -1409,7 +1430,8 @@ void StAttack(World::Impl& w, Boss4Task& b, int motion, int t0, int t1, int lock
             b.flags34 &= ~0x2000u;
         }
     } else if (tick == Ticks(w, b) - 1) {
-        c.state = w.cfg.portTyping ? 4 : 5;
+        // Todus 0x0048EAA0 / 0x0048EB90 (states 15 / 16) go to state 4, 0x0048EC70 (state 17) still to state 5
+        c.state = w.cfg.portTyping && c.state != 17 ? 4 : 5;
         c.sub = 0;
         b.flags34 &= 0xEFFFDFFFu;
     }
@@ -1418,6 +1440,18 @@ void StAttack(World::Impl& w, Boss4Task& b, int motion, int t0, int t1, int lock
 // 0x00494D60 (state 18): take one of the objects on the body (rand among the ones left), throw it at the target
 void St18(World::Impl& w, Boss4Task& b) {
     Boss4Ctl& c = b.c;
+    if (w.typingReferenceActive) {  // Todus 0x0048ED50: no object is thrown; with players: no objects left, state 5; else state 6
+        if (c.sub != 0) return;
+        if (w.players > 0) {
+            c.objects = 0;
+            c.state = 5;
+        } else {
+            c.state = 6;
+            c.c74 = 1;
+        }
+        c.sub = 0;
+        return;
+    }
     if (c.sub == 0) {
         if (w.players < 1 || (w.players == 1 && w.targetTaken[w.playersInGame & 1] != 0)) {
             c.state = 6;
@@ -1509,20 +1543,6 @@ void St19(World::Impl& w, Boss4Task& b) {
 // 0x00495340 (state 20): flinch (0x6F / 0x73 by the old state), then back to it (or by the old state to 4 / 5 / 7)
 void St20(World::Impl& w, Boss4Task& b) {
     Boss4Ctl& c = b.c;
-    if (w.cfg.portTyping) {
-        if (c.sub == 0) {
-            c.radius = 6.0f;
-            w.AnimBlendTo(b, 0x73, 0, 10);
-            w.Sound(0x281BA9);
-            ++c.sub;
-        }
-        if (b.anim.tick[0] == Ticks(w, b) - 1) {
-            c.state = 4;
-            c.sub = 0;
-            b.flags34 &= ~0x40000000u;
-        }
-        return;
-    }
     if (c.sub == 0) {
         int m;
         if (c.prevState == 7) {
@@ -1543,6 +1563,13 @@ void St20(World::Impl& w, Boss4Task& b) {
         else TurnTo(w, b, c.pt[0][0] - b.pos[0], c.pt[0][2] - b.pos[2], 0x200);
     }
     if (b.anim.tick[0] != Ticks(w, b) - 1) return;
+    if (w.cfg.portTyping) {  // Todus 0x0048F150 (0x0048F030): back to the walk (its 0x6D = 0x6B here), state 4, hit flag off
+        if (b.anim.motion[0] != 0x6B) w.AnimBlendTo(b, 0x6B, 0, 10);
+        c.state = 4;
+        c.sub = 0;
+        b.flags34 &= ~0x40000000u;
+        return;
+    }
     auto done = [&] { b.flags34 &= ~0x40000000u; };
     switch (c.prevState) {
     case 6:
@@ -1663,6 +1690,20 @@ void St21(World::Impl& w, Boss4Task& b) {
 void St22(World::Impl& w, Boss4Task& b) {
     Boss4Ctl& c = b.c;
     if (c.sub == 0) {
+        if (w.typingReferenceActive) {
+            // Todus 0x0048F3B6: the boss is placed at once (phase <= 8: the first spot), not at motion tick 0x46 as in HOTD2
+            if (c.phase <= 8) {
+                b.pos[0] = Bits(0x43870000);
+                b.pos[1] = Bits(0x422A6666);
+                b.pos[2] = Bits(0xC4DFACCD);
+                b.rot[1] = 0;
+            } else {
+                b.pos[0] = Bits(0xC400C666);
+                b.pos[1] = Bits(0x422A6666);
+                b.pos[2] = Bits(0xC4D6CCCD);
+                b.rot[1] = 0x8000;
+            }
+        }
         w.AnimBlendTo(b, 0x69, 0, 10);
         c.flags &= ~2u;
         c.c74 = 0xF0;
@@ -1679,7 +1720,9 @@ void St22(World::Impl& w, Boss4Task& b) {
         b.flags34 |= 0x4000;
         ++c.sub;
     } else if (tick == 0x46) {
-        if (c.phase == 8) {
+        if (w.typingReferenceActive) {
+            // placed at the start of the state (Todus 0x0048F3B6)
+        } else if (c.phase == 8) {
             b.pos[0] = Bits(0x43870000);
             b.pos[1] = Bits(0x422A6666);
             b.pos[2] = Bits(0xC4DFACCD);
@@ -1707,6 +1750,7 @@ void StartTypingStory(World::Impl& w, Boss4Task& b) {
     for (const auto& bank : TypingWordBanks()) if (bank.group == 6) ++bankCount;
     if (!bankCount) return;
     const auto* bank = FindTypingWordBank(6, 1 + w.Rand(0x0048B5BD) % bankCount);
+    if (const auto* forced = TypingBossBankOverride(6)) bank = forced;   // test hook
     if (!bank) return;
     const auto records = TypingWords(*bank);
     if (records.size() < b.story.size()) return;
@@ -1750,6 +1794,10 @@ void CompleteTypingStoryLine(World::Impl& w, Boss4Task& b) {
         b.hp = static_cast<int16_t>(TypingStrengthLifeAfterStory(b.hp, b.hpMax));
         w.bossBar = float(b.hp) / float(b.hpMax);
     }
+    if (w.bossBar < 1.0f) {  // Todus 0x0048C79C (Hod2 0x00491FFD): the head model by the damage
+        const int i = static_cast<int>(w.bossBar * F32(w.exe, 0x00570A44));
+        b.anim.nodes[2].model = w.exe.S16(0x005709A0 - static_cast<uint32_t>(i) * 2);
+    }
     if (b.hp == 0) {
         b.flags34 = (b.flags34 & ~0x2000u) | 0x4000100u;
         --w.liveEnemies;
@@ -1766,7 +1814,9 @@ void CompleteTypingStoryLine(World::Impl& w, Boss4Task& b) {
         b.flags34 = (b.flags34 & 0xEFFFBFFFu) | 0x40000000u;
         b.c.prevState = b.c.state;
         b.c.prevSub = b.c.sub;
-        b.c.state = 20;
+        // Todus 0x0048C8A7 (as Hod2 0x00491F6E): a foot node (15 / 12) below the floor + 10: flinch 0x14, else thrown back 0x15
+        const float g = w.ground + 10.0f;
+        b.c.state = (NodeY(w, b, 15) < g || NodeY(w, b, 12) < g) ? 20 : 21;
         b.c.sub = 0;
     }
     if (lastLine) StartTypingStory(w, b);
@@ -1778,8 +1828,12 @@ void TaskBoss4(Task& t) {
     Boss4Ctl& c = b.c;
     if (b.lock) b.slot120 = static_cast<int8_t>(b.lock->slot);
     if (!w.cfg.portTyping) Shots(w, b);          // 0x00491B40
-    Relocate(w, b);       // 0x004928D0
-    WallThreshold(w, b);  // 0x00492350
+    // Todus.exe's task (0x0048C380) calls the shot handler, then only WallClear (0x0048CB20 = 0x004922C0) before the state: the
+    // HOTD2 calls Relocate (0x004928D0) and WallThreshold (0x00492350) are gone (tools/bossdiff.py; the original's flags keep 0x40).
+    if (!w.typingReferenceActive) {
+        Relocate(w, b);       // 0x004928D0
+        WallThreshold(w, b);  // 0x00492350
+    }
     WallClear(w, b);      // 0x004922C0
     switch (c.state) {    // 0x00597298
     case 0: case 2: StIntro(w, b, false); break;
@@ -1808,24 +1862,31 @@ void TaskBoss4(Task& t) {
     }
     static const bool dbg = getenv("HOTD2_BOSS4_DEBUG") != nullptr;  // state / phase trace on stderr
     if (dbg && (c.state != b.dbgState || c.phase != b.dbgPhase)) {
-        fprintf(stderr, "boss4 %d: state %d sub %d phase %d hp %d motion 0x%X flags %X/%X\n", w.frame, c.state, c.sub,
-                c.phase, b.hp, b.anim.motion[0], c.flags, b.flags34);
+        fprintf(stderr, "boss4 %d: state %d sub %d phase %d hp %d motion 0x%X flags %X/%X cam %X tick %d camT %.0f path %X pos %.0f %.0f bar %.2f head 0x%X\n",
+                w.frame, c.state, c.sub, c.phase, b.hp, b.anim.motion[0], c.flags, b.flags34, w.runner->camera.camId,
+                w.runner->camera.tick, c.camT, unsigned(c.camPath), b.pos[0], b.pos[2], w.bossBar, unsigned(b.anim.nodes[2].model));
         b.dbgState = c.state;
         b.dbgPhase = c.phase;
     }
+    static const bool dbgTrace = getenv("HOTD2_BOSS4_TRACE") != nullptr;  // per-frame position / camera tick on stderr
+    if (dbgTrace && w.frame % 3 == 0)
+        fprintf(stderr, "b4t %d st %d motion 0x%X mtick %d camT %.0f pos %.0f %.0f rotY %d\n", w.frame, c.state, b.anim.motion[0],
+                b.anim.tick[0], c.camT, b.pos[0], b.pos[2], int(b.rot[1]));
     Footsteps(w, b);   // 0x00492460
     DrawBoss(w, b);    // 0x00492620
     PhaseCheck(w, b);  // 0x00492790
     ViewPos(w, b, c.radius);  // 0x00409B70(+0x70)
     CameraSweep(w, b); // 0x00493090
-    if (c.flags & 2) {
+    // Todus.exe's task has no arena-wall block here (the four Wall calls of HOTD2 0x00491A56..0x00491AED are not in 0x0048C380):
+    // flag 2 is still set and the points hold the cage, but nothing clamps the boss to them.
+    if ((c.flags & 2) && !w.typingReferenceActive) {
         if (Wall(b.pos, c.pt[2], c.pt[3], 5.0f, 1) != 0) Wall(b.pos, c.pt[4], c.pt[5], 5.0f, 1);
         if (Wall(b.pos, c.pt[3], c.pt[4], 5.0f, 1) != 0) Wall(b.pos, c.pt[5], c.pt[2], 0.0f, 1);
     }
     Aggression(w, b);   // 0x004934D0
     EngineSound(w, b);  // 0x004935E0
     if (w.cfg.portTyping) TickTypingStory(w, b, t.serial);
-    if (w.runner->camera.camId == b.endCam && w.runner->camera.tick == b.endTick) {
+    if (CameraIs(w.runner->camera.camId, b.endCam) && w.runner->camera.tick == b.endTick) {
         if (b.actorSlot >= 0 && b.actorSlot < 14) w.actorSlots[b.actorSlot] = nullptr;
         w.EnemyDestroy(b);
         return;

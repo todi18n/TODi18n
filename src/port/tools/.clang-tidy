@@ -1,0 +1,3 @@
+# DeadStores gives false positives on play.cpp's huge main (e.g. a variable read two lines later); everything else is inherited.
+InheritParentConfig: true
+Checks: '-clang-analyzer-deadcode.DeadStores'

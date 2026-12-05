@@ -133,7 +133,7 @@ struct UpdateCheck::State {
 
 UpdateCheck::UpdateCheck() : state_(std::make_shared<State>()) {}
 
-void UpdateCheck::Start(std::string currentBuild) {
+void UpdateCheck::Start(std::string currentBuild) {  // NOLINT(performance-unnecessary-value-param): the Windows build moves it into the worker thread
 #ifdef _WIN32
     static std::atomic<bool> started = false;
     Version current;

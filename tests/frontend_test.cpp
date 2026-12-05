@@ -572,7 +572,7 @@ int main(int argc, char** argv) {
             ++uncompared;
             continue;
         }
-        cf = std::move(pend);
+        std::swap(cf, pend);   // pend is refilled by cap.Next before it is read again
         havePend = false;
         game::WorldInput in[2];
         script.Frame(fr, in);

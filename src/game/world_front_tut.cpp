@@ -308,7 +308,7 @@ void World::Impl::TaskTutFloor(Task&) { Draw(0x17FA, Mat4::Identity()); }
 
 // 0x0049AF10(obj, node, 0): two shot sounds and a flash task 0x00416E90 at the node's view-space hit point projected
 // to depth 1
-static void TutShot(World::Impl& w, EnemyTask& e, int node) {
+void TutShot(World::Impl& w, EnemyTask& e, int node) {
     w.Sound(0x3416A9);
     w.Sound(0x216A9);
 

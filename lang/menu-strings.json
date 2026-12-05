@@ -1,0 +1,1322 @@
+[
+  {
+    "id": "0xC20",
+    "english": "Basic Tutorial",
+    "language": "de",
+    "translation": "Grundkurs",
+    "description": "Lesson 1 set menu heading",
+    "pair": 0,
+    "kind": "heading",
+    "width": 252
+  },
+  {
+    "id": "0xC21",
+    "english": "The Road to Touch-Typing",
+    "language": "de",
+    "translation": "Der Pfad zum Zehnfingersystem",
+    "description": "Title bar of the first lecture / practice",
+    "pair": 0,
+    "kind": "title",
+    "width": 252
+  },
+  {
+    "id": "0xC23",
+    "english": "Left Hand Finger Training",
+    "language": "de",
+    "translation": "Training für die Finger der linken Hand",
+    "description": "Title bar",
+    "pair": 0,
+    "kind": "title",
+    "width": 252
+  },
+  {
+    "id": "0xC24",
+    "english": "Right Hand Finger Training",
+    "language": "de",
+    "translation": "Training für die Finger der rechten Hand",
+    "description": "Title bar",
+    "pair": 0,
+    "kind": "title",
+    "width": 252
+  },
+  {
+    "id": "0xC25",
+    "english": "Shift Special Keys",
+    "language": "de",
+    "translation": "Sonderzeichen mit der Umschalttaste",
+    "description": "Title bar",
+    "pair": 0,
+    "kind": "title",
+    "width": 252
+  },
+  {
+    "id": "0xC26",
+    "english": "Lesson_1",
+    "language": "de",
+    "translation": "Lektion_1",
+    "description": "Corner label of the lesson set menus and practice screens",
+    "pair": 0,
+    "kind": "label",
+    "width": 100
+  },
+  {
+    "id": "0xC27",
+    "english": "The Road to Touch-Typing",
+    "language": "de",
+    "translation": "Der Pfad zum Zehnfingersystem",
+    "description": "Lesson 1 set menu entry",
+    "pair": 1,
+    "kind": "entry",
+    "width": 209
+  },
+  {
+    "id": "0xC29",
+    "english": "Left Hand Finger Training",
+    "language": "de",
+    "translation": "Training für die Finger der linken Hand",
+    "description": "Lesson 1 set menu entry",
+    "pair": 1,
+    "kind": "entry",
+    "width": 209
+  },
+  {
+    "id": "0xC2B",
+    "english": "Right Hand Finger Training",
+    "language": "de",
+    "translation": "Training für die Finger der rechten Hand",
+    "description": "Lesson 1 set menu entry",
+    "pair": 1,
+    "kind": "entry",
+    "width": 209
+  },
+  {
+    "id": "0xC2D",
+    "english": "Shift Special Keys",
+    "language": "de",
+    "translation": "Sonderzeichen mit der Umschalttaste",
+    "description": "Lesson 1 set menu entry",
+    "pair": 1,
+    "kind": "entry",
+    "width": 209
+  },
+  {
+    "id": "0xC2F",
+    "english": "Return",
+    "language": "de",
+    "translation": "Zurück",
+    "description": "Lesson 1 set menu entry: back to the lesson select",
+    "pair": 1,
+    "kind": "entry",
+    "width": 209
+  },
+  {
+    "id": "0xC31",
+    "english": "Merits",
+    "language": "de",
+    "translation": "Vorteile",
+    "description": "Lesson 1 lecture heading",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xC32",
+    "english": "Home Position keys",
+    "language": "de",
+    "translation": "Tasten der Grundstellung",
+    "description": "Lesson 1 lecture heading (check: not seen in a trace)",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xC33",
+    "english": "Technique to maintain the Home Position",
+    "language": "de",
+    "translation": "So behältst du die Grundstellung",
+    "description": "Lesson 1 lecture heading (check: not seen in a trace)",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xC34",
+    "english": "1. Of course, learn to type correctly.\n2. Leave work early and go to karaoke\n3. You'll look as cool as James.",
+    "language": "de",
+    "translation": "1. Natürlich: richtig tippen lernen.\n2. Früher Feierabend und ab zum Karaoke\n3. Du wirkst so cool wie James.",
+    "description": "Lesson 1 lecture, the merits list",
+    "pair": 0,
+    "kind": "slide",
+    "width": 350
+  },
+  {
+    "id": "0xC35",
+    "english": "From your left little finger to your right little finger\n[A] [S] [D] [F] [J] [K] [L] [;]",
+    "language": "de",
+    "translation": "Vom linken bis zum rechten kleinen Finger\n[A] [S] [D] [F] [J] [K] [L] [;]",
+    "description": "Lesson 1 lecture, the home row",
+    "pair": 0,
+    "kind": "slidec",
+    "width": 350
+  },
+  {
+    "id": "0xC37",
+    "english": "Your left and right index fingers should always\nbe touching the marks on the [F] and [J] keys.",
+    "language": "de",
+    "translation": "Beide Zeigefinger sollten immer die Markierungen auf den Tasten [F] und [J] berühren.",
+    "description": "Lesson 1 lecture, the index fingers",
+    "pair": 0,
+    "kind": "slide",
+    "width": 350
+  },
+  {
+    "id": "0xC51",
+    "english": "If you can't touch-type...",
+    "language": "de",
+    "translation": "Wenn du nicht blind tippen kannst...",
+    "description": "Lesson 1 lecture, Shift keys page",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xC52",
+    "english": "Try pressing the Shift key",
+    "language": "de",
+    "translation": "Drück mal die Umschalttaste",
+    "description": "Lesson 1 lecture, Shift keys page",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xC53",
+    "english": "This is an important technique\nto maintain the Home Position.",
+    "language": "de",
+    "translation": "Das ist eine wichtige Technik, um die Grundstellung zu halten.",
+    "description": "Lesson 1 lecture, Shift keys page",
+    "pair": 0,
+    "kind": "slide",
+    "width": 350
+  },
+  {
+    "id": "0xC54",
+    "english": "Display symbols when the\nShift Key is held down with\nanother key.",
+    "language": "de",
+    "translation": "Mit gedrückter Umschalttaste und einer weiteren Taste erscheinen Sonderzeichen.",
+    "description": "Lesson 1 lecture, Shift keys page",
+    "pair": 0,
+    "kind": "slide",
+    "width": 350
+  },
+  {
+    "id": "0xC55",
+    "english": "NO",
+    "language": "de",
+    "translation": "NEIN",
+    "description": "Retry question",
+    "pair": 1,
+    "kind": "box",
+    "width": 64
+  },
+  {
+    "id": "0xC57",
+    "english": "RETRY?",
+    "language": "de",
+    "translation": "NOCH EINMAL?",
+    "description": "Retry question",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xC58",
+    "english": "Touch-typing is...",
+    "language": "de",
+    "translation": "Das Zehnfingersystem ist...",
+    "description": "Lesson 1 lecture heading",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xC59",
+    "english": "The Home Position is...",
+    "language": "de",
+    "translation": "Die Grundstellung ist...",
+    "description": "Lesson 1 lecture heading",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xC5A",
+    "english": "TRAINING IS OVER!",
+    "language": "de",
+    "translation": "TRAINING BEENDET!",
+    "description": "End of a lesson",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xC5C",
+    "english": "ATTENTION",
+    "language": "de",
+    "translation": "ACHTUNG",
+    "description": "Lecture heading (check: not seen in a trace)",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xC5D",
+    "english": "Left hand index finger",
+    "language": "de",
+    "translation": "Zeigefinger der linken Hand",
+    "description": "Left Hand Finger Training: finger name",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xC5E",
+    "english": "Left hand middle finger",
+    "language": "de",
+    "translation": "Mittelfinger der linken Hand",
+    "description": "Left Hand Finger Training: finger name",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xC5F",
+    "english": "Left hand ring finger",
+    "language": "de",
+    "translation": "Ringfinger der linken Hand",
+    "description": "Left Hand Finger Training: finger name",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xC60",
+    "english": "Left hand little finger",
+    "language": "de",
+    "translation": "Kleiner Finger der linken Hand",
+    "description": "Left Hand Finger Training: finger name",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xC61",
+    "english": "Right hand index finger",
+    "language": "de",
+    "translation": "Zeigefinger der rechten Hand",
+    "description": "Right Hand Finger Training: finger name",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xC62",
+    "english": "Right hand middle finger",
+    "language": "de",
+    "translation": "Mittelfinger der rechten Hand",
+    "description": "Right Hand Finger Training: finger name",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xC63",
+    "english": "Right hand ring finger",
+    "language": "de",
+    "translation": "Ringfinger der rechten Hand",
+    "description": "Right Hand Finger Training: finger name",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xC64",
+    "english": "Right hand little finger",
+    "language": "de",
+    "translation": "Kleiner Finger der rechten Hand",
+    "description": "Right Hand Finger Training: finger name",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xC6C",
+    "english": "Left Shift special keys",
+    "language": "de",
+    "translation": "Sonderzeichen mit der linken Umschalttaste",
+    "description": "Shift Special Keys: heading",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xC6D",
+    "english": "Right Shift special keys",
+    "language": "de",
+    "translation": "Sonderzeichen mit der rechten Umschalttaste",
+    "description": "Shift Special Keys: heading",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xC6E",
+    "english": "Shift special keys...",
+    "language": "de",
+    "translation": "Sonderzeichen mit der Umschalttaste...",
+    "description": "Shift Special Keys: heading",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xC6F",
+    "english": "L & R Shift key distribution",
+    "language": "de",
+    "translation": "Linke und rechte Umschalttaste",
+    "description": "Shift Special Keys: heading",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xC70",
+    "english": "Not looking at the keyboard",
+    "language": "de",
+    "translation": "Nicht auf die Tastatur schauen",
+    "description": "Lesson 1 lecture, subtitle",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xC71",
+    "english": "A basic finger moving technique",
+    "language": "de",
+    "translation": "Eine grundlegende Fingertechnik",
+    "description": "Lesson 1 lecture, subtitle",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xC72",
+    "english": "YES",
+    "language": "de",
+    "translation": "JA",
+    "description": "Retry question",
+    "pair": 1,
+    "kind": "box",
+    "width": 64
+  },
+  {
+    "id": "0xC74",
+    "english": "The important keys (Adv.)",
+    "language": "de",
+    "translation": "Die wichtigsten Tasten (fortgeschritten)",
+    "description": "Title bar",
+    "pair": 0,
+    "kind": "title",
+    "width": 252
+  },
+  {
+    "id": "0xC75",
+    "english": "The important keys (Basic)",
+    "language": "de",
+    "translation": "Die wichtigsten Tasten (einfach)",
+    "description": "Title bar",
+    "pair": 0,
+    "kind": "title",
+    "width": 252
+  },
+  {
+    "id": "0xC76",
+    "english": "The important keys-Final Test",
+    "language": "de",
+    "translation": "Die wichtigsten Tasten - Abschlussprüfung",
+    "description": "Title bar",
+    "pair": 0,
+    "kind": "title",
+    "width": 252
+  },
+  {
+    "id": "0xC77",
+    "english": "Master the Key Positions",
+    "language": "de",
+    "translation": "Tastenpositionen meistern",
+    "description": "Lesson 2 set menu heading (also the Lesson 2 entry's practice title)",
+    "pair": 0,
+    "kind": "heading",
+    "width": 252
+  },
+  {
+    "id": "0xC78",
+    "english": "The normal keys (Basic)",
+    "language": "de",
+    "translation": "Normale Tasten (einfach)",
+    "description": "Title bar",
+    "pair": 0,
+    "kind": "title",
+    "width": 252
+  },
+  {
+    "id": "0xC79",
+    "english": "The normal keys (Adv.)",
+    "language": "de",
+    "translation": "Normale Tasten (fortgeschritten)",
+    "description": "Title bar",
+    "pair": 0,
+    "kind": "title",
+    "width": 252
+  },
+  {
+    "id": "0xC7A",
+    "english": "The normal keys-Final Test",
+    "language": "de",
+    "translation": "Normale Tasten - Abschlussprüfung",
+    "description": "Title bar",
+    "pair": 0,
+    "kind": "title",
+    "width": 252
+  },
+  {
+    "id": "0xC7B",
+    "english": "The special keys (Basic)",
+    "language": "de",
+    "translation": "Sonderzeichen (einfach)",
+    "description": "Title bar",
+    "pair": 0,
+    "kind": "title",
+    "width": 252
+  },
+  {
+    "id": "0xC7C",
+    "english": "The special keys (Adv.)",
+    "language": "de",
+    "translation": "Sonderzeichen (fortgeschritten)",
+    "description": "Title bar (confirmed in game)",
+    "pair": 0,
+    "kind": "title",
+    "width": 252
+  },
+  {
+    "id": "0xC7D",
+    "english": "The special keys-Final Test",
+    "language": "de",
+    "translation": "Sonderzeichen - Abschlussprüfung",
+    "description": "Title bar",
+    "pair": 0,
+    "kind": "title",
+    "width": 252
+  },
+  {
+    "id": "0xC7E",
+    "english": "General Key Test",
+    "language": "de",
+    "translation": "Allgemeine Tastenprüfung",
+    "description": "Title bar",
+    "pair": 0,
+    "kind": "title",
+    "width": 252
+  },
+  {
+    "id": "0xC81",
+    "english": "YOUR WORST 5 KEYS",
+    "language": "de",
+    "translation": "DEINE 5 SCHLECHTESTEN TASTEN",
+    "description": "Result screen of the General Key Test (confirmed in game)",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xC82",
+    "english": "1st 2nd 3rd 4th 5th",
+    "language": "de",
+    "translation": "1. 2. 3. 4. 5.",
+    "description": "Result screen of the General Key Test: the labels over the five boxes of the worst keys",
+    "pair": 0,
+    "kind": "boxrow",
+    "width": 320
+  },
+  {
+    "id": "0xC83",
+    "english": "Lesson_2",
+    "language": "de",
+    "translation": "Lektion_2",
+    "description": "Corner label, lesson 2",
+    "pair": 0,
+    "kind": "label",
+    "width": 100
+  },
+  {
+    "id": "0xC84",
+    "english": "The important keys",
+    "language": "de",
+    "translation": "Die wichtigsten Tasten",
+    "description": "Lesson 2 set menu entry",
+    "pair": 1,
+    "kind": "entry",
+    "width": 209
+  },
+  {
+    "id": "0xC86",
+    "english": "Master the normal keys",
+    "language": "de",
+    "translation": "Normale Tasten meistern",
+    "description": "Lesson 2 set menu entry",
+    "pair": 1,
+    "kind": "entry",
+    "width": 209
+  },
+  {
+    "id": "0xC88",
+    "english": "Master the special keys",
+    "language": "de",
+    "translation": "Sonderzeichen meistern",
+    "description": "Lesson 2 set menu entry",
+    "pair": 1,
+    "kind": "entry",
+    "width": 209
+  },
+  {
+    "id": "0xC8A",
+    "english": "General Key Test",
+    "language": "de",
+    "translation": "Allgemeine Tastenprüfung",
+    "description": "Lesson 2 set menu entry",
+    "pair": 1,
+    "kind": "entry",
+    "width": 209
+  },
+  {
+    "id": "0xC8C",
+    "english": "Return",
+    "language": "de",
+    "translation": "Zurück",
+    "description": "Lesson 2 set menu entry: back to the lesson select (also lesson 5's list base)",
+    "pair": 1,
+    "kind": "entry",
+    "width": 209
+  },
+  {
+    "id": "0xC8E",
+    "english": "Remember [K] [S] [T] [N] [H]\n[M] [Y] [R] [W] and [D]",
+    "language": "de",
+    "translation": "Merke dir [K] [S] [T] [N] [H]\n[M] [Y] [R] [W] und [D]",
+    "description": "Lesson 2 lecture (Japanese romaji letters)",
+    "pair": 0,
+    "kind": "slide",
+    "width": 350
+  },
+  {
+    "id": "0xC8F",
+    "english": "Remember where the vowel\nkeys and the Home Position\nkeys [F] and [J] are!",
+    "language": "de",
+    "translation": "Merke dir, wo die Vokaltasten und die Grundstellungstasten [F] und [J] liegen!",
+    "description": "Lesson 2 lecture",
+    "pair": 0,
+    "kind": "slide",
+    "width": 350
+  },
+  {
+    "id": "0xC90",
+    "english": "Master all the letter positions.",
+    "language": "de",
+    "translation": "Lerne alle Buchstabenpositionen.",
+    "description": "Lesson 2 lecture",
+    "pair": 0,
+    "kind": "slide",
+    "width": 350
+  },
+  {
+    "id": "0xC91",
+    "english": "Learn the positions of the\nletters as well as the numbers!",
+    "language": "de",
+    "translation": "Lerne die Positionen der Buchstaben und der Zahlen!",
+    "description": "Lesson 2 lecture",
+    "pair": 0,
+    "kind": "slide",
+    "width": 350
+  },
+  {
+    "id": "0xC92",
+    "english": "Learn the symbol key positions!",
+    "language": "de",
+    "translation": "Lerne die Positionen der Sonderzeichen!",
+    "description": "Lesson 2 lecture",
+    "pair": 0,
+    "kind": "slide",
+    "width": 350
+  },
+  {
+    "id": "0xC93",
+    "english": "Learn the necessary\nShift special keys!",
+    "language": "de",
+    "translation": "Lerne die nötigen Sonderzeichen mit der Umschalttaste!",
+    "description": "Lesson 2 lecture",
+    "pair": 0,
+    "kind": "slide",
+    "width": 350
+  },
+  {
+    "id": "0xC96",
+    "english": "This is a final test!\nDestroy 30 zombies without\ngetting a Rank D or lower.",
+    "language": "de",
+    "translation": "Das ist die Abschlussprüfung! Zerstöre 30 Zombies, ohne Rang D oder schlechter zu bekommen.",
+    "description": "Final Test announcement",
+    "pair": 0,
+    "kind": "slide",
+    "width": 350
+  },
+  {
+    "id": "0xC97",
+    "english": "Finally, this test covers all the keys.\nDestroy 50 zombies without getting\nRank D or lower!",
+    "language": "de",
+    "translation": "Zum Schluss prüft dieser Test alle Tasten. Zerstöre 50 Zombies, ohne Rang D oder schlechter zu bekommen!",
+    "description": "General Key Test announcement",
+    "pair": 0,
+    "kind": "slide",
+    "width": 350
+  },
+  {
+    "id": "0xCA5",
+    "english": "READY?",
+    "language": "de",
+    "translation": "BEREIT?",
+    "description": "Before a test",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xCA6",
+    "english": "RESULT",
+    "language": "de",
+    "translation": "ERGEBNIS",
+    "description": "Result screen",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xCA7",
+    "english": "TYPING SPEED ANALYSIS",
+    "language": "de",
+    "translation": "ANALYSE DER TIPPGESCHWINDIGKEIT",
+    "description": "Result screen",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xCA8",
+    "english": "EXTRA TRAINING",
+    "language": "de",
+    "translation": "ZUSATZTRAINING",
+    "description": "Result screen",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xCAB",
+    "english": "YOU NEED TO TRY AGAIN",
+    "language": "de",
+    "translation": "DU MUSST ES NOCH EINMAL VERSUCHEN",
+    "description": "Result screen",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xCAD",
+    "english": "THE ROAD TO FAST TYPING!",
+    "language": "de",
+    "translation": "DER WEG ZUM SCHNELLEN TIPPEN!",
+    "description": "Lesson 4 heading bar (separate from the lecture title CBC, same words; confirmed in game)",
+    "pair": 0,
+    "kind": "heading",
+    "width": 252
+  },
+  {
+    "id": "0xCAE",
+    "english": "GOOD LUCK!",
+    "language": "de",
+    "translation": "VIEL GLÜCK!",
+    "description": "Lesson 4: after the unlock cinematic",
+    "pair": 0,
+    "kind": "result",
+    "width": 360
+  },
+  {
+    "id": "0xCB0",
+    "english": "Lesson_3",
+    "language": "de",
+    "translation": "Lektion_3",
+    "description": "Corner label, lesson 3",
+    "pair": 0,
+    "kind": "label",
+    "width": 100
+  },
+  {
+    "id": "0xCB1",
+    "english": "No. Tell me again please",
+    "language": "de",
+    "translation": "Nein. Bitte erkläre es noch einmal",
+    "description": "Lesson 4 question row 1",
+    "pair": 1,
+    "kind": "entry",
+    "width": 256
+  },
+  {
+    "id": "0xCB3",
+    "english": "No. I want to type my own way",
+    "language": "de",
+    "translation": "Nein. Ich möchte auf meine Art tippen",
+    "description": "Lesson 4 question row 2",
+    "pair": 1,
+    "kind": "entry",
+    "width": 256
+  },
+  {
+    "id": "0xCB5",
+    "english": "Yes. I'll try to type better!",
+    "language": "de",
+    "translation": "Ja. Ich versuche, besser zu tippen!",
+    "description": "Lesson 4 question row 3",
+    "pair": 1,
+    "kind": "entry",
+    "width": 256
+  },
+  {
+    "id": "0xCB7",
+    "english": "To keep the Home Position,\nyour index fingers should always\nbe touching the [F] and [J] keys.",
+    "language": "de",
+    "translation": "Um die Grundstellung zu halten, sollten deine Zeigefinger immer die Tasten [F] und [J] berühren.",
+    "description": "Lesson 4 lecture page 1",
+    "pair": 0,
+    "kind": "slide",
+    "width": 350
+  },
+  {
+    "id": "0xCB9",
+    "english": "If you move your palms,\nyou'll make typing errors.\nOnly move your fingers!",
+    "language": "de",
+    "translation": "Wenn du die Handflächen bewegst, machst du Tippfehler. Bewege nur die Finger!",
+    "description": "Lesson 4 lecture page 2",
+    "pair": 0,
+    "kind": "slide",
+    "width": 350
+  },
+  {
+    "id": "0xCBA",
+    "english": "The only way to type fast is\nthrough practice,\nso play ToD every day!",
+    "language": "de",
+    "translation": "Schnell tippen lernst du nur durch Üben - also spiel jeden Tag ToD!",
+    "description": "Lesson 4 lecture page 3",
+    "pair": 0,
+    "kind": "slide",
+    "width": 350
+  },
+  {
+    "id": "0xCBC",
+    "english": "THE ROAD TO FAST TYPING!",
+    "language": "de",
+    "translation": "DER WEG ZUM SCHNELLEN TIPPEN!",
+    "description": "Lesson 4 lecture title",
+    "pair": 0,
+    "kind": "caption",
+    "width": 360
+  },
+  {
+    "id": "0xCBD",
+    "english": "1. Keep the Home Position",
+    "language": "de",
+    "translation": "1. Die Grundstellung halten",
+    "description": "Lecture line",
+    "pair": 0,
+    "kind": "caption",
+    "width": 360
+  },
+  {
+    "id": "0xCBE",
+    "english": "2. Only move your fingers",
+    "language": "de",
+    "translation": "2. Nur die Finger bewegen",
+    "description": "Lecture line",
+    "pair": 0,
+    "kind": "caption",
+    "width": 360
+  },
+  {
+    "id": "0xCBF",
+    "english": "3. Practice, practice, practice!",
+    "language": "de",
+    "translation": "3. Üben, üben, üben!",
+    "description": "Lecture line",
+    "pair": 0,
+    "kind": "caption",
+    "width": 360
+  },
+  {
+    "id": "0xCC0",
+    "english": "Did you understand everything?",
+    "language": "de",
+    "translation": "Hast du alles verstanden?",
+    "description": "Question above the lesson 3 rows",
+    "pair": 0,
+    "kind": "caption",
+    "width": 360
+  },
+  {
+    "id": "0xCC1",
+    "english": "CUSTOM TRAINING",
+    "language": "de",
+    "translation": "EIGENES TRAINING",
+    "description": "Title bar (lesson 4 practice)",
+    "pair": 0,
+    "kind": "title",
+    "width": 252
+  },
+  {
+    "id": "0xCC6",
+    "english": "Lesson_4",
+    "language": "de",
+    "translation": "Lektion_4",
+    "description": "Corner label, lesson 4",
+    "pair": 0,
+    "kind": "label",
+    "width": 100
+  },
+  {
+    "id": "0xCC7",
+    "english": "Start Training",
+    "language": "de",
+    "translation": "Training starten",
+    "description": "Lesson 5 options",
+    "pair": 1,
+    "kind": "box",
+    "width": 256
+  },
+  {
+    "id": "0xCC9",
+    "english": "Word length",
+    "language": "de",
+    "translation": "Wortlänge",
+    "description": "Lesson 5 options row label",
+    "pair": 1,
+    "kind": "box",
+    "width": 128
+  },
+  {
+    "id": "0xCCB",
+    "english": "Numbers",
+    "language": "de",
+    "translation": "Zahlen",
+    "description": "Lesson 5 options row label",
+    "pair": 1,
+    "kind": "box",
+    "width": 128
+  },
+  {
+    "id": "0xCCD",
+    "english": "Shift special keys",
+    "language": "de",
+    "translation": "Umschalt-Zeichen",
+    "description": "Lesson 5 options row label",
+    "pair": 1,
+    "kind": "box",
+    "width": 128
+  },
+  {
+    "id": "0xCCF",
+    "english": "No. of zombies",
+    "language": "de",
+    "translation": "Anzahl der Zombies",
+    "description": "Lesson 5 options row label",
+    "pair": 1,
+    "kind": "box",
+    "width": 128
+  },
+  {
+    "id": "0xCD1",
+    "english": "EXIT",
+    "language": "de",
+    "translation": "ZURÜCK",
+    "description": "Lesson 3 / 5 menus",
+    "pair": 1,
+    "kind": "box",
+    "width": 64
+  },
+  {
+    "id": "0xCD3",
+    "english": "Shortest",
+    "language": "de",
+    "translation": "Kürzeste",
+    "description": "Lesson 5 word length value",
+    "pair": 1,
+    "kind": "box",
+    "width": 128
+  },
+  {
+    "id": "0xCD5",
+    "english": "Short",
+    "language": "de",
+    "translation": "Kurz",
+    "description": "Lesson 5 word length value",
+    "pair": 1,
+    "kind": "box",
+    "width": 128
+  },
+  {
+    "id": "0xCD7",
+    "english": "Medium",
+    "language": "de",
+    "translation": "Mittel",
+    "description": "Lesson 5 word length value",
+    "pair": 1,
+    "kind": "box",
+    "width": 128
+  },
+  {
+    "id": "0xCD9",
+    "english": "Long",
+    "language": "de",
+    "translation": "Lang",
+    "description": "Lesson 5 word length value",
+    "pair": 1,
+    "kind": "box",
+    "width": 128
+  },
+  {
+    "id": "0xCDB",
+    "english": "Longest",
+    "language": "de",
+    "translation": "Längste",
+    "description": "Lesson 5 word length value",
+    "pair": 1,
+    "kind": "box",
+    "width": 128
+  },
+  {
+    "id": "0xCDD",
+    "english": "ON",
+    "language": "de",
+    "translation": "AN",
+    "description": "Lesson 5 numbers / shift keys value",
+    "pair": 1,
+    "kind": "box",
+    "width": 128
+  },
+  {
+    "id": "0xCDF",
+    "english": "OFF",
+    "language": "de",
+    "translation": "AUS",
+    "description": "Lesson 5 numbers / shift keys value",
+    "pair": 1,
+    "kind": "box",
+    "width": 128
+  },
+  {
+    "id": "0xCEB",
+    "english": "FREE WORDS TRAINING",
+    "language": "de",
+    "translation": "TRAINING MIT FREIEN WÖRTERN",
+    "description": "Lesson 5 (options screen) heading",
+    "pair": 0,
+    "kind": "heading",
+    "width": 252
+  },
+  {
+    "id": "0xCEC",
+    "english": "Lesson_5",
+    "language": "de",
+    "translation": "Lektion_5",
+    "description": "Corner label, lesson 5",
+    "pair": 0,
+    "kind": "label",
+    "width": 100
+  },
+  {
+    "id": "0xCEE",
+    "english": "This is where you will learn how to type! With a lot of practice, you'll soon master touch-typing!",
+    "language": "de",
+    "translation": "Hier lernst du, wie man tippt! Mit viel Übung beherrschst du bald das Zehnfingersystem!",
+    "description": "Lesson select: speech box for the first three seconds",
+    "pair": 0,
+    "kind": "caption",
+    "width": 360
+  },
+  {
+    "id": "0xCEF",
+    "english": "This is a tutorial for you to master the basic finger movements!",
+    "language": "de",
+    "translation": "Hier meisterst du die grundlegenden Fingerbewegungen!",
+    "description": "Lesson select: speech box of lesson 1",
+    "pair": 0,
+    "kind": "caption",
+    "width": 360
+  },
+  {
+    "id": "0xCF0",
+    "english": "This is a tutorial for you to master the key positions!",
+    "language": "de",
+    "translation": "Hier meisterst du die Tastenpositionen!",
+    "description": "Lesson select: speech box of lesson 2",
+    "pair": 0,
+    "kind": "caption",
+    "width": 360
+  },
+  {
+    "id": "0xCF1",
+    "english": "You're now going to be taught how to touch-type quickly!",
+    "language": "de",
+    "translation": "Jetzt lernst du, wie man schnell im Zehnfingersystem tippt!",
+    "description": "Lesson select: speech box of lesson 4",
+    "pair": 0,
+    "kind": "caption",
+    "width": 360
+  },
+  {
+    "id": "0xCF2",
+    "english": "Practice only the things that you like by selecting word length and whether or not to use special keys.",
+    "language": "de",
+    "translation": "Übe nur das, was dir gefällt: Wähle die Wortlänge und ob Sonderzeichen vorkommen.",
+    "description": "Lesson select: speech box of lesson 5",
+    "pair": 0,
+    "kind": "caption",
+    "width": 360
+  },
+  {
+    "id": "0xCF3",
+    "english": "This is a course where you can select only the keys that you want to learn and practice them!",
+    "language": "de",
+    "translation": "In diesem Kurs wählst du nur die Tasten aus, die du lernen und üben möchtest!",
+    "description": "Lesson select: speech box of lesson 3",
+    "pair": 0,
+    "kind": "caption",
+    "width": 360
+  },
+  {
+    "id": "0xCF4",
+    "english": "You can't select this yet!",
+    "language": "de",
+    "translation": "Das kannst du noch nicht auswählen!",
+    "description": "Lesson select: speech box of a locked lesson",
+    "pair": 0,
+    "kind": "caption",
+    "width": 360
+  },
+  {
+    "id": "0xD0C",
+    "english": "Lesson_1",
+    "language": "de",
+    "translation": "Lektion_1",
+    "description": "Film strip of the lesson select (yellow)",
+    "pair": 0,
+    "kind": "yellow",
+    "width": 100
+  },
+  {
+    "id": "0xD0D",
+    "english": "Lesson_2",
+    "language": "de",
+    "translation": "Lektion_2",
+    "description": "Film strip of the lesson select (yellow)",
+    "pair": 0,
+    "kind": "yellow",
+    "width": 100
+  },
+  {
+    "id": "0xD0E",
+    "english": "Lesson_3",
+    "language": "de",
+    "translation": "Lektion_3",
+    "description": "Film strip of the lesson select (yellow)",
+    "pair": 0,
+    "kind": "yellow",
+    "width": 100
+  },
+  {
+    "id": "0xD0F",
+    "english": "Lesson_4",
+    "language": "de",
+    "translation": "Lektion_4",
+    "description": "Film strip of the lesson select (yellow)",
+    "pair": 0,
+    "kind": "yellow",
+    "width": 100
+  },
+  {
+    "id": "0xD9B",
+    "english": "TUTORIAL MODE",
+    "language": "de",
+    "translation": "TUTORIAL-MODUS",
+    "description": "Title of the lesson select (white serif capitals, drawn as Configuration Mode's film strip titles)",
+    "pair": 0,
+    "kind": "caption",
+    "width": 360
+  },
+  {
+    "id": "0xDC4",
+    "english": "10 LETTERS",
+    "language": "de",
+    "translation": "10 BUCHSTABEN",
+    "description": "Lesson 3 letter count row (selected id; the plain one is id - 1; confirmed in game)",
+    "pair": -1,
+    "kind": "box",
+    "width": 128
+  },
+  {
+    "id": "0xDC6",
+    "english": "20 LETTERS",
+    "language": "de",
+    "translation": "20 BUCHSTABEN",
+    "description": "Lesson 3 letter count row",
+    "pair": -1,
+    "kind": "box",
+    "width": 128
+  },
+  {
+    "id": "0xDC8",
+    "english": "30 LETTERS",
+    "language": "de",
+    "translation": "30 BUCHSTABEN",
+    "description": "Lesson 3 letter count row",
+    "pair": -1,
+    "kind": "box",
+    "width": 128
+  },
+  {
+    "id": "0xDCA",
+    "english": "3 LETTERS",
+    "language": "de",
+    "translation": "3 BUCHSTABEN",
+    "description": "Lesson 3 letter count row (selected id; the plain one is id - 1)",
+    "pair": -1,
+    "kind": "box",
+    "width": 128
+  },
+  {
+    "id": "0xDCC",
+    "english": "5 LETTERS",
+    "language": "de",
+    "translation": "5 BUCHSTABEN",
+    "description": "Lesson 3 letter count row",
+    "pair": -1,
+    "kind": "box",
+    "width": 128
+  },
+  {
+    "id": "0xDCD",
+    "english": "KEY REGISTRATION",
+    "language": "de",
+    "translation": "TASTENAUSWAHL",
+    "description": "Lesson 3 registration panel",
+    "pair": 0,
+    "kind": "caption",
+    "width": 360
+  },
+  {
+    "id": "0xDCE",
+    "english": "LETTER FREQUENCY",
+    "language": "de",
+    "translation": "ANZAHL DER BUCHSTABEN",
+    "description": "Lesson 3 letter count panel",
+    "pair": 0,
+    "kind": "caption",
+    "width": 360
+  },
+  {
+    "id": "0xDDC",
+    "english": "START TRAINING",
+    "language": "de",
+    "translation": "TRAINING STARTEN",
+    "description": "Lesson 3 menu",
+    "pair": -1,
+    "kind": "box",
+    "width": 256
+  },
+  {
+    "id": "0xDDD",
+    "english": "CUSTOMIZED KEY TRAINING",
+    "language": "de",
+    "translation": "TRAINING MIT EIGENEN TASTEN",
+    "description": "Lesson 3 (key registration) heading",
+    "pair": 0,
+    "kind": "heading",
+    "width": 252
+  },
+  {
+    "id": "0xEC5",
+    "english": "Lesson_5",
+    "language": "de",
+    "translation": "Lektion_5",
+    "description": "Film strip of the lesson select (yellow)",
+    "pair": 0,
+    "kind": "yellow",
+    "width": 100
+  },
+  {
+    "id": "0x1001",
+    "english": "SELECT:",
+    "language": "de",
+    "translation": "Auswahl:",
+    "description": "Key help label (Up/Down), lesson menus",
+    "pair": 0,
+    "kind": "label",
+    "width": 100
+  },
+  {
+    "id": "0x1002",
+    "english": "OK:",
+    "language": "de",
+    "translation": "OK:",
+    "description": "Key help label (Enter), lesson menus",
+    "pair": 0,
+    "kind": "label",
+    "width": 100
+  },
+  {
+    "id": "0x1003",
+    "english": "SKIP:",
+    "language": "de",
+    "translation": "Über­springen:",
+    "description": "Key help label (Enter), lectures and results",
+    "pair": 0,
+    "kind": "label",
+    "width": 100
+  },
+  {
+    "id": "0x1004",
+    "english": "Delete a Letter:",
+    "language": "de",
+    "translation": "Buchstabe löschen:",
+    "description": "Key help label (Backspace), key registration",
+    "pair": 0,
+    "kind": "label",
+    "width": 100
+  },
+  {
+    "id": "0x1005",
+    "english": "Start the Lesson:",
+    "language": "de",
+    "translation": "Lektion starten:",
+    "description": "Key help label (Enter), key registration",
+    "pair": 0,
+    "kind": "label",
+    "width": 100
+  }
+]

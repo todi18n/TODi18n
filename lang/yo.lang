@@ -1,0 +1,21 @@
+name Yorùbá
+menu Yoruba
+glyphcell 99 0
+glyphcell 67 1
+glyphcell 118 2
+glyphcell 86 3
+glyphcell 120 4
+glyphcell 88 5
+overlay 18 18 18 1
+letter 7865 99 101 0 0 dot_below
+letter 7864 67 69 0 1 dot_below
+letter 7885 118 111 0 0 dot_below
+letter 7884 86 79 0 1 dot_below
+letter 7779 120 115 0 0 dot_below
+letter 7778 88 83 0 1 dot_below
+ascii 7865 e
+ascii 7864 E
+ascii 7885 o
+ascii 7884 O
+ascii 7779 s
+ascii 7778 S

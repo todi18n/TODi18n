@@ -123,7 +123,9 @@ static void Actor25FollowPath(World::Impl& w, Actor25Task& a) {
     a.pos[0] = o[0] + a.pos[0];
     const float y = o[1] + a.pos[1];
     a.pos[2] = o[2] + a.pos[2];
-    a.pos[1] = (a.path >= 0x156 && a.path <= 0x15C) ? static_cast<float>(static_cast<double>(y) + 2.0) : y;  // 0x0055CAF8
+    // (Todus.exe 0x00479A50 tests paths 0x178..0x17E: HOTD2's + 0x22, kept under 0x4000 + the id in the camera bank)
+    const bool liftedPath = w.typingReferenceActive ? (a.path >= 0x4000 + 0x178 && a.path <= 0x4000 + 0x17E) : (a.path >= 0x156 && a.path <= 0x15C);
+    a.pos[1] = liftedPath ? static_cast<float>(static_cast<double>(y) + 2.0) : y;  // 0x0055CAF8
     if (w.exe.U32(e + 0x10) != 0) {  // angles of RotZ RotY RotX re-derived (0x00401AE0), yaw + the entry's angle
         Mat4 r = Mat4::Identity();
         mx::RotZ(r, a.rot[2]);
@@ -229,7 +231,7 @@ static void TaskActor25Done(Task& t) {
     };
     if (w.skip2230 != 0) remove();
     if (!(a.flags34 & 0x2000000)) {
-        if (w.runner->camera.camId == r.ParamS16(2) && w.runner->camera.tick >= r.ParamS16(4)) remove();
+        if (CameraIs(w.runner->camera.camId, r.ParamS16(2)) && w.runner->camera.tick >= r.ParamS16(4)) remove();
     } else if (w.runner->flags[r.ParamS16(2) & 0xFF] == 1) {
         remove();
     }
@@ -309,7 +311,7 @@ static void TaskActor25(Task& t) {
     };
     if (w.skip2230 != 0) remove(true);
     if (!(a.flags34 & 0x2000000)) {
-        if (w.runner->camera.camId == r.ParamS16(2) && w.runner->camera.tick >= r.ParamS16(4)) remove(false);
+        if (CameraIs(w.runner->camera.camId, r.ParamS16(2)) && w.runner->camera.tick >= r.ParamS16(4)) remove(false);
     } else if (w.runner->flags[r.ParamS16(2) & 0xFF] == 1) {
         remove(false);
     }
@@ -331,7 +333,7 @@ static void TaskActor25(Task& t) {
             bool ok = false;
             switch (sa) {
             case 0: ok = a.waited == sb; break;
-            case 1: ok = camId == sb && tick >= sc; break;
+            case 1: ok = CameraIs(camId, sb) && tick >= sc; break;
             case 2: ok = op != 0 && tickIs(sb); break;
             case 3: ok = w.runner->flags[sb & 0xFF] == 1; break;
             case -1: ok = true; break;
@@ -361,7 +363,7 @@ static void TaskActor25(Task& t) {
             uint32_t len = 8;
             switch (sa) {
             case 0: ok = a.waited == sb; break;
-            case 1: ok = camId == sb && tick >= sc; break;
+            case 1: ok = CameraIs(camId, sb) && tick >= sc; break;
             case 2: ok = tickIs(sb); break;
             case 3: ok = w.runner->flags[sb & 0xFF] == 1; break;
             case 4: {  // CONFIRMED: auto_st1 12843 / 12844 (every script step on the original's frame, T +0x1394)

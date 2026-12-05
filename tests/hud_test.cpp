@@ -509,6 +509,7 @@ int main(int argc, char** argv) {
             }
             const auto& tc = byLayout[kTutCaption];
             std::vector<game::SpriteDef> caps;
+            caps.reserve(tc.size());
             for (auto* x : tc) caps.push_back(game::TutorialCaption(x->def.id, x->def.x, x->def.y));
             Compare(stats[kTutCaption], kTutCaption, n, caps, tc);
         }
@@ -550,6 +551,7 @@ int main(int argc, char** argv) {
                 cur = Frame();
                 break;
             }
+            default: break;
         }
     }
 

@@ -896,6 +896,7 @@ void CheckSoundVariations(port::AssetStore& assets,port::ModelRenderer& renderer
     const auto& catalog=play::ModelCatalog();
     auto tablePool=[&](uint32_t address,int count) {
         std::vector<uint32_t> result;
+        result.reserve(static_cast<size_t>(std::max(count,0)));
         for(int index=0;index<count;++index) result.push_back(assets.Exe().U32(address+index*4));
         return result;
     };

@@ -1203,7 +1203,10 @@ void StJump(World::Impl& w, Boss2Task& b, bool twelve) {
             c.m8E = static_cast<int16_t>(r * 8 + 1);
             ++c.sub;
         }
-        c.m8E = c.m88 == c.m8A ? 1 : 0;
+        // Typing: the reference holds the fully opened chest for the whole leap (as the water leap does, PC46B092/46B1D1), so the
+        // word box never greys out while he is in the air.
+        if (w.typingReferenceActive) { if (c.m88 == c.m8C) c.m8E = 1; }
+        else c.m8E = c.m88 == c.m8A ? 1 : 0;
         break;
     case 3:
         if (b.anim.tick[0] == 0x55) b.flags34 |= 0x4000;
@@ -1219,7 +1222,8 @@ void StJump(World::Impl& w, Boss2Task& b, bool twelve) {
             if (--c.row94 < 0) c.row94 = 0;
             ++c.sub;
         }
-        c.row94 = 7;
+        if (w.typingReferenceActive) { if (c.m88 == c.m8C) c.m8E = 1; }
+        else c.row94 = 7;
         break;
     case 4: {
         const int v = c.c9C--;
@@ -1291,6 +1295,7 @@ void FishWave(World::Impl& w, Boss2Task& b, bool eleven) {
                     z = (b.pos[2] - k) - c.dir[2] * F32(w.exe, 0x004ECB7C);
                     const float p[3] = { x, 0, z };
                     y = WaterLevelAt(w, p) - 1.0f;  // 0x00442390(p)
+                    if (std::getenv("HOTD2_HITLOG")) std::fprintf(stderr, "FISHJUMP f=%d kind 1 sub %d scene %d camId %X tick %d\n", int(w.frame), int(c.sub), w.runner->scene, unsigned(w.runner->camera.camId), int(w.runner->camera.tick));
                     w.SpawnFishJump(x, y, z, 100, 1);  // 0x00438640
                 } else {
                     const float f2 = static_cast<float>(w.Rand(0x00479EDA) % 0xB) + F32(w.exe, 0x004C4398);
@@ -1307,6 +1312,7 @@ void FishWave(World::Impl& w, Boss2Task& b, bool eleven) {
                     }
                     const float p[3] = { x, 0, z };
                     y = WaterLevelAt(w, p) - F32(w.exe, 0x004C43A4);  // 0x00442390(p)
+                    if (std::getenv("HOTD2_HITLOG")) std::fprintf(stderr, "FISHJUMP f=%d kind 2 sub %d scene %d camId %X tick %d\n", int(w.frame), int(c.sub), w.runner->scene, unsigned(w.runner->camera.camId), int(w.runner->camera.tick));
                     w.SpawnFishJump(x, y, z, 0x50, 2);
                 }
                 --c.cA0;
@@ -2175,6 +2181,9 @@ void TaskBoss2(Task& t) {
     Boss2Ctl& c = b.c;
     if (b.lock) b.slot120 = static_cast<int8_t>(b.lock->slot);
     Shots(w, b);  // 0x00476270
+    if (static const bool bl = getenv("HOTD2_BOSSLOG") != nullptr; bl && (w.frame % 30) == 0)
+        fprintf(stderr, "BOSS f=%d state %d sub %d prev %d/%d hp %d pos %.1f %.1f %.1f flags %X level %d jumps %d row %d interlude %d selector %d\n", int(w.frame), int(c.state), int(c.sub), int(c.prevState), int(c.prevSub), int(b.hp),
+                b.pos[0], b.pos[1], b.pos[2], unsigned(c.flags), int(c.level), int(c.jumps), int(c.row), b.typingInterlude, b.typingSelector);
     switch (c.state) {
     case 0: case 3: St0(w, b); break;
     case 1: case 4: St1(w, b, false); break;
@@ -2205,7 +2214,7 @@ void TaskBoss2(Task& t) {
     Phases(w, b);       // 0x00477E60
     ViewPos(w, b, c.radius);  // 0x00409B70(+0xC)
     Aggression(w, b);   // 0x00477FF0
-    if (w.runner->camera.camId == b.endCam && w.runner->camera.tick == b.endTick) {
+    if (CameraIs(w.runner->camera.camId, b.endCam) && w.runner->camera.tick == b.endTick) {
         if (b.actorSlot >= 0 && b.actorSlot < 14) w.actorSlots[b.actorSlot] = nullptr;
         w.EnemyDestroy(b);
         return;

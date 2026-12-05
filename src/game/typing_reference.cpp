@@ -33,6 +33,22 @@ public:
 
 } // namespace
 
+// The playing time of a RIFF WAV in 60 Hz frames (0: not a WAV).
+static int WavFrames(const std::vector<uint8_t>& data) {
+    if (data.size() <= 44 || memcmp(data.data(), "RIFF", 4) != 0) return 0;
+    uint32_t byteRate = 0, bytes = 0;
+    for (size_t pos = 12; pos + 8 <= data.size();) {
+        uint32_t len; memcpy(&len, &data[pos + 4], 4);
+        if (memcmp(&data[pos], "fmt ", 4) == 0 && pos + 16 <= data.size()) memcpy(&byteRate, &data[pos + 16], 4);
+        if (memcmp(&data[pos], "data", 4) == 0) { bytes = len; break; }
+        pos += 8 + size_t(len) + (len & 1);
+    }
+    return byteRate ? int((double(bytes) * 60.0) / double(byteRate) + .5) : 0;
+}
+int TypingReference::SoundFrames(const std::string& path) const {
+    const auto found = soundFrames_.find(path); return found == soundFrames_.end() ? 0 : found->second;
+}
+
 bool TypingReference::Load(const std::string& path, std::string* error, bool loadAudioData) {
     *this = TypingReference{};
     auto fail = [&](const std::string& text) { if (error) *error = text; return false; };
@@ -208,10 +224,10 @@ bool TypingReference::Load(const std::string& path, std::string* error, bool loa
         if (!reader.Blob(name)) return fail("truncated prepared typing sound name");
         std::string path(name.begin(),name.end());
         if (!audioPath(path) || path.rfind("TypingSound/",0) != 0) return fail("invalid prepared typing sound file path");
-        if (loadAudioData) {
-            if (!reader.Blob(data)) return fail("truncated prepared typing sound payload");
-            loaded.soundData_.emplace(std::move(path),std::move(data));
-        } else if (!reader.SkipBlob()) return fail("truncated prepared typing sound payload");
+        if (!reader.Blob(data)) return fail("truncated prepared typing sound payload");
+        // The length is kept even without the payload: the lesson scripts wait for a voice line to end (op 0x74).
+        if (const int frames = WavFrames(data)) loaded.soundFrames_[path] = frames;
+        if (loadAudioData) loaded.soundData_.emplace(std::move(path),std::move(data));
     }
     std::vector<uint8_t> choices, dialogue, records, segments, glyphs;
     if (!reader.Blob(choices) || choices.size() != 732*2 || !reader.Blob(dialogue) || dialogue.size() != 402*16 ||

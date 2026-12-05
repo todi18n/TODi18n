@@ -9,7 +9,9 @@
 #include <fstream>
 
 #include "assets/asset_override.h"  // GamePath, SoundPath (the asset pack's copy of a WAV when it has one)
+#include "assets/naomi_audio.h"
 #include "game/sound_driver.h"
+#include "game/typing_language.h"
 #include "game/typing_reference.h"
 
 namespace port {
@@ -19,10 +21,17 @@ public:
     virtual const char* Name() const = 0;
     virtual bool Init(const std::string& gameDir) = 0;  // paths given to Open are relative to gameDir
     void SetTypingReference(const game::TypingReference* reference) { typing_ = reference; }
+    void SetNaomiAudio(const NaomiAudio* audio) { naomi_ = audio; }
 
 protected:
     bool ReadSoundBytes(const std::string& gameDir, const std::string& path, std::vector<uint8_t>& out) const {
+        if (path.rfind("NaomiSound/", 0) == 0) return naomi_ && naomi_->ReadPlayback(path, out);
         if (path.rfind("TypingSound/",0) == 0) {
+            const std::string translated = game::TypingVoiceOverride(path);  // the active language's recording, if it has one
+            if (!translated.empty()) {
+                std::ifstream voice(translated, std::ios::binary);
+                if (voice) { out.assign(std::istreambuf_iterator<char>(voice), {}); if (!out.empty()) return true; }
+            }
             const auto* data = typing_ ? typing_->SoundData(path) : nullptr;
             if (!data) return false;
             out = *data; return true;
@@ -34,6 +43,7 @@ protected:
     }
 private:
     const game::TypingReference* typing_ = nullptr;
+    const NaomiAudio* naomi_ = nullptr;
 };
 
 }  // namespace port

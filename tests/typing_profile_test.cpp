@@ -21,6 +21,17 @@ int main() {
     choice.complete(5);
     Require(choice.canPlay(6),"chapter five opens the source final chapter");
 
+    // Item id 16 is "roll a random one" (Todus.exe 0x004674F0): stage table index 1 (chapter 2), group 0 = {3,3,4}.
+    Require(game::TypingOriginalRollItem(1,0,1,0)==3 && game::TypingOriginalRollItem(1,0,1,69)==3 &&
+            game::TypingOriginalRollItem(1,0,1,70)==3 && game::TypingOriginalRollItem(1,0,1,89)==3 &&
+            game::TypingOriginalRollItem(1,0,1,90)==4 && game::TypingOriginalRollItem(1,0,1,99)==4,
+            "random item roll: rank 1 weights 70/20/10 over the stage-2 group 0 items");
+    Require(game::TypingOriginalRollItem(0,0,5,0)==8 && game::TypingOriginalRollItem(0,0,5,10)==5 &&
+            game::TypingOriginalRollItem(0,0,9,99)==5 && game::TypingOriginalRollItem(0,0,0,0)==8,
+            "random item roll: rank is capped at 5 and rank 0 uses the rank 1 row");
+    Require(game::TypingOriginalRollItem(2,0,3,50)==4 && game::TypingOriginalRollItem(5,99,1,0)==1 &&
+            game::TypingOriginalRollItem(9,0,1,0)==1,
+            "random item roll: stage 3 group 0 is {1,4,4} (table 0x5B6CF4), unknown groups or stages give a life");
     game::TypingProfile profile;
     Require(game::TypingOriginalChapterCoins(1,3000,80,20,false)==31 &&
             game::TypingOriginalChapterCoins(6,3999,94,29,true)==1 &&

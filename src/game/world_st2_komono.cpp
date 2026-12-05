@@ -68,7 +68,13 @@ void TaskKomono14(Task& t) {
     World::Impl& w = *CurrentWorld();
     Komono14Task& k = t.As<Komono14Task>();
     const int c = ++k.slot[0];
-    if (c == 0xD1 && k.phase == 0) {
+    // Todus 0x45AB40: the word post gets flag 0x200 at frame 0x81 (the event camera shows it from then on) and the key expires at
+    // frame 0xE5 (HOTD2 0x00468180: 0xD1), clearing 0x200 again; the model is Todus 0x110F = HOTD2 0x10D2 (same komono_barmae mesh).
+    const bool tod = w.typingReferenceActive;
+    if (tod && c == 0x81) k.typingFlags |= 0x200u;
+    if (c == (tod ? 0xE5 : 0xD1) && k.phase == 0) {
+        k.typingFlags &= ~0x200u;
+        if (std::getenv("HOTD2_HITLOG")) std::fprintf(stderr, "KOMONO14 expired f=%d state %d scene %d\n", int(w.frame), int(k.state), w.runner->scene);
         --w.liveEnemies;
         k.flags34 |= 0x40000000;
     }
@@ -78,6 +84,7 @@ void TaskKomono14(Task& t) {
     }
     if ((k.flags34 & 8) && !(k.flags34 & 0x40000000)) {
         ShotBy(w, k.flags34, false);
+        if (std::getenv("HOTD2_HITLOG")) std::fprintf(stderr, "KOMONO14 shot f=%d state %d -> routeBranch %d scene %d slot %d\n", int(w.frame), int(k.state), 1 - int(k.state), w.runner->scene, k.slot[0]);
         w.runner->camera.routeBranch = 1 - k.state;  // 0x009C88A4
         w.Sound(0x1116A9);
         k.vy = Bits(0x3EE66666);
@@ -128,6 +135,13 @@ void TaskKomono14(Task& t) {
     }
     if (k.phase == 0) k.light += 0x400;  // 0x0040E0B0 / 0x004AA0E0: light (renderer)
     const float s = Bits(0x3ECCCCCD);
+    if (tod) {  // the key file is not in the TOD scene list
+        // Todus 0x110F is HOD2's 0x10D2 (typing_model_map: exact decoded identity 4367 -> 4306); the pol file (komono_barmae)
+        // is not in the TOD scene list, so request it by the HOD2 model table.
+        uint16_t file = 0;
+        w.exe.Read(0x004E83B4 + 0x10D2 * 2, &file, 2);
+        if (file && !w.modelLoaded[0x10D2]) w.ProcessRequest({0x52, uint32_t(file)});
+    }
     if (k.phase < 2) {
         Mat4 m = Mat4::Identity();
         mx::Translate(m, k.pos[0], k.pos[1], k.pos[2]);
@@ -135,7 +149,22 @@ void TaskKomono14(Task& t) {
         mx::RotZ(m, k.rot[2]);
         mx::RotX(m, k.rot[0]);
         mx::Scale(m, s, s, s);
-        w.Draw(0x10D2, m);
+        int keyModel = 0x10D2;
+        WorldDraw* draw = w.Draw(keyModel, m);
+        if (tod && draw && k.phase == 0) {
+            // Todus 0x45AB40: while standing the key sets its own light direction every frame (0x0046D7B0 -> 0x004C4BC0: the vector
+            // (0, 0, 1) turned about X by +0x1FC, +0x400 per frame, negated), so it glints between dark and white (the original's
+            // key is lit up white by it). The vector acts in view space.
+            Mat4 r = Mat4::Identity();
+            mx::RotX(r, k.light);
+            const float v[3] = { 0.0f, 0.0f, 1.0f };
+            float d[3];
+            mx::Transform(r, v, d);
+            const auto& iv = w.cam.inverse.m;
+            const float x = -d[0], y = -d[1], z = -d[2];
+            DirToAngles(x * iv[0] + y * iv[4] + z * iv[8], x * iv[1] + y * iv[5] + z * iv[9], x * iv[2] + y * iv[6] + z * iv[10],
+                        &draw->light.pitch, &draw->light.yaw);
+        }
         mx::Transform(w.cam.view, k.pos, k.viewPos);
         w.RegisterTarget(&k);  // 0x00405160
     } else {
@@ -223,7 +252,7 @@ void TaskKomono12(Task& t) {
     World::Impl& w = *CurrentWorld();
     Komono12Task& k = t.As<Komono12Task>();
     if (!Alive(w, k)) return;
-    if (w.runner->camera.camId == 0x2F && w.runner->camera.tick == 0x96) return Destroy(w, k);
+    if (w.runner->camera.camId == Cam(w.typingReferenceActive, 0x2F, 0x3F) && w.runner->camera.tick == 0x96) return Destroy(w, k);
     Mat4 m = Mat4::Identity();
     mx::Translate(m, k.pos[0], k.pos[1], k.zOff + k.pos[2]);
     mx::RotZ(m, k.rot[2]);
@@ -656,7 +685,7 @@ void TaskKomono1(Task& t) {
         if (k.model == 0x13A7) k.model = 0x13A9;
         else if (k.model == 0x13A0) k.model = 0x13A2;
     }
-    if (k.model == 0x13A2 && w.runner->camera.camId == 0x6E) k.model = 0x13A0;
+    if (k.model == 0x13A2 && w.runner->camera.camId == Cam(w.typingReferenceActive, 0x6E, 0x7E)) k.model = 0x13A0;
 }
 
 }  // namespace
@@ -759,6 +788,7 @@ bool SpawnKomonoSt2(World::Impl& w, const SpawnRecord& r) {
         k->radius = 2.0f;
         // +0x199 = P byte 0 (not read by 0x00468180)
         ++w.liveEnemies;
+        if (std::getenv("HOTD2_HITLOG")) std::fprintf(stderr, "KOMONO14 spawn f=%d state %d routeBranch %d scene %d pos %.1f %.1f %.1f\n", int(w.frame), int(k->state), int(k->state), w.runner->scene, k->pos[0], k->pos[1], k->pos[2]);
         w.runner->camera.routeBranch = k->state;  // 0x009C88A4
         return true;
     }

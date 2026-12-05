@@ -1,10 +1,23 @@
 #include "game/typing_words.h"
+#include "game/typing_language.h"
 #include <algorithm>
 #include <array>
+#include <cstdio>
+#include <cstdlib>
+#include <set>
+#include <string>
 
 namespace game {
 namespace {
 #include "game/typing_word_data.inc"
+// HOTD2_BANKLOG=1: every bank the game reads words from is named once on stderr ("BANK Z000L020"), so a test can tell which banks a
+// mode or boss fight draws from (tools/check_edited_boss.py).
+void LogBank(std::string_view name) {
+    static const bool on = std::getenv("HOTD2_BANKLOG") != nullptr;
+    if (!on) return;
+    static std::set<std::string> seen;
+    if (seen.emplace(name).second) std::fprintf(stderr, "BANK %.*s\n", int(name.size()), name.data());
+}
 }
 
 std::span<const TypingWordBank> TypingWordBanks() { return kBanks; }
@@ -13,10 +26,41 @@ std::span<const uint32_t> TypingBonusBankLevels(int chapter) {
     return chapter <= 3 ? std::span<const uint32_t>(kBonusBanksEarly) : std::span<const uint32_t>(kBonusBanksLate);
 }
 std::span<const TypingWordRecord> TypingWords(const TypingWordBank& b) {
+    LogBank(b.name);
+    if (const auto words = TypingLanguageBank(b.name); !words.empty()) return words;
     return std::span(kWords).subspan(b.first, b.count);
 }
 std::span<const TypingWordRecord> TypingWords(const TypingBuiltinBank& b) {
+    LogBank(b.name);
+    if (const auto words = TypingLanguageBank(b.name); !words.empty()) return words;
     return std::span(kWords).subspan(b.first, b.count);
+}
+std::span<const TypingWordRecord> TypingShippedWords(std::string_view name) {
+    if (const auto words = TypingLanguageShippedBank(name); !words.empty()) return words;
+    for (const auto& b : kBanks) if (b.name == name) return std::span(kWords).subspan(b.first, b.count);
+    for (const auto& b : kBuiltinBanks) if (b.name == name) return std::span(kWords).subspan(b.first, b.count);
+    return {};
+}
+void TypingDebugLog(const char* kind, std::string_view text) {
+    static const bool on = std::getenv("HOTD2_BANKLOG") != nullptr;
+    if (on) std::fprintf(stderr, "%s %.*s\n", kind, int(text.size()), text.data());
+}
+const TypingWordBank* TypingBossBankOverride(int group) {
+    static const char* list = std::getenv("HOTD2_BOSS_BANKS");
+    if (!list) return nullptr;
+    const std::string all = list;
+    for (size_t at = 0; at < all.size();) {
+        size_t end = all.find(',', at);
+        if (end == std::string::npos) end = all.size();
+        if (const auto* bank = FindTypingWordBank(std::string_view(all).substr(at, end - at)); bank && bank->group == group) return bank;
+        at = end + 1;
+    }
+    return nullptr;
+}
+std::span<const TypingWordRecord> TypingEnglishWords(std::string_view name) {
+    for (const auto& b : kBanks) if (b.name == name) return std::span(kWords).subspan(b.first, b.count);
+    for (const auto& b : kBuiltinBanks) if (b.name == name) return std::span(kWords).subspan(b.first, b.count);
+    return {};
 }
 const TypingWordBank* FindTypingWordBank(int group, int level) {
     for (const auto& bank : kBanks) if (bank.group == group && bank.level == level) return &bank;

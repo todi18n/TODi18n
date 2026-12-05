@@ -230,7 +230,8 @@ void Exercise(game::World& world,const game::TypingDrillController& fixture,int 
     const bool quota=exercise==0||exercise==2||exercise==7||exercise==12;
     const int limit=exercise==12?24000:exercise==6?7800:12000;
     int firstPromptAt=-1;
-    bool injectedError=false;
+    bool injectedError=false,missedTurned=false,missedGone=false;
+    uint32_t missedSerial=0;
     for(int frame=0;frame<limit&&!world.TypingDrillGame().finished;++frame) {
         const auto prompts=world.PortTypingPrompts();
         std::set<uint32_t> enemySerials;
@@ -254,10 +255,19 @@ void Exercise(game::World& world,const game::TypingDrillController& fixture,int 
                     });
                     if(!used){wrong=char(candidate);break;}
                 }
-                key.assign(1,wrong);injectedError=true;
+                key.assign(1,wrong);injectedError=true;missedSerial=prompt->serial;
             } else key.assign(1,prompt->text[prompt->progress]);
         }
         run.Step(std::move(key),0,serial);
+        if(exercise==6&&missedSerial&&!missedGone) {
+            bool alive=false;
+            for(const auto& e:world.Enemies())if(e.serial==missedSerial) {
+                alive=true;
+                //TOD 0x446460: a discarded Accuracy1 zombie leaves the frame; it never turns on the player.
+                if(e.behaviour>=1&&e.behaviour<=5)missedTurned=true;
+            }
+            missedGone=!alive;
+        }
     }
     const auto& state=world.TypingDrillGame();const auto result=world.TypingDrillOutcome();
     run.Require(state.finished&&state.phase==TypingDrillGamePhase::Ended,"authored quota, timeout, attack or miss finishes within the frame bound");
@@ -281,7 +291,8 @@ void Exercise(game::World& world,const game::TypingDrillController& fixture,int 
     case 5:run.Require(state.endReason==TypingDrillEndReason::MissedTarget,"Reflex3 ends when its moving coin falls under gravity");break;
     case 6:run.Require(injectedError&&result.errors==1&&state.mistypeCount==1&&state.completedWords>=3&&
                 state.elapsedTicks==7200&&state.endReason==TypingDrillEndReason::TimeUp,
-                "Accuracy1 discards a mistyped target, continues with other zombies, and uses its exact120second source clock");break;
+                "Accuracy1 discards a mistyped target, continues with other zombies, and uses its exact120second source clock");
+        run.Require(missedGone&&!missedTurned,"Accuracy1's mistyped zombie walks out of the frame instead of turning on the player");break;
     case 7:run.Require(state.endReason==TypingDrillEndReason::CourseComplete&&state.completedWords==10&&
                 world.PortTypingStats().perfectStreak==10&&world.PortTypingStats().lifeThreshold==150&&
                 world.Hud().player[0].lives==1,"Accuracy2 clears its50-point gauge on the tenth perfect word, then restores one life");break;

@@ -181,7 +181,13 @@ void World::Impl::EnemyBeh15(EnemyTask& e) {
     if (e.walkDistance <= d) {
         memcpy(e.savedPos, e.pos, 12);
         if (!(e.flags34 & 0x20000000)) {
-            e.behaviour = 1;
+            // TOD 0x446460: in the typing drill's Accuracy1 scene (scene 11) the walk ends in the record's
+            // own behaviour (P byte 3) instead of behaviour 1, so a zombie whose word was discarded by a
+            // mistype keeps going out of the frame rather than turning on the player.
+            if (cfg.portTyping && cfg.eventMode == 7 && cfg.gameType == 2 && runner && runner->scene == 11)
+                e.behaviour = static_cast<int16_t>(e.record.ParamS8(3));
+            else
+                e.behaviour = 1;
             e.sub = 0;
             return;
         }
@@ -211,14 +217,19 @@ void World::Impl::EnemyBeh14(EnemyTask& e) {
 // 0x004575A0: hold motion P[1] until the camera tick (context 0 0x009A6110, or context 2 0x009A6458 - not modelled)
 // equals P[2], then switch to behaviour (s8) P byte 3
 void World::Impl::EnemyBeh18(EnemyTask& e) {
+    // Todus.exe 0x00446730 (the typing build): in Special Keys 1 (drill scene 1) it reads the second parameter block
+    // (record +0xC: motion P[4], camera tick P[5]) and ends in behaviour 10 (0x00444510: release and destroy), so the
+    // row of throwers stands in its hold motion until the camera has moved on.
+    const bool drill1 = cfg.portTyping && cfg.eventMode == 7 && cfg.gameType == 2 && runner && runner->scene == 1;
+    const int o = drill1 ? 3 : 0;
     if (e.sub == 0) {
-        if (!(e.flags34 & 0x40000000) && e.anim.motion[0] != e.P(1)) AnimSetMotion(e, e.P(1));
-        if (runner->camera.tick != e.P(2)) return;
+        if (!(e.flags34 & 0x40000000) && e.anim.motion[0] != e.P(1 + o)) AnimSetMotion(e, e.P(1 + o));
+        if (runner->camera.tick != e.P(2 + o)) return;
         ++e.sub;
     } else if (e.sub != 1) {
         return;
     }
-    e.behaviour = static_cast<int16_t>(e.record.ParamS8(3));
+    e.behaviour = drill1 ? 10 : static_cast<int16_t>(e.record.ParamS8(3));
     e.sub = 0;
 }
 

@@ -9,6 +9,7 @@
 // (IDirectSound::DuplicateSoundBuffer) instead of reopening the file. Looped SEs are remembered (up to 6,
 // 0x00810150) so an "_OFF" id can stop them all.
 
+#include "game/typing_sound_groups.h"
 #include <cstdint>
 #include <string>
 
@@ -44,9 +45,10 @@ public:
 
 class SoundDriver {
 public:
-    struct LoopRegion { uint32_t startFrame, endFrame, sampleRate; };
+    using LoopRegion = SoundLoopRegion;
     explicit SoundDriver(SoundBackend& backend) : b_(backend) {
         for (uint8_t& c : cat_) c = kSfx;
+        for (uint8_t& g : grp_) g = kTypingSoundGroups;
     }
 
     // 0x0041CFD0 Snd_PlayGameSound.
@@ -87,6 +89,9 @@ public:
         float gain[3] = { 1.0f, 1.0f, 1.0f };  // indexed by Category
     };
     void SetVolumes(const Volumes& v);
+    // Type of the Dead's Sound settings (typing_sound_groups.h): a gain 0..1 per group (typing_sound_groups.h) on top
+    // of the category gain. A sound's group is set when it starts (PlayGameSound, from its id) and kept for its channel.
+    void SetGroupGains(const float gains[kTypingSoundGroups]);
     const Volumes& GetVolumes() const { return vol_; }
     static Category Classify(int channel, const std::string& path);
 
@@ -111,7 +116,11 @@ private:
     bool previewMusicPaused_ = false;
     bool previewResumeOnActivate_ = false;
     // port volume settings
-    void ApplyGain(int ch) { b_.SetGain(ch, vol_.gain[cat_[ch]]); }
+    void ApplyGain(int ch) { b_.SetGain(ch, vol_.gain[cat_[ch]] * (grp_[ch] < kTypingSoundGroups ? groupGain_[grp_[ch]] : 1.0f)); }
+    void Assign(int ch, const std::string& path) { cat_[ch] = Classify(ch, path); grp_[ch] = uint8_t(curGroup_ < 0 ? kTypingSoundGroups : curGroup_); ApplyGain(ch); }
+    float groupGain_[kTypingSoundGroups] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+    int curGroup_ = -1;          // the group of the sound PlayGameSound is starting
+    uint8_t grp_[kSndChannels] = {};  // group of the channel's current buffer (kTypingSoundGroups = none)
     Volumes vol_;
     uint8_t cat_[kSndChannels];  // category of the channel's current buffer
 };

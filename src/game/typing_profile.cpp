@@ -1,4 +1,5 @@
 #include "game/typing_profile.h"
+#include "game/typing_names.h"
 #include <algorithm>
 #include <cmath>
 #include <fstream>
@@ -172,11 +173,13 @@ int TypingProfile::storeFinal(const TypingFinalEvaluation& evaluation, std::stri
     auto& record=final_[at];
     record=evaluation;
     record.name={};
-    size_t count=0;
-    for (unsigned char c:name) {
-        if (c >= 32 && c <= 126) record.name[count++]=char(c);
-        if (count == 5) break;
+    // the first five code points of a valid UTF-8 name; anything invalid is stored empty
+    std::string kept;
+    for (const char32_t cp:NameCodepoints(name)) {
+        if (NameLength(kept) == 5) break;
+        if (cp >= 32 && !(cp >= 0x7F && cp < 0xA0)) NameAppend(kept,cp);
     }
+    std::copy(kept.begin(),kept.end(),record.name.begin());
     return at;
 }
 
@@ -217,7 +220,7 @@ bool TypingProfile::load(const std::string& path) {
         record.originalMode=uint8_t(original);record.player=uint8_t(player);record.proficiency=uint8_t(proficiency);
         for (auto& grade:record.grades) { unsigned value=0;if (!(in>>value) || value>4) return false;grade=uint8_t(value); }
         std::string name;
-        if (!(in>>record.skillPoints>>std::quoted(name)) || record.skillPoints>99999999 || name.size()>5) return false;
+        if (!(in>>record.skillPoints>>std::quoted(name)) || record.skillPoints>99999999 || name.size()>=record.name.size() || !NameValid(name,5)) return false;
         record.name={};std::copy(name.begin(),name.end(),record.name.begin());
         for (auto& chapter:record.chapters) {
             unsigned status=0,ordinal=0,points=0;

@@ -87,6 +87,7 @@ public:
     // the original's freed heap blocks keep their fields until reused, and pointers kept elsewhere (the hit system's
     // target lists 0x0059F4D0 / 0x005A4C90) still read them.
     std::function<bool(const TaskData*)> keepFreed;
+    std::function<void(Task&)> onRun;  // debug hook: called before every task function runs
     static constexpr int kGhostFrames = 3;
 
     struct TaskEnded {};

@@ -14,7 +14,10 @@ struct TypingDrillUi {
     bool cancel=false,pauseRequest=false;
     std::vector<WorldDraw> heldDraws;
     std::vector<SpriteDef> heldSprites;
+    std::vector<WorldHud::GlyphDraw> heldGlyphs;
     int view = 0, selected = 0, resultRow = 0, record = 0;
+    int pendingExercise = -1, pendingDelay = 0;   // a drill start waiting for the LOADING message to be on screen
+    bool pendingSupplementary = false;
     int visualSelected = -1, visualPrevious = -1;
     uint64_t visualChangedFrame = 0;
     int visualView = -1, visualAge = 0;
@@ -27,5 +30,5 @@ struct TypingDrillUi {
 void TypingDrillMenuFrame(World::Impl& world);
 bool QueueTypingDrillText(World::Impl& world, const std::string& text, bool cancel);
 bool TypingDrillInputActive(const World::Impl& world);
-void DrawTypingDrillPrompt(World::Impl& world, std::string_view text, size_t progress);
+void DrawTypingDrillPrompt(World::Impl& world, std::string_view text, size_t progress, const char* record = nullptr);
 } // namespace game

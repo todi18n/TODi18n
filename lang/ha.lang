@@ -1,0 +1,27 @@
+name Hausa
+menu Hausa
+glyphcell 48 0
+glyphcell 36 1
+glyphcell 49 2
+glyphcell 64 3
+glyphcell 50 4
+glyphcell 47 5
+glyphcell 113 6
+glyphcell 81 7
+overlay 18 18 18 1
+letter 595 48 98 385 0 hook_right
+letter 385 36 66 595 1 hook_left
+letter 599 49 100 394 0 hook_left
+letter 394 64 68 599 1 hook_left
+letter 409 50 107 408 0 hook_right
+letter 408 47 75 409 1 hook_right
+letter 436 113 121 435 0 hook_right
+letter 435 81 89 436 1 hook_right
+ascii 595 b
+ascii 385 B
+ascii 599 d
+ascii 394 D
+ascii 409 k
+ascii 408 K
+ascii 436 y
+ascii 435 Y

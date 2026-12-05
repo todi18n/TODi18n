@@ -52,7 +52,7 @@ void TypingWordCancelAudio(World::Impl& world, bool hadSelection) {
 }
 
 void TypingKeyAudio(World::Impl& world, bool mistake) {
-    if (!mistake && (TypingOriginalSharedFlags(world) & 32u)) return;
+    if (!mistake && (TypingOriginalSharedFlags(world) & TypingItemFlag::Hamburger)) return;
     const int player = world.typingPlayer;
     // Original PC key feedback, 0x49F030. Both games share the GUN5 / GUN4 IDs.
     constexpr uint32_t shot[] = {0x003416A9u, 0x003316A9u};

@@ -33,7 +33,7 @@ inline V LimitControl(V control,V linear,float maximum){V d=Sub(control,linear);
 inline bool RefinePnTriangles(const game::ModelVertex* source,size_t count,int quality,std::vector<game::ModelVertex>* output) {
     using namespace mesh_refinement_detail;
     if(!source||!output||!count||count%3||quality<1||quality>3)return false;
-    const size_t divisions=static_cast<size_t>(quality+1),factor=divisions*divisions;
+    const size_t divisions=static_cast<size_t>(quality)+1,factor=divisions*divisions;
     if(count>2u*1024u*1024u/factor)return false; // bounded CPU/GPU expansion, no partial topology
     std::map<EdgeKey,Edge> edges;
     for(size_t k=0;k<count;++k){const auto& v=source[k];V n=Normal(v);if(!Unit(&n))return false;

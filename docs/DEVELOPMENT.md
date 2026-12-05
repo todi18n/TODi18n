@@ -116,6 +116,13 @@ Add `--live` to explicitly test the HTTPS lookup against the public release page
 
 For release notifications, keep `kBuildName` in `src/port/tools/play.cpp` in the form `YYYY MM DD REVISION` and publish the matching GitHub tag as `vYYYY.MM.DD-revision` (for example, `2026 10 19 W` and `v2026.10.19-w`). Revisions advance from `a` through `z`, then `aa`, `ab`, and so on. Unknown tag formats are ignored. The existing numeric `kBuildId` still controls multiplayer compatibility.
 
+### Configuration Mode tests
+
+The CMake tree has no `enable_testing()`, so `ctest` finds nothing: build the `*_test` targets and run the binaries directly, passing the `lang` directory
+(`build/config_editor_test lang`). The binaries that need the original game data or other arguments fail without them. The Configuration Mode test list, the game-level
+check scripts (`tools/check_edited_*.py`, `tools/check_config_fit.py`, ...), the Raspberry Pi script (`tools/pi/check_config_pi.py`) and the Windows 10 / MSVC scripts
+(`tools/win/`) are in `docs/tod-parity/config-mode/README.md`. MSVC builds need `/utf-8` (set in the root `CMakeLists.txt`).
+
 ## Source layout
 
 | Directory | Contents |

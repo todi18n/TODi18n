@@ -7,19 +7,24 @@
 #include <fstream>
 #include <unordered_map>
 #include "game/menu_text.h"
+#include "game/typing_language.h"
 #include "game/menu_audio.h"
 #include "game/sound_table.h"
 #include "game/world_modes.h"
+#include "game/world_typing_drill_visuals.h"
+#include "game/world_config_menu.h"
+#include "game/world_language_settings.h"
+#include "game/typing_sound_groups.h"
 
 namespace game {
 namespace {
 struct Row { const char* label; int action; };
 enum { kPlay=100, kPractice, kLeaderboard, kOnline, kOptions, kExit, kHome, kHorde, kRandomizer, kScene,
        kHost, kBrowse, kPeer, kArcadeBoard, kOriginalBoard, kHordeBoard, kBossBoard, kBossPrev, kBossNext, kBoardSource, kPublish,
-       kHomeRoom, kExtras, kTyping, kTypingStart, kTypingBoard, kTypingDrill, kSwitchGame };
+       kHomeRoom, kExtras, kTyping, kTypingStart, kTypingBoard, kTypingDrill, kSwitchGame, kTypingArcade };
 constexpr Row kHomeRows[]={{"PLAY",kPlay},{"PRACTICE",kPractice},{"LEADERBOARD",kLeaderboard},{"ONLINE",kOnline},{"EXTRAS",kExtras},{"OPTIONS",kOptions},{"EXIT",kExit}};
 constexpr int kHomeCount = int(std::size(kHomeRows));
-constexpr Row kTypingHomeRows[]={{"ORIGINAL",kTyping},{"DRILL",kTypingDrill},{"LEADERBOARD",kLeaderboard},{"OPTIONS",kOptions},{"EXIT",kExit}};
+constexpr Row kTypingHomeRows[]={{"ARCADE",kTypingArcade},{"ORIGINAL",kTyping},{"DRILL",kTypingDrill},{"LEADERBOARD",kLeaderboard},{"OPTIONS",kOptions},{"EXIT",kExit}};
 constexpr Row kPlayRows[]={{"ARCADE",0},{"ORIGINAL",1},{"CHALLENGES",2},{"BOSS MODE",3},{"HORDE MODE",kHorde},{"RANDOMIZER",kRandomizer},{"BACK",kHome}};
 constexpr Row kPracticeRows[]={{"SCENE SELECT",kScene},{"BACK",kHome}};
 constexpr Row kBoardRows[]={{"SOURCE: LOCAL",kBoardSource},{"ARCADE",kArcadeBoard},{"ORIGINAL",kOriginalBoard},{"HORDE",kHordeBoard},{"BOSS MODE",kBossBoard},{"TYPING OF DEAD",kTypingBoard},{"BACK",kHome}};
@@ -76,32 +81,40 @@ void Logo(World::Impl& w,bool small) {
         d.depth=.01f; d.flags|=0x700; w.hudSprites.push_back(d);
     }
 }
-void TypingSettings(World::Impl& w, bool save) {
-    if (w.cfg.savePath.empty()) return;
+bool TypingSettings(World::Impl& w, bool save) {
+    if (w.cfg.savePath.empty()) return true;
     const std::filesystem::path path = w.cfg.savePath+".typing.ini";
     auto& o = w.cfg.typingOptions;
     if (save) {
         std::ofstream out(path);
         if (out) out << "difficulty=" << int(o.difficulty) << "\nlife=" << o.startingLives
                      << "\ncontinue=" << o.continues << "\nword_size=" << int(o.wordSize)
-                     << "\nkeyboard=" << int(o.keyboard) << '\n';
-        return;
+                     << "\nkeyboard=" << int(o.keyboard) << "\nlanguage=" << TypingLanguageCode() << '\n';
+        if (out) for (int g = 0; g < kTypingSoundGroups; ++g) out << kTypingSoundGroupKeys[g] << '=' << o.soundLevels[size_t(g)] << '\n';
+        out.close();
+        return bool(out);
     }
     std::ifstream in(path);
     std::string line;
     while (std::getline(in,line)) {
         const auto equal = line.find('=');
         if (equal == std::string::npos) continue;
+        const auto key = line.substr(0,equal);
+        if (key == "language") { TypingLanguageSet(line.substr(equal+1)); continue; }
         int value = -1;
         try { value = std::stoi(line.substr(equal+1)); } catch (...) { continue; }
-        const auto key = line.substr(0,equal);
+        bool isSound = false;
+        for (int g = 0; g < kTypingSoundGroups; ++g)
+            if (key == kTypingSoundGroupKeys[g]) { o.soundLevels[size_t(g)] = std::clamp(value,0,10); isSound = true; }
+        if (isSound) continue;
         if (key == "difficulty") o.difficulty = TypingDifficulty(std::clamp(value,0,4));
         else if (key == "life" && (value == 1 || value == 3 || value == 5)) o.startingLives = value;
         else if (key == "continue" && (value == -1 || value == 0 || value == 3 || value == 5 || value == 9)) o.continues = value<0?0:value;
         else if (key == "word_size") o.wordSize = value == 1 ? TypingWordSize::Large : TypingWordSize::Normal;
-        else if (key == "keyboard") o.keyboard = value == 0 ? TypingKeyboard::US : TypingKeyboard::UK;
-        else if (key == "blood") o.bloodEffects = value != 0;
+        else if (key == "keyboard") o.keyboard = value == 1 ? TypingKeyboard::UK : value == 2 ? TypingKeyboard::System : TypingKeyboard::US;
+        // The retired blood toggle must not survive as an invisible preference.
     }
+    return true;
 }
 void Confirm(World::Impl& w,int action) {
     auto& f=w.front;
@@ -122,9 +135,9 @@ void Confirm(World::Impl& w,int action) {
             w.Sound(0x121A9);
         }
         return;
-    case kTyping:
+    case kTyping: case kTypingArcade:
         if (!f.typingOptionsLoaded) { TypingSettings(w,false); f.typingOptionsLoaded = true; }
-        w.cfg.typingOriginal = true; w.ResetTyping();
+        w.cfg.typingOriginal = action == kTyping; w.ResetTyping();
         f.sceneStart=-1;
         page(11); return;
     case kTypingDrill:
@@ -165,7 +178,7 @@ void Confirm(World::Impl& w,int action) {
     }
     // Keep the same player-join path, credits and unlocks as the original mode handlers.
     w.cfg.portTyping=action==kTypingStart;
-    w.cfg.typingOriginal=true;
+    if (action != kTypingStart) w.cfg.typingOriginal=true;
     w.ResetTyping();
     if(action==kTypingStart) {
         w.SoundStopAll();
@@ -195,7 +208,7 @@ void TypingOptionsPage(World::Impl& w) {
     auto& o = w.cfg.typingOptions;
     const auto unlocks = w.typing.originalProgress().unlocks();
     const auto lives = TypingLifeOptions((unlocks&1)!=0);
-    const auto continues = TypingContinueOptions((unlocks&2)!=0,(unlocks&32)!=0);
+    const auto continues = TypingContinueOptions((unlocks&2)!=0,w.cfg.portFeatures||(unlocks&32)!=0);
     if (std::find(lives.begin(),lives.end(),o.startingLives)==lives.end()) o.startingLives=3;
     if (std::find(continues.begin(),continues.end(),o.continues)==continues.end()) o.continues=3;
     auto cycle = [](const std::vector<int>& choices,int value,int step) {
@@ -231,20 +244,20 @@ void TypingOptionsPage(World::Impl& w) {
         case 1: o.startingLives = cycle(lives,o.startingLives,change); break;
         case 2: o.continues = cycle(continues,o.continues,change); break;
         case 3: o.wordSize = o.wordSize == TypingWordSize::Normal ? TypingWordSize::Large : TypingWordSize::Normal; break;
-        case 4: o.keyboard = o.keyboard == TypingKeyboard::US ? TypingKeyboard::UK : TypingKeyboard::US; break;
+        case 4: o.keyboard = TypingKeyboard((int(o.keyboard)+3+change)%3); break;
         default: break;
         }
         TypingSettings(w,true);
     }
     static constexpr const char* difficulties[] = {"VERY EASY","EASY","NORMAL","HARD","VERY HARD"};
     const std::string values[] = {difficulties[std::clamp(int(o.difficulty),0,4)],std::to_string(o.startingLives),
-        o.continues==0?"FREE PLAY":std::to_string(o.continues),o.wordSize == TypingWordSize::Large ? "LARGE" : "NORMAL",
-        o.keyboard == TypingKeyboard::US ? "US" : "UK"};
+        o.continues==0?"UNLIMITED":std::to_string(o.continues),o.wordSize == TypingWordSize::Large ? "LARGE" : "NORMAL",
+        o.keyboard == TypingKeyboard::US ? "US" : o.keyboard == TypingKeyboard::UK ? "UK" : "SYSTEM"};
     const char* names[] = {"DIFFICULTY","LIFE","CONTINUES","WORD SIZE","KEYBOARD TYPE"};
     Panel(w,0,0,640,480,0xA8000000);
     Panel(w,84,84,556,416,0xF20C1114);
     Panel(w,84,84,556,87,0xFF92272D);
-    Text(w,104,107,"ORIGINAL MODE",.90f);
+    Text(w,104,107,w.cfg.typingOriginal?"ORIGINAL MODE":"ARCADE MODE",.90f);
     Button(w,512,98,544,128,"X",false,.59f);
     for (int row = 0; row < 5; ++row) {
         const float y=top+row*pitch;
@@ -558,6 +571,355 @@ void ExtrasPage(World::Impl& w) {
 
 } // namespace
 
+bool TypingSettingsSave(World::Impl& w) { return TypingSettings(w, true); }
+void TodMenuText(World::Impl& w, float x, float y, const std::string& text, float scale, uint32_t color) { Text(w, x, y, text, scale, color); }
+
+static void TodStartStory(World::Impl& w);
+void TodVsCpuStart(World::Impl& w) {   // the opponent is chosen: the Chapter Select (cfg.vsCpuOpponent already set)
+    w.front.todOriginalEntry = false;
+    w.typing.resetChapterChoice();
+    TodStartStory(w);
+}
+void TodMenuConfirm(World::Impl& w, int entry) {
+    // Carousel order (drum index): Arcade, Original, Tutorial, Drill, Boss, Rankings, Options, Password Entry, Network.
+    // Arcade starts the typing campaign at once with the saved rules; Drill, Rankings and Options use the existing pages.
+    // Original, Tutorial, Boss, Password Entry and Network are not ported yet.
+    switch (entry) {
+    case 0:  // Arcade: the library scene starts with the saved rules; Mode Select (Training / Story) over it, then the Chapter Select
+        if (!w.front.typingOptionsLoaded) { TypingSettings(w, false); w.front.typingOptionsLoaded = true; }
+        w.front.todOriginalEntry = false;
+        w.front.todSelectStart = true;
+        w.front.todSelect = 1;
+        w.front.todSel = 1;
+        w.front.todScreenAge = 0;
+        Confirm(w, kTypingStart);
+        break;
+    case 1: w.front.todOriginalEntry = true; TodStartStory(w); break;  // Original mode: straight to the Chapter Select (the AC/DC difference of the rules is not modelled)
+    case 2:  // Tutorial mode: the lesson select (event mode 8)
+        TodLessonSelectInit(w);
+        w.front.todScreen = TodScreen::kLessonSelect; w.front.todSel = 0; w.front.todScreenAge = 0;
+        w.Sound(0x121A9);
+        break;
+    case 3: Confirm(w, kTypingDrill); break;
+    case 4:  // Boss mode: the boss select of the typing build (game type 3)
+        if (!w.front.typingOptionsLoaded) { TypingSettings(w, false); w.front.typingOptionsLoaded = true; }
+        w.SoundStopAll();
+        w.cfg.difficulty = int(w.cfg.typingOptions.difficulty);
+        w.cfg.livesSetting = w.cfg.typingOptions.startingLives;
+        w.FrontScreensFree();
+        w.front.menuCursor = 3;
+        ModesMenuConfirm(w, 3);
+        w.cfg.portTyping = true;
+        w.cfg.typingOriginal = true;
+        w.ResetTyping();
+        break;
+    case 5: w.front.todScreen = TodScreen::kRankings; w.front.todSel = 0; w.Sound(0x121A9); break;  // Rankings
+    case 6: w.front.todScreen = TodScreen::kOptions; w.front.todSel = 0; w.Sound(0x121A9); break;  // Options
+    case 7: TodPasswordOpen(w); break;  // Password Entry
+    case 10: TodVsCpuSelectOpen(w); break;  // VS CPU mode
+    case 9:  // Configuration Mode
+        if (!w.front.typingOptionsLoaded) { TypingSettings(w, false); w.front.typingOptionsLoaded = true; }
+        ConfigMenuOpen(w);
+        break;
+    default: w.Sound(0x121A9); break;
+    }
+}
+
+// Story Mode: the campaign with the saved rules (difficulty, life, continues); the Chapter Select opens on its first frame
+static void TodStartStory(World::Impl& w) {
+    if (!w.front.typingOptionsLoaded) { TypingSettings(w, false); w.front.typingOptionsLoaded = true; }
+    w.front.todScreen = TodScreen::kNone;
+    w.front.todSelectStart = true;
+    w.typingStartChooser = true;
+    Confirm(w, kTypingStart);
+}
+
+// The sub-screens of the TOD front end. Mode Select (Tod_e: sprites of typing_scr_tod_msel): two cards, the highlighted one has
+// the teal frame, the Story card also the zombie hands; positions fitted against the original's screenshot.
+// The blue cracked wall of the Rankings / Options screens (typing_scr_back2, 5 x 4 tiles of 128 x 128)
+void TodBlueWall(World::Impl& w) {
+    for (int row = 0; row < 4; ++row)
+        for (int col = 0; col < 5; ++col) w.TodSprite(0x8A + row * 5 + col, float(col * 128), float(row * 128), 600.0f, 0);
+}
+
+static bool TodScreenFrame2(World::Impl& w);
+bool TodScreenFrame(World::Impl& w) {
+    if (w.front.todScreen < TodScreen::kFirst || w.front.todScreen > TodScreen::kLast) return false;
+    w.hud.menuPanels.clear();
+    w.hud.menuText.clear();
+    const size_t first = w.hudSprites.size();
+    const bool shown = TodScreenFrame2(w);
+    TodFinishSprites(w, first);
+    return shown;
+}
+// The menu text drawn since `first` (menu font glyph sprites): their sprite files loaded, drawn as a front-end screen.
+void TodFinishSprites(World::Impl& w, size_t first, bool frontEnd) {
+    LoadSprites(w, first);
+    if (!frontEnd) return;   // in a game the glyphs keep the HUD's flags and depth
+    for (size_t i = first; i < w.hudSprites.size(); ++i)
+        if (w.hudSprites[i].id < 0x4000) { w.hudSprites[i].flags &= ~0x700u; w.hudSprites[i].depth = w.hudSprites[i].depth < 0.011f ? 20.0f : 21.0f; }
+}
+static bool TodScreenFrame2(World::Impl& w) {
+    auto& f = w.front;
+    if (f.todScreen < TodScreen::kFirst || f.todScreen > TodScreen::kLast) return false;
+    const uint32_t buttons = (w.pressed & 0xFFF) | ((w.pressed >> 16) & 0xFFF);
+    ++f.todScreenAge;
+    const bool up = buttons & 0x10, down = buttons & 0x20, left = buttons & 0x40, right = buttons & 0x80;   // the host sends the Left key as 0x40 (lesson select: 0x40 = previous)
+    const bool confirm = buttons & 0xC, cancel = buttons & 2;
+    auto leave = [&] { f.todScreen = TodScreen::kNone; w.Sound(0x500A9); };
+    constexpr uint32_t kRed = 0xFFFF2A2A, kWhite = 0xFFF2F2F2;
+    if (f.todScreen == TodScreen::kVsCpuSelect) return TodVsCpuSelectFrame(w, buttons);                  // VS CPU mode
+    if (f.todScreen == TodScreen::kConfigLanguage || f.todScreen == TodScreen::kConfigActions) return ConfigMenuFrame(w, buttons);   // Configuration Mode
+    if (f.todScreen == TodScreen::kLanguageSettings) return LanguageSettingsFrame(w, buttons);                 // Options > Language settings
+    if (f.todScreen == TodScreen::kLessonSelect) {  // Tutorial lesson select
+        const int r = TodLessonSelectFrame(w, buttons & 0x40, buttons & 0x80, confirm, cancel);  // 0x40 = previous, 0x80 = next (as in the Drill select)
+        if (r == 1) f.todScreen = TodScreen::kNone;
+        if (r == 2) {  // the lesson set's scene of lesevtbl (Todus 0x58BE18 = {1,3,9,5,7}), game type 2 -> event mode 8
+            static constexpr int kScene[5] = {1, 3, 9, 5, 7};
+            if (!f.typingOptionsLoaded) { TypingSettings(w, false); f.typingOptionsLoaded = true; }
+            f.tutorialScene = kScene[std::clamp(f.lesson.cursor, 0, 4)];
+            f.todScreen = TodScreen::kNone;
+            w.SoundStopAll();
+            w.FrontScreensFree();
+            f.menuCursor = 2;
+            ModesMenuConfirm(w, 2);
+            w.cfg.portTyping = true;
+            w.cfg.typingOriginal = true;
+            w.ResetTyping();
+        }
+        return true;
+    }
+    if (f.todScreen == TodScreen::kModeSelect) {  // Mode Select
+        if (left || right) { f.todSel = 1 - f.todSel; w.Sound(0x3E16A9); }
+        if (cancel) { leave(); return true; }
+        if (confirm) {
+            if (f.todSel == 1) { TodStartStory(w); return true; }
+            w.Sound(0x121A9);  // Training Mode (the tutorial missions, event mode 6) is not ported yet
+        }
+        Panel(w, 0, 0, 640, 480, 0xFF0B0F0D);
+        Panel(w, 0, 110, 640, 400, 0xFF121A17);
+        w.TodSprite(0xDBD, 64, 49, 50.0f, 0);
+        w.TodSprite(0xBD6, 192, 81, 50.0f, 0);  // "Press the enter key"
+        w.TodSprite(0xDBE, 46, 151, 100.0f, 0, f.todSel == 0 ? 1.0f : 0.75f);
+        w.TodSprite(0xDC0, 340, 151, 100.0f, 0, f.todSel == 1 ? 1.0f : 0.75f);
+        w.TodSprite(0xDC2, f.todSel == 0 ? 46.0f : 340.0f, 150, 90.0f, 0);
+        if (f.todSel == 1) w.TodSprite(0xDC1, 340, 151, 80.0f, 0);
+        return true;
+    }
+    if (f.todScreen == TodScreen::kRankings) {  // Rankings: six lists and EXIT
+        static const char* rows[] = {"Arcade Mode Ranking", "Original Mode Ranking", "AC Players Result Ranking",
+                                     "AC Chapter Result Ranking", "Boss Mode Ranking", "Drill Mode Ranking", "EXIT"};
+        if (up) { f.todSel = (f.todSel + 6) % 7; w.Sound(0x3E16A9); }
+        if (down) { f.todSel = (f.todSel + 1) % 7; w.Sound(0x3E16A9); }
+        if (cancel) { leave(); return true; }
+        if (confirm) {
+            if (f.todSel == 6) { leave(); return true; }
+            f.todScreen = TodScreen::kNone;
+            Confirm(w, kLeaderboard);
+            f.nightShiftTable = f.todSel == 1 ? 1 : f.todSel == 4 ? 3 : f.todSel == 5 ? kTypingBoardTable : 0;
+            if (f.nightShiftShared) ++f.portLeaderboardRequests;
+            return true;
+        }
+        TodBlueWall(w);
+        w.TodSprite(0xB60, 88, 17, 100.0f, 0);
+        for (int i = 0; i < 6; ++i) Text(w, 146, 106.0f + 48.0f * float(i), rows[i], 1.0f, f.todSel == i ? kRed : kWhite);
+        w.TodSprite(0xAB9, 256, 413, 100.0f, 0, f.todSel == 6 ? 1.0f : 0.8f);
+        return true;
+    }
+    if (f.todScreen == TodScreen::kOptions) {  // Options
+        static const char* rows[] = {"Difficulty", "Life", "Continue", "Word Size", "Sound Test Special Effects",
+                                     "Sound Test Music", "Blood Effects", "Display Adjustment", "Language settings", "Sound settings", "2 Player keyboard setup", "Default"};
+        auto& o = w.cfg.typingOptions;
+        if (!f.typingOptionsLoaded) { TypingSettings(w, false); f.typingOptionsLoaded = true; }
+        const auto unlocks = w.typing.originalProgress().unlocks();
+        const auto lives = TypingLifeOptions((unlocks & 1) != 0);
+        const auto continues = TypingContinueOptions((unlocks & 2) != 0, (unlocks & 32) != 0);
+        auto cycle = [](const std::vector<int>& choices, int value, int step) {
+            const auto at = std::find(choices.begin(), choices.end(), value);
+            const int index = at == choices.end() ? 0 : int(at - choices.begin());
+            return choices[(index + int(choices.size()) + step) % choices.size()];
+        };
+        if (up) { f.todSel = (f.todSel + 12) % 13; w.Sound(0x3E16A9); }
+        if (down) { f.todSel = (f.todSel + 1) % 13; w.Sound(0x3E16A9); }
+        if (cancel) { leave(); return true; }
+        const int change = left ? -1 : (right || confirm) ? 1 : 0;
+        if (change) {
+            bool changed = true;
+            switch (f.todSel) {
+            case 0: o.difficulty = TypingDifficulty((int(o.difficulty) + 5 + change) % 5); break;
+            case 1: o.startingLives = cycle(lives, o.startingLives, change); break;
+            case 2: o.continues = cycle(continues, o.continues, change); break;
+            case 3: o.wordSize = o.wordSize == TypingWordSize::Normal ? TypingWordSize::Large : TypingWordSize::Normal; break;
+            case 8: if (confirm) { LanguageSettingsOpen(w); return true; } changed = false; break;   // Language settings: its own screen
+            case 9: if (confirm) { f.todScreen = TodScreen::kSoundSettings; f.todSel = 0; w.Sound(0x121A9); return true; } changed = false; break;   // Sound settings: its own list
+            case 7: if (confirm) { f.todScreen = TodScreen::kNone; Confirm(w, kOptions); return true; } changed = false; break;
+            case 10:  // todi18n's row: Player 1, then Player 2 press Enter on their own keyboard
+                if (confirm) { f.todScreen = TodScreen::kKeyboardSetup; f.kbSetup = {}; f.kbSetup.step = 1; w.Sound(0x1316A9); return true; }
+                changed = false;
+                break;
+            case 11:
+                if (confirm) { o.difficulty = TypingDifficulty::Normal; o.startingLives = 3; o.continues = 3; o.wordSize = TypingWordSize::Normal; }
+                else changed = false;
+                break;
+            case 12: if (confirm) { leave(); return true; } changed = false; break;
+            default: changed = false; break;
+            }
+            if (changed) { TypingSettings(w, true); w.Sound(0x3E16A9); }
+        }
+        static constexpr const char* difficulties[] = {"Very Easy", "Easy", "Normal", "Hard", "Very Hard"};
+        const std::string values[] = {difficulties[std::clamp(int(o.difficulty), 0, 4)], std::to_string(o.startingLives),
+            o.continues == 0 ? "Free" : std::to_string(o.continues), o.wordSize == TypingWordSize::Large ? "Large" : "Normal",
+            "No   0", "No   0", "On", "", "", "", "", ""};
+        TodBlueWall(w);
+        w.TodSprite(0xEC3, 216, 17, 100.0f, 0);
+        for (int i = 0; i < 12; ++i) {
+            const uint32_t color = f.todSel == i ? kRed : kWhite;
+            const float y = 100.0f + 24.0f * float(i);
+            Text(w, 34, y, rows[i], 1.0f, color);
+            if (!values[i].empty()) Text(w, 608.0f - 18.0f * float(values[i].size()), y, values[i], 1.0f, color);
+        }
+        w.TodSprite(0xAB9, 256, 397, 100.0f, 0, f.todSel == 12 ? 1.0f : 0.8f);
+        if (f.todSel == 12 && !w.hudSprites.empty()) { auto& d = w.hudSprites.back(); d.flags |= 0x2000; d.tinted = true; d.tint[0] = 1.f; d.tint[1] = d.tint[2] = .16f; }   // EXIT turns red when selected, like the rows
+        return true;
+    }
+    if (f.todScreen == TodScreen::kSoundSettings) {  // Options > Sound settings (todi18n's list): one volume per group of sounds, off or 10..100 %, Left/Right by a step
+        auto& o = w.cfg.typingOptions;
+        if (!f.typingOptionsLoaded) { TypingSettings(w, false); f.typingOptionsLoaded = true; }
+        constexpr int kRows = kTypingSoundGroups + 1;   // the groups, then EXIT
+        if (up) { f.todSel = (f.todSel + kRows - 1) % kRows; w.Sound(0x3E16A9); }
+        if (down) { f.todSel = (f.todSel + 1) % kRows; w.Sound(0x3E16A9); }
+        if (cancel || (confirm && f.todSel == kTypingSoundGroups)) { f.todScreen = TodScreen::kOptions; f.todSel = 9; w.Sound(0x500A9); return true; }
+        const int change = left ? -1 : right ? 1 : confirm ? 1 : 0;
+        if (change && f.todSel < kTypingSoundGroups) {
+            int& level = o.soundLevels[size_t(f.todSel)];
+            const int next = (confirm && !right && level == 10) ? 0 : std::clamp(level + change, 0, 10);   // Enter wraps round, the arrows stop at the ends
+            if (next != level) {
+                level = next;
+                TypingSettings(w, true);
+                if (const uint32_t sample = TypingSoundGroupSample(f.todSel)) w.Sound(sample);   // hear the new level
+            }
+        }
+        TodBlueWall(w);
+        w.TodSprite(0xEC3, 216, 17, 100.0f, 0);
+        for (int i = 0; i < kTypingSoundGroups; ++i) {
+            const uint32_t color = f.todSel == i ? kRed : kWhite;
+            const float y = 100.0f + 24.0f * float(i);
+            Text(w, 34, y, kTypingSoundGroupLabels[i], 1.0f, color);
+            const std::string value = o.soundLevels[size_t(i)] == 0 ? "off" : std::to_string(o.soundLevels[size_t(i)] * 10);
+            Text(w, 608.0f - 18.0f * float(value.size()), y, value, 1.0f, color);
+        }
+        w.TodSprite(0xAB9, 256, 397, 100.0f, 0, f.todSel == kTypingSoundGroups ? 1.0f : 0.8f);
+        if (f.todSel == kTypingSoundGroups && !w.hudSprites.empty()) { auto& d = w.hudSprites.back(); d.flags |= 0x2000; d.tinted = true; d.tint[0] = 1.f; d.tint[1] = d.tint[2] = .16f; }
+        return true;
+    }
+    if (f.todScreen == TodScreen::kKeyboardSetup) {  // Options > 2 Player keyboard setup (the host reads the keyboards: play.cpp, KeyboardSetup)
+        auto& k = f.kbSetup;
+        if (k.doneFrames > 0 && ++k.doneFrames > 60) { f.todScreen = TodScreen::kOptions; f.todSel = 10; k.doneFrames = 0; }
+        TodBlueWall(w);
+        w.TodSprite(0xEC3, 216, 17, 100.0f, 0);
+        int line = 0;
+        const auto put = [&](const std::string& text, uint32_t color = 0xFFF2F2F2u) { Text(w, 34, 100.0f + 24.0f * float(line++), text, 0.72f, color); };  // the Celtic font is wide: 0.72 keeps the longest line on screen
+        put(k.step == 1 ? "Player 1: press Enter on your keyboard" : "Player 1: OK", k.step == 1 ? kRed : kWhite);
+        if (k.step >= 2) put(k.step == 2 ? "Player 2: press Enter on your keyboard" : "Player 2: OK", k.step == 2 ? kRed : kWhite);
+        else ++line;
+        put(k.note);
+        if (k.step < 3) {
+            put("Esc: cancel, single player only");
+            if (k.canForget) put("Del: forget the saved keyboards");
+        }
+        return true;
+    }
+    // 4: Password Entry (world_tod_password.cpp)
+    return TodPasswordFrame(w, buttons);
+}
+
+// Mode Select over the running library scene: the stage's script is held (attackers), the HUD hidden, the targets cleared.
+int TodModeSelectFrame(World::Impl& w) {
+    auto& f = w.front;
+    const uint32_t buttons = (w.pressed & 0xFFF) | ((w.pressed >> 16) & 0xFFF);
+    w.typingResultsActive = true;
+    w.attackers = 1;
+    w.typing.syncTargets({});
+    w.typingCharacters.clear();
+    w.targets.clear();
+    w.targetCopy.clear();
+    w.hudSubtitles.clear();
+    ++f.todScreenAge;
+    // The original counts 12 s down (720 frames), draws the seconds as 3D digits (Todus 0x4948E0) once 10 or fewer are left,
+    // and takes the highlighted card at 0 (Training stays unported: it just waits).
+    DrawTypingSelectBackdrop(w);
+    const int remaining = 720 - f.todScreenAge;
+    if (remaining < 660) DrawTypingCounter(w, std::max(remaining, 0) / 60, false, .15f);
+    if (f.todScreenAge > 20) {
+        if (buttons & 0xC0) { f.todSel = 1 - f.todSel; w.Sound(0x3E16A9); }
+        if (buttons & 2) return -1;
+        if ((buttons & 0xC) || (remaining <= 0 && f.todSel == 1)) {
+            if (f.todSel == 1) return 1;
+            w.Sound(0x121A9);  // Training Mode (the tutorial missions, event mode 6) is not ported yet
+        }
+    }
+    // depths in front of the 3D hall (the cards stand before the easels)
+    w.TodSprite(0xDBD, 64, 49, 0.10f, 0);
+    w.TodSprite(0xBD6, 192, 81, 0.10f, 0);  // "Press the enter key"
+    w.TodSprite(0xDBE, 46, 151, 0.20f, 0, f.todSel == 0 ? 1.0f : 0.75f);
+    w.TodSprite(0xDC0, 340, 151, 0.20f, 0, f.todSel == 1 ? 1.0f : 0.75f);
+    w.TodSprite(0xDC2, f.todSel == 0 ? 46.0f : 340.0f, 150, 0.18f, 0);
+    if (f.todSel == 1) w.TodSprite(0xDC1, 340, 151, 0.16f, 0);
+    return 0;
+}
+
+// The demo of the idle loop (the English PC demo table 0x59390C: stage 1 scene 4, stage 2 scene 28, stage 4 scene 5, 1536 frames each),
+// started as World::StartTypingAttract does for the menu preview, inside the front-end world.
+void TodDemoStart(World::Impl& w) {
+    static constexpr int stages[] = {0, 1, 3}, scenes[] = {4, 28, 5};
+    static constexpr uint32_t music[] = {0x10000001u, 0x10000000u, 0x10000010u};
+    const int index = ((w.front.demoIndex % 3) + 3) % 3;
+    std::string error;
+    if (!w.typingReference.Available() || !w.LoadStageTable(stages[index], &error, 0, 1)) {
+        w.front.modeRequest = 3;
+        return;
+    }
+    WorldConfig c = w.cfg;
+    c.eventMode = stages[index];
+    c.scene = scenes[index];
+    c.gameMode = 6;
+    c.gameType = 0;
+    c.portTyping = true;
+    c.typingOriginal = false;
+    c.playerState[0] = 0;
+    c.playerState[1] = 9;
+    c.freePlay = true;
+    c.creditSetting = -1;
+    c.livesSetting = 5;
+    c.seedCounter = 0;
+    c.demoIndex = index;
+    c.startFrame = w.frame;
+    c.firstSerial = w.ts.NextSerial();
+    c.carry.valid = false;
+    w.cfg.portTyping = true;
+    w.cfg.typingOriginal = false;
+    w.cfg.freePlay = true;
+    w.front.gameType = 0;
+    w.front.todDemo = true;
+    w.front.todDemoFrames = 0;
+    w.typingAttractDemo = index;
+    w.FrontStartStage(c);
+    w.rank = 7;
+    w.rankTimerOn = false;
+    w.Sound(music[index] | kTypingSoundFlag);
+}
+void LoadTypingMenuSettings(World::Impl& w) {
+    if (!w.front.typingOptionsLoaded) {
+        TypingSettings(w, false);
+        // Shared Options can be the first Typing page opened after HOTD boot.
+        // Load the same progression/unlocks that the Original popup uses.
+        w.cfg.typingOriginal = true;
+        w.ResetTyping();
+        w.front.typingOptionsLoaded = true;
+    }
+}
+bool SaveTypingMenuSettings(World::Impl& w) { return TypingSettings(w, true); }
+
 void NightShiftMenuFrame(World::Impl& w) {
     auto& f=w.front;
     // Older snapshots may still refer to the retired manual-publish page.
@@ -688,7 +1050,7 @@ void NightShiftMenuFrame(World::Impl& w) {
     LoadSprites(w,spriteStart);
 }
 
-void NightShiftNetworkRoomFrame(World::Impl& w,const std::array<const char*,9>& labels,
+void NightShiftNetworkRoomFrame(World::Impl& w,const std::array<const char*,10>& labels,
                                 const std::string& difficulty) {
     w.hud.menuPanels.clear();
     w.hud.menuText.clear();
@@ -716,8 +1078,8 @@ void NightShiftNetworkRoomFrame(World::Impl& w,const std::array<const char*,9>& 
     for(size_t i=0;i<labels.size();++i) {
         const float top=(5.f+float(i))*24.f+10.f;
         const bool selected=int(i)==w.front.menuCursor;
-        Button(w,184,top,600,top+23,i==7?"DIFFICULTY":labels[i],selected,.67f);
-        if(i==7) {
+        Button(w,184,top,600,top+23,i==8?"DIFFICULTY":labels[i],selected,.67f);
+        if(i==8) {
             Text(w,420,top+5,difficultyLabel,.67f,selected?0xFFFFF4E5:0xFFD1CCC2);
             if(selected) {
                 Text(w,395,top+5,"<",.67f);
@@ -725,10 +1087,10 @@ void NightShiftNetworkRoomFrame(World::Impl& w,const std::array<const char*,9>& 
             }
         }
     }
-    Panel(w,184,365,600,419,0x75101315);
-    Text(w,198,378,"UNLIMITED CONTINUES",.53f,0xFFB9AA91);
-    Text(w,546,375,w.cfg.creditSetting<0?"ON":"OFF",.67f);
-    Text(w,198,402,"PLAYER 1 CHOOSES THE MODE AND DIFFICULTY",.40f,0xFFB2B3AB);
+    Panel(w,184,389,600,431,0x75101315);
+    Text(w,198,397,"UNLIMITED CONTINUES",.53f,0xFFB9AA91);
+    Text(w,546,394,w.cfg.creditSetting<0?"ON":"OFF",.67f);
+    Text(w,198,420,"PLAYER 1 CHOOSES THE MODE AND DIFFICULTY",.40f,0xFFB2B3AB);
     Text(w,28,454,"HOST: ARROWS SELECT / ADJUST   ENTER / SHOOT CONFIRM   ESC LEAVES ROOM",.40f,0xFFB2B3AB);
     LoadSprites(w,first);
 }

@@ -1,4 +1,5 @@
 #include "game/world_internal.h"
+#include "game/world_typing_pause.h"
 #include "game/world_typing_drill_game.h"
 
 #include <algorithm>
@@ -64,15 +65,14 @@ void World::Impl::PresentTypingDrillGame() {
     if(gameMode!=4||front.nightShiftPage!=12||typingDrill.view!=1||!typingDrill.game)return;
     const auto& game=*typingDrill.game->impl_;
     draws=game.paused?typingDrill.heldDraws:game.draws;
-    hudSprites=game.paused?typingDrill.heldSprites:game.hudSprites;
-    if(game.paused) {
-        SpriteDef pause;pause.id=0x8E7;pause.x=160;pause.y=240;pause.depth=0.6f;pause.flags=0x70A;
-        hudSprites.push_back(pause);
-    }
+    hudSprites=game.paused?std::vector<SpriteDef>{}:game.hudSprites;   // the pause screen covers the drill's HUD
+    // Glyph quads of the drill world's word posters (languages drawn from an atlas, Latin letter overlays).
+    if(!game.paused)hud.glyphs.insert(hud.glyphs.end(),game.hud.glyphs.begin(),game.hud.glyphs.end());
     cam=game.cam;view0=game.view0;inverse0=game.inverse0;camState=game.camState;
     env=game.env;lights=game.lights;light=game.light;
     texFiles=game.texFiles;polFileLoads=game.hud.polFileLoads;
     projCenterFrame[0]=game.projCenterFrame[0];projCenterFrame[1]=game.projCenterFrame[1];
     hudEffects=game.hud.effects;hudSubtitles=game.hud.subtitles;
+    if(game.paused)TypingPauseDraw(*this,"Drill",false,0,0.5f);   // after the texture residency was taken over: it requests its own sprite files
 }
 } // namespace game

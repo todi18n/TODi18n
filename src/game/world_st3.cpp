@@ -68,7 +68,7 @@ bool World::Impl::Actor25Extra(EnemyTask& e, int extra, int path) {
         return true;
     }
     case 4:
-        if (runner->camera.camId != 0x93) return true;
+        if (runner->camera.camId != Cam(typingReferenceActive, 0x93, 0xA3)) return true;
         mx::Translate(m, Bits(0xC41F0000), Bits(0x422D6666), Bits(0xC46E0000));
         mx::RotX(m, 0xC000);
         Draw(0x10DF, m);

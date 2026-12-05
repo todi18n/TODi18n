@@ -38,32 +38,22 @@ void CutsceneCommand(const char* dir, int skipper) {
         Step(world, inputs);
     };
     auto sceneOpen = [&] { return world.Hud().skippable && !world.Hud().canShoot; };
-    for (int frame = 0; frame < 2400 && !sceneOpen(); ++frame) type("sk", "sk");
+    for (int frame = 0; frame < 2400 && !sceneOpen(); ++frame) Step(world);
     Require(sceneOpen(), "Chapter 1 opens a scripted cutscene skip window");
     Require(world.Hud().typingCanSkip, "the Typing skip hint opens with the cutscene");
-    std::printf("Chapter 1 cutscene accepts SKIP at frame %d for P%d\n", world.Frame(), skipper + 1);
-    type("ip", "ip");
-    Require(!world.Hud().skipping, "letters before the cutscene cannot complete SKIP");
-    if (skipper == 1) {
-        type("sk", "ip");
-        Require(!world.Hud().skipping, "two players cannot pool parts of SKIP");
-        type("x");
-    } else {
-        type("", "SKIP");
-        Require(!world.Hud().skipping, "an inactive second player cannot skip");
-    }
-    auto command = [&](std::string_view letters) {
+    std::printf("Chapter 1 cutscene accepts the Enter key at frame %d for P%d\n", world.Frame(), skipper + 1);
+    // As in the original, typing does not skip a cut scene (the old port required typing the word SKIP).
+    for (const char* letters : {"skip", "SKIP", "sKip"}) {
         if (skipper == 0) type(letters); else type("", letters);
-    };
-    command("sKx");
-    command("ip");
-    Require(!world.Hud().skipping, "a mistyped command does not skip the scene");
-    command("S");
-    command("ki");
-    Require(sceneOpen() && !world.Hud().skipping, "partial SKIP leaves the cutscene playing");
-    command("P");
+    }
+    for (int i = 0; i < 3; ++i) Step(world);
+    Require(sceneOpen() && !world.Hud().skipping, "typing SKIP no longer skips the cutscene");
+    // The Enter key arrives as the reload bit of the player's own button word.
+    std::array<game::WorldInput, 2> enter;
+    enter[skipper].pressed = 2;
+    Step(world, enter);
     for (int i = 0; i < 3 && !world.Hud().skipping; ++i) Step(world);
-    Require(world.Hud().skipping, "either active player can skip the actual Chapter 1 cutscene");
+    Require(world.Hud().skipping, "Enter skips the actual Chapter 1 cutscene for either active player");
     Require(!world.Hud().typingCanSkip, "the hint disappears once the cutscene is being skipped");
     for (int p = 0; p < 2; ++p) {
         const auto stats = world.PortTypingStats(p);

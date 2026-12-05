@@ -1,0 +1,166 @@
+name Русский
+menu Russian
+glyphcell 97 0
+glyphcell 65 1
+glyphcell 98 2
+glyphcell 66 3
+glyphcell 99 4
+glyphcell 67 5
+glyphcell 100 6
+glyphcell 68 7
+glyphcell 101 8
+glyphcell 69 9
+glyphcell 102 10
+glyphcell 70 11
+glyphcell 103 12
+glyphcell 71 13
+glyphcell 104 14
+glyphcell 72 15
+glyphcell 105 16
+glyphcell 73 17
+glyphcell 106 18
+glyphcell 74 19
+glyphcell 107 20
+glyphcell 75 21
+glyphcell 108 22
+glyphcell 76 23
+glyphcell 109 24
+glyphcell 77 25
+glyphcell 110 26
+glyphcell 78 27
+glyphcell 111 28
+glyphcell 79 29
+glyphcell 112 30
+glyphcell 80 31
+glyphcell 113 32
+glyphcell 81 33
+glyphcell 114 34
+glyphcell 82 35
+glyphcell 115 36
+glyphcell 83 37
+glyphcell 116 38
+glyphcell 84 39
+glyphcell 117 40
+glyphcell 85 41
+glyphcell 118 42
+glyphcell 86 43
+glyphcell 119 44
+glyphcell 87 45
+glyphcell 120 46
+glyphcell 88 47
+glyphcell 121 48
+glyphcell 89 49
+glyphcell 122 50
+glyphcell 90 51
+glyphcell 35 52
+glyphcell 36 53
+glyphcell 55 54
+glyphcell 38 55
+glyphcell 64 56
+glyphcell 47 57
+glyphcell 42 58
+glyphcell 48 59
+glyphcell 49 60
+glyphcell 50 61
+glyphcell 51 62
+glyphcell 52 63
+glyphcell 53 64
+glyphcell 54 65
+glyphcell 33 66
+glyphcell 34 67
+glyphcell 37 68
+glyphcell 39 69
+glyphcell 40 70
+glyphcell 41 71
+glyphcell 43 72
+glyphcell 44 73
+glyphcell 45 74
+glyphcell 46 75
+glyphcell 56 76
+glyphcell 57 77
+glyphcell 58 78
+glyphcell 59 79
+glyphcell 60 80
+glyphcell 61 81
+glyphcell 62 82
+glyphcell 63 83
+glyphcell 91 84
+glyphcell 92 85
+glyphcell 93 86
+glyphcell 94 87
+glyphcell 95 88
+glyphcell 96 89
+glyphcell 123 90
+glyphcell 124 91
+glyphcell 125 92
+glyphcell 126 93
+glyphs 64 96 56 4
+letter 1072 97 97 0 0 narrow
+letter 1040 65 65 0 1 narrow
+letter 1074 98 0 0 0 narrow
+letter 1042 66 66 0 1 narrow
+letter 1089 99 99 0 0 narrow
+letter 1057 67 67 0 1 narrow
+letter 1073 100 0 0 0 narrow
+letter 1041 68 0 0 1 narrow
+letter 1077 101 101 0 0 narrow
+letter 1045 69 69 0 1 narrow
+letter 1087 102 0 0 0 narrow
+letter 1055 70 0 0 1 narrow
+letter 1076 103 103 0 0 narrow
+letter 1044 71 0 0 1 narrow
+letter 1085 104 0 0 0 narrow
+letter 1053 72 72 0 1 narrow
+letter 1080 105 110 0 0 narrow
+letter 1048 73 78 0 1 narrow
+letter 1100 106 98 0 0 narrow
+letter 1068 74 66 0 1 narrow
+letter 1082 107 0 0 0 narrow
+letter 1050 75 75 0 1 narrow
+letter 1083 108 110 0 0 narrow
+letter 1051 76 0 0 1 narrow
+letter 1084 109 0 0 0 narrow
+letter 1052 77 77 0 1 narrow
+letter 1103 110 0 0 0 narrow
+letter 1071 78 0 0 1 narrow
+letter 1086 111 111 0 0 narrow
+letter 1054 79 79 0 1 narrow
+letter 1088 112 112 0 0 narrow
+letter 1056 80 80 0 1 narrow
+letter 1092 113 113 0 0 narrow
+letter 1060 81 0 0 1 narrow
+letter 1075 114 0 0 0 narrow
+letter 1043 82 0 0 1 narrow
+letter 1099 115 109 0 0 narrow
+letter 1067 83 77 0 1 narrow
+letter 1090 116 0 0 0 narrow
+letter 1058 84 84 0 1 narrow
+letter 1094 117 112 0 0 narrow
+letter 1062 85 0 0 1 narrow
+letter 1095 118 0 0 0 narrow
+letter 1063 86 0 0 1 narrow
+letter 1097 119 112 0 0 narrow
+letter 1065 87 0 0 1 narrow
+letter 1093 120 120 0 0 narrow
+letter 1061 88 88 0 1 narrow
+letter 1091 121 121 0 0 narrow
+letter 1059 89 0 0 1 narrow
+letter 1079 122 0 0 0 narrow
+letter 1047 90 0 0 1 narrow
+letter 1105 35 101 1025 0 diaeresis
+letter 1025 36 69 1105 1 diaeresis
+letter 1081 55 110 1049 0 narrow
+letter 1049 38 78 1081 1 narrow
+letter 1078 64 109 1046 0 narrow
+letter 1046 47 77 1078 1 narrow
+letter 1096 42 109 1064 0 narrow
+letter 1064 48 77 1096 1 narrow
+letter 1098 49 98 1066 0 narrow
+letter 1066 50 66 1098 1 narrow
+letter 1101 51 101 1069 0 narrow
+letter 1069 52 69 1101 1 narrow
+letter 1102 53 109 1070 0 narrow
+letter 1070 54 77 1102 1 narrow
+# Configuration Mode hot keys: the first letters of the language's words, on the language's keyboard (proposals, need a native-speaker check)
+editor_delete 443 Удалить
+editor_reset 441 Сброс

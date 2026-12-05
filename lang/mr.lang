@@ -1,0 +1,119 @@
+name मराठी
+menu Marathi
+glyphcell 65 0
+glyphcell 66 1
+glyphcell 67 2
+glyphcell 68 3
+glyphcell 69 4
+glyphcell 70 5
+glyphcell 71 6
+glyphcell 72 7
+glyphcell 73 8
+glyphcell 74 9
+glyphcell 75 10
+glyphcell 76 11
+glyphcell 77 12
+glyphcell 78 13
+glyphcell 79 14
+glyphcell 80 15
+glyphcell 81 16
+glyphcell 82 17
+glyphcell 83 18
+glyphcell 84 19
+glyphcell 85 20
+glyphcell 86 21
+glyphcell 87 22
+glyphcell 88 23
+glyphcell 89 24
+glyphcell 90 25
+glyphcell 48 26
+glyphcell 49 27
+glyphcell 50 28
+glyphcell 51 29
+glyphcell 52 30
+glyphcell 53 31
+glyphcell 54 32
+glyphcell 55 33
+glyphcell 56 34
+glyphcell 57 35
+glyphcell 63 36
+glyphcell 33 37
+glyphcell 37 38
+glyphcell 36 39
+glyphcell 35 40
+glyphcell 64 41
+glyphcell 44 42
+glyphcell 45 43
+glyphcell 34 44
+glyphcell 38 45
+glyphcell 47 46
+glyphcell 40 47
+glyphcell 41 48
+glyphcell 58 49
+glyphcell 42 50
+glyphcell 39 51
+glyphs 64 96 56 4
+letter 2325 65 0 0 0 glyph
+letter 2326 66 0 0 0 glyph
+letter 2327 67 0 0 0 glyph
+letter 2328 68 0 0 0 glyph
+letter 2330 69 0 0 0 glyph
+letter 2331 70 0 0 0 glyph
+letter 2332 71 0 0 0 glyph
+letter 2333 72 0 0 0 glyph
+letter 2335 73 0 0 0 glyph
+letter 2336 74 0 0 0 glyph
+letter 2337 75 0 0 0 glyph
+letter 2338 76 0 0 0 glyph
+letter 2339 77 0 0 0 glyph
+letter 2340 78 0 0 0 glyph
+letter 2341 79 0 0 0 glyph
+letter 2342 80 0 0 0 glyph
+letter 2343 81 0 0 0 glyph
+letter 2344 82 0 0 0 glyph
+letter 2346 83 0 0 0 glyph
+letter 2347 84 0 0 0 glyph
+letter 2348 85 0 0 0 glyph
+letter 2349 86 0 0 0 glyph
+letter 2350 87 0 0 0 glyph
+letter 2351 88 0 0 0 glyph
+letter 2352 89 0 0 0 glyph
+letter 2354 90 0 0 0 glyph
+letter 2357 48 0 0 0 glyph
+letter 2358 49 0 0 0 glyph
+letter 2359 50 0 0 0 glyph
+letter 2360 51 0 0 0 glyph
+letter 2361 52 0 0 0 glyph
+letter 2309 53 0 0 0 glyph
+letter 2310 54 0 0 0 glyph
+letter 2311 55 0 0 0 glyph
+letter 2312 56 0 0 0 glyph
+letter 2313 57 0 0 0 glyph
+letter 2319 63 0 0 0 glyph
+letter 2334 33 0 0 0 glyph
+letter 2323 37 0 0 0 glyph
+letter 2355 36 0 0 0 glyph
+letter 2366 35 0 0 0 glyph
+letter 2367 64 0 0 0 glyph
+letter 2368 44 0 0 0 glyph
+letter 2369 45 0 0 0 glyph
+letter 2370 34 0 0 0 glyph
+letter 2375 38 0 0 0 glyph
+letter 2376 47 0 0 0 glyph
+letter 2379 40 0 0 0 glyph
+letter 2380 41 0 0 0 glyph
+letter 2381 58 0 0 0 glyph
+letter 2306 42 0 0 0 glyph
+letter 2314 39 0 0 0 glyph
+shape_font fonts/FreeSans.ttf
+shape_lang mr
+shape_style default
+shape_class cons 0915-0939 0958-095F
+shape_class nukta 093C
+shape_class virama 094D
+shape_class signs 093E-094C 0962-0963 0955-0957
+shape_class marks 0900-0903
+shape_class vowels 0904-0914 0960-0961
+# Configuration Mode hot keys: the first letters of the language's words, on the language's keyboard (proposals, need a native-speaker check)
+editor_delete 939 हटवा
+editor_reset 930 रीसेट

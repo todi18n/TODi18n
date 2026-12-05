@@ -95,6 +95,16 @@ public:
     virtual void TypingSound(uint32_t id) { Sound(id); }
     virtual void TypingSoundRepeat(uint32_t id, int count, int interval) { SoundRepeat(id, count, interval); }
     virtual void TypingVoice(int id) { Voice(id); }
+    // TOD lesson ops (lesevtbl / traevtbl): 0x69 (operand != 0: lesson id; 0: sub-command 0 end / 1 start / 2 / 3), 0x6A waits for
+    // the id, 0x72 creates lesson objects, 0x74 waits for a player's practice to finish. Wait ops return true when satisfied.
+    virtual void LessonCommand(int id, int sub) {}
+    virtual bool LessonIdIs(int id) { return true; }
+    virtual void LessonObjects(const std::vector<uint32_t>& records) {}
+    virtual bool LessonResultDone(int slot) { return true; }
+    // Op 0x42 (timed wait): the frames the script really waits. TOD lessons stretch the waits that run under a voice line when the active language's
+    // recording is longer than the English one (the pages are timed to the English voice).
+    virtual int TimedWaitFrames(int frames) { return frames; }
+    virtual void SkipStoppedVoice() {}  // op 0x2E while skipping: the voice stream was cut
     // A Cam_Evaluate 0x004041E0 call when no CameraBank is attached (CameraDirector::SetCameraBank); return true
     // and fill pos/target/roll to give the camera real positions.
     virtual bool EvaluateCamera(int camId, float t, float pos[3], float target[3], int* roll) { return false; }
@@ -281,6 +291,8 @@ public:
     int waitCounter = -1;       // 0x009C8904
     int enemyWaitFrames = 0;    // 0x007DCCA8
     bool running = true;        // 0x007DCCA4
+    bool inTimedWait = false;   // the script sits in a timed wait (op 0x42) -- a TOD tutorial animation page
+    bool timedSkip = false;     // Enter skipped such a wait (port extension): ends at the next 2C, or at a wait that really has to hold
     bool skipping = false;      // 0x009A2D74 (cutscene skip in progress)
     bool skippable = false;     // 0x009A2D7C
     int mode = 0, scene = 0, variant = 0;  // 0x009A1A08 / 0x009A2BC0 / 0x009A2BB0

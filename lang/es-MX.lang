@@ -1,0 +1,51 @@
+name Español de México
+menu Mexican
+glyphcell 48 0
+glyphcell 36 1
+glyphcell 49 2
+glyphcell 64 3
+glyphcell 50 4
+glyphcell 47 5
+glyphcell 51 6
+glyphcell 35 7
+glyphcell 52 8
+glyphcell 38 9
+glyphcell 53 10
+glyphcell 40 11
+glyphcell 54 12
+glyphcell 42 13
+glyphcell 55 14
+glyphcell 56 15
+overlay 18 18 18 1
+letter 225 48 97 193 0 acute
+letter 193 36 65 225 1 acute
+letter 233 49 101 201 0 acute
+letter 201 64 69 233 1 acute
+letter 237 50 105 205 0 dotless,acute
+letter 205 47 73 237 1 acute
+letter 243 51 111 211 0 acute
+letter 211 35 79 243 1 acute
+letter 250 52 117 218 0 acute
+letter 218 38 85 250 1 acute
+letter 252 53 117 220 0 diaeresis
+letter 220 40 85 252 1 diaeresis
+letter 241 54 110 209 0 tilde
+letter 209 42 78 241 1 tilde
+letter 191 55 63 0 0 turned
+letter 161 56 33 0 0 turned
+ascii 225 a
+ascii 193 A
+ascii 233 e
+ascii 201 E
+ascii 237 i
+ascii 205 I
+ascii 243 o
+ascii 211 O
+ascii 250 u
+ascii 218 U
+ascii 252 u
+ascii 220 U
+ascii 241 n
+ascii 209 N
+ascii 191 ?
+ascii 161 !

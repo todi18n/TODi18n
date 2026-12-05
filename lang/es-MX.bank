@@ -1,0 +1,855 @@
+bank Z000L010 107
+7 0 tu
+7 0 su
+8 0 s2
+8 0 ir
+9 0 *u
+9 0 @l
+9 0 no
+9 0 un
+9 0 mi
+10 0 las
+10 0 sal
+11 0 los
+11 0 ajo
+11 0 t2a
+11 0 sol
+11 0 oso
+11 0 hoy
+12 0 una
+12 0 ojo
+12 0 uva
+12 0 t2o
+12 0 d2a
+12 0 mes
+12 0 a6o
+12 0 mar
+12 0 feo
+13 0 sala
+13 0 r2o
+14 0 casa
+14 0 pie
+14 0 pan
+14 0 taza
+14 0 hija
+14 0 hoja
+14 0 gato
+14 0 hola
+14 0 alto
+14 0 rosa
+15 0 cara
+15 0 mesa
+15 0 vaso
+15 0 olla
+15 0 hijo
+15 0 lago
+15 0 ayer
+15 0 bajo
+15 0 gris
+15 0 taco
+15 0 lana
+15 0 neta
+16 0 boca
+16 0 sopa
+16 0 cama
+16 0 luna
+16 0 flor
+16 0 vaca
+16 0 lobo
+16 0 tren
+16 0 malo
+16 0 duro
+16 0 caro
+16 0 rojo
+16 0 azul
+16 0 leer
+16 0 salsa
+16 0 jugo
+17 0 $gil
+17 0 mano
+17 0 miel
+17 0 pera
+17 0 beb1
+17 0 ni6a
+17 0 nube
+17 0 ahora
+17 0 fr2o
+17 0 caf1
+17 0 mole
+17 0 torta
+18 0 ni6o
+18 0 pelo
+18 0 fruta
+18 0 fresa
+18 0 papa
+18 0 silla
+18 0 tarde
+18 0 le3n
+18 0 mono
+18 0 abeja
+18 0 ara6a
+18 0 saber
+18 0 tamal
+18 0 atole
+19 0 oreja
+19 0 techo
+19 0 clase
+19 0 amiga
+19 0 cabra
+19 0 tigre
+19 0 adi3s
+19 0 lejos
+19 0 largo
+19 0 nadar
+19 0 jugar
+19 0 abrir
+19 0 elote
+19 0 chava
+19 0 cuate
+bank Z000L020 190
+20 0 #scar
+20 0 brazo
+20 0 leche
+20 0 huevo
+20 0 arroz
+20 0 reloj
+20 0 llave
+20 0 plato
+20 0 libro
+20 0 amigo
+20 0 madre
+20 0 oto6o
+20 0 oveja
+20 0 calle
+20 0 barco
+20 0 carro
+20 0 corto
+20 0 sucio
+20 0 mirar
+20 0 volar
+20 0 saltar
+20 0 chile
+20 0 3rale
+20 0 chido
+20 0 chavo
+20 0 g5era
+21 0 0rbol
+21 0 @xito
+21 0 /caro
+21 0 nariz
+21 0 queso
+21 0 carne
+21 0 pared
+21 0 padre
+21 0 noche
+21 0 cielo
+21 0 zorro
+21 0 cerca
+21 0 viejo
+21 0 d1bil
+21 0 feliz
+21 0 triste
+21 0 dulce
+21 0 salado
+21 0 lleno
+21 0 barato
+21 0 verde
+21 0 negro
+21 0 hablar
+21 0 mande
+21 0 g5ero
+22 0 *and4
+22 0 $ngel
+22 0 #pera
+22 0 pollo
+22 0 pluma
+22 0 abuela
+22 0 nieve
+22 0 hierba
+22 0 perro
+22 0 avi3n
+22 0 nunca
+22 0 nuevo
+22 0 joven
+22 0 vac2o
+22 0 f0cil
+22 0 venir
+22 0 ayudar
+22 0 nopal
+22 0 cajeta
+23 0 @poca
+23 0 &nico
+23 0 lim3n
+23 0 abuelo
+23 0 semana
+23 0 tienda
+23 0 fuerte
+23 0 amable
+23 0 amargo
+23 0 cantar
+23 0 pasear
+23 0 tostada
+23 0 paleta
+23 0 charro
+23 0 Oaxaca
+23 0 chamba
+23 0 al rato
+24 0 ma6ana
+24 0 Espa6a
+24 0 &ltima
+24 0 l0piz
+24 0 cabeza
+24 0 diente
+24 0 frijol
+24 0 puerta
+24 0 lluvia
+24 0 ciudad
+24 0 bonito
+24 0 grande
+24 0 blando
+24 0 morado
+24 0 cerrar
+24 0 camote
+24 0 maguey
+24 0 churro
+24 0 pi6ata
+24 0 ahorita
+25 0 4ltimo
+25 0 az4car
+25 0 m4sica
+25 0 cereza
+25 0 jard2n
+25 0 alumno
+25 0 verano
+25 0 viento
+25 0 bosque
+25 0 tortuga
+25 0 de nada
+25 0 blanco
+25 0 pensar
+25 0 correr
+25 0 dormir
+25 0 cenote
+25 0 Puebla
+25 0 0ndale
+26 0 2ntimo
+26 0 pierna
+26 0 cocina
+26 0 ropero
+26 0 examen
+26 0 maestro
+26 0 p0jaro
+26 0 conejo
+26 0 pueblo
+26 0 puente
+26 0 a veces
+26 0 querer
+26 0 perder
+26 0 mezcal
+26 0 ajolote
+26 0 z3calo
+26 0 Tijuana
+26 0 ya mero
+27 0 /ndice
+27 0 naranja
+27 0 cuchara
+27 0 escuela
+27 0 hermana
+27 0 llanura
+27 0 caballo
+27 0 ballena
+27 0 hormiga
+27 0 parque
+27 0 cami3n
+27 0 quiz0s
+27 0 r0pido
+27 0 cansado
+27 0 limpio
+27 0 dibujar
+27 0 pozole
+27 0 alberca
+27 0 Chiapas
+28 0 cebolla
+28 0 ventana
+28 0 cortina
+28 0 tenedor
+28 0 mochila
+28 0 hermano
+28 0 monta6a
+28 0 perd3n
+28 0 esperar
+28 0 ordenar
+28 0 trabajar
+28 0 olvidar
+28 0 M1xico
+28 0 tequila
+28 0 esquite
+28 0 horchata
+28 0 bolillo
+28 0 Canc4n
+28 0 ofrenda
+29 0 pescado
+29 0 manzana
+29 0 estrella
+29 0 mercado
+29 0 caminar
+29 0 tortilla
+29 0 aguacate
+29 0 durazno
+29 0 Yucat0n
+bank Z000L030 76
+30 0 8Ol1!
+30 0 cig5e6a
+30 0 pl0tano
+30 0 jitomate
+30 0 l0mpara
+30 0 hospital
+30 0 siempre
+30 0 dif2cil
+30 0 cocinar
+30 0 colibr2
+31 0 8Hola!
+31 0 coraz3n
+31 0 alfombra
+31 0 borrador
+31 0 tormenta
+31 0 elefante
+31 0 farmacia
+31 0 a menudo
+31 0 amarillo
+31 0 escuchar
+31 0 empezar
+31 0 frijoles
+31 0 mariachi
+31 0 calavera
+31 0 Nieva.
+32 0 canci3n
+32 0 lecci3n
+32 0 mariposa
+32 0 estaci3n
+32 0 caliente
+32 0 escribir
+32 0 recordar
+32 0 terminar
+32 0 refresco
+32 0 sombrero
+32 0 platicar
+33 0 peque6o
+33 0 rec0mara
+33 0 cuchillo
+33 0 cuaderno
+33 0 mediod2a
+33 0 despacio
+33 0 contento
+33 0 templado
+33 0 entender
+33 0 papalote
+34 0 zanahoria
+34 0 disculpe
+34 0 descansar
+34 0 mexicana
+34 0 Veracruz
+35 0 invierno
+35 0 mexicano
+35 0 enchilada
+35 0 Llueve.
+36 0 bicicleta
+36 0 por favor
+36 0 guacamole
+36 0 pir0mide
+36 0 Bebo t1.
+37 0 ping5ino
+37 0 PING(INO
+37 0 serpiente
+37 0 hasta luego
+37 0 encontrar
+37 0 Monterrey
+37 0 8#rale!
+38 0 primavera
+38 0 padr2simo
+38 0 7mande?
+38 0 7Mande?
+39 0 verg5enza
+39 0 quesadilla
+39 0 Michoac0n
+39 0 Guadalajara
+39 0 No lo s1.
+bank Z000L040 17
+40 0 aeropuerto
+41 0 buenos d2as
+41 0 hasta ma6ana
+42 0 murci1lago
+42 0 8$ndale!
+43 0 Teotihuac0n
+43 0 Tengo sed.
+44 0 7Qu1 tal?
+44 0 Ven aqu2.
+46 0 buenas tardes
+46 0 claro que s2
+46 0 con permiso
+46 0 Tengo pan.
+47 0 El sol sale.
+48 0 7Por qu1?
+48 0 no hay de qu1
+49 0 buenas noches
+bank Z000L050 23
+50 0 7qu1 onda?
+50 0 7Qu1 onda?
+51 0 muchas gracias
+51 0 D2a de Muertos
+52 0 El pez nada.
+53 0 Lo entiendo.
+54 0 8qu1 chido!
+55 0 8qu1 padre!
+55 0 Quiero caf1.
+55 0 Tengo hambre.
+55 0 Leo un libro.
+55 0 8Qu1 padre!
+56 0 7C3mo est0s?
+56 0 8Buen viaje!
+56 0 Con permiso.
+57 0 @l es m1dico.
+57 0 Vuelvo a casa.
+57 0 7Qu1 hora es?
+58 0 8Buenos d2as!
+58 0 Ahorita vengo.
+58 0 Ya mero llego.
+58 0 No hay de qu1.
+59 0 Esta es mi casa.
+bank Z000L060 19
+60 0 Soy estudiante.
+60 0 Abre la puerta.
+61 0 El gato duerme.
+61 0 8Buena suerte!
+62 0 El perro ladra.
+62 0 7D3nde vives?
+63 0 7Qu1 quieres?
+64 0 Ciudad de M1xico
+64 0 8viva M1xico!
+64 0 Me llamo Luc2a.
+64 0 Fueron al cine.
+64 0 8Viva M1xico!
+65 0 Tr0eme un caf1.
+67 0 7Cu0nto cuesta?
+67 0 Hace mucho fr2o.
+68 0 8Feliz Navidad!
+68 0 Te quiero mucho.
+69 0 7C3mo te llamas?
+69 0 Vivo en M1xico.
+bank Z000L070 16
+70 0 Los ni6os juegan.
+70 0 Nos vemos al rato.
+71 0 8Buen provecho!
+71 0 8Qu1 chido est0!
+72 0 7Puede ayudarme?
+73 0 Ella es ingeniera.
+73 0 Cierra la ventana.
+73 0 Vamos a la escuela.
+74 0 Mi libro es nuevo.
+74 0 Cuesta cien pesos.
+76 0 Ma6ana va a llover.
+76 0 8Feliz a6o nuevo!
+76 0 El camino es largo.
+77 0 Almorzamos en casa.
+78 0 Hable m0s despacio.
+79 0 Los p0jaros vuelan.
+bank Z000L080 25
+81 0 Ese carro es r0pido.
+82 0 Nos sentamos a cenar.
+82 0 Tomo agua de horchata.
+83 0 8Feliz cumplea6os!
+83 0 @l escribe una carta.
+83 0 El mole es de Puebla.
+84 0 7D3nde est0 el ba6o?
+84 0 Mi bol2grafo es azul.
+84 0 La lecci3n es f0cil.
+84 0 Pablo tir3 la pelota.
+84 0 Vamos por unos tacos.
+85 0 Estoy bien, gracias.
+85 0 Hoy hace buen tiempo.
+85 0 En verano hace calor.
+85 0 Esta casa es muy vieja.
+87 0 El examen es dif2cil.
+87 0 Mar2a agarr3 el libro.
+87 0 Tomo el t1 sin az4car.
+88 0 Mam0 prepara la cena.
+88 0 7Cu0ntos a6os tienes?
+88 0 El gato bebi3 la leche.
+89 0 Dime con qui1n andas.
+89 0 Mam0 abri3 la ventana.
+89 0 Pap0 cerr3 la puerta.
+89 0 Compr1 una medicina.
+bank Z000L090 27
+90 0 El cami3n lleg3 tarde.
+91 0 En oto6o caen las hojas.
+91 0 8Feliz D2a de Muertos!
+92 0 En invierno hace fr2o.
+92 0 La sopa est0 riqu2sima.
+92 0 Cenamos tamales y atole.
+93 0 Mi hermana hace la tarea.
+93 0 Compramos pan y leche.
+93 0 La luna brilla de noche.
+94 0 Ella canta una canci3n.
+94 0 El t1 est0 muy caliente.
+94 0 Dos bolillos y un queso.
+94 0 Mi abuelita hace tamales.
+94 0 La salsa est0 muy picosa.
+95 0 Poco a poco se va lejos.
+95 0 El martes ir1 al m1dico.
+95 0 Platicamos toda la tarde.
+96 0 Pap0 lee el peri3dico.
+96 0 Mi abuela hace un pastel.
+96 0 Este libro es muy bonito.
+96 0 Paseamos por el parque.
+97 0 Vuelvo a casa caminando.
+98 0 Cada oveja con su pareja.
+98 0 Zapatero, a tus zapatos.
+99 0 Hay pan fresco en la mesa.
+99 0 M0s vale p0jaro en mano.
+99 0 Enero es un mes muy fr2o.
+bank Z000L100 61
+101 0 M0s vale tarde que nunca.
+101 0 La semana tiene siete d2as.
+102 0 Hay manzanas en el jard2n.
+102 0 Los peces nadan en el mar.
+102 0 La obra empieza a las ocho.
+103 0 Mi abuelo pesca en el r2o.
+103 0 7Cu0ndo vienes a vernos?
+103 0 El jueves hay una reuni3n.
+104 0 En verano vamos a la playa.
+104 0 Quiero un jugo de naranja.
+105 0 La mesa es demasiado grande.
+105 0 Son veinte pesos, joven.
+106 0 El r2o desemboca en el mar.
+107 0 Las calaveras son de az4car.
+108 0 El que la sigue la consigue.
+108 0 La pr0ctica hace al maestro.
+108 0 Estoy aprendiendo espa6ol.
+108 0 8Qu1 buen d2a para pasear!
+108 0 El aguacate es verde y suave.
+108 0 Tomamos el cami3n a Puebla.
+108 0 Al mal tiempo, buena cara.
+109 0 A mediod2a tomamos una sopa.
+109 0 El guacamole lleva aguacate.
+110 0 Pasan grandes nubes blancas.
+110 0 Un vaso de agua, por favor.
+110 0 El perro encontr3 un hueso.
+110 0 El tren sali3 de la estaci3n.
+110 0 7Ad3nde van de vacaciones?
+110 0 Me gustan los tacos al pastor.
+111 0 Tres manzanas y cuatro peras.
+111 0 El lunes empieza la escuela.
+111 0 El tequila viene de Jalisco.
+112 0 En invierno el lago se hiela.
+112 0 De postre comimos un pastel.
+112 0 Las estrellas est0n muy lejos.
+113 0 El chico corre por el prado.
+113 0 El domingo vamos de picnic.
+113 0 Las tortillas est0n calientes.
+114 0 El domingo iremos al parque.
+114 0 El viernes vamos a la alberca.
+114 0 Pedimos dos libros prestados.
+114 0 Vivo en la Ciudad de M1xico.
+114 0 El que nada debe, nada teme.
+115 0 Mi vecino me trajo un pastel.
+115 0 El mariachi canta en la plaza.
+116 0 Quisiera un kilo de jitomates.
+116 0 En noviembre llega la lluvia.
+116 0 Llov2a cuando salimos de casa.
+116 0 No hay mal que dure cien a6os.
+117 0 No dejes para ma6ana lo de hoy.
+117 0 Los alumnos entraron en clase.
+117 0 En agosto el mar est0 caliente.
+117 0 Una hora tiene sesenta minutos.
+117 0 Mi t2o tiene una chamba nueva.
+118 0 Los ni6os juegan en el jard2n.
+118 0 En mayo empieza a hacer calor.
+118 0 El metro de la ciudad va lleno.
+119 0 En el bosque hay muchos hongos.
+119 0 Al que madruga, Dios le ayuda.
+119 0 Mi hermano se acost3 temprano.
+119 0 El a6o tiene cuatro estaciones.
+bank Z000L110 61
+101 0 M0s vale tarde que nunca.
+101 0 La semana tiene siete d2as.
+102 0 Hay manzanas en el jard2n.
+102 0 Los peces nadan en el mar.
+102 0 La obra empieza a las ocho.
+103 0 Mi abuelo pesca en el r2o.
+103 0 7Cu0ndo vienes a vernos?
+103 0 El jueves hay una reuni3n.
+104 0 En verano vamos a la playa.
+104 0 Quiero un jugo de naranja.
+105 0 La mesa es demasiado grande.
+105 0 Son veinte pesos, joven.
+106 0 El r2o desemboca en el mar.
+107 0 Las calaveras son de az4car.
+108 0 El que la sigue la consigue.
+108 0 La pr0ctica hace al maestro.
+108 0 Estoy aprendiendo espa6ol.
+108 0 8Qu1 buen d2a para pasear!
+108 0 El aguacate es verde y suave.
+108 0 Tomamos el cami3n a Puebla.
+108 0 Al mal tiempo, buena cara.
+109 0 A mediod2a tomamos una sopa.
+109 0 El guacamole lleva aguacate.
+110 0 Pasan grandes nubes blancas.
+110 0 Un vaso de agua, por favor.
+110 0 El perro encontr3 un hueso.
+110 0 El tren sali3 de la estaci3n.
+110 0 7Ad3nde van de vacaciones?
+110 0 Me gustan los tacos al pastor.
+111 0 Tres manzanas y cuatro peras.
+111 0 El lunes empieza la escuela.
+111 0 El tequila viene de Jalisco.
+112 0 En invierno el lago se hiela.
+112 0 De postre comimos un pastel.
+112 0 Las estrellas est0n muy lejos.
+113 0 El chico corre por el prado.
+113 0 El domingo vamos de picnic.
+113 0 Las tortillas est0n calientes.
+114 0 El domingo iremos al parque.
+114 0 El viernes vamos a la alberca.
+114 0 Pedimos dos libros prestados.
+114 0 Vivo en la Ciudad de M1xico.
+114 0 El que nada debe, nada teme.
+115 0 Mi vecino me trajo un pastel.
+115 0 El mariachi canta en la plaza.
+116 0 Quisiera un kilo de jitomates.
+116 0 En noviembre llega la lluvia.
+116 0 Llov2a cuando salimos de casa.
+116 0 No hay mal que dure cien a6os.
+117 0 No dejes para ma6ana lo de hoy.
+117 0 Los alumnos entraron en clase.
+117 0 En agosto el mar est0 caliente.
+117 0 Una hora tiene sesenta minutos.
+117 0 Mi t2o tiene una chamba nueva.
+118 0 Los ni6os juegan en el jard2n.
+118 0 En mayo empieza a hacer calor.
+118 0 El metro de la ciudad va lleno.
+119 0 En el bosque hay muchos hongos.
+119 0 Al que madruga, Dios le ayuda.
+119 0 Mi hermano se acost3 temprano.
+119 0 El a6o tiene cuatro estaciones.
+bank Z000L120 61
+120 0 La maestra explica la lecci3n.
+120 0 La cima est0 cubierta de nieve.
+120 0 7Habla usted espa6ol, se6ora?
+120 0 El Z3calo es una plaza enorme.
+121 0 Las campanas suenan a mediod2a.
+121 0 Los chavos juegan en la alberca.
+122 0 Los p0jaros cantan en el 0rbol.
+122 0 La Tierra gira alrededor del Sol.
+122 0 Vimos una pel2cula muy bonita.
+122 0 Me encanta el chile con lim3n.
+122 0 El ajolote vive en Xochimilco.
+123 0 El r2o corre entre las monta6as.
+123 0 Me encanta el caf1 de la ma6ana.
+123 0 Comemos pozole en septiembre.
+123 0 La pi6ata se rompe con un palo.
+124 0 Un d2a tiene veinticuatro horas.
+124 0 Dos tacos de pastor, por favor.
+125 0 7Qu1 quieres comer esta noche?
+125 0 Mi mam0 hace frijoles de la olla.
+126 0 Ma6ana vamos a Oaxaca en cami3n.
+127 0 En primavera se abren las flores.
+127 0 La llanura est0 cubierta de trigo.
+127 0 7Por qu1 no duermen los ni6os?
+127 0 7Cu0ntos pesos cuesta el boleto?
+128 0 En boca cerrada no entran moscas.
+128 0 8A la mesa, la comida est0 lista!
+128 0 Canc4n tiene playas muy bonitas.
+129 0 Anoche cenamos en un restaurante.
+129 0 8Por fin lleg3 el fin de semana!
+130 0 Por la noche vemos una pel2cula.
+130 0 La chica lee un libro interesante.
+130 0 No hay mal que por bien no venga.
+130 0 Perro ladrador, poco mordedor.
+130 0 La visita al museo fue interesante.
+130 0 Quiero una quesadilla con queso.
+131 0 La vida en el pueblo es tranquila.
+131 0 7Cu0nto tiempo se tarda a Puebla?
+131 0 El colibr2 vuela entre las flores.
+132 0 Por la noche brillan las estrellas.
+132 0 El maestro escribi3 en la pizarra.
+132 0 Ella perdi3 las llaves esta ma6ana.
+132 0 7D3nde dejaste mis lentes nuevos?
+133 0 Cr2a cuervos y te sacar0n los ojos.
+134 0 Del dicho al hecho hay mucho trecho.
+134 0 El mar es azul y el bosque es verde.
+134 0 El tr0fico en la ciudad es intenso.
+135 0 Por la noche hubo pollo con arroz.
+135 0 7Sabes qu1 hora es en este momento?
+136 0 Me levanto temprano por la ma6ana.
+136 0 En septiembre empieza el colegio.
+136 0 La anciana cruza la calle despacio.
+137 0 Los alumnos escuchan con atenci3n.
+137 0 Los m1dicos trabajan en el hospital.
+137 0 El concierto dur3 hasta medianoche.
+137 0 8Nunca he visto una casa tan bonita!
+137 0 Cada ma6ana tomo un caf1 con leche.
+137 0 Un elote con mayonesa, por favor.
+138 0 Los estudiantes preparan el examen.
+138 0 7Cu0ntos hermanos tienes, $ngel?
+138 0 Guadalajara es la tierra del mariachi.
+139 0 Mi g5ero juega f4tbol en el parque.
+bank Z000L130 61
+120 0 La maestra explica la lecci3n.
+120 0 La cima est0 cubierta de nieve.
+120 0 7Habla usted espa6ol, se6ora?
+120 0 El Z3calo es una plaza enorme.
+121 0 Las campanas suenan a mediod2a.
+121 0 Los chavos juegan en la alberca.
+122 0 Los p0jaros cantan en el 0rbol.
+122 0 La Tierra gira alrededor del Sol.
+122 0 Vimos una pel2cula muy bonita.
+122 0 Me encanta el chile con lim3n.
+122 0 El ajolote vive en Xochimilco.
+123 0 El r2o corre entre las monta6as.
+123 0 Me encanta el caf1 de la ma6ana.
+123 0 Comemos pozole en septiembre.
+123 0 La pi6ata se rompe con un palo.
+124 0 Un d2a tiene veinticuatro horas.
+124 0 Dos tacos de pastor, por favor.
+125 0 7Qu1 quieres comer esta noche?
+125 0 Mi mam0 hace frijoles de la olla.
+126 0 Ma6ana vamos a Oaxaca en cami3n.
+127 0 En primavera se abren las flores.
+127 0 La llanura est0 cubierta de trigo.
+127 0 7Por qu1 no duermen los ni6os?
+127 0 7Cu0ntos pesos cuesta el boleto?
+128 0 En boca cerrada no entran moscas.
+128 0 8A la mesa, la comida est0 lista!
+128 0 Canc4n tiene playas muy bonitas.
+129 0 Anoche cenamos en un restaurante.
+129 0 8Por fin lleg3 el fin de semana!
+130 0 Por la noche vemos una pel2cula.
+130 0 La chica lee un libro interesante.
+130 0 No hay mal que por bien no venga.
+130 0 Perro ladrador, poco mordedor.
+130 0 La visita al museo fue interesante.
+130 0 Quiero una quesadilla con queso.
+131 0 La vida en el pueblo es tranquila.
+131 0 7Cu0nto tiempo se tarda a Puebla?
+131 0 El colibr2 vuela entre las flores.
+132 0 Por la noche brillan las estrellas.
+132 0 El maestro escribi3 en la pizarra.
+132 0 Ella perdi3 las llaves esta ma6ana.
+132 0 7D3nde dejaste mis lentes nuevos?
+133 0 Cr2a cuervos y te sacar0n los ojos.
+134 0 Del dicho al hecho hay mucho trecho.
+134 0 El mar es azul y el bosque es verde.
+134 0 El tr0fico en la ciudad es intenso.
+135 0 Por la noche hubo pollo con arroz.
+135 0 7Sabes qu1 hora es en este momento?
+136 0 Me levanto temprano por la ma6ana.
+136 0 En septiembre empieza el colegio.
+136 0 La anciana cruza la calle despacio.
+137 0 Los alumnos escuchan con atenci3n.
+137 0 Los m1dicos trabajan en el hospital.
+137 0 El concierto dur3 hasta medianoche.
+137 0 8Nunca he visto una casa tan bonita!
+137 0 Cada ma6ana tomo un caf1 con leche.
+137 0 Un elote con mayonesa, por favor.
+138 0 Los estudiantes preparan el examen.
+138 0 7Cu0ntos hermanos tienes, $ngel?
+138 0 Guadalajara es la tierra del mariachi.
+139 0 Mi g5ero juega f4tbol en el parque.
+bank Z000L140 23
+140 0 Quien bien te quiere te har0 llorar.
+140 0 A buen entendedor, pocas palabras.
+141 0 El tren llega a la estaci3n a las diez.
+141 0 En el mercado todo es fresco y barato.
+143 0 Los domingos toda la familia se re4ne.
+143 0 7A qu1 hora sale el pr3ximo cami3n?
+143 0 7Han visto mi paraguas azul, ni6os?
+144 0 Ponemos una ofrenda para los abuelos.
+145 0 En el D2a de Muertos ponemos un altar.
+146 0 8Qu1 rica est0 la comida de la abuela!
+147 0 Mi primo trabaja en un hotel de Oaxaca.
+147 0 7Quieres venir con nosotros al cine?
+149 0 El avi3n despega ma6ana por la ma6ana.
+151 0 En el mercado venden frutas y verduras.
+151 0 En el desayuno comimos pan con aceite.
+152 0 Visitamos las pir0mides de Teotihuac0n.
+154 0 El cami3n pasa por la calle principal.
+155 0 8Gracias por tu ayuda, eres muy amable!
+155 0 8Qu1 sorpresa tan agradable verte aqu2!
+158 0 El s0bado por la noche tenemos invitados.
+159 0 7Podr2a decirme d3nde est0 la estaci3n?
+159 0 7Te gustar2a tomar algo caliente, Paula?
+159 0 8Cu0nto me alegro de verte, amigo m2o!
+bank Z000L150 23
+140 0 Quien bien te quiere te har0 llorar.
+140 0 A buen entendedor, pocas palabras.
+141 0 El tren llega a la estaci3n a las diez.
+141 0 En el mercado todo es fresco y barato.
+143 0 Los domingos toda la familia se re4ne.
+143 0 7A qu1 hora sale el pr3ximo cami3n?
+143 0 7Han visto mi paraguas azul, ni6os?
+144 0 Ponemos una ofrenda para los abuelos.
+145 0 En el D2a de Muertos ponemos un altar.
+146 0 8Qu1 rica est0 la comida de la abuela!
+147 0 Mi primo trabaja en un hotel de Oaxaca.
+147 0 7Quieres venir con nosotros al cine?
+149 0 El avi3n despega ma6ana por la ma6ana.
+151 0 En el mercado venden frutas y verduras.
+151 0 En el desayuno comimos pan con aceite.
+152 0 Visitamos las pir0mides de Teotihuac0n.
+154 0 El cami3n pasa por la calle principal.
+155 0 8Gracias por tu ayuda, eres muy amable!
+155 0 8Qu1 sorpresa tan agradable verte aqu2!
+158 0 El s0bado por la noche tenemos invitados.
+159 0 7Podr2a decirme d3nde est0 la estaci3n?
+159 0 7Te gustar2a tomar algo caliente, Paula?
+159 0 8Cu0nto me alegro de verte, amigo m2o!
+bank Z000L160 15
+151 0 En el mercado venden frutas y verduras.
+151 0 En el desayuno comimos pan con aceite.
+152 0 Visitamos las pir0mides de Teotihuac0n.
+154 0 El cami3n pasa por la calle principal.
+155 0 8Gracias por tu ayuda, eres muy amable!
+155 0 8Qu1 sorpresa tan agradable verte aqu2!
+158 0 El s0bado por la noche tenemos invitados.
+159 0 7Podr2a decirme d3nde est0 la estaci3n?
+159 0 7Te gustar2a tomar algo caliente, Paula?
+159 0 8Cu0nto me alegro de verte, amigo m2o!
+160 0 8Cuidado, la carretera est0 resbaladiza!
+160 0 Mis abuelos viven en un pueblo peque6o.
+160 0 7Cu0ntas veces te he dicho que no corras?
+163 0 Ojos que no ven, coraz3n que no siente.
+165 0 $rbol que nace torcido, nunca endereza.
+bank Z000L170 15
+151 0 En el mercado venden frutas y verduras.
+151 0 En el desayuno comimos pan con aceite.
+152 0 Visitamos las pir0mides de Teotihuac0n.
+154 0 El cami3n pasa por la calle principal.
+155 0 8Gracias por tu ayuda, eres muy amable!
+155 0 8Qu1 sorpresa tan agradable verte aqu2!
+158 0 El s0bado por la noche tenemos invitados.
+159 0 7Podr2a decirme d3nde est0 la estaci3n?
+159 0 7Te gustar2a tomar algo caliente, Paula?
+159 0 8Cu0nto me alegro de verte, amigo m2o!
+160 0 8Cuidado, la carretera est0 resbaladiza!
+160 0 Mis abuelos viven en un pueblo peque6o.
+160 0 7Cu0ntas veces te he dicho que no corras?
+163 0 Ojos que no ven, coraz3n que no siente.
+165 0 $rbol que nace torcido, nunca endereza.
+bank Z000L180 5
+160 0 8Cuidado, la carretera est0 resbaladiza!
+160 0 Mis abuelos viven en un pueblo peque6o.
+160 0 7Cu0ntas veces te he dicho que no corras?
+163 0 Ojos que no ven, coraz3n que no siente.
+165 0 $rbol que nace torcido, nunca endereza.
+bank Z000L190 5
+160 0 8Cuidado, la carretera est0 resbaladiza!
+160 0 Mis abuelos viven en un pueblo peque6o.
+160 0 7Cu0ntas veces te he dicho que no corras?
+163 0 Ojos que no ven, coraz3n que no siente.
+165 0 $rbol que nace torcido, nunca endereza.
+bank Z000L200 5
+160 0 8Cuidado, la carretera est0 resbaladiza!
+160 0 Mis abuelos viven en un pueblo peque6o.
+160 0 7Cu0ntas veces te he dicho que no corras?
+163 0 Ojos que no ven, coraz3n que no siente.
+165 0 $rbol que nace torcido, nunca endereza.

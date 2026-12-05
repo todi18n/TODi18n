@@ -3,6 +3,7 @@
 // (World::Impl::TaskHit). Not used by the simulation itself.
 
 #include <functional>
+#include <cstring>
 
 #include "game/shooting.h"
 #include "game/world_internal.h"
@@ -111,6 +112,7 @@ World::ShotPreview World::PreviewShot(int p, int x, int y) {
     P.ray = saved;
     if (entries.empty()) return r;
     std::vector<std::pair<uint32_t, int32_t>> keys;
+    keys.reserve(entries.size());
     for (size_t i = 0; i < entries.size(); ++i) keys.push_back({ static_cast<uint32_t>(entries[i].key), static_cast<int32_t>(i) });
     SortHitKeys(keys);
     const Entry& e = entries[keys[0].second];

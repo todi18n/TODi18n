@@ -210,7 +210,7 @@ void HeldShots(World::Impl& w, HeldTask& k, const Mat4& top) {
             mx::Transform(m, x, d);
             DirAngles401720(d[0], d[1], d[2], &k.rot[1], &k.rot[2]);
         }
-        if (k.slot121 >= 0) w.targetTaken[k.slot121] = 0;
+        if (k.slot121 >= 0 && !w.TypingDrillKeepsClaim()) w.targetTaken[k.slot121] = 0;
         w.Sound(w.exe.U32(def + 0x1C));
         EnemyTask* civ = Alive(w, k.civ, k.civSerial);
         if (civ && !(civ->flags34 & 0x4000000) && civ->civilian) static_cast<CivTask*>(civ)->c.altScript = 0;
@@ -492,7 +492,7 @@ void HeldDrop(World::Impl& w, HeldTask& k, const Mat4& top, const Grip& g, Enemy
     w.ts.Current()->fn = TaskHeldFall;
     k.fn = 0x00444D80;
     if (k.slot121 >= 0) {
-        w.targetTaken[k.slot121] = 0;
+        if (!w.TypingDrillKeepsClaim()) w.targetTaken[k.slot121] = 0;
         k.slot121 = -1;
     }
 }

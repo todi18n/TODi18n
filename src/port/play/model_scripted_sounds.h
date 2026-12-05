@@ -143,6 +143,7 @@ inline void AddModelScriptedSounds(ModelCatalogEntry& entry) {
         case 0x3A: gun = 0x3316A9; break;
         case 0x3B: gun = 0x3216A9; break;
         case 0x3C: gun = 0x3016A9; break;
+            default: break;
         }
         if (gun) for (auto& animation : entry.animations)
             if (animation.motionId == 0x32D || animation.motionId == 0x355 || animation.motionId == 0x35D)
@@ -231,6 +232,7 @@ inline void AddModelScriptedSounds(ModelCatalogEntry& entry) {
         // The re-formation sample accompanies these three return motions.
         cue(0xA8, 0x25A9, {0}); cue(0xA9, 0x25A9, {0}); cue(0xAC, 0x25A9, {0});
         break;
+        default: break;
     }
 }
 

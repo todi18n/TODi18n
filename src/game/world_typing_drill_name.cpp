@@ -2,16 +2,13 @@
 #include "game/world_typing_drill_result_visuals.h"
 #include "game/world_internal.h"
 #include "game/menu_text.h"
+#include "game/typing_names.h"
 
 #include <algorithm>
 #include <cmath>
 
 namespace game {
 namespace {
-bool Character(unsigned char c) {
-    return (c>='a' && c<='z') || (c>='A' && c<='Z') || (c>='0' && c<='9') ||
-        std::string_view("\\.,?!_[]-% '$#@\"&/():*").find(char(c))!=std::string_view::npos;
-}
 void Sprite(World::Impl& world,int id,float x,float y,float depth,float sx=1,float sy=1,
             float alpha=1,uint32_t flags=5) {
     const size_t before=world.hudSprites.size();
@@ -21,11 +18,17 @@ void Sprite(World::Impl& world,int id,float x,float y,float depth,float sx=1,flo
         world.hudSprites.back().sy=sy;
     }
 }
-void Glyph(World::Impl& world,unsigned char c,int index,float alpha) {
-    if (c<32 || c>127) return;
-    const int slot=c-32;
+void Glyph(World::Impl& world,char32_t c,int index,float alpha) {
     const float x=320+world.focal*(float(index)*.11599999666213989f-.2200000137090683f)/3;
     const float y=240-world.focal*.04399999976158142f/3;
+    if (c>=128) {
+        const float pixels=world.focal*.15f/3;
+        NameAtlasGlyph(world,c,x-pixels*.5f,y-pixels*.5f,pixels,
+                       (uint32_t(std::clamp(alpha,0.f,1.f)*255.f+.5f)<<24)|0x00343459u);
+        return;
+    }
+    if (c<32 || c>127) return;
+    const int slot=c-32;
     const float a=8000.f/(8000.f-.5f),z=a-.5f*a/3;
     const size_t before=world.hudSprites.size();
     world.TypingSprite(0xF74+slot,x,y,alpha,.9f/(1-z),0x200A,0x00498578);
@@ -34,9 +37,7 @@ void Glyph(World::Impl& world,unsigned char c,int index,float alpha) {
     const float pixels=world.focal*.15f/3;
     draw.sx=pixels/512; draw.sy=pixels/256;
     draw.atlas=true; draw.tinted=true;
-    draw.tint[0]=.20392157137393951f;
-    draw.tint[1]=.19607843458652496f;
-    draw.tint[2]=.35294118523597717f;
+    draw.tint[0]=.667f; draw.tint[1]=.804f; draw.tint[2]=.992f;   // fill sampled from the original's dialog (170,205,253); the outline stays black
     draw.uv[0]=float((slot%16)*32)/512;
     draw.uv[1]=float((slot/16+1)*32)/256;
     draw.uv[2]=draw.uv[0]+32.f/512;
@@ -58,10 +59,11 @@ void Draw(World::Impl& world,const TypingDrillNameUi& ui) {
         Sprite(world,0xBBC,256,254,10.183f);
         Sprite(world,0xBBD,357,261,10.183f);
     }
-    for (size_t i=0;i<ui.name.size();++i) Glyph(world,static_cast<unsigned char>(ui.name[i]),int(i),1);
-    if (!ui.confirmation && ui.name.size()<5) {
+    const auto cells=NameCodepoints(ui.name);
+    for (size_t i=0;i<cells.size();++i) Glyph(world,cells[i],int(i),1);
+    if (!ui.confirmation && cells.size()<5) {
         const int pulse=std::abs(20-int(world.frameCounter2BAC%40));
-        Glyph(world,'_',int(ui.name.size()),.19f+float(pulse)*.04f);
+        Glyph(world,'_',int(cells.size()),.19f+float(pulse)*.04f);
     }
     if (ui.saveFailed) {
         constexpr std::string_view message="CANNOT SAVE NAME - ENTER RETRIES";
@@ -70,6 +72,18 @@ void Draw(World::Impl& world,const TypingDrillNameUi& ui) {
     }
 }
 } // namespace
+
+void NameAtlasGlyph(World::Impl& world,char32_t codepoint,float x,float y,float cell,uint32_t argb,float cellWidth) {
+    const auto* atlas=TypingNameAtlas();
+    const int glyph=TypingNameGlyph(codepoint);
+    if (!atlas || glyph<0 || atlas->fontSize<=0) return;
+    const auto& rect=atlas->rects[size_t(glyph)];
+    if (cellWidth<=0) cellWidth=cell;
+    float scale=cell/float(atlas->fontSize);
+    if (float(rect.w)*scale>cellWidth) scale=cellWidth/float(rect.w);   // a wide glyph is narrowed to its cell
+    const float width=float(rect.w)*scale,height=float(atlas->boxHeight)*scale;
+    world.hud.glyphs.push_back({glyph,x+(cellWidth-width)*.5f,y+cell*.8f-float(atlas->baseline)*scale,width,height,argb,true});
+}
 
 void BeginTypingDrillName(World::Impl& world) {
     auto& ui=world.typingDrill.nameUi;
@@ -109,15 +123,7 @@ bool TypingDrillNameFrame(World::Impl& world,uint32_t buttons) {
             ui.saveFailed=true;
         }
     } else {
-        for (unsigned char c:ui.text) {
-            if (c=='\b') {
-                if (!ui.name.empty()) ui.name.pop_back();
-                world.TypingSound(0x000936A9u);
-            } else if (Character(c) && ui.name.size()<5) {
-                ui.name+=char(c);
-                world.TypingSound(0x000736A9u);
-            }
-        }
+        NameEdit(ui.name,ui.text,5,[&] { world.TypingSound(0x000736A9u); },[&] { world.TypingSound(0x000936A9u); });
         // The original opens confirmation on No, preserving the edit buffer.
         if (enter || escape) { ui.confirmation=2;world.TypingSound(0x000536A9u); }
     }

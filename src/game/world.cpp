@@ -1,5 +1,8 @@
 #include "game/world.h"
+#include "game/world_nightshift.h"
 
+#include <map>
+#include <set>
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -143,14 +146,74 @@ WTask* World::Impl::CurrentTask() {
     return static_cast<WTask*>(t->data.get());
 }
 
+int World::Impl::TodModel(int nativeId) {
+    if (!todModelRemapBuilt) {
+        todModelRemapBuilt = true;
+        std::set<int> todIds;
+        for (const auto& r : typingReference.Resources()) if (r.kind == 0) todIds.insert(r.models.begin(), r.models.end());
+        std::map<std::string, std::vector<int>> nativeLists;  // file name -> its model ids (first non-empty entry)
+        int misses = 0;
+        for (uint32_t n = 0; misses < 8; ++n) {
+            const std::string name = exe.CStr(exe.U32(0x004D0EF4 + n * 4));
+            if (name.size() < 5 || name.compare(name.size() - 4, 4, ".bin") != 0) { ++misses; continue; }
+            misses = 0;
+            const int count = static_cast<uint16_t>(exe.S16(0x004E803C + n * 2));
+            const uint32_t ids = exe.U32(0x004E794C + n * 4);
+            if (count == 0 || ids == 0 || nativeLists.count(name)) continue;
+            auto& list = nativeLists[name];
+            for (int i = 0; i < count; ++i) list.push_back(exe.S16(ids + static_cast<uint32_t>(i) * 2));
+        }
+        for (const auto& r : typingReference.Resources()) {
+            if (r.kind != 0 || r.name.compare(0, 7, "typing_") != 0) continue;
+            const auto it = nativeLists.find(r.name.substr(7));
+            if (it == nativeLists.end() || it->second.size() != r.models.size()) continue;
+            for (size_t i = 0; i < r.models.size(); ++i) {
+                const int a = it->second[i], b = r.models[i];
+                if (a > 0 && a != b && !todIds.count(a)) todModelRemap.emplace(a, b);
+            }
+        }
+    }
+    const auto it = todModelRemap.find(nativeId);
+    return it == todModelRemap.end() ? 0 : it->second;
+}
+
 WorldDraw* World::Impl::Draw(int model, const Mat4& world, uint8_t mode, float alpha, bool alt, int node, bool viewSpace,
                              bool cull) {
+    // The chapter result page (a spawn record of type 0x61) is drawn over nothing: the stage's last scene stays loaded behind it, and in
+    // chapter 5 its sky dome and stage pieces covered the page's atlas pieces (only the portrait and the gauge, drawn nearer, showed).
+    if (cfg.portTyping && typingReferenceActive && typingResultsActive && stageResults.shown && cfg.gameType == 0 && gameMode == 6) return nullptr;
     const int nativeModel = model;
     if (cfg.portTyping && typingReferenceActive && nativeModelKind >= 0)
         model = typingReference.NativeEnemyModel(nativeModelKind, node >= 0 ? node : nativeModelNode, model);
     if (model == 0) return nullptr;  // 0x00418560 / 0x004185A0 / 0x004185E0: id 0 draws nothing (only 0x0041EBB0(1.0))
-    if (residency && !cull && model > 0 && model < static_cast<int>(modelLoaded.size()) && !modelLoaded[static_cast<size_t>(model)])
+    if (residency && typingReferenceActive && model > 0 && model < static_cast<int>(modelLoaded.size()) &&
+        !modelLoaded[static_cast<size_t>(model)]) {
+        const int tod = TodModel(model);  // TOD's id for a native one it renumbered (e.g. 0x123B -> 0x5284)
+        if (tod > 0 && tod < static_cast<int>(modelLoaded.size()) && modelLoaded[static_cast<size_t>(tod)])
+            model = tod;
+    }
+    if (residency && !cull && model > 0 && model < static_cast<int>(modelLoaded.size()) && !modelLoaded[static_cast<size_t>(model)]) {
+        static const bool log = getenv("HOTD2_SKIPLOG") != nullptr;  // debug: models skipped because their slot is not loaded
+        if (log) { static std::set<int> seen; if (seen.insert(model).second) fprintf(stderr, "SKIP model %d (0x%X) frame %d fn %X src %d native %d kind %d node %d\n", model, model, frame, CurrentTask() ? CurrentTask()->fn : 0, typingReferenceActive ? typingReference.SourceModel(model) : 0, nativeModel, nativeModelKind, node); }
+        if (static const bool count = getenv("HOTD2_SKIPCOUNT") != nullptr; count) {  // debug: how long a model keeps being skipped (a one-frame skip is a load race, a long one a missing model)
+            static std::map<int, std::pair<int, int>> runs;  // model -> {draws skipped, first frame}
+            auto& r = runs.try_emplace(model, std::pair<int, int>{ 0, frame }).first->second;
+            if (const int n = ++r.first; (n & (n - 1)) == 0)
+                fprintf(stderr, "SKIPN model %d (0x%X) n %d first %d last %d fn %X\n", model, model, n, r.second, frame, CurrentTask() ? CurrentTask()->fn : 0);
+        }
+        if (static const char* sp = getenv("HOTD2_SKIPPOS"); sp && model == atoi(sp) && frame % 120 == 0)  // debug: where and for which task a skipped model is drawn
+            fprintf(stderr, "SKIPPOS model %d frame %d fn %X pos %.0f %.0f %.0f cam %.0f %.0f %.0f variant %d camId %X tick %d\n", model, frame, CurrentTask() ? CurrentTask()->fn : 0, world.m[12], world.m[13], world.m[14], cam.pos[0], cam.pos[1], cam.pos[2], runner ? runner->variant : -1, runner ? runner->camera.camId : -1, runner ? runner->camera.tick : -1);
+        if (typingReferenceActive) OnDemandPolFile(model);
         return nullptr;  // Mdl_Draw 0x00418560: slot not loaded
+    }
+    if (static const bool boatLog = getenv("HOTD2_DRAWLOG") != nullptr; boatLog) {  // debug: HOTD2_DRAWLOG=<model> prints the frames a model is drawn and by which task
+        static const char* drawLog = getenv("HOTD2_DRAWLOG");
+        static const int wanted = drawLog ? atoi(drawLog) : 0;
+        static int lastFrame = -1;
+        if (model == wanted && frame != lastFrame) { lastFrame = frame; fprintf(stderr, "DRAW model %d frame %d fn %X pos %.0f %.0f %.0f\n", model, frame, CurrentTask() ? CurrentTask()->fn : 0, world.m[12], world.m[13], world.m[14]); }
+    }
+    if (static const char* dump = getenv("HOTD2_DRAWDUMP"); dump && frame == atoi(dump))  // debug: every model drawn in this frame
+        fprintf(stderr, "DRAWDUMP frame %d model %d fn %X cull %d mode %d view %d pos %.0f %.0f %.0f cam %.0f %.0f %.0f\n", frame, model, CurrentTask() ? CurrentTask()->fn : 0, int(cull), int(mode), int(viewSpace), world.m[12], world.m[13], world.m[14], cam.pos[0], cam.pos[1], cam.pos[2]);
     if (hordeBlackout) {  // (port: the Horde store's black page: only the store's own task draws)
         WTask* t = CurrentTask();
         if (!t || t->fn != 0x48000000) return nullptr;
@@ -166,6 +229,8 @@ WorldDraw* World::Impl::Draw(int model, const Mat4& world, uint8_t mode, float a
     d.viewSpace = viewSpace;
     d.cull = cull;
     if (drawMv && !cull) d.viewSpace = true;
+    d.meshHide = model == drawMeshHideModel ? drawMeshHide : 0;
+    d.noMeshCull = d.forceLinear = drawMeshHideModel >= 0;
     d.task = CurrentSerial();
     WTask* w = CurrentTask();
     d.fn = w ? w->fn : 0;
@@ -202,7 +267,9 @@ void World::Impl::SoundCall(int kind, uint32_t id) {
         uint32_t source = 0;
         if (typingReference.NativeSound(id,&source)) id = source | kTypingSoundFlag;
     }
+    if (static const bool trace = getenv("HOTD2_SOUND_TRACE") != nullptr; trace) fprintf(stderr, "world sound frame %d kind %d id %08X\n", frame, kind, id);
     sounds.push_back({ id, CurrentSerial(), kind, gameMode, cfg.gameType });
+    if (kind == World::kPlayGameSound && cfg.portTyping && typingReferenceActive && ((id & ~kTypingSoundFlag) >> 28) == 2) NoteVoiceStart(id);
     // the current BGM 0x009C8FB8: set by every BGM play (0x1xxxxxxx), cleared by
     // 0x80000000 and Snd_StopAll
     if (kind == World::kStopAll || (kind == World::kPlayGameSound && id == 0x80000000u)) currentBgm = 0;
@@ -229,6 +296,8 @@ void World::Impl::TypingWordLimits(int maximum, int minimum) {
 void World::Impl::TypingProps(bool enabled) { typingPropsEnabled = enabled; }
 void World::Impl::TypingSceneClear() {
     typing.originalSceneClear(); typing2.originalSceneClear();
+    vsCpuSceneCleared = true;
+    if (cfg.vsCpuOpponent >= 0 && std::getenv("HOTD2_VSCPU_TRACE")) std::fprintf(stderr, "vscpu SceneClear f%d scene %d\n", int(frame), runner ? runner->scene : -1);
     typingPropsEnabled = false;
     typing.cancelSelection();
     typingCharacters.clear();
@@ -247,7 +316,8 @@ int World::Impl::TypingPlayers() {
     return count;
 }
 int World::Impl::TypingModeId() {
-    return cfg.typingOriginal ? 1 : 0;
+    // Op 0x73 compares with the game type 0xA3CAE0 (Todus.exe 0x0044FDA0): 0 arcade, 1 original, 2 training, 3 boss.
+    return cfg.typingOriginal ? cfg.gameType : 0;
 }
 void World::Impl::Env(const EventOp& op) {
     if (op.opcode == 0x17) return StartLightTask(op);  // 0x0045F2A0 (world_st2_misc.cpp)
@@ -309,8 +379,36 @@ void World::Impl::StepResources(int steps) {
 // One processed request: motion files (0x56) and model slots (0x50 / 0x51 model id, 0x52 / 0x53 pol file: the id list
 // 0x004E794C[file], count 0x004E803C[file]; Res_LoadModel 0x00418820 / Res_LoadPolFile 0x00418C20 set the slot's
 // loaded flags 0x009A66AC that Mdl_Draw 0x00418560 tests)
+// The original's scripts never request some of the pol files it opens (stage objects such as st1_1 / st5_01b, the chapter 3 boat
+// etc_1_05: a Wine file trace of a full Arcade run, hotd2-re docs/tod-parity); its engine loads them when a model of the file is
+// first needed. A port draw of a model whose slot is empty does the same for these files, unless a script requested or released
+// the file in this stage (then the script decides, e.g. the rats after their unload).
+void World::Impl::OnDemandPolFile(int model) {
+    static const std::set<uint32_t> kFiles = {  // native pol file numbers the original opens and the port draws without loading
+        25, 70, 72, 75, 79, 87, 90, 91, 95, 100, 103, 105, 106, 108, 109, 117, 128, 139, 141, 143, 144, 146, 149, 152, 155, 158,
+        159, 164, 185, 194, 208, 209, 221, 222, 231, 232, 266, 280, 281, 282, 283, 284, 285, 286, 307, 465};
+    uint32_t file = 0;
+    if (model >= 0x2200) {  // a TOD model id (TOD renumbers some): its prepared file; only those the original opens by itself
+        const int prepared = typingReference.ModelFile(model);
+        if (prepared != 65865 && prepared != 65875) return;  // typing_etc_1.bin (the boat vehicles of chapter 2), typing_etc_2.bin
+        file = static_cast<uint32_t>(prepared);
+        if (scriptPolFiles.count(file)) return;
+    } else {
+        uint16_t native = 0;
+        if (model <= 0 || !exe.Read(0x004E83B4 + static_cast<uint32_t>(model) * 2, &native, 2)) return;
+        file = native;
+        if (!kFiles.count(file) || scriptPolFiles.count(file)) return;  // (asked again whenever a scene change emptied the slots)
+    }
+    onDemandPolFiles.insert(file);
+    if (getenv("HOTD2_SKIPLOG")) fprintf(stderr, "ONDEMAND pol file %u for model %d frame %d\n", unsigned(file), model, frame);
+    onDemandLoading = true;
+    ProcessRequest({ 0x52, file });
+    onDemandLoading = false;
+}
+
 void World::Impl::ProcessRequest(const Request& r) {
     if (r.op == 0x54 || r.op == 0x55) {  // texture file load (type 6, 0x0041CCA0) / unload (type 7, 0x0041CD00)
+        if (getenv("HOTD2_SKIPLOG")) fprintf(stderr, "TEXREQ op %X file %u frame %d\n", r.op, unsigned(r.arg), frame);
         if (typingReferenceActive && typingReference.Resource(r.arg, 1) && r.arg >= texFiles.size())
             texFiles.resize(static_cast<size_t>(r.arg) + 1);
         if (r.arg < texFiles.size()) {
@@ -354,7 +452,11 @@ void World::Impl::ProcessRequest(const Request& r) {
         }
     } else if (r.op == 0x52 || r.op == 0x53) {
         const uint32_t file = r.arg;
+        if (!onDemandLoading) scriptPolFiles.insert(file);
         if (r.op == 0x52) polFileLoads.push_back(static_cast<int>(file));
+        if (static const bool reqLog = getenv("HOTD2_SKIPLOG") != nullptr; reqLog)
+            fprintf(stderr, "POLREQ op %X file %u frame %d typing %d\n", r.op, file, frame,
+                    typingReferenceActive && typingReference.PolModels(file) != nullptr);
         if (typingReferenceActive) if (const auto* models = typingReference.PolModels(file)) {
             for (int id : *models) if (uint8_t* s = slot(id)) {
                 if (r.op == 0x53) *s = 0;
@@ -509,6 +611,28 @@ const Skeleton& World::Impl::EnemySkeleton(int kind) {
     return it->second;
 }
 
+void World::Impl::DebugFrameLogs() {
+    if (static const bool playersLog = getenv("HOTD2_RUNLOG") != nullptr; playersLog) {  // debug: every change of the player count
+        static int lastPlayers = -99, lastPig = -99;
+        if (players != lastPlayers || playersInGame != lastPig) {
+            lastPlayers = players; lastPig = playersInGame;
+            fprintf(stderr, "PLAYERS frame %d players %d inGame %d st0 %d st1 %d lives %d mode %d stage %d scene %d\n", frame, players, playersInGame, player[0].state, player[1].state, player[0].lives, gameMode, cfg.eventMode, runner ? runner->scene : -1);
+        }
+    }
+    if (static const bool runLog = getenv("HOTD2_RUNLOG") != nullptr; runLog && !ts.onRun) {  // debug: first frame every task function runs
+        ts.onRun = [this](Task& t) {
+            static std::set<uint32_t> seen;
+            if (auto* d = dynamic_cast<WTask*>(t.data.get()); d && seen.insert(d->fn).second)
+                fprintf(stderr, "RUNFN %X frame %d stage %d scene %d cam %X tick %d\n", d->fn, frame, cfg.eventMode, runner ? runner->scene : -1,
+                        runner ? runner->camera.camId : -1, runner ? runner->camera.tick : -1);
+        };
+    }
+    if (static const bool camLog = getenv("HOTD2_CAMLOG") != nullptr; camLog) {  // debug: every change of the running camera id
+        static int last = -1;
+        if (runner->camera.camId != last) { last = runner->camera.camId; fprintf(stderr, "CAMLOG frame %d stage %d scene %d variant %d cam %X tick %d\n", frame, cfg.eventMode, runner->scene, runner->variant, last, runner->camera.tick); }
+    }
+}
+
 PropWorld World::Impl::PropState() {
     PropWorld w;
     memcpy(w.flags, runner->flags, sizeof(w.flags));
@@ -518,6 +642,7 @@ PropWorld World::Impl::PropState() {
     w.gameMode = cfg.gameType;  // 0x009CA08C
     w.altModels = altModels;
     w.camPath = runner->camera.camId;
+    w.tod = typingReferenceActive;
     w.camTime = runner->camera.tick;
     w.camYaw = cam.yaw;
     w.groundY = ground;
@@ -590,6 +715,11 @@ void World::Impl::SpawnEffectBlock(const EffectSpawn& in) {
 // matrix; the active one is the rendered view and the base of every task's matrix stack.
 void World::Impl::UpdateCamera() {
     const CameraDirector& c = runner->camera;
+    if (static const bool camLog = getenv("HOTD2_CAMLOG") != nullptr; camLog) {
+        static int lastId = -1, since = 99;
+        if (since < 500 && ++since % 20 == 1) { const CameraContext& x = c.ctx[c.activeCtx & 3]; fprintf(stderr, "CAMPOS %d frame %d pos %g %g %g pitch %d yaw %d\n", c.camId, frame, x.pos[0], x.pos[1], x.pos[2], x.pitch, x.yaw); }
+        if (c.camId != lastId) { lastId = c.camId; since = 0; { const CameraContext& x = c.ctx[c.activeCtx & 3]; fprintf(stderr, "CAMID %d (0x%X) frame %d pos %g %g %g pitch %d yaw %d\n", c.camId, c.camId, frame, x.pos[0], x.pos[1], x.pos[2], x.pitch, x.yaw); } }
+    }
     auto toCam = [&](int i) {
         const CameraContext& x = c.ctx[i & 3];
         WorldCamera w;
@@ -617,7 +747,8 @@ void World::Impl::UpdateCamera() {
 // =====================================================================================================================
 
 void World::Impl::BeginFrame() {
-    if (cfg.portTyping) { hud.menuPanels.clear(); hud.menuText.clear(); }
+    typingInstructionFade = 0;
+    if (cfg.portTyping) { hud.menuPanels.clear(); hud.menuText.clear(); hud.keyLabels.clear(); hud.keyLabelsUnderModels = false; }
     projCenterFrame[0] = projCenter[0];  // Proj_Setup 0x004184C0 at the frame start
     projCenterFrame[1] = projCenter[1];
     draws.clear();
@@ -635,11 +766,14 @@ void World::Impl::BeginFrame() {
     hudSprites.clear();
     hudSubtitles.clear();
     hud.menuScrollHints.clear();
+    hud.glyphs.clear(); hud.rects.clear(); hud.icons.clear();
     hudTitleSerial = 0;
     routeMapScroll = -1;
 }
 
 void World::Impl::StartStage(const WorldConfig& c) {
+    nativeVisualEffects.clear();
+    nativeBloodEmitters.clear();
     prototype.reset();
     cfg = c;
     typingChallenge = TypingChallengeCtl{};
@@ -723,6 +857,8 @@ void World::Impl::StartStage(const WorldConfig& c) {
         // HYPOTHESIS: the mode switch frees every model slot but common.bin's (0x0041D510 / 0x0041D540); Stage_Start
         // requests pol 0x26 (stage1.bin, event mode 0) and texture 0x17B, then flushes the queue (0x0041D970)
         modelLoaded.assign(typingReferenceActive ? 0x8000 : 0x4000, 0);
+        scriptPolFiles.clear();
+        onDemandPolFiles.clear();
         ProcessRequest({ 0x52, 1 });
         if (cfg.eventMode == 0 || adv) ProcessRequest({ 0x52, 0x26 });
         if (cfg.gameType == 1 && modes) {  // game type 1: the players' weapon effects (0x009A2248 / 0x009A225C byte 1)
@@ -754,7 +890,7 @@ void World::Impl::StartStage(const WorldConfig& c) {
         // 3 (boss mode) 0x004E2224[stage], else 0x004E21F4[stage]
         uint32_t list = exe.U32(0x004E21F4 + 4 * static_cast<uint32_t>(cfg.eventMode));
         if (gameMode == 6 && cfg.gameType == 2) {
-            const int diff = runner ? runner->cfg.playerVariant : 0;
+            const int diff = cfg.eventMode == 6 && modes ? modes->lessonDiff : runner ? runner->cfg.playerVariant : 0;
             list = cfg.scene == 3 ? exe.U32(0x004E228C + 4 * static_cast<uint32_t>(diff))
                                   : exe.U32(0x004E223C + 4 * static_cast<uint32_t>(cfg.scene));
         } else if (gameMode == 6 && cfg.gameType == 3) {
@@ -768,6 +904,7 @@ void World::Impl::StartStage(const WorldConfig& c) {
     }
     for (const auto& [m, uv] : waterUv) modelEdits.erase(m);  // the reloaded models: the file's data again
     waterUv.clear();
+    for (int m : {0x157E, 0x157D, 0x157B}) modelEdits.erase(m); // car reflection starts from the reloaded glass
     targets.clear();
     targetCopy.clear();
     // ---- Task_InitRoot(0x00460710): every task is a child of the root, created in this order
@@ -784,6 +921,9 @@ void World::Impl::StartStage(const WorldConfig& c) {
             rc.demoIndex = typingAttractDemo;
         }
         rc.gameType = cfg.gameType;  // 0x009CA08C (world_modes*.cpp)
+        // Challenge retries rebuild the VM, but the selected level persists.
+        // Keep script variants and actor speeds in step with the lesson UI.
+        if (cfg.gameType == 2 && cfg.eventMode == 6 && modes) rc.playerVariant = modes->lessonDiff;
         rc.route = 0;    // 0x009C8E84 / 0x009C8E80: updated from the players before every VM run (TaskEvent)
         rc.players = 0;
         runner->camera.SetCameraBank(&cameraBank);
@@ -923,6 +1063,7 @@ void World::Impl::Step() {
         return;
     }
     ++frame;
+    DebugFrameLogs();
     BeginFrame();
     const bool over = gameMode == 7 && cfg.gameOver;
     if (gameMode != 5 && gameMode != 6 && !over) return;  // after the game over: not ported
@@ -994,7 +1135,6 @@ void World::Impl::TaskEvent(Task& t) {
         uint32_t v = 0;
         switch (e.opcode) {
         case 0x2C:  // 0x0045FD90: skippable on -> 0x009A2230 = 0
-            typingSkipProgress = {};
             if (runner->skippable) skip2230 = 0;
             break;
         case 0x4D:  // 0x0045EEC0: Game_SeedRandom 0x004157D0 (mode 5: only the first 0x4D after the stage start)
@@ -1041,7 +1181,8 @@ void World::Impl::TaskEvent(Task& t) {
 void World::Impl::TaskCamera(Task&) {
     runner->camera.evals.clear();
     camViewPrev = cam.view;  // the nodes' model-views of the last frame were built with it (0x004048A0)
-    runner->CameraTask();
+    if (tutorial.cameraHeld) TutorialCamera();
+    else runner->CameraTask();
     ApplySetupCallbacks();
     SyncPlayerDrawBit();
     UpdateCamera();
@@ -1167,8 +1308,9 @@ void World::Impl::TaskStageDraw(Task&) {
         }
         if (model == 0x1A56 && section == 8 && o == 0x16) continue;  // skipped (0x00401260)
         if (model == 0x1918 && cfg.eventMode == 9) mx::Translate(m, 0.0f, 9.0f, 0.0f);  // the ending (world_ending.cpp)
-        if (mode == 2) Draw(model, m, 7, -1.0f, false, -1, false, true);
-        else Draw(model, m, 8, -1.0f, mode == 1 && altModels != 0, -1, false, true);
+        WorldDraw* wd = mode == 2 ? Draw(model, m, 7, -1.0f, false, -1, false, true)
+                                  : Draw(model, m, 8, -1.0f, mode == 1 && altModels != 0, -1, false, true);
+        (void)wd;
     }
 }
 
@@ -1273,6 +1415,7 @@ void World::Impl::TaskHit(Task&) {
         if (entries.empty()) continue;
         // Hit_Deliver 0x00404DB0 (Hit_SortByDepth 0x00405080: stable radix sort on the key's low 16 bits)
         std::vector<std::pair<uint32_t, int32_t>> keys;
+        keys.reserve(entries.size());
         for (size_t i = 0; i < entries.size(); ++i)
             keys.push_back({ static_cast<uint32_t>(entries[i].key), static_cast<int32_t>(i) });
         SortHitKeys(keys);
@@ -1298,7 +1441,8 @@ void World::Impl::TaskHit(Task&) {
         }
         // game type 1, weapon effect 3 (0x009A2248 + p * 0x14 + 1): effect 0x53 at the hit (a mesh hit: its point; a
         // sphere: the view-space centre pushed back by radius - 1, x the camera matrix)
-        if ((cfg.gameType == 1 || HordeActive(*this)) && modes && static_cast<int8_t>(modes->pitems[p].b8[1]) == 3) {
+        if ((cfg.gameType == 1 || HordeActive(*this)) && modes && static_cast<int8_t>(modes->pitems[p].b8[1]) == 3 &&
+            ((e.flags & 0x10) || e.obj)) {   // the sphere / node branch below needs the enemy object
             float at[3];
             if (e.flags & 0x10) {
                 const int li = !e.obj ? e.node : (e.flags & 0x20) ? e.level : e.node;
@@ -1341,6 +1485,11 @@ void World::Impl::Spawn(uint32_t kind, uint32_t record) {
         uint32_t w = 0;
         if (mem.Read(record + 4, &w)) r.flags = w;
     }
+    SpawnFromRecord(kind, r);
+}
+
+// The part of Spawn after the record is read: also used for records built in code (the Tutorial's free words training).
+void World::Impl::SpawnFromRecord(uint32_t kind, const SpawnRecord& r) {
     const uint32_t tfn = r.type < 0x70 ? actorType[r.type] : 0x0041EBB0;
     if (tfn == fn::kEnemyCreate) {
         if (RandomizerSpawn(*this, kind, r)) return;
@@ -1391,6 +1540,7 @@ void World::Impl::TaskSpawn(Task& t) {
     SpawnTask& s = t.As<SpawnTask>();
     if (SpawnTypingDrillGame(*this,t,s)) return;
     if (SpawnTypingFlow(t, s)) return;
+    if (SpawnTutorial(t, s)) return;
     if (modes && SpawnModes(*this, t, s)) return;  // world_modes_boss.cpp: select screens 0x6C / 0x6D / 0x6E
     if (SpawnStory(*this, t, s)) return;           // world_modes_story.cpp: mode-11 title card, actor type 0x50
     if (SpawnStage6(t, s)) return;    // world_st6.cpp
@@ -1702,7 +1852,7 @@ bool World::Load(const std::string& gameDir, int eventMode, std::string* error) 
 // Evt_LoadTable 0x00413160: the stage table 0x004D1C7C[0x00579928[mode]] and the stage's section objects
 bool World::Impl::LoadStageTable(int eventMode, std::string* error, int gameType, int typingMode) {
     const bool wantsTyping = typingMode < 0 ? cfg.portTyping : typingMode != 0;
-    const bool prepared=wantsTyping&&((eventMode>=0&&eventMode<6)||eventMode==7||eventMode==9)&&typingReference.Available();
+    const bool prepared=wantsTyping&&((eventMode>=0&&eventMode<6)||eventMode==7||eventMode==9||(eventMode==8&&typingReference.HasStage(8)))&&typingReference.Available();
     if(prepared) {
         cameraBank.Load(exe,[&](const std::string& name){return ReadAll(fs::path(gameDir)/"cam"/name);});
         if(!typingReference.ApplyStage(eventMode,mem,cameraBank,error))return false;
@@ -1822,26 +1972,53 @@ void World::SetPortVolumes(const int v[5]) {
 }
 PortGameOptions World::GetPortGameOptions() const {
     PortGameOptions result;
-    const auto& w = *impl_;
+    auto& w = *impl_;
     if (!w.modes || !w.modes->save.Valid()) return result;
+    result.typing = w.front.typingHome || w.cfg.portTyping;
+    result.editable = w.cfg.portFeatures && w.frontEnd && !w.cfg.portNetworkRoom && !RandomizerActive(w) &&
+                      !PortTypingDrillPlaying() && (w.gameMode == 3 || w.gameMode == 4 || w.gameMode == 12);
+    if (result.typing) {
+        if (result.editable) LoadTypingMenuSettings(w);
+        const auto unlocks = w.typing.originalProgress().unlocks();
+        result.livesMask = result.creditsMask = 0;
+        for (int value : TypingLifeOptions((unlocks & 1) != 0)) result.livesMask |= 1u << value;
+        for (int value : TypingContinueOptions((unlocks & 2) != 0, w.cfg.portFeatures || (unlocks & 32) != 0)) result.creditsMask |= 1u << value;
+        const auto& rules = w.cfg.typingOptions;
+        result.difficulty = int(rules.difficulty);
+        result.lives = rules.startingLives;
+        result.credits = rules.continues;
+        if (result.lives < 1 || result.lives > 5 || !(result.livesMask & (1u << result.lives))) result.lives = 3;
+        if (result.credits < 0 || result.credits > 9 || !(result.creditsMask & (1u << result.credits))) result.credits = 3;
+        result.freePlayUnlocked = (result.creditsMask & 1) != 0;
+        return result;
+    }
     const auto& save = w.modes->save;
     result.difficulty = std::clamp<int>(save.U8(SaveData::kDifficulty), 0, 4);
     result.lives = std::clamp<int>(save.U8(SaveData::kLives), 0, 4) + 1;
     result.credits = save.S8(SaveData::kCredits) == -1 ? 0 : std::clamp<int>(save.U8(SaveData::kCredits), 1, 9);
     for (int p = 0; p < 2; ++p)
         result.crosshair[p] = std::clamp<int>(save.U8(SaveData::kPlayerCfg + p * 0x7C), 0, 3);
-    result.freePlayUnlocked = (save.U8(SaveData::kFlags) & 7) == 7;
-    result.editable = w.cfg.portFeatures && w.frontEnd && !w.cfg.portNetworkRoom && !RandomizerActive(w) &&
-                      (w.gameMode == 3 || w.gameMode == 4 || w.gameMode == 12);
+    result.freePlayUnlocked = w.cfg.portFeatures || (save.U8(SaveData::kFlags) & 7) == 7;
+    if (result.freePlayUnlocked) result.creditsMask |= 1;
     return result;
 }
 bool World::SetPortGameOptions(const PortGameOptions& options) {
     const auto current = GetPortGameOptions();
     if (!current.editable || options.difficulty < 0 || options.difficulty > 4 || options.lives < 1 || options.lives > 5 ||
-        options.credits < 0 || options.credits > 9 || (options.credits == 0 && !current.freePlayUnlocked) ||
+        options.credits < 0 || options.credits > 9 || !(current.livesMask & (1u << options.lives)) ||
+        !(current.creditsMask & (1u << options.credits)) ||
         options.crosshair[0] < 0 || options.crosshair[0] > 3 || options.crosshair[1] < 0 || options.crosshair[1] > 3)
         return false;
     auto& w = *impl_;
+    if (current.typing) {
+        const auto before = w.cfg.typingOptions;
+        w.cfg.typingOptions.difficulty = TypingDifficulty(options.difficulty);
+        w.cfg.typingOptions.startingLives = options.lives;
+        w.cfg.typingOptions.continues = options.credits;
+        if (SaveTypingMenuSettings(w)) return true;
+        w.cfg.typingOptions = before;
+        return false;
+    }
     auto& m = *w.modes;
     m.save.SetU8(SaveData::kDifficulty, static_cast<uint8_t>(options.difficulty));
     m.save.SetU8(SaveData::kLives, static_cast<uint8_t>(options.lives - 1));
@@ -1860,6 +2037,14 @@ bool World::SetPortGameOptions(const PortGameOptions& options) {
 bool World::ResetPortGameOptions() {
     auto options = GetPortGameOptions();
     if (!options.editable) return false;
+    if (options.typing) {
+        const TypingRulesOptions defaults;
+        options.difficulty = int(defaults.difficulty);
+        options.lives = defaults.startingLives;
+        options.credits = defaults.continues;
+        if (!(options.creditsMask & (1u << options.credits))) options.credits = 3;
+        return SetPortGameOptions(options);
+    }
     // DefaultSettings also contains old device calibration. Read its defaults from a copy, then reset only the
     // preferences this page owns so an attached gun and the player's progression are never erased by this action.
     auto defaults = impl_->modes->save;
@@ -1893,6 +2078,12 @@ void World::SetInput(int player, const WorldInput& in) {
     if (player < 0 || player > 1) return;
     if (in.typingCancel) PortTypingInput({},true,player);
     if (!in.typingText.empty()) PortTypingInput(in.typingText,false,player);
+    if (!in.typingText.empty() && impl_->cfg.portTyping && impl_->cfg.eventMode == 8) impl_->tutorial.typed += in.typingText;
+    if (impl_->cfg.portTyping && impl_->cfg.eventMode == 8) impl_->tutorial.mods = in.typingMods;
+    if (static const bool trace = std::getenv("HOTD2_TUT_TRACE") != nullptr; trace) {  // debug: Shift state reaching the tutorial
+        static int last = -1;
+        if (in.typingMods != last) { last = in.typingMods; std::fprintf(stderr, "frame %d tutorial mods %02X eventMode %d portTyping %d\n", impl_->frame, unsigned(in.typingMods), int(impl_->cfg.eventMode), int(impl_->cfg.portTyping)); }
+    }
     if (impl_->cfg.portTyping) impl_->typingItemKeys[player] |= in.typingItems & 15;
     impl_->input[player] = in;
     impl_->inputEdge[player] = true;
@@ -1930,6 +2121,7 @@ WorldCamera World::ContextNow() const {
     return w;
 }
 const std::vector<WorldDraw>& World::Draws() const { return impl_->draws; }
+const std::vector<NativeVisualEffect>& World::NativeVisualEffects() const { return impl_->nativeVisualEffects; }
 const WorldHud& World::Hud() const { return impl_->hud; }
 const WorldFeedback& World::Feedback() const { return impl_->feedback; }
 const std::vector<World::RandCall>& World::RandCalls() const { return impl_->randCalls; }
@@ -1943,12 +2135,14 @@ std::vector<World::TaskInfo> World::Tasks() const {
     return out;
 }
 const std::vector<WorldEventOp>& World::EventOps() const { return impl_->ops; }
-std::vector<World::EnemyInfo> World::Enemies(bool civilians) const {
+std::vector<World::EnemyInfo> World::Enemies(bool civilians, bool bosses) const {
     std::vector<EnemyInfo> out;
     for (Task* t : impl_->ts.Live()) {
         if (!t->data) continue;
         const WTask* w = static_cast<const WTask*>(t->data.get());
-        if (w->fn != fn::kEnemy && w->fn != fn::kEnemyCreate && !(civilians && (w->fn == 0x0048A920 || w->fn == 0x0048A3E0 || w->fn == 0x00449910))) continue;  // (+ actor 0x31: traces)
+        if (w->fn != fn::kEnemy && w->fn != fn::kEnemyCreate &&
+            !(civilians && (w->fn == 0x0048A920 || w->fn == 0x0048A3E0 || w->fn == 0x00449910)) &&
+            !(bosses && dynamic_cast<const EnemyTask*>(w) && !static_cast<const EnemyTask*>(w)->civilian)) continue;
         const EnemyTask& e = static_cast<const EnemyTask&>(*w);
         EnemyInfo i{};
         i.serial = t->serial;

@@ -83,19 +83,13 @@ Mat4 RotZYX(const int a[3]) {  // push; identity; RotZ(z); RotY(y); RotX(x)
 // 0x00453B50 (game type 1 with item 0x15, 0x009C88A8 == 1): node 2 drawn scaled (kind 0xE: (1.8, 1.8, 1), else (2, 2, 2))
 // through the enemy node draw 0x004534A0; the other nodes as usual
 void BigHeadNode(World::Impl& w, EnemyTask& e, int idx, const Mat4& m) {
-    if (idx != 2 || (!ItemFlag(w,0) && !(TypingOriginalSharedFlags(w)&2))) {
+    if (idx != TypingMeatScale::HeadNode || (!ItemFlag(w,0) && !(TypingOriginalSharedFlags(w)&TypingItemFlag::MeatHeads))) {
         w.EnemyDrawNode(e, idx, m);
         return;
     }
     Mat4 s = m;
-    if (e.anim.kind == 0xE) {
-        uint32_t u = 0x3FE66666;
-        float f;
-        memcpy(&f, &u, 4);
-        mx::Scale(s, f, f, 1.0f);
-    } else {
-        mx::Scale(s, 2.0f, 2.0f, 2.0f);
-    }
+    const auto& scale = e.anim.kind == TypingMeatScale::SmallerHeadKind ? TypingMeatScale::HeadSmallerKind : TypingMeatScale::Head;
+    mx::Scale(s, scale[0], scale[1], scale[2]);
     w.EnemyDrawNode(e, idx, s);
 }
 
@@ -181,10 +175,10 @@ void World::Impl::EnemyCreate(EnemyTask& e) {
     e.sub = 0;
     if (static const bool log = getenv("HOTD2_ENEMYLOG") != nullptr; log)  // debug: every enemy's kind / variant / behaviour
         fprintf(stderr, "enemy %d kind %X variant %d behaviour %d hp %d stage %d\n", frame, e.anim.kind, e.variant, e.behaviour, e.hpMax, cfg.eventMode);
-    if (runner->cfg.gameType == 1 || (TypingOriginalSharedFlags(*this)&2)) {
+    if (runner->cfg.gameType == 1 || (TypingOriginalSharedFlags(*this)&TypingItemFlag::MeatHeads)) {
         // item 0x15 (0x009C88A8 == 1): the head node's hit radius (node 2 +0x78 = +0x3A4) doubled (kind 0xE: x float
         // 0x0055DD48), node draws through 0x00453B50 (the head scaled)
-        if (ItemFlag(*this, 0) || (TypingOriginalSharedFlags(*this)&2)) {
+        if (ItemFlag(*this, 0) || (TypingOriginalSharedFlags(*this)&TypingItemFlag::MeatHeads)) {
             float r = e.anim.nodes[2].radius;
             r = e.anim.kind == 0xE ? r * F32(exe, 0x0055DD48) : r + r;
             e.anim.nodes[2].radius = r;
@@ -266,6 +260,14 @@ void World::Impl::EnemyInitPose(EnemyTask& e) {
         if (m && !m->data.empty()) m->Rotation(0, d.index, r);
         for (int j = 0; j < 3; ++j) n.cur[j] = r[j];
     }
+    if (a.kind != originalKind && typingReferenceActive) {
+        // Todus 0x479790 (called by the actor setups 0x479840 / 0x478480 when a costume item replaced the agent): node 1 (+0x108 = 0x90 * 1 + 0x78)
+        // gets the costume's torso model: kind 7 0x1CFB, 8: 0x1CFC, 0x21: 0x1BA1, 0x34: 0x1BA2. These carry the agent's Dreamcast backpack and
+        // keyboard; without them the zombie's own torso is a thin shell with a see-through waist.
+        const int raw = a.kind == 7 ? 0x1CFB : a.kind == 8 ? 0x1CFC : a.kind == 0x21 ? 0x1BA1 : a.kind == 0x34 ? 0x1BA2 : 0;
+        const int model = raw ? typingReference.SourceModel(raw) : 0;
+        if (model > 0 && a.nodes[1].used) a.nodes[1].model = LoadTypingModel(model);
+    }
     a.partial[0] = a.partial[1] = 0;
     // Actor_RegisterSlot 0x00409270
     e.actorSlot = -1;
@@ -289,7 +291,8 @@ void World::Impl::SyncLock(EnemyTask& e) {
     memcpy(e.lock->point, e.body, 12);
     e.lock->targetPlayer = e.target;
     e.lock->flags = e.flags34;
-    static const uint32_t dbgFn = getenv("HOTD2_LOCKDBG") ? static_cast<uint32_t>(strtoul(getenv("HOTD2_LOCKDBG"), nullptr, 16)) : 0;
+    const char* env_hotd2_lockdbg = getenv("HOTD2_LOCKDBG");
+    static const uint32_t dbgFn = env_hotd2_lockdbg ? static_cast<uint32_t>(strtoul(env_hotd2_lockdbg, nullptr, 16)) : 0;
     if (dbgFn && e.fn == dbgFn)  // debug: the lock-on point of the tasks with this function
         fprintf(stderr, "%d lock fn %X body %.6f %.6f %.6f bv %.6f %.6f %.6f\n", frame, e.fn, e.body[0], e.body[1], e.body[2],
                 e.bodyView[0], e.bodyView[1], e.bodyView[2]);
@@ -454,6 +457,56 @@ struct BloodTask : WTask {  // 0x00407230 (task +0x34 obj, +0x44 counter, +0x48 
 };
 }  // namespace
 
+void World::Impl::AdvanceNativeVisualEffects() {
+    if (paused) return;
+    for (auto& effect : nativeVisualEffects) ++effect.frame;
+    std::erase_if(nativeVisualEffects, [](const NativeVisualEffect& effect) { return effect.frame >= effect.duration; });
+}
+
+// Naomi 0x0C02CBC8 / callback 0x0C02CB60: the USA gameplay hit
+// spawns 58 opaque three-dimensional blood meshes. The PC call 0x0041EBB0
+// is a RET stub. Keep its restoration entirely outside PC simulation tasks.
+void World::Impl::EmitNativePolygonBlood(const EnemyTask& enemy, int node) {
+    if (gameMode != 6 || cfg.portTyping) return;
+    const EnemyNode& hit = enemy.anim.nodes[std::clamp(node, 0, 31)];
+    Mat4 camera = cam.inverse;
+    if (runner) {
+        const auto& director = runner->camera;
+        memcpy(camera.m, director.ctx[director.activeCtx & 3].camera, sizeof(camera.m));
+    }
+    float position[3];
+    mx::Transform(camera, hit.hit, position);
+    const float scale = 0.3999999761581421f * hit.radius;  // original 0x3ECCCCCC
+    NativeVisualEffect effect;
+    effect.serial = ++nativeVisualSerial;
+    mx::Translate(effect.world, position[0], position[1], position[2]);
+    mx::Scale(effect.world, scale, scale, scale);
+    nativeVisualEffects.push_back(effect);
+}
+
+// Naomi 0x0C052718 (Actor31's lethal hit) -> 0x0C02CD2A / 0x0C02CCE8.
+// The source emits on ticks 1/21/41/61/81, ending at 100 or when the owner
+// task ends. 0x0C0C1F0C is integer remainder, not random. Keep the tracker
+// outside simulation tasks and resolve its serial anew before reading a node.
+void World::Impl::StartNativeDeathBlood(int node) {
+    if (gameMode != 6 || cfg.portTyping) return;
+    nativeBloodEmitters.push_back({CurrentSerial(), std::clamp(node, 0, 31), 0});
+}
+
+void World::Impl::UpdateNativeDeathBlood() {
+    if (paused || nativeBloodEmitters.empty()) return;
+    const auto live = ts.Live();
+    for (auto& emitter : nativeBloodEmitters) {
+        const auto owner = std::find_if(live.begin(), live.end(), [&](const Task* task) {
+            return task->alive && task->serial == emitter.owner;
+        });
+        const auto* enemy = owner == live.end() ? nullptr : dynamic_cast<const EnemyTask*>((*owner)->data.get());
+        if (!enemy || emitter.ticks >= 100) { emitter.owner = 0; continue; }
+        if (++emitter.ticks % 20 == 1) EmitNativePolygonBlood(*enemy, emitter.node);
+    }
+    std::erase_if(nativeBloodEmitters, [](const NativeBloodEmitter& emitter) { return emitter.owner == 0; });
+}
+
 // Enemy_HitEffects 0x00454050
 void World::Impl::EnemyHitEffects(EnemyTask& e, int p) {
     const int type = hitType[p], slot = std::clamp(hitSlot[p], 0, 15);
@@ -481,6 +534,7 @@ void World::Impl::EnemyHitEffects(EnemyTask& e, int p) {
     }
     switch (type) {
     case 1: case 3: case 4:
+        EmitNativePolygonBlood(e, slot);
         EnemyArmVariant(e);  // 0x00454270
         [[fallthrough]];
     case 2: {  // 0x00407310: blood on the hit node
@@ -672,7 +726,10 @@ void World::Impl::EnemyCollectShots(EnemyTask& e) {
         const uint32_t bit = 1u << (p + 1);
         if (e.flags34 & bit) {
             hitSlot[p] = e.hitNode[p];
-            if (!(e.flags34 & 0x100)) {
+            // The monkey's word box stays up during its jumps (flag 0x100 is set for the flight), so a word finished then
+            // must still count.
+            const bool typedInFlight = cfg.portTyping && typingReferenceActive && e.typingStrike && e.typingOriginType == 0x31;
+            if (!(e.flags34 & 0x100) || typedInFlight) {
                 // Enemy_ApplyShot 0x00409430
                 EnemyShotState s;
                 s.kind = e.anim.kind;
@@ -689,7 +746,12 @@ void World::Impl::EnemyCollectShots(EnemyTask& e) {
                 // Completing a word is lethal even for an armored body node. Keep the native
                 // score, effects and death reaction path below, including kind-specific deaths.
                 const bool typed = cfg.portTyping && e.typingStrike;
-                const bool drillLeaper=typed&&cfg.eventMode==7&&cfg.gameType==2&&e.typingOriginType==0x31;
+                if (typed && typedInFlight) e.typedFlightHit = true;
+                // The reference game's actor-0x31 post (the leaping "monkey", flag4) takes 35 HP per finished word in every mode, so
+                // it needs three words in Arcade as well as in the drill (word flags 0x30000004, first met after the
+                // "kill 10 zombies in 30 seconds" part of stage 1).
+                const bool drillLeaper=typed&&e.typingOriginType==0x31&&
+                    ((cfg.eventMode==7&&cfg.gameType==2)||typingReferenceActive);
                 if (typed) {
                     // PC actor31's flag4 post delivers a35-HP native hit;
                     // ordinary flag1 zombie posts take the lethal word path.
@@ -861,6 +923,7 @@ void World::Impl::EnemyBehaviour(EnemyTask& e, int selected) {
     case 13: EnemyBeh13(e); return;  // world_enemy_beh.cpp
     case 34: EnemyBeh34(e); return;
     case 35: EnemyBeh35(e); return;
+    case 44: EnemyBeh44(e); return;
     case 45: EnemyBeh45(e); return;
     case 42: EnemyBeh42(e); return;
     case 40: EnemyBeh40(e); return;
@@ -1678,7 +1741,8 @@ void World::Impl::AnimDraw(EnemyTask& e) {
     const Skeleton& s = EnemySkeleton(a.kind);
     if (!s.nodes.empty())
         for (int c : s.nodes[0].children) AnimNode(e, s, c, base, baseMv);
-    static const uint32_t dbgFn = getenv("HOTD2_ANIMDBG") ? static_cast<uint32_t>(strtoul(getenv("HOTD2_ANIMDBG"), nullptr, 16)) : 0;
+    const char* env_hotd2_animdbg = getenv("HOTD2_ANIMDBG");
+    static const uint32_t dbgFn = env_hotd2_animdbg ? static_cast<uint32_t>(strtoul(env_hotd2_animdbg, nullptr, 16)) : 0;
     if (dbgFn && e.fn == dbgFn) {  // debug: per-frame animation state of the tasks with this function
         fprintf(stderr, "%d anim fn %X m %d/%d t %d/%d f %X/%X fr %d c %d bs %d bl %d fac %.9g root %.6f %.6f %.6f pos %.6f %.6f %.6f rot %d %d %d\n",
                 frame, e.fn, a.motion[0], a.motion[1], a.tick[0], a.tick[1], a.flags[0], a.flags[1], a.frame[0], a.counter[0],
@@ -1784,9 +1848,8 @@ void World::Impl::AnimNode(EnemyTask& e, const Skeleton& s, int idx, const Mat4&
                    mm == 0xEF6 || mm == 0xF06 || mm == 0xF83 || mm == 0x15B0;
         }
         if (!skip) {
-            // Source Meat uses the same enlarged-head / civilian-limb node
-            // draw transforms as the native Original items. Keep children on
-            // their unscaled skeleton chain and scale the callback's top only.
+            // Source Meat scales node 2 (the head) like the native Original items: zombies and players 2.0, civilians
+            // (1.5, 1, 1.5). Keep children on their unscaled skeleton chain and scale the callback's top only.
             Mat4 originalDraw=mv;
             const auto itemScale=TypingOriginalNodeScale(TypingOriginalSharedFlags(*this),a.kind,e.civilian,d.index);
             if (e.nodeFn!=BigHeadNode) mx::Scale(originalDraw,itemScale[0],itemScale[1],itemScale[2]);

@@ -1,0 +1,26 @@
+name Deutsch
+menu German
+glyphcell 35 0
+glyphcell 36 1
+glyphcell 64 2
+glyphcell 47 3
+glyphcell 37 4
+glyphcell 38 5
+glyphcell 42 6
+overlay 18 18 18 1
+letter 228 35 97 196 0 diaeresis
+letter 196 36 65 228 1 diaeresis
+letter 246 64 111 214 0 diaeresis
+letter 214 47 79 246 1 diaeresis
+letter 252 37 117 220 0 diaeresis
+letter 220 38 85 252 1 diaeresis
+letter 223 42 66 0 0 narrow
+alias 7838 223
+ascii 228 ae
+ascii 246 oe
+ascii 252 ue
+ascii 196 Ae
+ascii 214 Oe
+ascii 220 Ue
+ascii 223 ss
+ascii 7838 SS

@@ -172,6 +172,7 @@ int main(int argc, char** argv) {
                 recOrder.clear();
                 break;
             }
+            default: break;
         }
     }
     printf("definitions %d; frames with matching record sets %d, with undrawn definitions %d, with unexplained records %d; quads %d: exact %d, within 1e-3 %d, "

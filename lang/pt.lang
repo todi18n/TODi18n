@@ -1,0 +1,69 @@
+name Português
+menu Portugues
+glyphcell 48 0
+glyphcell 36 1
+glyphcell 49 2
+glyphcell 64 3
+glyphcell 50 4
+glyphcell 47 5
+glyphcell 51 6
+glyphcell 52 7
+glyphcell 35 8
+glyphcell 53 9
+glyphcell 37 10
+glyphcell 54 11
+glyphcell 38 12
+glyphcell 55 13
+glyphcell 42 14
+glyphcell 56 15
+glyphcell 40 16
+glyphcell 57 17
+glyphcell 34 18
+glyphcell 58 19
+glyphcell 41 20
+overlay 18 18 18 1
+letter 225 48 97 193 0 acute
+letter 193 36 65 225 1 acute
+letter 224 49 97 192 0 grave
+letter 192 64 65 224 1 grave
+letter 226 50 97 194 0 circumflex
+letter 194 47 65 226 1 circumflex
+letter 227 51 97 0 0 tilde
+letter 231 52 99 199 0 cedilla
+letter 199 35 67 231 1 cedilla
+letter 233 53 101 201 0 acute
+letter 201 37 69 233 1 acute
+letter 234 54 101 202 0 circumflex
+letter 202 38 69 234 1 circumflex
+letter 237 55 105 205 0 dotless,acute
+letter 205 42 73 237 1 acute
+letter 243 56 111 211 0 acute
+letter 211 40 79 243 1 acute
+letter 244 57 111 0 0 circumflex
+letter 245 34 111 0 0 tilde
+letter 250 58 117 218 0 acute
+letter 218 41 85 250 1 acute
+alias 195 227
+alias 212 244
+alias 213 245
+ascii 225 a
+ascii 193 A
+ascii 224 a
+ascii 192 A
+ascii 226 a
+ascii 194 A
+ascii 227 a
+ascii 231 c
+ascii 199 C
+ascii 233 e
+ascii 201 E
+ascii 234 e
+ascii 202 E
+ascii 237 i
+ascii 205 I
+ascii 243 o
+ascii 211 O
+ascii 244 o
+ascii 245 o
+ascii 250 u
+ascii 218 U

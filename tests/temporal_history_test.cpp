@@ -42,7 +42,7 @@ int main() {
     port::TemporalFrameInfo frame;frame.enabled=true;frame.frameId=1;
     port::TemporalSceneStamp stamp;stamp.world=123;stamp.simulationFrame=100;renderer.SetTemporalScene(stamp);
     std::vector<port::ModelRenderer::SpriteDraw> sprites(2);sprites[1].hud=false;
-    auto render=[&](std::vector<port::ModelRenderer::SceneItem> items,bool enabled=true){renderer.SetScene(assets,items);frame.enabled=enabled;renderer.SetTemporalFrame(frame);gpu.BeginFrame(nullptr);renderer.DrawGame(160,120,projection.m,nullptr,nullptr,view.m,&sprites,nullptr,projection.m);};
+    auto render=[&](const std::vector<port::ModelRenderer::SceneItem>& items,bool enabled=true){renderer.SetScene(assets,items);frame.enabled=enabled;renderer.SetTemporalFrame(frame);gpu.BeginFrame(nullptr);renderer.DrawGame(160,120,projection.m,nullptr,nullptr,view.m,&sprites,nullptr,projection.m);};
     render({A,B,effect});const auto first=gpu.lists.front();
     Require(first.temporal.reset&&first.motionDraws.size()==2,"first frame must reset and exclude alpha/HUD motion");
     for(const auto& c:first.motionConstants)Require(c.target[2]==0&&c.target[3]==0,"new history claimed valid prior geometry/depth");

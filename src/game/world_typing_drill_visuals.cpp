@@ -1,5 +1,8 @@
+#include <fstream>
 #include "game/world_typing_drill_visuals.h"
 #include "game/world_internal.h"
+#include "game/config_ui_draw.h"
+#include "game/tutorial_text.h"
 
 #include <algorithm>
 #include <array>
@@ -55,7 +58,7 @@ float WrappedOffset(float offset, int count) {
     return offset;
 }
 
-void Agent(World::Impl& w, int age) {
+EnemyTask MakeAgent(World::Impl& w) {
     // Source 0x004A57EE / 0x00409560. The offline importer verifies that
     // skeleton 0x39 and its attachment deformation data match the native
     // hierarchy. Source trn.bin motions 0x343 / 0x345 are byte-identical to
@@ -95,9 +98,17 @@ void Agent(World::Impl& w, int age) {
                 resident(w.typingReference.NativeEnemyModel(0x39,-1,int(w.exe.U32(definition))));
         }
     }
-    w.AnimSetMotion(agent,age<50?0x31A:0x31C);
-    agent.anim.counter[0]=age<50?age:std::max(0,age-52);
-    if(age>=50 && age<=52) {
+    return agent;
+}
+
+void Agent(World::Impl& w, int age, int firstMotion=0x31A, int second=0x31C, float yOffset=0.f) {
+    EnemyTask agent=MakeAgent(w);
+    agent.pos[1]+=yOffset;
+    const Skeleton& skeleton=w.EnemySkeleton(0x39); (void)skeleton;
+    const int firstTicks=firstMotion==0x31A?50:std::max(1,MotionTicks(w.exe,firstMotion)-1);
+    w.AnimSetMotion(agent,age<firstTicks?firstMotion:second);
+    agent.anim.counter[0]=age<firstTicks?age:std::max(0,age-firstTicks-2);
+    if(firstMotion==0x31A && age>=50 && age<=52) {
         // The source switches at intro tick49, with a two-tick blend request
         // (three interpolation steps in the existing native animation system).
         const int slots=w.exe.S16(0x004E0724+0x39*2);
@@ -205,6 +216,179 @@ bool TypingDrillSelectionVisuals(World::Impl& w) {
     }
     Agent(w,ui.visualDescription?int(frame-ui.visualChangedFrame):ui.visualAge);
     return true;
+}
+
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Tutorial mode lesson select. Todus 0x49DEF0 (init), 0x49E000 (frame), 0x49E360 (speech box), 0x49E640 (filmstrip slide).
+// The art is the Drill select's (same background tiles, frame 0xEA9, target 0xEA8, arrows 0xEBA, balloon 0xEBE / 0xEBF) with the
+// lesson sprites: title 0xD9B, icons table 0x58BE24, "Lesson_N" 0xD0C+n (0xEC5 for the fifth), descriptions table 0x58C4F0.
+// ---------------------------------------------------------------------------------------------------------------------
+namespace {
+constexpr int kLessonIcon[5] = {0xD07, 0xD08, 0xD0A, 0xD09, 0x7C0};
+struct LessonDesc { int sprite; float y; };
+constexpr LessonDesc kLessonDesc[5] = {{0xCEF, 394}, {0xCF0, 394}, {0xCF3, 377}, {0xCF1, 394}, {0xCF2, 377}};
+}
+
+namespace {
+std::string LessonProgressPath(World::Impl& w) { return w.cfg.savePath.empty() ? std::string() : w.cfg.savePath + ".typing.lessons"; }
+}
+void TodLessonProgressLoad(World::Impl& w) {
+    auto& l = w.front.lesson;
+    if (l.loaded) return;
+    l.loaded = true;
+    const std::string path = LessonProgressPath(w);
+    if (path.empty()) return;
+    std::ifstream f(path, std::ios::binary);
+    char g[4];
+    if (f.read(g, 4))
+        for (int i = 0; i < 4; ++i) l.progress[i] = uint8_t(g[i]);
+}
+void TodLessonProgressSave(World::Impl& w) {
+    const std::string path = LessonProgressPath(w);
+    if (path.empty()) return;
+    char g[4];
+    for (int i = 0; i < 4; ++i) g[i] = char(w.front.lesson.progress[i]);
+    std::ofstream(path, std::ios::binary | std::ios::trunc).write(g, 4);
+}
+
+void TodLessonSelectInit(World::Impl& w) {
+    TodLessonProgressLoad(w);
+    auto& l = w.front.lesson;
+    l.count = 2;
+    if (l.progress[0] > 3 && l.progress[1] > 3) l.count = 3;
+    if (l.progress[2] > 0) l.count = 4;
+    if (l.progress[3] > 0) l.count = 5;
+    l.prev = l.cursor = std::clamp(l.cursor, 0, 4);
+    l.age = 0; l.introTicks = 0; l.scroll = 0; l.fade = 0; l.moved = false; l.moveFrame = 0;
+    l.locked = l.cursor >= l.count;
+    w.TypingSound(0x10000028);  // 0x49DEF0: the lesson select's music
+}
+
+int TodLessonSelectFrame(World::Impl& w, bool left, bool right, bool confirm, bool cancel) {
+    auto& l = w.front.lesson;
+    int result = 0;
+    ++l.age;
+    // Background helper 0x49E000: tiles 0xE83.. then the title 0xD9B.
+    for (int i = 0; i < 20; ++i) w.TodSprite(0xE83 + i, float(i % 5) * 128, float(i / 5) * 128, 200, 0);
+    // A translated text (lang/LANG.menu) replaces its sprite; drawn as Configuration Mode's film strip does (same layout, ui_draw helpers).
+    const auto* titleText = TutorialTextFor(0xD9B);
+    if (titleText) ui::Title(w, 321, 72, titleText->text, 41); else w.TodSprite(0xD9B, 320, 54, 1, 0xA);
+
+    // 0x49E640: a change of the cursor starts a slide of 210 px (21 px a frame) with a fade (0.2 + 0.08 a frame).
+    if (l.prev != l.cursor) {
+        const int d = std::abs(l.cursor - l.prev);
+        l.scroll = d == 1 ? (l.prev <= l.cursor ? 210.f : -210.f) : (l.prev <= l.cursor ? -210.f : 210.f);
+        l.prev = l.cursor;
+        l.fade = .2f;
+    }
+    if (l.scroll != 0) {
+        l.scroll += l.scroll >= 0 ? -21.f : 21.f;
+        l.fade += .08f;
+    }
+    int idx = l.cursor < 2 ? l.cursor + 3 : l.cursor - 2;
+    for (int slot = -1; slot < 3; ++slot, idx = (idx + 1) % 5) {
+        const float base = float(slot * 210 - 210) + l.scroll + 216.f;
+        w.TodSprite(0xEA9, base, 90, 150, 0);
+        if (!(idx <= l.count - 1)) continue;
+        float b;
+        if (l.scroll == 0) b = slot == 1 ? 1.f : .2f;
+        else if (slot == 1) b = l.fade;
+        else b = slot == (l.scroll >= 0 ? 0 : 2) ? 1.2f - l.fade : .2f;
+        w.TodSprite(kLessonIcon[idx], base - 24, 131, 100, 0x2000);
+        if (!w.hudSprites.empty()) {
+            auto& d = w.hudSprites.back();
+            d.tinted = true; d.tint[0] = d.tint[1] = d.tint[2] = std::clamp(b, 0.f, 1.f);
+        }
+    }
+    const int labelSprite = l.cursor == 4 ? 0xEC5 : 0xD0C + l.cursor;
+    if (const auto* label = TutorialTextFor(labelSprite)) ui::StripSelectorName(w, label->text); else w.TodSprite(labelSprite, 260, 84, 65, 0);
+
+    // 0x49E360: the pulsing target, the arrows, the speech box.
+    const int tick = w.frame % 60;
+    const float pulse = 1.f + .05f * std::sin(float(tick) * 6.2831853071795864769f / 60.f);
+    w.TodSprite(0xEA8, 322, 194, 32.1f, 0x200A);
+    if (!w.hudSprites.empty()) {
+        auto& d = w.hudSprites.back();
+        d.sx = d.sy = pulse; d.tinted = true; d.tint[0] = d.tint[1] = 1.f; d.tint[2] = .2f;
+    }
+    if (tick < 45) {
+        const float alpha = tick < 8 ? 1.f : float(45 - tick) / 45.f;
+        w.TodSprite(0xEBA, 100, 136, 2, 0, alpha);
+        w.TodSprite(0xEBA, 542, 136, 2, 0x17, alpha);
+    }
+    if (l.introTicks <= 0xB4) {
+        if (const auto* text = TutorialTextFor(0xCEE)) ui::StripCaption(w, text->text); else w.TodSprite(0xCEE, 210, 392, .98f, 9);
+        w.TodSprite(0xEBF, 144, 432, 1, 9);
+        ++l.introTicks;
+    } else {
+        const LessonDesc& dsc = l.cursor >= l.count ? LessonDesc{0xCF4, 394} : kLessonDesc[l.cursor];
+        if (const auto* text = TutorialTextFor(dsc.sprite)) ui::StripCaption(w, text->text); else w.TodSprite(dsc.sprite, 210, dsc.y, 30.98f, 9);
+        w.TodSprite(0xEBE, 144, 365, 31, 9);
+    }
+
+    // Input (only when the slide has finished, like the original).
+    if (l.scroll == 0) {
+        bool moved = false;
+        if (left) { l.cursor = l.cursor - 1 < 0 ? 4 : l.cursor - 1; moved = true; }
+        else if (right) { l.cursor = l.cursor + 1 > 4 ? 0 : l.cursor + 1; moved = true; }
+        if (moved) {
+            w.Sound(0xA9);
+            l.locked = l.cursor >= l.count;
+            l.moved = true;
+            l.moveFrame = l.age;
+        } else if (confirm && l.cursor < l.count) {
+            w.Sound(0x121A9);
+            result = 2;
+        } else if (cancel) {
+            w.Sound(0x100A0);
+            w.Sound(0x500A9);
+            result = 1;
+        }
+    }
+    // The agent: 0x343 (native 0x31A) then 0x345 (0x31C); after a move 0x343 again, or the shrug 0x349 / 0x34A (native 0x320 / 0x321) for a locked lesson.
+    const int agentAge = l.moved ? l.age - l.moveFrame : l.age;
+    // The TOD instructor (keyboard tray and straps): Draw() swaps in the source models only while the typing reference is active,
+    // which the TOD front end turns off (world_front.cpp); the Drill select does the same around its whole frame.
+    const bool previousReference = w.typingReferenceActive, previousTyping = w.cfg.portTyping;
+    if (w.typingReference.Available()) {
+        w.typingReferenceActive = w.cfg.portTyping = true;
+        if (w.modelLoaded.size() < 0x8000) w.modelLoaded.resize(0x8000);
+    }
+    if (l.moved && l.locked) Agent(w, agentAge, 0x320, 0x321);
+    else Agent(w, agentAge);
+    w.typingReferenceActive = previousReference; w.cfg.portTyping = previousTyping;
+    return result;
+}
+
+
+// The select screens' agent with the reference models swapped in (for the Configuration Mode strip).
+void TodSelectAgent(World::Impl& w, int age, int firstMotion, int second, float yOffset) {
+    const bool previousReference = w.typingReferenceActive, previousTyping = w.cfg.portTyping;
+    if (w.typingReference.Available()) {
+        w.typingReferenceActive = w.cfg.portTyping = true;
+        if (w.modelLoaded.size() < 0x8000) w.modelLoaded.resize(0x8000);
+    }
+    Agent(w, age, firstMotion, second, yOffset);
+    w.typingReferenceActive = previousReference; w.cfg.portTyping = previousTyping;
+}
+
+// The lesson screen's instructor (Todus 0x49C2D0): the Drill agent with the lesson's pose, motion and counter.
+void TodLessonAgent(World::Impl& w, int motion, int counter, const float pos[3], const int rot[3]) {
+    EnemyTask agent=MakeAgent(w);
+    agent.framed=false;  // world space: the held camera of the lesson screen looks through the open lid
+    for(int k=0;k<3;++k) { agent.pos[k]=pos[k]; agent.rot[k]=rot[k]; }
+    w.AnimSetMotion(agent,motion);
+    agent.anim.counter[0]=counter;
+    const size_t first=w.draws.size();
+    w.AnimDraw(agent);
+    for(size_t i=first;i<w.draws.size();++i) w.draws[i].fn=0x00409560;
+    // The laptop lid hides everything below his waist in the original: drop the parts below the pelvis (legs, forearms and hands at rest);
+    // a raised (pointing) hand stays.
+    if(w.draws.size()>first) {
+        const float waist=w.draws[first].world.m[13]-0.2f;  // the pelvis (node 1); the tray (node 9) hangs just below it
+        w.draws.erase(std::remove_if(w.draws.begin()+first+1,w.draws.end(),[&](const WorldDraw& d){ return d.node!=9 && d.world.m[13]<waist; }),w.draws.end());
+    }
 }
 
 } // namespace game

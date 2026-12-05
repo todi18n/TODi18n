@@ -10,7 +10,7 @@ static std::vector<game::ModelVertex> Octahedron(){
     std::vector<game::ModelVertex> result;for(const auto& tri:triangles)for(int index:tri){game::ModelVertex v{};std::copy(p[index],p[index]+3,v.pos);std::copy(p[index],p[index]+3,v.normal);result.push_back(v);}return result;
 }
 int main(){
-    const auto source=Octahedron(),unchanged=source;
+    const auto source=Octahedron(),unchanged=Octahedron();
     for(int quality:{1,2,3}){std::vector<game::ModelVertex> refined;Require(port::RefinePnTriangles(source.data(),source.size(),quality,&refined),"refine selected smooth model");
         Require(refined.size()==source.size()*(quality+1)*(quality+1),"subdivision density wrong");float maximum=0;
         for(const auto& v:refined){const float sum=std::abs(v.pos[0])+std::abs(v.pos[1])+std::abs(v.pos[2]);maximum=std::max(maximum,sum);

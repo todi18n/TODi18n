@@ -131,6 +131,12 @@ TypingQuizOutcome TypingQuizChallenge::answer(size_t choice) {
     return outcome_;
 }
 
+TypingQuizOutcome TypingQuizChallenge::answerLate(size_t choice) {
+    if (!valid_ || accepting_ || outcome_ != TypingQuizOutcome::Timeout || choice != correctChoice_) return TypingQuizOutcome::None;
+    outcome_ = TypingQuizOutcome::Correct;
+    return outcome_;
+}
+
 TypingQuizOutcome TypingQuizChallenge::tick(unsigned activeFrames) {
     if (!accepting_ || activeFrames == 0) return TypingQuizOutcome::None;
     if (activeFrames < remainingFrames_) remainingFrames_ -= activeFrames;

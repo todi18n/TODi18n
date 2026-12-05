@@ -152,6 +152,7 @@ int main(int argc, char** argv) {
             cur = Frame();
             break;
         }
+            default: break;
         }
     }
     const int serials[2] = {65605, 65607};
@@ -205,7 +206,6 @@ int main(int argc, char** argv) {
             }
 
             // ---- shots: replay hits (nodes whose stage rose, plus per-player hit slots that changed)
-            bool hit = false;
             {
                 std::vector<int> cand;
                 for (int i = 0; i < slots; ++i)
@@ -218,7 +218,6 @@ int main(int argc, char** argv) {
                         cand.push_back(n);
                 }
                 if (o.H(0x11C) != prev->H(0x11C) || !cand.empty()) {
-                    hit = true;
                     ++shotEvents;
                     std::set<int> ok;
                     for (int rank = 0; rank < 16; ++rank) {

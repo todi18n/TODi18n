@@ -1,6 +1,6 @@
 // play.exe <game dir> [--audio] [--width W --height H] [--script file --screenshot out.png --frame F]
 //          [--renderer d3d11|sdlgpu] [--input auto|raw|mouse|touch] [--audio-backend sdl|xaudio2]
-//          [--blood red|green|blue|purple] [--no-update-check]
+//          [--blood red|green|blue|purple] [--graphics-mode pc|naomi] [--naomi-visuals bank] [--no-update-check]
 //
 // The game from boot on the native world runtime (World::Boot, notes/agents/frontend.md): boot logos, title, attract
 // loop, START -> mode select -> game (game mode 6, notes/agents/gameplay.md) -> game over -> title. --direct starts a game
@@ -23,13 +23,18 @@
 // with its first trigger pull; start (middle button) while playing pauses.
 // Physical two-device behaviour is NOT verified (pending a person with two devices).
 
+#include "game/glyph_mip.h"
 #include <algorithm>
 #include <ctime>
 #include <cctype>
 #include <chrono>
+#include <tuple>
 #include <cmath>
+#include <map>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <deque>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -46,9 +51,13 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>  // MessageBoxA (no game folder found)
+#else
+#include <unistd.h>  // getpid
 #endif
 
 #include "game/exe_image.h"
+#include "tools/ctl_server.h"
+#include "tools/led_sink.h"
 #include "game/hud.h"
 #include "game/menu_pointer.h"
 #include "game/menu_text.h"
@@ -62,6 +71,8 @@
 #include "platform/present_clock.h"
 #include "port/net/leaderboard.h"
 #include "port/play/cursor_visibility.h"
+#include "port/text/typing_shaper.h"
+#include "game/typing_sound_groups.h"
 #include "port/play/display_pointer.h"
 #include "port/play/display_viewport.h"
 #include "port/play/gameplay_hud.h"
@@ -83,9 +94,9 @@
 #include "port/play/menu_game_switch.h"
 #include "port/play/model_gallery.h"
 #include "port/play/model_gallery_audio.h"
-#include "port/play/pack_preview.h"
 #include "port/play/pause_menu.h"
 #include "port/play/renderer_fallback.h"
+#include "port/play/keyboard_setup.h"
 #include "port/play/username_prompt.h"
 #include "port/play/update_prompt.h"
 #include "port/play/score_submission_queue.h"
@@ -99,6 +110,7 @@
 #include "render/hud_composition.h"
 #include "render/output_resolution.h"
 #include "render/ui_font.h"
+#include "render/key_label_font.h"
 #ifdef _WIN32
 #include "port/play/reconstruction_fallback.h"
 #include "render/dlss_frame_generation.h"
@@ -112,6 +124,11 @@
 #include "assets/asset_override.h"
 #include "input/focused_guns.h"
 #include "game/stage.h"
+#include "game/typing_language.h"
+#include "game/typing_dictionary.h"
+#include "render/png_read.h"
+#include "game/key_layout.h"
+#include "game/typing_names.h"
 #include "net/netplay.h"
 #include "platform/platform.h"
 #include "render/asset_store.h"
@@ -121,13 +138,43 @@
 #include "update/update_check.h"
 #include "update/update_install.h"
 #include "update/typing_content.h"
+#include "update/naomi_content.h"
+#include "update/naomi_audio_content.h"
 
 namespace {
+
+// HOTD2_KEY_LAYOUT=language (development/tests): the keyboard layout follows the in-game language, in the tutorial's key art and in the
+// drill's input (the keys are then read by position and typed as that language's layout would), not the attached keyboard.
+bool KeyLayoutByLanguage() {
+    static const bool on = [] { const char* v = std::getenv("HOTD2_KEY_LAYOUT"); return v && std::string_view(v) == "language"; }();
+    return on;
+}
+
+// The character a typing-mode key press stands for. US / UK read the physical key position (as the original game
+// did); SYSTEM uses what the OS layout produces, except the numpad, which has no layout dependence.
+char TypingCharacterFor(const platform::Event& ev, game::TypingKeyboard keyboard, bool positional = false, bool isoKey = false) {
+    // The TOD tutorial teaches key positions (the original's tables are indexed by the US character of a position): whatever the OS
+    // layout is, the key in the place of the US "[" counts as "[". The laptop on screen carries the layout's own labels (key_layout.h).
+    if (positional && isoKey && ev.scanCode == 100) return char(game::kIsoKeyChar);  // the extra ISO key (left of Z) is a key of its own in the lessons
+    if (positional) return game::TypingKeyCharacter(ev.scanCode, ev.shift, game::TypingKeyboard::US);
+    if (game::TypingLanguageActive()) {
+        // A language with letters of its own is typed on the OS layout through SDL's text input (dead keys compose
+        // there): only the numpad is read from the keys.
+        return ev.scanCode >= 84 && ev.scanCode <= 99 ? game::TypingKeyCharacter(ev.scanCode, ev.shift, game::TypingKeyboard::US) : char(0);
+    }
+    if (keyboard != game::TypingKeyboard::System) return game::TypingKeyCharacter(ev.scanCode, ev.shift, keyboard);
+    if (ev.scanCode >= 84 && ev.scanCode <= 99) return game::TypingKeyCharacter(ev.scanCode, ev.shift, game::TypingKeyboard::US);
+    return ev.layoutChar;
+}
 
 // Keyboard for P1's pad bits (0x009C9028): Up 0x10 / Down 0x20 / Left 0x40 / Right 0x80 (mode select, the boss /
 // lesson / item selects, name entry), Enter = start 0x8, Space = confirm 0x4, Backspace = reload / back 0x2 (the
 // selects' back mask 0x00589170, the rankings' exit)
 uint32_t g_keys = 0;
+char32_t g_suppressText = 0;  // a key already typed this letter: its text event is skipped
+char32_t g_deadAccent = 0;  // a dead key's accent waiting for its letter
+bool g_editorKeyByPosition = false;  // the last key press was typed by position in Configuration Mode's editor: its text event is dropped
+bool g_textRepeat = false;  // the last key press was an auto-repeat or a numpad key: its text event is ignored
 uint32_t KeyBit(platform::Key k) {
     switch (k) {
         case platform::Key::Up:
@@ -213,24 +260,26 @@ uint32_t WorldHash(const game::World& w) {
 }
 
 // Public releases advance by one tenth: 1.0, 1.1, ... 1.9, 2.0.
-const char* const kReleaseVersion = "1.9";
+const char* const kReleaseVersion = "2.3";
 // Internal build labels retain the date format understood by already-installed
 // updaters. Advance these and kUpdateBuildName when publishing each release.
 // kBuildId is exchanged in the netplay handshake: bump it when game/protocol
 // changes affect compatibility, independently of the public release version.
 #if INTPTR_MAX == INT64_MAX
-constexpr uint32_t kBuildId = 2026110220;
-const char* const kBuildName = "2026 11 02 A";
+constexpr uint32_t kBuildId = 2026110600;
+const char* const kBuildName = "2026 11 10 A";
 #else
-constexpr uint32_t kBuildId = 2026110221;
-const char* const kBuildName = "2026 11 02 NS32 A";
+constexpr uint32_t kBuildId = 2026110601;
+const char* const kBuildName = "2026 11 10 NS32 A";
 #endif
 // Release ordering is architecture-independent; keep this in step with build labels.
-const char* const kUpdateBuildName = "2026 11 02 A";
+const char* const kUpdateBuildName = "2026 11 10 A";
 const char* const kRejoinTicket = "hotd2re_rejoin.bin";
 
 // The lobby server (server/lobby): "host:port"; hotd2re_settings.ini lobby=, HOTD2_LOBBY or --lobby override it.
+#ifndef HOTD2_TOD_BUILD
 const char* const kDefaultLobby = "64.23.186.88:27020";
+#endif
 
 #ifdef _WIN32
 struct DlssRuntime {
@@ -331,29 +380,8 @@ double ThreadCpuMilliseconds() {
 #endif
     return 0;
 }
-port::GraphicsOptions SupportedGraphicsOptions(port::GraphicsOptions g, const port::GraphicsCapabilities& caps) {
-    if (g.msaa == 4 && !caps.msaa4) g.msaa = caps.msaa2 ? 2 : 1;
-    if (g.msaa == 2 && !caps.msaa2) g.msaa = 1;
-    if (!caps.msaa2 && !caps.msaa4) g.alphaToCoverage = false;
-    int af = 1;
-    for (int value : {2, 4, 8, 16})
-        if (value <= caps.maxAnisotropy && value <= g.anisotropy) af = value;
-    g.anisotropy = af;
-    if ((g.postAA == 2 && !caps.smaa) || (g.postAA == 3 && !caps.cmaa2)) g.postAA = 0;
-    if (!caps.temporalAA) g.temporalAA = false;
-    if (!caps.spatialFSR1) g.spatialUpscaler = 0;
-    if (!caps.outputResolutionHud) g.outputResolutionHud = false;
-    if (!caps.softParticles) g.softParticles = 0;
-    if (!caps.materialMaps) g.materialMaps = false;
-    if (!caps.ambientOcclusion) g.ambientOcclusion = 0;
-    if (!caps.shadowMaps) g.shadowMaps = 0;
-    if (!caps.sceneEffects) g.volumetricFog = g.reflections = g.cinematicFocus = 0;
-    if (!caps.hdrOutput) g.hdrOutput = false;
-    if (!caps.tearing) g.allowTearing = false;
-    if (!caps.lowLatency) g.lowLatency = false;
-    return g;
-}
 
+#ifndef HOTD2_TOD_BUILD
 // The in-game online lobby over the world's Network screen (mode 15 state 1 with WorldConfig::portFeatures:
 // background and title only, world_modes_net.cpp): play.exe's pages and their state.
 //   Menu:   Create Room / Browse Lobby / Peer to Peer / Back
@@ -627,6 +655,12 @@ game::WorldHud ModernLobbyHud(const Lobby& l, const port::net::Session& net) {
     text(28, 452, std::string("VERSION ") + kReleaseVersion, .42f, 0xFFBFB8AA);
     return h;
 }
+#else
+struct Lobby {  // TOD build: there is no online lobby
+    enum Page { kOff };
+    Page page = kOff;
+};
+#endif  // HOTD2_TOD_BUILD
 
 struct ScriptLine {
     int frame, player;
@@ -762,7 +796,7 @@ std::vector<game::SpriteDef> WorldSprites(const game::WorldHud& h, bool includeT
         out.push_back(d);
     }
     out.insert(out.end(), h.sprites.begin(), h.sprites.end());  // boss bar / name card / stage-clear screen
-    if (h.paused) {  // (not drawn while play.exe's pause menu is up: that frame is the menu alone)
+    if (h.paused && !h.typingPauseScreen) {  // (not drawn while play.exe's pause menu is up: that frame is the menu alone)
         const auto label = game::HudPause(h.pausePlayer);
         out.insert(out.end(), label.begin(), label.end());
     }
@@ -786,10 +820,26 @@ std::string FindGameDir(const char* argv0) {
     return {};
 }
 
+// Optional numeric argument of a front-end shortcut (--drill / --arcade / --boss [N]). Returns 0 when no number follows (the shortcut opens
+// its selection), 1 with `value` set when a whole number follows, -1 when something number-like follows that is not a whole number.
+static int ShortcutNumber(int argc, char** argv, int i, long& value) {
+    if (i + 1 >= argc) return 0;
+    const char* t = argv[i + 1];
+    const bool numeric = (t[0] >= '0' && t[0] <= '9') || (t[0] == '-' && t[1] >= '0' && t[1] <= '9');
+    if (!numeric) return 0;
+    char* end = nullptr;
+    value = strtol(t, &end, 10);
+    return *end == 0 ? 1 : -1;
+}
+
 int main(int argc, char** argv) {
     // Keep the architecture-specific compatibility label in diagnostics and in
     // the executable; existing updaters verify its bytes against the manifest.
     fprintf(stderr, "HOTD2RE %s (build %s)\n", kReleaseVersion, kBuildName);
+#ifdef HOTD2_ONLY_LANGUAGE
+    game::TypingLanguageRestrict(HOTD2_ONLY_LANGUAGE);   // single-language build: nothing else is offered or loaded
+    fprintf(stderr, "Single-language build: %s only\n", HOTD2_ONLY_LANGUAGE);
+#endif
 #ifdef PLAY_GUI
     // Recover before loading optional runtime DLLs or touching save/settings files.
     std::string recoveryError;
@@ -824,7 +874,7 @@ int main(int argc, char** argv) {
         audio = audio || argc < 2 || (argc == 2 && std::string(argv[1]) == "--no-update-check");
         if (dir.empty()) {
             fprintf(stderr,
-                    "usage: play <game dir> [--audio] [--width W --height H] [--script file --screenshot out.png --frame F] %s\n"
+                    "usage: play <game dir> [--audio] [--width W --height H] [--script file --screenshot out.png --frame F] [--typing-home] %s\n"
                     "(no game folder found next to or above the executable)\n",
                     platform::CommonUsage());
 #ifdef _WIN32
@@ -844,9 +894,28 @@ int main(int argc, char** argv) {
     int credits = -1;                // -1: free play; else that many credits (the play captures: 5)
     bool direct = false;             // --direct: start a game at once (no boot / title / mode select)
     bool typingMode = false;
+    bool bossStart = false;        // --boss (with --typing): boss mode (game type 3, boss select scene 0x10) instead of the arcade game
+    bool optionsStart = false;     // --options (with --tod-front): open the TOD menu's Options page at once
+    bool vsCpuSelectStart = false;   // --vscpu-select: open VS CPU mode's opponent select at once (needs the password flag 0x40)
+    bool passwordStart = false;    // --password (with --tod-front): open the TOD menu's Password Entry at once
+    bool lessonsStart = false;     // --lessons (with --tod-front): open the TOD menu's Tutorial lesson select at once
+    bool configStart = false;      // --config (with --tod-front): open the TOD menu's Configuration Mode at once
+    int arcadeChapter = -1;        // --arcade N: jump straight into arcade chapter N (1..6)
+    int vsCpuOpponent = -1;        // --vscpu N (1..5): an Arcade chapter against the computer opponent N (--arcade M picks the chapter)
+    bool arcadeStart = false;      // --arcade: skip the Mode Select (Story) and the title / menu
+    bool originalStart = false;    // --original [N]: the menu's Original entry (F-key boxes, coins) instead of Arcade; N as for --arcade
+    int bossEntry = -1;            // --boss N: jump straight into boss select entry N (1..10)
+    int drillExercise = -1;        // --drill N: jump straight into Drill exercise N (1..13)
+    bool drillStart = false;       // --drill (with --tod-front): open the TOD menu's Drill page at once
+    int tutorialLesson = 0;        // --tutorial [N] (with --typing): TOD Tutorial lesson N (1..5, default 1), event mode 8 lesevtbl
+    bool fullscreenArg = false;    // --fullscreen: start in (borderless) fullscreen for this run, whatever the saved display setting says
+    bool todFront = false;         // --tod-front: the original Typing of the Dead title and menu
+    bool typingHomeStart = false;  // --typing-home: the front end starts on the Typing of the Dead menu
     std::string configPath;          // --config: a mid-game stage start (WorldConfig + carry from world_test --save-config)
     std::string settingsOverride;    // explicit isolated settings file, also usable by screenshot comparisons
     std::string typingReferenceOverride; // a direct shortcut can select the isolated test data without a shell launcher
+    std::string naomiVisualsOverride;
+    int graphicsModeOverride = -1;
     int p2mode = 6;  // --p2mode M: P2's device mode for --script (the hook's captures: 0, calibration path; world_test --p2mode)
     std::string scriptPath, screenshot, scenePath = "scenes/st1_play.scene", savePath = "hotd2re_save.bin";
     std::vector<std::pair<uint32_t, std::vector<uint8_t>>> savePatch;
@@ -867,7 +936,10 @@ int main(int argc, char** argv) {
     // --code: codes instead of addresses (both sides show their code and enter the other's; --peer <code> gives it on
     // the command line, else it is read from the console); --port N: the joiner's own UDP port (any by default).
     bool netHostMode = false, netJoinMode = false, netCode = false;
-    std::string netJoin, netPeerCode, netLobby;  // --lobby host:port: the lobby server
+    std::string netJoin, netPeerCode;
+#ifndef HOTD2_TOD_BUILD
+    std::string netLobby;  // --lobby host:port: the lobby server (only the full build has a lobby)
+#endif
     int netPort = 27015, netDelay = 3, netBindPort = 0;
     bool netDelayGiven = false;
     platform::CommonOptions common;
@@ -915,6 +987,64 @@ int main(int argc, char** argv) {
             typingMode = true;
             direct = true;
         }
+        else if (a == "--vscpu-select")
+            vsCpuSelectStart = true;
+        else if (a == "--password")
+            passwordStart = true;
+        else if (a == "--options")
+            optionsStart = true;
+        else if (a == "--config")
+            configStart = true;
+        else if (a == "--lessons")
+            lessonsStart = true;
+        else if (a == "--drill") {  // --drill: the Drill selection; --drill N (1..13): that exercise at once
+            drillStart = true;
+            long n = 0;
+            const int r = ShortcutNumber(argc, argv, i, n);
+            if (r == 1 && n >= 1 && n <= 13) { drillExercise = int(n) - 1; ++i; }
+            else if (r != 0) { fprintf(stderr, "--drill N: N must be a whole number 1..13 (1-3 Speed, 4-6 Reflex, 7-9 Accuracy, 10-12 Special Keys, 13 Final Exam)\n"); return 2; }
+        }
+        else if (a == "--boss") {  // --boss: the boss select; --boss N (1..10): that entry at once (1 Judgment ... 10 boss rush)
+            bossStart = true;
+            long n = 0;
+            const int r = ShortcutNumber(argc, argv, i, n);
+            if (r == 1 && n >= 1 && n <= 10) { bossEntry = int(n) - 1; ++i; }
+            else if (r != 0) { fprintf(stderr, "--boss N: N must be a whole number 1..10 (the select's carousel order, 10 = boss rush)\n"); return 2; }
+        }
+        else if (a == "--vscpu") {  // --vscpu N (1..5): Arcade with the VS CPU opponent N as player 2 (test shortcut; the real entry is the drum)
+            arcadeStart = true;
+            long n = 0;
+            const int r = ShortcutNumber(argc, argv, i, n);
+            if (r == 1 && n >= 1 && n <= 5) { vsCpuOpponent = int(n) - 1; ++i; }
+            else { fprintf(stderr, "--vscpu N: N must be a whole number 1..5 (1 = A CITIZEN)\n"); return 2; }
+        }
+        else if (a == "--arcade") {  // --arcade: the Chapter Select (Mode Select skipped); --arcade N (1..6): that chapter at once
+            arcadeStart = true;
+            long n = 0;
+            const int r = ShortcutNumber(argc, argv, i, n);
+            if (r == 1 && n >= 1 && n <= 6) { arcadeChapter = int(n) - 1; ++i; }
+            else if (r != 0) { fprintf(stderr, "--arcade N: N must be a whole number 1..6\n"); return 2; }
+        }
+        else if (a == "--original") {  // --original: the Original mode's Chapter Select; --original N (1..6): that chapter at once
+            arcadeStart = originalStart = true;
+            long n = 0;
+            const int r = ShortcutNumber(argc, argv, i, n);
+            if (r == 1 && n >= 1 && n <= 6) { arcadeChapter = int(n) - 1; ++i; }
+            else if (r != 0) { fprintf(stderr, "--original N: N must be a whole number 1..6\n"); return 2; }
+        }
+        else if (a == "--tutorial") {
+            tutorialLesson = 1;
+            long n = 0;
+            const int r = ShortcutNumber(argc, argv, i, n);
+            if (r == 1 && n >= 1 && n <= 5) { tutorialLesson = int(n); ++i; }
+            else if (r != 0) { fprintf(stderr, "--tutorial N: N must be a whole number 1..5\n"); return 2; }
+        }
+        else if (a == "--fullscreen")
+            fullscreenArg = true;
+        else if (a == "--tod-front")
+            todFront = typingHomeStart = true;
+        else if (a == "--typing-home")
+            typingHomeStart = true;
         else if (a == "--config" && i + 1 < argc)
             configPath = argv[++i];  // world_test --save-config: start at that stage
         else if (a == "--settings" && i + 1 < argc)
@@ -964,10 +1094,23 @@ int main(int argc, char** argv) {
                 return 1;
             }
             bloodOverrideGiven = true;
+        } else if (a == "--graphics-mode") {
+            if (i + 1 >= argc || (std::string(argv[i + 1]) != "pc" && std::string(argv[i + 1]) != "naomi")) {
+                std::fprintf(stderr, "--graphics-mode must be pc or naomi\n");
+                return 2;
+            }
+            graphicsModeOverride = std::string(argv[++i]) == "naomi";
+        } else if (a == "--naomi-visuals") {
+            if (i + 1 >= argc) {
+                std::fprintf(stderr, "--naomi-visuals requires a bank path\n");
+                return 2;
+            }
+            naomiVisualsOverride = argv[++i];
         } else if (a == "--no-hud")
             noHud = true;  // screenshots: the 3D scene only (no HUD / world 2D / bitmap screens)
         else if (a == "--no-update-check")
             checkUpdates = false;
+#ifndef HOTD2_TOD_BUILD
         else if (a == "--host") {
             netHostMode = true;
             if (i + 1 < argc && argv[i + 1][0] != '-') netPort = atoi(argv[++i]);
@@ -982,14 +1125,15 @@ int main(int argc, char** argv) {
             }
         } else if (a == "--code")
             netCode = true;
-        else if (a == "--pace")
-            pace = true;
         else if (a == "--peer" && i + 1 < argc)
             netPeerCode = argv[++i];
         else if (a == "--lobby" && i + 1 < argc)
             netLobby = argv[++i];
         else if (a == "--port" && i + 1 < argc)
             netBindPort = atoi(argv[++i]);
+#endif
+        else if (a == "--pace")
+            pace = true;
         else if (a == "--net-delay" && i + 1 < argc) {  // pins the input delay (else measured from the round trip, at least 2)
             netDelay = std::clamp(atoi(argv[++i]), 1, 30);
             netDelayGiven = true;
@@ -1019,6 +1163,9 @@ int main(int argc, char** argv) {
     // the command line win for this run. Interactive runs only: headless screenshots keep the defaults (1x, no filter,
     // the --width x --height target as before).
     play::Settings volumes;
+    // Unconfigured diagnostic captures keep their legacy PC reference. Normal
+    // launches and captures with an explicit settings file use the game default.
+    if (!screenshot.empty() && settingsOverride.empty()) volumes.display.graphics.naomiGraphics = false;
     const std::string settingsPath = settingsOverride.empty() ? "hotd2re_settings.ini" : settingsOverride;
     bool sizeGiven = false;
     for (int k = firstOpt; k < argc; ++k) sizeGiven = sizeGiven || std::string(argv[k]) == "--width" || std::string(argv[k]) == "--height";
@@ -1028,6 +1175,7 @@ int main(int argc, char** argv) {
         if (!inputGiven && !platform::ParseInput(volumes.input, &common.input))
             fprintf(stderr, "%s: unknown input \"%s\" (auto | raw | mouse | touch)\n", settingsPath.c_str(), volumes.input.c_str());
     }
+    if (fullscreenArg) volumes.display.fullscreen = true;
     // Menu style is a next-launch choice. Keep World, background textures and
     // port overlays on one theme for this entire process, including local restarts.
     const bool activeNightShift = volumes.display.nightShift;
@@ -1053,18 +1201,59 @@ int main(int argc, char** argv) {
         width = 640 * volumes.display.windowScale;
         height = 480 * volumes.display.windowScale;
     }
-    if (!volumes.assets.empty()) port::SetAssetDir(volumes.assets);  // optional asset pack (assets= line; HOTD2_ASSET_DIR wins)
-    if (bloodOverrideGiven) volumes.display.bloodColor = bloodOverride;
+    if (graphicsModeOverride >= 0) volumes.display.graphics.naomiGraphics = graphicsModeOverride != 0;
+    // Older updaters intentionally manage only client files. Install missing
+    // data before AssetStore discovers banks, preserving an explicit PC choice.
+    const bool allowContentDownload = checkUpdates && screenshot.empty() && runFrames == 0 && scriptPath.empty() && !direct &&
+        !netHostMode && !netJoinMode && !getenv("HOTD2_PLAY_KEYS") && !getenv("HOTD2_PLAY_MENU") &&
+        !getenv("HOTD2_WII_MENU") && !getenv("HOTD2_LIGHTGUN_MENU");
+    if (allowContentDownload && naomiVisualsOverride.empty()) {
+        std::string contentError;
+        if (!port::update::EnsureNaomiContent(dir, &contentError)) {
+            if (!contentError.empty()) {
+                const std::string message = "Naomi graphics data could not be installed. "
+                    "Restart to retry, or install the complete release.\n\n" + contentError;
+                std::fprintf(stderr, "%s\n", message.c_str());
+#ifdef _WIN32
+                MessageBoxA(nullptr, message.c_str(), "HOTD2RE - Naomi graphics", MB_OK | MB_ICONWARNING);
+#endif
+            }
+            if (volumes.display.graphics.naomiGraphics) return contentError.empty() ? 0 : 1;
+        }
+    }
+    if (allowContentDownload) {
+        std::string contentError;
+        if (!port::update::EnsureNaomiAudioContent(dir, &contentError) && !contentError.empty())
+            std::fprintf(stderr, "Arcade audio data could not be installed; using PC recordings. %s\n", contentError.c_str());
+    }
     static port::AssetStore assets;
     static port::ModelRenderer renderer;
     port::SceneDef def;
     port::Scene scene;
     std::string err;
-    if (!assets.Open(dir, &err) || !def.Load(scenePath, &err) || !scene.Init(assets, def, &err)) {
+    if (!assets.Open(dir, &err)) {
         fprintf(stderr, "%s\n", err.c_str());
         return 1;
     }
-    assets.SetBloodColor(volumes.display.bloodColor);
+    if (!naomiVisualsOverride.empty() && !assets.LoadNaomiVisuals(naomiVisualsOverride, &err)) {
+        std::fprintf(stderr, "Naomi visuals: %s\n", err.c_str());
+        return 1;
+    }
+    std::string naomiStartupNotice;
+    if (volumes.display.graphics.naomiGraphics && !assets.SetNaomiGraphics(true, &err)) {
+        naomiStartupNotice = "Naomi graphics data is missing or damaged. Restore the Naomi visual bank and try again. " + err;
+        std::fprintf(stderr, "%s\n", naomiStartupNotice.c_str());
+#ifdef PLAY_GUI
+        if (screenshot.empty()) MessageBoxA(nullptr, naomiStartupNotice.c_str(), "HOTD2RE - Naomi graphics", MB_OK | MB_ICONERROR);
+#endif
+        return 1;
+    }
+    if (bloodOverrideGiven) volumes.display.EffectiveBloodColor() = bloodOverride;
+    assets.SetBloodColor(volumes.display.EffectiveBloodColor());
+    if (!def.Load(scenePath, &err) || !scene.Init(assets, def, &err)) {
+        fprintf(stderr, "%s\n", err.c_str());
+        return 1;
+    }
     if (!typingReferenceOverride.empty()) {
 #ifdef _WIN32
         const int referenceEnvironmentResult = _putenv_s("HOTD2_TYPING_REFERENCE",typingReferenceOverride.c_str());
@@ -1077,10 +1266,7 @@ int main(int argc, char** argv) {
         }
     }
     const char* typingReferenceSetting = std::getenv("HOTD2_TYPING_REFERENCE");
-    if (checkUpdates && screenshot.empty() && runFrames == 0 && scriptPath.empty() && !direct &&
-        !netHostMode && !netJoinMode && !getenv("HOTD2_PLAY_KEYS") && !getenv("HOTD2_PLAY_MENU") &&
-        !getenv("HOTD2_WII_MENU") && !getenv("HOTD2_LIGHTGUN_MENU") &&
-        (!typingReferenceSetting || !*typingReferenceSetting)) {
+    if (allowContentDownload && (!typingReferenceSetting || !*typingReferenceSetting)) {
         std::string contentError;
         if (!port::update::EnsureTypingContent(dir, &contentError) && !contentError.empty()) {
             const std::string message = "Typing of the Dead data could not be installed. "
@@ -1145,7 +1331,25 @@ int main(int argc, char** argv) {
         direct = true;
     }
     const std::vector<ScriptLine> script = scriptPath.empty() ? std::vector<ScriptLine>() : LoadScript(scriptPath);
+#ifdef HOTD2_TOD_BUILD
+    if (!typingMode && !direct) todFront = typingHomeStart = true;  // the TOD build opens with the original title and menu
+#endif
+    const bool bossMenu = bossStart && todFront;  // with the TOD front end --boss goes through its menu; otherwise the old direct start (below)
+    if (drillStart || configStart || lessonsStart || passwordStart || vsCpuSelectStart || optionsStart || arcadeStart || bossMenu) { direct = false; todFront = typingHomeStart = true; }  // --drill starts in the front end, not in a stage
     cfg.portTyping = typingMode;
+    if (bossStart && !bossMenu) { cfg.gameType = 3; cfg.scene = 0x10; }
+
+    if (tutorialLesson > 0) {  // the lesson select's confirm (world_nightshift.cpp): game type 2, lesevtbl scene {1,3,9,5,7}[lesson - 1]
+        static constexpr int kTutorialScene[5] = {1, 3, 9, 5, 7};
+        cfg.gameType = 2;
+        cfg.eventMode = 8;
+        cfg.scene = kTutorialScene[tutorialLesson - 1];
+        cfg.typingOriginal = true;
+    }
+    if (const char* dbg = std::getenv("HOTD2_START")) {  // debug: "gameType:scene" (hex scene), e.g. 0:11
+        int gt = 0, sc = 0;
+        if (std::sscanf(dbg, "%d:%x", &gt, &sc) == 2) { cfg.gameType = gt; cfg.scene = sc; }
+    }
     if (typingMode) {
         cfg.portFeatures = true;
         if (configPath.empty()) {
@@ -1170,7 +1374,18 @@ int main(int argc, char** argv) {
     }
     // Netplay (set up below, once the window exists): the local player's input is captured here and applied Delay()
     // steps later together with the other side's; a script then only drives the local player.
+#ifdef HOTD2_TOD_BUILD
+    checkUpdates = false;
+#endif
+#ifdef HOTD2_TOD_BUILD
+    // No online play: reads as false and ignores assignments, so the netplay branches below fold away with their strings.
+    struct NoNetplay {
+        constexpr operator bool() const { return false; }
+        constexpr NoNetplay& operator=(bool) { return *this; }
+    } netplay;
+#else
     bool netplay = netHostMode || netJoinMode;           // (also turned on by the in-game lobby when it connects)
+#endif
     if (netJoinMode && netJoin.empty()) netCode = true;  // --join without an address: codes
     port::net::Session net;
     port::net::Session homeDirectory;
@@ -1183,21 +1398,26 @@ int main(int argc, char** argv) {
     Lobby lobby;
     port::net::LeaderboardClient rankings;
     port::net::LeaderboardClient scoreUploader;
+#ifndef HOTD2_TOD_BUILD
     {
         // the lobby server: --lobby, HOTD2_LOBBY, the settings' lobby=, else the default (server/lobby/README.md)
+        const char* envLobby = getenv("HOTD2_LOBBY");
         std::string lobbyAddr =
             !netLobby.empty() ? netLobby
-                              : (getenv("HOTD2_LOBBY") ? getenv("HOTD2_LOBBY") : (!volumes.lobby.empty() ? volumes.lobby : kDefaultLobby));
+                              : (envLobby ? envLobby : (!volumes.lobby.empty() ? volumes.lobby : kDefaultLobby));
         uint16_t lobbyPort = 27020;
         if (const size_t c = lobbyAddr.rfind(':'); c != std::string::npos) {
             lobbyPort = static_cast<uint16_t>(atoi(lobbyAddr.c_str() + c + 1));
             lobbyAddr.resize(c);
         }
+#ifndef HOTD2_TOD_BUILD
         if (!net.SetLobbyServer(lobbyAddr, lobbyPort, &err)) fprintf(stderr, "netplay: %s (the in-game lobby is off)\n", err.c_str());
         homeDirectory.SetLobbyServer(lobbyAddr, lobbyPort, nullptr);
         if (!rankings.Configure(lobbyAddr, lobbyPort, port::net::kLeaderboardCompatibilityId, &err)) fprintf(stderr, "rankings: %s\n", err.c_str());
         if (!scoreUploader.Configure(lobbyAddr, lobbyPort, port::net::kLeaderboardCompatibilityId, &err)) fprintf(stderr, "score uploads: %s\n", err.c_str());
+#endif
     }
+#endif
     int netLocal = netHostMode ? 0 : 1, netRemote = netHostMode ? 1 : 0;
     // Player identity belongs to the game, not to the connection. A surviving joiner must keep P2.
     bool netPlayerAssigned = netplay;
@@ -1217,6 +1437,7 @@ int main(int argc, char** argv) {
     // one frame OR their button edges.
     game::WorldInput in[2];
     std::string typingKeys[2];
+    uint8_t shiftMods = 0, sentShiftMods = 0;  // physical Shift state for the tutorial's Shift pages
     bool typingCancel[2] = {};
     uint8_t typingItems[2] = {};
     uint32_t typingKeyboardIds[2] = {};
@@ -1251,6 +1472,15 @@ int main(int argc, char** argv) {
                 // or the pause menu returns to the title.
                 cfg.portModernMenu = volumes.display.nightShift;
                 cfg.savePath = savePath;
+                game::DictionarySetUserPrefix(savePath);   // the user's word-list edits (Configuration Mode), loaded with each language
+                game::DictionaryInstallHook();
+                port::InstallTypingShaper();   // words edited in glyph languages are shaped at run time
+                game::TypingLanguageLoadSetting(savePath + ".typing.ini");
+                game::TypingSoundLevelsLoad(savePath + ".typing.ini", cfg.typingOptions.soundLevels);   // Options > Sound settings
+                game::DictionaryLoadUser(game::TypingLanguageCode());   // English has no hook call when the settings name no language
+                // --tod-front / --typing-home: leaving the direct start (e.g. a --tutorial lesson's Return) goes to the TOD front end
+                cfg.portStartTypingHome = typingHomeStart;
+                cfg.portTodFront = todFront;
                 world.Boot(cfg);
             }
             cfg.portStageResults = screenshot.empty() || getenv("HOTD2_PLAY_MENU") || getenv("HOTD2_STAGE_RESULTS");
@@ -1260,6 +1490,21 @@ int main(int argc, char** argv) {
         boot.creditSetting = credits >= 0 ? credits - 1 : -1;
         boot.startFrame = 0;
         boot.gameOver = true;
+        boot.portStartTypingHome = typingHomeStart;
+        boot.portTodFront = todFront;
+        boot.portDrillExercise = drillExercise;
+        boot.portArcadeChapter = arcadeChapter;
+        boot.vsCpuOpponent = vsCpuOpponent;
+        boot.portSkipModeSelect = arcadeStart && !getenv("HOTD2_SHOW_MODE_SELECT");  // HOTD2_SHOW_MODE_SELECT=1: --arcade keeps the Mode Select (test)
+        boot.portBossEntry = bossEntry;
+        if (arcadeStart) boot.portTodMenuEntry = originalStart ? 1 : 0;  // carousel index of Arcade / Original
+        if (bossMenu) boot.portTodMenuEntry = 4;    // Boss
+        if (drillStart) boot.portTodMenuEntry = 3;  // carousel index of Drill
+        if (vsCpuSelectStart) boot.portTodMenuEntry = 10;   // VS CPU mode
+        if (passwordStart) boot.portTodMenuEntry = 7;  // Password Entry
+        if (optionsStart) boot.portTodMenuEntry = 6;   // Options
+        if (lessonsStart) boot.portTodMenuEntry = 2;  // Tutorial mode: the lesson select
+        if (configStart) boot.portTodMenuEntry = 9;  // Configuration Mode
         boot.portStageResults = getenv("HOTD2_STAGE_RESULTS") != nullptr;  // capture the page with original-menu replay inputs
         if (screenshot.empty() ||
             (getenv("HOTD2_PLAY_MENU") && !getenv("HOTD2_PLAY_MENU_NATIVE_BOOT"))) {  // native boot for matched replay captures
@@ -1280,14 +1525,26 @@ int main(int argc, char** argv) {
         for (int k = firstOpt; k < argc; ++k) saveGiven = saveGiven || std::string(argv[k]) == "--save";
         if (screenshot.empty() || saveGiven) boot.savePath = savePath;
         boot.savePatch = savePatch;
+        if (typingMode || todFront) {  // the front end's user word-list edits (Configuration Mode), loaded with each language
+            game::DictionarySetUserPrefix(savePath);
+            game::DictionaryInstallHook();
+        }
+        port::InstallTypingShaper();
         world.Boot(boot);
+        if (typingMode || todFront) game::DictionaryLoadUser(game::TypingLanguageCode());   // English: no hook call when the settings name no language
         return true;
     };
     auto startNetworkGame = [&] {
         const auto& c = net.Config();
         // Replays must start from identical persistent data, independent of either machine's menu history.
         const auto scratchSave =
-            std::filesystem::temp_directory_path() / ("hotd2-network-" + std::to_string(GetCurrentProcessId()) + ".bin");
+            std::filesystem::temp_directory_path() / ("hotd2-network-" + std::to_string(
+#ifdef _WIN32
+                GetCurrentProcessId()
+#else
+                getpid()
+#endif
+                ) + ".bin");
         {
             std::ofstream sf(scratchSave, std::ios::binary | std::ios::trunc);
             sf.write(reinterpret_cast<const char*>(c.save.data()), c.save.size());
@@ -1351,6 +1608,7 @@ int main(int argc, char** argv) {
     po.hidden = true;  // apply saved fullscreen before SDL exposes the initial decorated window
     po.input = common.input;
     po.guns = true;
+    po.gles = common.renderer == platform::Renderer::Gles2;
     if (!plat.Init(po, &err)) {
         fprintf(stderr, "platform: %s\n", err.c_str());
         return 1;
@@ -1408,21 +1666,21 @@ int main(int argc, char** argv) {
         rayShadows = false;
     }
     if (plat.CurrentInput() == platform::Input::RawInput) volumes.display.graphics.crtCurvature = 0;
-    const auto compatible = SupportedGraphicsOptions(volumes.display.graphics, gpu->GetGraphicsCapabilities());
-    if (compatible != volumes.display.graphics) {
-        volumes.display.graphics = compatible;
-        displayNotice = "Unsupported options are disabled on the active renderer. Other image settings are retained.";
-    }
     if (headless) {
         volumes.display.graphics.syncInterval = 0;
         volumes.display.graphics.allowTearing = false;
         volumes.display.graphics.lowLatency = false;
     }
-    if (!gpu->ConfigureGraphics(volumes.display.graphics, &err)) {
+    const auto compatible = play::SupportedGraphicsOptions(volumes.display.graphics, gpu->GetGraphicsCapabilities());
+    if (compatible != volumes.display.graphics)
+        displayNotice = "Some saved options are unavailable on this renderer. Your preferences have been kept.";
+    // World is loaded but has not booted yet; its HUD cannot identify a
+    // --typing start until startGame() below.
+    if (!gpu->ConfigureGraphics(compatible, &err)) {
         displayNotice = err;
         fprintf(stderr, "Graphics settings: %s; previous settings retained\n", err.c_str());
     }
-    volumes.display.graphics = gpu->EffectiveGraphics();
+    volumes.display.graphics = play::PreserveGraphicsPreferences(volumes.display.graphics, gpu->EffectiveGraphics(), gpu->GetGraphicsCapabilities());
     auto warmGraphics = [&] {
         if (!gpu->GetGraphicsCapabilities().pipelineWarmup) return;
         port::GraphicsWarmupStats stats;
@@ -1439,12 +1697,12 @@ int main(int argc, char** argv) {
     scene.SetViewportAspect(viewportAspect);
     bool rayAvailable = false, rayActive = false;
 #ifdef _WIN32
-    if (rayShadows && !port::ConfigureNativeD3D12Raytracing(*gpu, true, &displayNotice))
+    if (rayShadows && !gpu->EffectiveGraphics().naomiGraphics && !port::ConfigureNativeD3D12Raytracing(*gpu, true, &displayNotice))
         std::fprintf(stderr, "Ray shadows unavailable: %s\n", displayNotice.c_str());
     const auto rayInfo = port::GetNativeD3D12RaytracingInfo(*gpu);
     rayAvailable = rayInfo.supported && rayInfo.compilerAvailable;
     rayActive = rayInfo.enabled;
-    if (!startupRendererFallback) volumes.display.rayShadows = rayActive;
+    if (!startupRendererFallback && !gpu->EffectiveGraphics().naomiGraphics) volumes.display.rayShadows = rayActive;
     DlssRuntime dlss;
     FrameGenerationRuntime generatedFrames;
     if (dlssQuality >= 0) {
@@ -1488,7 +1746,7 @@ int main(int argc, char** argv) {
         generatedFrames.active = graphicsReady && port::SetNativeD3D12FinalFrameCallback(
                                                      *gpu, FrameGenerationRuntime::Process, &generatedFrames, &displayNotice);
         if (generatedFrames.active)
-            volumes.display.graphics = gpu->EffectiveGraphics();
+            volumes.display.graphics = play::PreserveGraphicsPreferences(volumes.display.graphics, gpu->EffectiveGraphics(), gpu->GetGraphicsCapabilities());
         else if (graphicsReady && beforeGeneration.crtCurvature) {
             std::string restoreError;
             if (!gpu->ConfigureGraphics(beforeGeneration, &restoreError))
@@ -1521,13 +1779,19 @@ int main(int argc, char** argv) {
         displayNotice = "Dynamic resolution is inactive with the current renderer / reconstruction mode. Saved choice retained.";
     port::UiFont uiFont;
     uiFont.Init();
-    play::PackPreview packPreview;
+    port::KeyLabelFont keyLabelFont;
+    {   // rasterize the label font now: building it at the first label drew the tutorial laptop's opening to a halt on the Pi
+        std::vector<port::ModelRenderer::SpriteDraw> warm;
+        keyLabelFont.Append({{0.f, 0.f, 15.f, 'A', 0, 0.f, 0.f, 0}}, warm);
+    }
     // Version discovery never waits on the game thread. Automated and direct gameplay launches stay deterministic.
     port::update::UpdateCheck updates;
     if (checkUpdates && !headless && !direct && !netplay && runFrames == 0 && scriptPath.empty() && !getenv("HOTD2_PLAY_KEYS") &&
         !getenv("HOTD2_PLAY_MENU") && !getenv("HOTD2_WII_MENU") && !getenv("HOTD2_LIGHTGUN_MENU"))
         updates.Start(kUpdateBuildName);
+#ifndef HOTD2_TOD_BUILD
     std::string availableUpdate;
+#endif
     auto& lightguns = plat.Lightguns();
     auto& controllers = plat.Controllers();
     const std::string controllerSettingsPath = "hotd2re_controllers.ini";
@@ -1563,6 +1827,7 @@ int main(int argc, char** argv) {
     input::GunSource* guns = headless ? nullptr : &focusedGuns;
     if (!headless) printf("play: renderer %s, input %s\n", gpu->Name(), guns ? guns->Name() : "none");
     play::DisplaySettings appliedDisplay = volumes.display;
+    port::BloodColor appliedBloodColor = assets.NaomiGraphics() ? volumes.display.naomiBloodColor : volumes.display.bloodColor;
     port::GpuBudgetController gpuBudget;
     gpuBudget.Configure(1000.0 / volumes.display.gpuBudgetFps);
     bool timingEnabled = false;
@@ -1615,40 +1880,67 @@ int main(int argc, char** argv) {
     auto applyDisplay = [&] {  // after a change on a display page: window / fullscreen / internal resolution
         play::DisplaySettings& d = volumes.display;
         displayNotice.clear();
+        const bool requestedNaomi = d.graphics.naomiGraphics;
+        bool visualModeChanged = requestedNaomi != assets.NaomiGraphics();
+        if (visualModeChanged) {
+            // Meshes retain pointers to decoded images; release them before the
+            // asset store changes profiles. Scene notices VisualRevision next.
+            renderer.ClearCache();
+            std::string modeError;
+            if (!assets.SetNaomiGraphics(requestedNaomi, &modeError)) {
+                d.graphics.naomiGraphics = false;
+                displayNotice = "Naomi visuals could not be enabled. PC graphics are active. " + modeError;
+            }
+            resetTemporalHistory = true;
+            latestGpuMs = 0;
+            gpuBudget.Reset();
+        }
         // Windows HDR and the current monitor can change between frames. Do not
         // let an unrelated edit submit a now-unsupported stale HDR request.
-        if (d.graphics.hdrOutput && !gpu->GetGraphicsCapabilities().hdrOutput) {
-            d.graphics.hdrOutput = false;
-            displayNotice = "HDR switched to SDR because HDR is unavailable on the current display.";
+        const bool hdrUnavailable = d.graphics.hdrOutput && !gpu->GetGraphicsCapabilities().hdrOutput;
+        if (hdrUnavailable)
+            displayNotice = "HDR is unavailable on the current display. Your saved HDR preference has been kept.";
+        if (plat.CurrentInput() == platform::Input::RawInput && d.graphics.crtCurvature) {
+            d.graphics.crtCurvature = 0;
+            displayNotice = "Curvature is disabled for raw light-gun input.";
         }
-        if (d.rayShadows != appliedDisplay.rayShadows) {
+        if (d.graphics != appliedDisplay.graphics || d.graphics.naomiGraphics != gpu->EffectiveGraphics().naomiGraphics ||
+            (d.graphics.hdrOutput != gpu->EffectiveGraphics().hdrOutput && !hdrUnavailable) ||
+            (hdrUnavailable && gpu->EffectiveGraphics().hdrOutput)) {
+            std::string graphicsError;
+            if (!gpu->ConfigureGraphics(play::SupportedGraphicsOptions(d.graphics, gpu->GetGraphicsCapabilities()), &graphicsError))
+                displayNotice = graphicsError;
+            else
+                warmGraphics();
+            d.graphics = play::PreserveGraphicsPreferences(d.graphics, gpu->EffectiveGraphics(), gpu->GetGraphicsCapabilities());
+            d.graphics.naomiGraphics = gpu->EffectiveGraphics().naomiGraphics;
+        }
+        if (assets.NaomiGraphics() != gpu->EffectiveGraphics().naomiGraphics) {
+            renderer.ClearCache();
+            std::string modeError;
+            if (!assets.SetNaomiGraphics(gpu->EffectiveGraphics().naomiGraphics, &modeError))
+                displayNotice = "Naomi visuals could not be restored. " + modeError;
+            visualModeChanged = true;
+            resetTemporalHistory = true;
+        }
+        const bool requestedRay = d.rayShadows && !gpu->EffectiveGraphics().naomiGraphics;
+        if (requestedRay != rayActive || d.rayShadows != appliedDisplay.rayShadows) {
 #ifdef _WIN32
-            // A requested saved ray mode may be inactive after backend fallback.
-            // Clearing that preference must remain possible without a DXR device.
-            if ((d.rayShadows || rayActive) && !port::ConfigureNativeD3D12Raytracing(*gpu, d.rayShadows, &displayNotice))
-                d.rayShadows = appliedDisplay.rayShadows;
+            if ((requestedRay || rayActive) && !port::ConfigureNativeD3D12Raytracing(*gpu, requestedRay, &displayNotice)) {
+                if (d.rayShadows != appliedDisplay.rayShadows) d.rayShadows = appliedDisplay.rayShadows;
+            }
             rayActive = port::GetNativeD3D12RaytracingInfo(*gpu).enabled;
             resetTemporalHistory = true;
 #endif
             latestGpuMs = 0;
             gpuBudget.Reset();
         }
-        if (plat.CurrentInput() == platform::Input::RawInput && d.graphics.crtCurvature) {
-            d.graphics.crtCurvature = 0;
-            displayNotice = "Curvature is disabled for raw light-gun input.";
-        }
-        if (d.graphics != appliedDisplay.graphics) {
-            std::string graphicsError;
-            if (!gpu->ConfigureGraphics(d.graphics, &graphicsError))
-                displayNotice = graphicsError;
-            else
-                warmGraphics();
-            d.graphics = gpu->EffectiveGraphics();
-        }
-        if (d.bloodColor != appliedDisplay.bloodColor) {
-            assets.SetBloodColor(d.bloodColor);
-            renderer.ClearCache();  // cached model meshes retain GPU texture handles
-            if (!headless && !volumes.Save(settingsPath)) fprintf(stderr, "Blood color setting could not be saved\n");
+        const auto activeBlood = assets.NaomiGraphics() ? d.naomiBloodColor : d.bloodColor;
+        if (activeBlood != appliedBloodColor || visualModeChanged) {
+            renderer.ClearCache();
+            assets.SetBloodColor(activeBlood);
+            appliedBloodColor = activeBlood;
+            if (!headless && !volumes.Save(settingsPath)) fprintf(stderr, "Visual setting could not be saved\n");
         }
         if (d.gpuBudgetFps != appliedDisplay.gpuBudgetFps) gpuBudget.Configure(1000.0 / d.gpuBudgetFps);
         if (d.dynamicResolution != appliedDisplay.dynamicResolution || d.gpuBudgetFps != appliedDisplay.gpuBudgetFps)
@@ -1747,20 +2039,24 @@ int main(int argc, char** argv) {
 
     game::ExeImage sndExe;
     game::SoundTable sndTable;
+    port::NaomiAudio naomiAudio;
+    if (naomiAudio.Load(dir + "/naomi_audio.bank")) sndTable.SetNaomiSound(&naomiAudio.Sounds());
     std::unique_ptr<port::AudioOutput> sndBackend;
     std::unique_ptr<game::SoundDriver> sndDriver;
-    if (audio && !headless && sndExe.Load(dir + "/Hod2.exe") && sndTable.Load(sndExe) &&
-        (sndBackend = plat.CreateAudio(common.audio, dir, &err)))
-        sndDriver = std::make_unique<game::SoundDriver>(*sndBackend);
+    if (audio && !headless && sndExe.Load(dir + "/Hod2.exe") && sndTable.Load(sndExe))
+        sndBackend = plat.CreateAudio(common.audio, dir, &err);
+    if (sndBackend) sndDriver = std::make_unique<game::SoundDriver>(*sndBackend);
     if (audio && !headless && !sndDriver) fprintf(stderr, "audio: %s\n", err.empty() ? "cannot read the sound tables" : err.c_str());
     sndTable.SetTypingReference(assets.PreparedTypingReference());
     if (sndBackend) sndBackend->SetTypingReference(assets.PreparedTypingReference());
+    if (sndBackend) sndBackend->SetNaomiAudio(&naomiAudio);
 
     // The menu scenery has its own sound channels: gameplay and Extras commands must never stop or replace them.
     std::unique_ptr<port::AudioOutput> attractionBackend;
     std::unique_ptr<game::SoundDriver> attractionDriver;
     if (sndDriver && activeNightShift) {
         attractionBackend = plat.CreateAudio(common.audio, dir, &err);
+        if (attractionBackend) attractionBackend->SetNaomiAudio(&naomiAudio);
         if (attractionBackend) attractionDriver = std::make_unique<game::SoundDriver>(*attractionBackend);
         else fprintf(stderr, "attraction audio: %s\n", err.c_str());
     }
@@ -1803,6 +2099,8 @@ int main(int argc, char** argv) {
                                std::to_string(static_cast<int>(monitor.refresh + .5f)) + " Hz");
     optionsPage.SetMonitors(monitorNames);
     menu.Display().SetMonitors(monitorNames);
+    optionsPage.SetNaomiAvailability(assets.NaomiAvailable(), assets.NaomiError());
+    menu.Display().SetNaomiAvailability(assets.NaomiAvailable(), assets.NaomiError());
     auto gpuCapabilities = gpu->GetGraphicsCapabilities();
     optionsPage.SetGraphicsCapabilities(gpuCapabilities);
     optionsPage.SetNightShiftActive(activeNightShift && uiFont.Available());
@@ -1813,72 +2111,42 @@ int main(int argc, char** argv) {
     menu.Display().SetRaytracingAvailable(rayAvailable);
     if (!startupRendererNotice.empty())
         displayNotice = startupRendererNotice + (displayNotice.empty() || displayNotice == startupRendererNotice ? "" : " " + displayNotice);
+    if (!naomiStartupNotice.empty()) displayNotice = naomiStartupNotice + (displayNotice.empty() ? "" : " " + displayNotice);
     const std::string initialGraphicsStatus = displayNotice.empty() ? std::string("Active renderer: ") + gpu->Name() : displayNotice;
     optionsPage.SetStatus(initialGraphicsStatus);
     menu.Display().SetStatus(initialGraphicsStatus);
+    bool lastEffectiveHdr = gpu->EffectiveGraphics().hdrOutput;
     auto refreshLiveGraphics = [&] {
+        // Enabling a discovered bank validates its full contents lazily. A
+        // failed validation must also disable the selector on the next frame.
+        optionsPage.SetNaomiAvailability(assets.NaomiAvailable(), assets.NaomiError());
+        menu.Display().SetNaomiAvailability(assets.NaomiAvailable(), assets.NaomiError());
+        const bool hadHdrSupport = gpuCapabilities.hdrOutput;
         gpuCapabilities = gpu->GetGraphicsCapabilities();
         optionsPage.SetGraphicsCapabilities(gpuCapabilities);
         menu.Display().SetGraphicsCapabilities(gpuCapabilities);
-        // Only HDR can fall back automatically inside BeginFrame. Reconcile that
-        // field alone; saved color controls and next-launch choices stay intact.
+        if (!hadHdrSupport && gpuCapabilities.hdrOutput && volumes.display.graphics.hdrOutput) applyDisplay();
+        // HDR may fall back inside BeginFrame. Report the effective output,
+        // keeping the saved request for a compatible display or renderer.
         const bool effectiveHdr = gpu->EffectiveGraphics().hdrOutput;
-        if (effectiveHdr != appliedDisplay.graphics.hdrOutput) {
-            volumes.display.graphics.hdrOutput = effectiveHdr;
-            appliedDisplay.graphics.hdrOutput = effectiveHdr;
+        if (effectiveHdr != lastEffectiveHdr) {
+            lastEffectiveHdr = effectiveHdr;
             displayNotice = effectiveHdr ? "HDR output is active on the current display."
-                                         : "HDR switched to SDR because HDR is unavailable on the current display.";
+                          : volumes.display.graphics.hdrOutput ? "HDR is unavailable. Your saved HDR preference has been kept."
+                                                               : "HDR output is disabled.";
             optionsPage.SetStatus(displayNotice);
             menu.Display().SetStatus(displayNotice);
             std::fprintf(stderr, "Graphics: %s\n", displayNotice.c_str());
         }
     };
-    std::vector<play::DisplayMenu::PackChoice> packChoices{{"Original", "", "Original game textures. Applies on next launch.", true}};
-    std::vector<std::filesystem::path> packRoots{std::filesystem::path(dir).parent_path() / "remaster",
-                                                 std::filesystem::path(dir).parent_path() / "packs",
-                                                 std::filesystem::current_path() / "packs"};
-    if (!volumes.assets.empty()) packRoots.emplace_back(volumes.assets);
-    for (const auto& pack : port::DiscoverTexturePacks(packRoots))
-        packChoices.push_back({pack.name, pack.path.string(),
-                               pack.valid ? std::to_string(pack.textures) + " textures / " + std::to_string(pack.frontScreens) +
-                                                " screens / " + std::to_string(pack.materialMaps) + " materials / " +
-                                                std::to_string(pack.refinedModels) + " refined models." +
-                                                (pack.hasAudio ? " Includes audio replacements." : " Visual pack.") + " Restart to apply."
-                                          : pack.error,
-                               pack.valid});
-    // Retain the configured spelling so opening a page never silently changes its selection.
-    if (!volumes.assets.empty())
-        for (auto& pack : packChoices) {
-            std::error_code ec;
-            if (!pack.path.empty() && std::filesystem::equivalent(pack.path, volumes.assets, ec) && !ec) pack.path = volumes.assets;
-        }
-    optionsPage.SetPacks(packChoices, volumes.assets);
-    menu.Display().SetPacks(packChoices, volumes.assets);
-    // This metadata follows actual asset lookups (and their environment override),
-    // not the selector that saves a different pack for the next process launch.
-    const auto activePack = assets.ActivePackInfo();
-    const size_t activeMaterialMaps = activePack.valid ? activePack.materialMaps : 0;
-    const size_t activeRefinedModels = activePack.valid ? activePack.refinedModels : 0;
-    const char* assetPackOverride = getenv("HOTD2_ASSET_DIR");
-    const bool activePackOverridden = assetPackOverride && *assetPackOverride;
-    const std::string activePackName = activePack.name + (activePackOverridden ? " (override)" : "");
-    optionsPage.SetActivePackFeatures(activeMaterialMaps, activeRefinedModels);
-    menu.Display().SetActivePackFeatures(activeMaterialMaps, activeRefinedModels);
-    optionsPage.SetActivePackName(activePackName);
-    menu.Display().SetActivePackName(activePackName);
-    auto applyPackChoice = [&](play::DisplayMenu& page) {
-        std::string chosen;
-        if (page.TakePackChange(&chosen)) {
-            volumes.assets = chosen;
-            // Both entry points edit the same next-launch choice. Active pack
-            // metadata and asset lookups remain fixed for this process.
-            optionsPage.SetPacks(packChoices, volumes.assets);
-            menu.Display().SetPacks(packChoices, volumes.assets);
-            if (!headless && !volumes.Save(settingsPath))
-                page.SetStatus("Could not save texture pack choice.");
-            else
-                page.SetStatus(activePackOverridden ? "Saved. HOTD2_ASSET_DIR still overrides this choice."
-                                                         : "Texture pack saved. Restart the game to apply.");
+    auto syncGraphicsProfile = [&] {
+        const bool activeNaomi = volumes.display.graphics.naomiGraphics;
+        const auto activeBlood = activeNaomi ? volumes.display.naomiBloodColor : volumes.display.bloodColor;
+        if (activeNaomi != assets.NaomiGraphics() || activeNaomi != gpu->EffectiveGraphics().naomiGraphics ||
+            activeBlood != appliedBloodColor) {
+            applyDisplay();
+            optionsPage.SetStatus(displayNotice);
+            menu.Display().SetStatus(displayNotice);
         }
     };
     // Every entry point edits the same saved values. The page holds only a UI snapshot;
@@ -1898,6 +2166,10 @@ int main(int argc, char** argv) {
         values.crosshair[1] = saved.crosshair[1];
         values.freePlayUnlocked = saved.freePlayUnlocked;
         values.gameplayEditable = saved.editable;
+        values.typing = saved.typing;
+        values.livesMask = saved.livesMask;
+        values.creditsMask = saved.creditsMask;
+        page.SetGraphicsMode(volumes.display.graphics.naomiGraphics);
         values.username = volumes.username;
         page.SetOptionValues(values);
     };
@@ -1926,16 +2198,16 @@ int main(int argc, char** argv) {
                 saved.crosshair[0] = values.crosshair[0];
                 saved.crosshair[1] = values.crosshair[1];
                 page.SetStatus(world.SetPortGameOptions(saved) ? "Gameplay settings saved for the next run."
-                                                              : "Gameplay settings are unavailable during a run or online session.");
+                                                              : "Could not save gameplay settings. Return to the main menu and check folder access.");
             }
         }
         if (page.TakeGameplayReset()) {
             if (world.ResetPortGameOptions()) {
-                volumes.display.bloodColor = play::DisplaySettings{}.bloodColor;
+                volumes.display.EffectiveBloodColor() = port::BloodColor::Red;
                 volumes.display.showCrosshairs = true;
                 page.SetStatus("Gameplay defaults restored. Records, unlocks and device calibration are preserved.");
             } else {
-                page.SetStatus("Gameplay defaults could not be restored during a run or online session.");
+                page.SetStatus("Could not save gameplay defaults. Return to the main menu and check folder access.");
             }
         }
         bindOptionValues(page);
@@ -1957,13 +2229,18 @@ int main(int argc, char** argv) {
     world.SetPortTypingLeaderboard(typingRecords.Entries());
     int leaderboardRequestsSeen = 0, lobbyRequestsSeen = 0, lobbyShortcut = 0;
     uint64_t rankingsRevision = 0, completedRunSequence = 0, submissionRevision = 0;
+#ifdef HOTD2_TOD_BUILD
+    const bool interactiveScores = false;  // TOD build: no username prompt, no score queue / upload (the original's own name entry stays)
+#else
     const bool interactiveScores = !headless && script.empty() && keyScript.empty();
+#endif
     play::ScoreSubmissionQueue scoreQueue;
     if (interactiveScores) {
         const auto queuePath = std::filesystem::path(settingsPath).parent_path() / "hotd2re_scores_pending.txt";
         scoreQueue.Load(queuePath.string());
     }
     play::UsernamePrompt usernamePrompt;
+    play::KeyboardSetup keyboardSetup;  // Options > 2 Player keyboard setup (the screen is the world's, World::KeyboardSetupScreen)
     play::UpdatePrompt updatePrompt;
     if (interactiveScores && !play::ValidUsername(volumes.username)) usernamePrompt.Open({}, true);
     uint32_t promptPrevKeys = 0;
@@ -2170,6 +2447,7 @@ int main(int argc, char** argv) {
         fprintf(stderr, "world: %s\n", err.c_str());
         return 1;
     }
+    syncGraphicsProfile();
     int modeAge = 0;
     // Fixed 60 Hz game clock (the original runs one game frame per 1/60 s); rendering follows the display.
     platform::FixedClock clock;
@@ -2227,10 +2505,251 @@ int main(int argc, char** argv) {
     auto updateSystemCursor = [&] {
         const play::CursorContext context{active, menu.IsOpen() || optionsPage.IsOpen() || feedbackPage.IsOpen() || controllerPage.IsOpen() || wiiPage.IsOpen() || lightgunPage.IsOpen() || modelGallery.IsOpen() || usernamePrompt.IsOpen() || updatePrompt.IsOpen(),
                                           lobby.page != Lobby::kOff || world.NetworkLobby(), world.PortHordeRun().active};
+#ifdef HOTD2_TOD_BUILD
+        const bool visible = false;  // keyboard-only game: never show the system cursor
+        (void)context;
+#else
         const bool visible = play::SystemCursorVisible(world.Hud(), context);
+#endif
+#ifdef HOTD2_TOD_BUILD
+        plat.SetCursorConfined(false);
+#else
         plat.SetCursorConfined(!visible);
+#endif
         plat.SetCursorVisible(visible);
     };
+
+    // The keyboard the laptop scene draws: in Configuration Mode's editor that of the language being edited (its keys are read by position,
+    // key_layout.h), elsewhere the attached keyboard's (or the language's with HOTD2_KEY_LAYOUT=language).
+    const auto laptopLayout = [&]() -> int {
+        if (world.PortConfigEditorActive()) return int(game::EditorKeyboardLayout(game::TypingLanguageCode()));
+        const game::KeyLayout byLanguage = game::KeyLayoutForLanguage(game::TypingLanguageCode());
+        // A language written in its own script shows its layout whatever the system layout is; the Latin-script ones follow the system's.
+        return KeyLayoutByLanguage() || game::KeyLayoutIsScript(byLanguage) ? int(byLanguage) : plat.KeyboardLayoutFamily();
+    };
+    std::deque<platform::Event> ctlEvents;  // key events made by the test control socket (ctl.py key), read like keyboard events
+
+    // Test control socket (HOTD2_CTL=path, POSIX): state / type / press / shot, see tools/ctl_server.h and tools/pi/ctl.py.
+#ifndef _WIN32
+    port::CtlServer ctl;
+    if (const char* ctlPath = getenv("HOTD2_CTL"); ctlPath && !headless && !ctl.Open(ctlPath))
+        fprintf(stderr, "HOTD2_CTL: cannot listen on %s\n", ctlPath);
+#endif
+    // Key lights while typing (not the tutorial): the word the Keychron's player (player 1 unless the 2 Player keyboard setup assigned the Keychron to
+    // player 2) is aiming at, if longer than 5 characters, shows its next two keys on the real keyboard: the next key blinks (full level,
+    // then off), the one after it stays lit. {false, ...}: no typing round runs, the keyboard shows its own colours; {true, {}}: all white.
+    const auto GameplayLitKeys = [&]() -> std::pair<bool, std::vector<std::pair<int, float>>> {
+        std::pair<bool, std::vector<std::pair<int, float>>> out{false, {}};
+        int player = keyboardPlayer();
+        if (!netPlayerAssigned && !volumes.typingKeyboard[0].empty() && !volumes.typingKeyboard[1].empty()) {
+            // The 2 Player keyboard setup is done: the lights follow the player whose assigned keyboard is the Keychron (by its OS name);
+            // without the setup the keyboards cannot be told apart and everything is player 1's.
+            const auto isKeychron = [&](int p) {
+                std::string n = volumes.typingKeyboard[p];
+                for (char& c : n) c = char(tolower((unsigned char)c));
+                return n.find("keychron") != std::string::npos;
+            };
+            if (isKeychron(0) != isKeychron(1)) player = isKeychron(0) ? 0 : 1;  // neither (or both): the Keychron is not told apart, player 1
+        }
+        const bool round = world.PortTypingActive() && world.Hud().player[player].state == 5 && !world.Hud().paused;
+        const bool drill = player == 0 && world.PortTypingDrillActive();
+        if (!round && !drill) return out;
+        out.first = true;
+        std::string text;
+        size_t progress = 0;
+        if (round) {
+            const game::PortTypingPrompt* pick = nullptr;
+            const auto prompts = world.PortTypingPrompts(player);
+            int open = 0;
+            for (const auto& p : prompts) {
+                if (p.waiting || p.progress >= p.text.size()) continue;
+                ++open;
+                if (p.selected) pick = &p;
+            }
+            if (!pick && open == 1)  // one word on screen: it is the aim; with several, the first typed character tells
+                for (const auto& p : prompts) if (!p.waiting && p.progress < p.text.size()) pick = &p;
+            if (pick) { text = pick->text; progress = pick->progress; }
+        }
+        if (text.empty() && drill) {
+            const auto d = world.PortTypingDrillPrompt();
+            text = d.first;
+            progress = d.second;
+        }
+        if (text.size() <= 5) return out;
+        // The key that types a character on the attached keyboard (the laptop's layout): found by position through the layout.
+        // {key index, Shift key index or -1}: a character that needs Shift and is not a letter (letters ignore case) also lights the Shift key
+        // of the other hand (51 left, 52 right).
+        static std::map<std::pair<int, unsigned char>, std::pair<int, int>> cache;
+        const int layout = laptopLayout();
+        const auto keyFor = [&](unsigned char c) -> std::pair<int, int> {
+            const auto hit = cache.find({layout, c});
+            if (hit != cache.end()) return hit->second;
+            std::pair<int, int> found{-1, -1};
+            for (uint16_t sc = 4; sc < 100 && found.first < 0; ++sc) {
+                const unsigned char plain = (unsigned char)game::TypingKeyCharacter(sc, false, game::TypingKeyboard::US);
+                const unsigned char shifted = (unsigned char)game::TypingKeyCharacter(sc, true, game::TypingKeyboard::US);
+                if (plain <= 0x20) continue;
+                const unsigned char shiftedTyped = plain >= 'a' && plain <= 'z' ? (unsigned char)(plain - 32) : shifted;
+                for (const bool shift : {false, true}) {
+                    if (game::KeyTypedFor(game::KeyLayout(layout), plain, shiftedTyped, shift) != c) continue;
+                    found.first = game::World::KeyIndexForChar(plain);
+                    if (shift && !isalpha(c)) found.second = strchr("`12345qwertasdfgzxcvb", plain) ? 52 : 51;
+                    break;
+                }
+            }
+            return cache[{layout, c}] = found;
+        };
+        int shown = 0, shiftKey = -1;
+        float shiftLevel = 0;
+        const bool on = std::fmod(plat.Seconds(), .6) < .3;  // blink of the next key
+        for (size_t i = progress; i < text.size() && shown < 2; ++i) {
+            if (text[i] == ' ') continue;
+            const auto [key, shiftIndex] = keyFor((unsigned char)text[i]);
+            const float level = shown == 1 || on ? 1.f : 0.f;
+            if (key >= 0) out.second.push_back({key, level});
+            if (key >= 0 && shiftIndex >= 0) {  // Shift glows with the key it belongs to (solid if either of the two shows it solid)
+                shiftKey = shiftIndex;
+                shiftLevel = std::max(shiftLevel, level);
+            }
+            ++shown;
+        }
+        if (shiftKey >= 0) out.second.push_back({shiftKey, shiftLevel});
+        return out;
+    };
+    port::LedSink leds;  // HOTD2_LEDS=path: the glowing tutorial keys for a real keyboard, see tools/led_sink.h
+    if (const char* ledPath = getenv("HOTD2_LEDS"); ledPath && !headless && !leds.Open(ledPath))
+        fprintf(stderr, "HOTD2_LEDS: cannot listen on %s\n", ledPath);
+#ifndef _WIN32
+    int ctlNextKeyFrame = 0;
+    std::string ctlShotPath, ctlShotResult = "none";
+    std::string ctlSeqDir; int ctlSeqLeft = 0, ctlSeqIndex = 0;  // `shotseq DIR N`: the next N presented frames, one PNG each
+    auto ctlJson = [](const std::string& t) {
+        std::string o = "\"";
+        for (unsigned char c : t) {
+            if (c == '"' || c == '\\') { o += '\\'; o += char(c); }
+            else if (c < 32) { char b[8]; snprintf(b, sizeof(b), "\\u%04x", c); o += b; }
+            else o += char(c);
+        }
+        return o + "\"";
+    };
+    auto ctlHandle = [&](const std::string& line) -> std::string {
+        const size_t sp = line.find(' ');
+        const std::string cmd = line.substr(0, sp), arg = sp == std::string::npos ? "" : line.substr(sp + 1);
+        const int fr = world.Frame();
+        if (cmd == "state") {
+            const auto& hud = world.Hud();
+            char b[512];
+            snprintf(b, sizeof(b), "{\"frame\":%d,\"mode\":%d,\"sub\":%d,\"paused\":%d,\"stage\":%d,\"section\":%d,\"tick\":%d,\"pickup\":%d,\"item\":%d,\"nsPage\":%d,\"typing\":%d,\"report\":%d,\"drill\":%d,\"results\":%d,\"resShown\":%d,\"chapter\":%d,\"shot\":",
+                     fr, world.GameMode(), hud.subState, hud.paused ? 1 : 0, hud.stage, hud.section, hud.railTick, hud.pickupSerial, hud.pickupItem, hud.nightShiftPage, world.PortTypingActive() ? 1 : 0,
+                     world.PortTypingReportActive() ? 1 : 0, world.PortTypingDrillActive() ? 1 : 0, hud.stageResults.active ? 1 : 0,
+                     hud.stageResults.shown ? 1 : 0, hud.stageResults.chapter);
+            std::string o = b + ctlJson(ctlShotResult);
+            snprintf(b, sizeof(b), ",\"stall\":{\"script\":\"%X\",\"running\":%d,\"lives\":[%d,%d],\"players\":%d,\"shake\":%d,\"live\":%d,\"attackers\":%d,\"a0e8\":%d,\"settled\":%d,\"aimedOnce\":%d,\"camState\":%d,\"camStyle\":%d,\"camMode\":%d,\"ticksRemaining\":%d,\"slots\":%d}",
+                     hud.dbgScript, hud.dbgRunning, hud.dbgLives[0], hud.dbgLives[1], hud.dbgPlayers, hud.dbgShake, hud.dbgLiveEnemies, hud.dbgAttackers,
+                     hud.dbgCountA0E8, hud.dbgSettled, hud.dbgAimedOnce, hud.dbgCamState, hud.dbgCamStyle, hud.dbgCamMode, hud.dbgTicksRemaining, hud.dbgSlotMask);
+            o += b;
+            o += ",\"civ\":" + ctlJson(hud.dbgCiv);
+            o += ",\"prompts\":[";
+            bool first = true;
+            for (const auto& p : world.PortTypingPrompts(0)) {
+                snprintf(b, sizeof(b), "%s{\"text\":", first ? "" : ",");
+                o += b + ctlJson(p.text);
+                snprintf(b, sizeof(b), ",\"progress\":%zu,\"selected\":%d,\"boss\":%d,\"waiting\":%d,\"civilian\":%d,\"quiz\":%d,\"right\":%d,\"x\":%.0f,\"y\":%.0f}", p.progress,
+                         p.selected ? 1 : 0, p.boss ? 1 : 0, p.waiting ? 1 : 0, p.civilian ? 1 : 0, p.quizAnswer ? 1 : 0, p.quizCorrect ? 1 : 0, p.x, p.y);
+                o += b;
+                first = false;
+            }
+            if (const auto drillPrompt = world.PortTypingDrillPrompt(); !drillPrompt.first.empty()) {   // the Drill scene's current word
+                snprintf(b, sizeof(b), "%s{\"text\":", first ? "" : ",");
+                o += b + ctlJson(drillPrompt.first);
+                snprintf(b, sizeof(b), ",\"progress\":%zu,\"selected\":1,\"boss\":0,\"waiting\":0,\"x\":0,\"y\":0}", drillPrompt.second);
+                o += b;
+                first = false;
+            }
+            const auto st = world.PortTypingStats(0);
+            snprintf(b, sizeof(b), "],\"stats\":{\"correct\":%llu,\"errors\":%llu,\"words\":%llu,\"points\":%llu},\"question\":",
+                     (unsigned long long)st.correctCharacters, (unsigned long long)st.errors, (unsigned long long)st.completedWords,
+                     (unsigned long long)st.points);
+            o += b + ctlJson(world.PortTypingQuestion());
+            // two players: the players' states and what player 2 sees of each word
+            snprintf(b, sizeof(b), ",\"players\":[%d,%d],\"p2\":[", world.Hud().player[0].state, world.Hud().player[1].state);
+            o += b;
+            first = true;
+            for (const auto& p : world.PortTypingPrompts(1)) {
+                snprintf(b, sizeof(b), "%s{\"text\":", first ? "" : ",");
+                o += b + ctlJson(p.text);
+                snprintf(b, sizeof(b), ",\"progress\":%zu,\"selected\":%d}", p.progress, p.selected ? 1 : 0);
+                o += b;
+                first = false;
+            }
+            return o + "]}";
+        }
+        if (cmd == "type2") {  // characters typed on player 2's keyboard
+            typingKeys[1] += arg;
+            return "ok";
+        }
+        if (cmd == "enter2") {  // Enter on player 2's keyboard: joins an idle player 2, otherwise the in-play confirm
+            typingButtons[1] |= world.Hud().player[1].state == 5 ? 4u : 8u;
+            return "ok";
+        }
+        if (cmd == "type") {  // characters through the keyboard's typing queue (player 1)
+            typingKeys[0] += arg;
+            return "ok";
+        }
+        if (cmd == "key") {  // key SCANCODE [shift] [altgr]: a physical key press (USB usage) with its text event as the OS layout would give it
+            unsigned code = 0;
+            char mods[32] = {};
+            sscanf(arg.c_str(), "%u %31s", &code, mods);
+            platform::Event down;
+            down.type = platform::Event::Type::KeyDown;
+            down.scanCode = uint16_t(code);
+            down.shift = strstr(mods, "shift") != nullptr;
+            down.alt = strstr(mods, "altgr") != nullptr;
+            const bool onlyUp = strstr(mods, "up") != nullptr, onlyDown = strstr(mods, "down") != nullptr;  // key CODE down / up: a held key (Shift pages)
+            if (!onlyUp) ctlEvents.push_back(down);
+            down.type = platform::Event::Type::KeyUp;
+            if (!onlyDown) ctlEvents.push_back(down);
+            return "ok";
+        }
+        if (cmd == "ostext") {  // ostext TEXT: a text event as an OS layout / input method delivers it (after a key press)
+            platform::Event text;
+            text.type = platform::Event::Type::Text;
+            text.text = arg;
+            ctlEvents.push_back(text);
+            return "ok";
+        }
+        if (cmd == "press") {  // press NAME [frames]: a menu key held for a few game frames, same path as the keyboard
+            char name[32] = {};
+            int frames = 3;
+            sscanf(arg.c_str(), "%31s %d", name, &frames);
+            static const std::pair<const char*, uint32_t> keys[] = {{"up", 0x10u}, {"down", 0x20u}, {"left", 0x40u}, {"right", 0x80u},
+                {"enter", 0x8u}, {"escape", play::kEscapeKey}, {"space", 0x4u}, {"backspace", 0x2u}};
+            for (const auto& k : keys)
+                if (std::string(name) == k.first) {
+                    const int at = std::max(fr + 1, ctlNextKeyFrame);
+                    keyScript.emplace_back(at, k.second);
+                    keyScript.emplace_back(at + std::max(1, frames), 0u);
+                    ctlNextKeyFrame = at + std::max(1, frames) + 2;
+                    return "ok";
+                }
+            return "error unknown key";
+        }
+        if (cmd == "shotseq") {  // shotseq DIR N: N consecutive presented frames to DIR/NNNN.png (flicker hunts)
+            char dir[512] = {};
+            int n = 0;
+            sscanf(arg.c_str(), "%511s %d", dir, &n);
+            ctlSeqDir = dir; ctlSeqLeft = n; ctlSeqIndex = 0;
+            return "ok";
+        }
+        if (cmd == "shot") {
+            ctlShotPath = arg;
+            ctlShotResult = "pending";
+            gpu->RequestFrameCapture();
+            return "ok";
+        }
+        return "error unknown command";
+    };
+#endif
     for (;;) {
         int steps = 1;
         bool netStalled = false;
@@ -2349,15 +2868,52 @@ int main(int argc, char** argv) {
         }
         if (!headless) {
             const bool typingGameplay = play::TypingGameplayKeyboard(world.PortTypingActive(),world.PortTypingReportActive(),
-                                                                      world.Hud().subState,world.Hud().stageResults.shown);
+                                                                      world.Hud().subState,world.Hud().stageResults.shown) && !world.PortSelectScreenActive();
             const bool typingInput = !networkDesync.Active() && (world.PortTypingActive() || world.PortTypingReportActive()) && !world.Hud().paused && !world.Hud().stageResults.active && !menu.IsOpen() &&
                                      !optionsPage.IsOpen() && !feedbackPage.IsOpen() && !usernamePrompt.IsOpen();
             const bool drillInput = !networkDesync.Active() && world.PortTypingDrillActive() && !menu.IsOpen() && !optionsPage.IsOpen() && !feedbackPage.IsOpen();
-            plat.SetTextInput(active && typingInput && world.PortTypingNameActive());
+            {   // Configuration Mode's import / export: the game asks, the host shows the system's file dialog and answers
+                static int dialogStarted = 0;
+                const auto request = world.ConfigDialogPending();
+                if (request.kind != 0 && request.serial != dialogStarted) {
+                    dialogStarted = request.serial;
+                    if (const char* autoDir = std::getenv("HOTD2_DIALOG_AUTO")) {   // test hook: answer the dialog with <dir>/<file name> (Open: cancelled when the file is missing)
+                        const std::string file = std::string(autoDir) + "/" + std::filesystem::path(request.location).filename().string();
+                        std::error_code ec;
+                        world.ConfigFileDialogResult(request.kind == 1 && !std::filesystem::exists(file, ec) ? 1 : 0, file);
+                    } else if (!plat.StartFileDialog(request.kind == 1 ? platform::Platform::FileDialogKind::Open : platform::Platform::FileDialogKind::Save, request.location))
+                        world.ConfigFileDialogResult(2, {});
+                }
+                int status = 0;
+                std::string chosen;
+                if (plat.PollFileDialog(&status, &chosen)) world.ConfigFileDialogResult(status, chosen);
+            }
+            plat.SetTextInput(active && (world.LanguageSettingsScreen() || ((typingInput || drillInput) && world.PortTypingNameActive()) || ((typingInput || drillInput) && game::TypingLanguageActive())));
             uint32_t updateKeys = 0;
             bool updateFocusChanged = false;
-            for (platform::Event ev; plat.PollEvent(&ev);) {
+            {   // Options > "2 Player keyboard setup": tell the world what to show
+                static bool setupScreenWas = false;
+                const bool setupScreen = world.KeyboardSetupScreen();
+                if (setupScreen && !setupScreenWas) keyboardSetup.Open();
+                setupScreenWas = setupScreen;
+                if (setupScreen) {
+                    game::World::KeyboardSetupView view;
+                    view.step = keyboardSetup.Step() + 1;
+                    view.note = keyboardSetup.Note();
+                    view.canForget = !volumes.typingKeyboard[0].empty();
+                    world.SetKeyboardSetupView(view);
+                }
+            }
+            for (platform::Event ev; !ctlEvents.empty() ? (ev = ctlEvents.front(), ctlEvents.pop_front(), true) : plat.PollEvent(&ev);) {
                 using T = platform::Event::Type;
+#ifdef HOTD2_TOD_BUILD
+                // Type or Die is keyboard-only: mouse input is ignored entirely.
+                if (ev.type == T::MouseMove || ev.type == T::MouseDown || ev.type == T::MouseUp || ev.type == T::MouseWheel) continue;
+#endif
+                if ((ev.type == T::KeyDown || ev.type == T::KeyUp) && (ev.scanCode == 225 || ev.scanCode == 229)) {  // SDL left / right Shift
+                    const uint8_t bit = ev.scanCode == 225 ? 0x02 : 0x20;
+                    if (ev.type == T::KeyDown) shiftMods |= bit; else shiftMods &= uint8_t(~bit);
+                }
                 if (updatePrompt.IsOpen()) {
                     if (ev.type == T::KeyDown || ev.type == T::KeyUp) {
                         const uint32_t bit = KeyBit(ev.key);
@@ -2369,12 +2925,127 @@ int main(int argc, char** argv) {
                     if (ev.type != T::Quit && ev.type != T::Focus && ev.type != T::MouseMove && ev.type != T::MouseDown)
                         continue;
                 }
+                if (world.KeyboardSetupScreen() && (ev.type == T::KeyDown || ev.type == T::KeyUp)) {
+                    // Options > "2 Player keyboard setup": every key belongs to the screen until it ends.
+                    g_keys &= ~KeyBit(ev.key);
+                    if (ev.type == T::KeyDown && !ev.repeat && active) {
+                        if (ev.scanCode == 76) {  // Delete: forget the saved keyboards (back to first come, first served)
+                            auto saved = volumes;
+                            saved.typingKeyboard[0].clear();
+                            saved.typingKeyboard[1].clear();
+                            if (saved != volumes && saved.Save(settingsPath)) volumes = std::move(saved);
+                            typingKeyboardIds[0] = typingKeyboardIds[1] = 0;
+                            keyboardSetup.Open();
+                        }
+                        const auto result = keyboardSetup.Press(ev.keyboardId, plat.KeyboardName(ev.keyboardId),
+                                                                ev.key == platform::Key::Enter, ev.key == platform::Key::Escape);
+                        if (result == play::KeyboardSetup::Result::Done) {
+                            typingKeyboardIds[0] = keyboardSetup.Id(0);
+                            typingKeyboardIds[1] = keyboardSetup.Id(1);
+                            auto saved = volumes;
+                            // Two identical models share one OS name: then the choice only holds for this session.
+                            const bool distinct = keyboardSetup.Name(0) != keyboardSetup.Name(1);
+                            saved.typingKeyboard[0] = distinct ? keyboardSetup.Name(0) : std::string();
+                            saved.typingKeyboard[1] = distinct ? keyboardSetup.Name(1) : std::string();
+                            if (saved != volumes && saved.Save(settingsPath)) volumes = std::move(saved);
+                            world.KeyboardSetupFinished(true);
+                        } else if (result == play::KeyboardSetup::Result::Cancelled) {
+                            world.KeyboardSetupFinished(false);
+                        }
+                    }
+                    continue;
+                }
+                if (world.LanguageSettingsScreen()) {
+                    // Options > Language settings: what the OS layout types (any script) filters the list. Space, Backspace and the
+                    // letters that are menu keys (G, H, F8) belong to the filter; the arrows, Enter and Esc stay pad keys.
+                    if (ev.type == T::Text) {
+                        std::string typed;
+                        for (size_t at = 0, n; !g_textRepeat && at < ev.text.size(); at += n) {
+                            char32_t cp;
+                            n = game::NameDecode(ev.text, at, cp);
+                            if (!n) { n = 1; continue; }
+                            if (g_deadAccent) {
+                                if (const char32_t composed = game::TypingComposeDeadKey(g_deadAccent, cp)) cp = composed;
+                                g_deadAccent = 0;
+                            }
+                            if (cp == g_suppressText && cp >= 127) { g_suppressText = 0; continue; }
+                            if (cp >= 127 && game::TypingIsDeadAccent(cp)) { g_deadAccent = cp; continue; }
+                            if (cp >= 32) game::NameAppend(typed, cp);
+                        }
+                        if (!typed.empty()) world.LanguageSettingsType(typed);
+                        continue;
+                    }
+                    if (ev.type == T::KeyDown || ev.type == T::KeyUp) {
+                        const bool down = ev.type == T::KeyDown;
+                        if (down) g_textRepeat = ev.repeat || (ev.scanCode >= 84 && ev.scanCode <= 99);
+                        const auto k = ev.key;
+                        if (k == platform::Key::Backspace || k == platform::Key::Space || k == platform::Key::G || k == platform::Key::H || k == platform::Key::F8) {
+                            g_keys &= ~KeyBit(k);
+                            if (down && active && k == platform::Key::Backspace) world.LanguageSettingsType("\b");
+                            else if (down && active && !ev.repeat && ev.layoutCodepoint && !game::TypingIsDeadAccent(ev.layoutCodepoint)) {   // plain X11 sends text for Latin-1 only
+                                std::string typed;
+                                game::NameAppend(typed, ev.layoutCodepoint);
+                                world.LanguageSettingsType(typed);
+                                g_suppressText = ev.layoutCodepoint;
+                            }
+                            continue;
+                        }
+                        if (k == platform::Key::Home || k == platform::Key::End || k == platform::Key::PageUp || k == platform::Key::PageDown) {
+                            if (down && active) world.LanguageSettingsType(std::string(1, k == platform::Key::Home ? '\x01' : k == platform::Key::End ? '\x02' : k == platform::Key::PageUp ? '\x03' : '\x04'));
+                            continue;
+                        }
+                        if (down && active && !ev.repeat && ev.layoutCodepoint && ev.layoutCodepoint >= 127 && !game::TypingIsDeadAccent(ev.layoutCodepoint)) {
+                            std::string typed;
+                            game::NameAppend(typed, ev.layoutCodepoint);
+                            world.LanguageSettingsType(typed);
+                            g_suppressText = ev.layoutCodepoint;
+                        }
+                    }
+                }
+                if (world.PasswordScreen()) {
+                    // TOD Password Entry: letters and digits are the password (Shift = capitals, as the original reads them), Backspace
+                    // erases; they never act as game keys (H, P ...). Enter, Esc and the arrows stay pad keys.
+                    if (ev.type == T::Text) continue;
+                    if (ev.type == T::KeyDown && active) {
+                        if (ev.key == platform::Key::F10) {
+                            if (!ev.repeat) world.PasswordResetKey();
+                            g_keys &= ~KeyBit(ev.key);
+                            continue;
+                        }
+                        if (ev.key == platform::Key::Backspace) {
+                            world.PasswordType("\b");
+                            g_keys &= ~KeyBit(ev.key);
+                            continue;
+                        }
+                        if (!ev.repeat && isalnum(static_cast<unsigned char>(ev.ch))) {
+                            world.PasswordType(std::string(1, ev.shift ? char(toupper(ev.ch)) : char(tolower(ev.ch))));
+                            g_keys &= ~KeyBit(ev.key);
+                            continue;
+                        }
+                    }
+                }
                 int physicalTypingPlayer = keyboardPlayer();
                 if (!netPlayerAssigned && ev.keyboardId && (ev.type == T::KeyDown || ev.type == T::KeyUp)) {
-                    if (!typingKeyboardIds[0]) typingKeyboardIds[0] = ev.keyboardId;
+                    if (!volumes.typingKeyboard[0].empty() && !volumes.typingKeyboard[1].empty()) {
+                        // A saved setup: tell the keyboards apart by their OS names.
+                        const std::string name = plat.KeyboardName(ev.keyboardId);
+                        if (name == volumes.typingKeyboard[0]) typingKeyboardIds[0] = ev.keyboardId;
+                        else if (name == volumes.typingKeyboard[1]) typingKeyboardIds[1] = ev.keyboardId;
+                    } else if (!typingKeyboardIds[0]) typingKeyboardIds[0] = ev.keyboardId;
                     else if (ev.keyboardId != typingKeyboardIds[0] && !typingKeyboardIds[1]) typingKeyboardIds[1] = ev.keyboardId;
                     if (ev.keyboardId == typingKeyboardIds[1]) physicalTypingPlayer = 1;
                 }
+                // SDL text events (the letters of a language that types by text) carry no keyboard id: they belong to the keyboard
+                // whose key press produced them, i.e. the last key event.
+                if (!netPlayerAssigned) {
+                    static int lastKeyPlayer = 0;
+                    if (ev.type == T::KeyDown) lastKeyPlayer = physicalTypingPlayer;
+                    else if (ev.type == T::Text) physicalTypingPlayer = lastKeyPlayer;
+                }
+                if (static const bool kbdTrace = getenv("HOTD2_KBD_TRACE") != nullptr; kbdTrace && ev.type == T::KeyDown && !ev.repeat)
+                    fprintf(stderr, "kbd: id %u '%s' scan %d -> player %d (saved %u / %u, names '%s' / '%s')\n", ev.keyboardId,
+                            plat.KeyboardName(ev.keyboardId).c_str(), int(ev.scanCode), physicalTypingPlayer + 1, typingKeyboardIds[0],
+                            typingKeyboardIds[1], volumes.typingKeyboard[0].c_str(), volumes.typingKeyboard[1].c_str());
                 if (ev.keyboardId && (ev.type == T::KeyDown || ev.type == T::KeyUp)) {
                     if (ev.scanCode == 225 || ev.scanCode == 229) {
                         const uint8_t bit = ev.scanCode == 225 ? 1 : 2;
@@ -2382,6 +3053,14 @@ int main(int argc, char** argv) {
                         else typingShift[physicalTypingPlayer] &= uint8_t(~bit);
                     }
                     ev.shift = typingShift[physicalTypingPlayer] != 0;
+                }
+                // Skippable cut scene in Typing of the Dead: Enter is the skip button (the original shows "Press the
+                // Enter key to skip"). It reaches the world as the reload bit, which the cut-scene skip watcher reads.
+                if (active && typingInput && world.Hud().typingCanSkip &&
+                    (ev.type == T::KeyDown || ev.type == T::KeyUp) && ev.key == platform::Key::Enter) {
+                    if (ev.type == T::KeyDown && !ev.repeat)
+                        typingButtons[physicalTypingPlayer] |= 2u;  // the reload bit of that player's own button word
+                    continue;
                 }
                 if (active && typingInput && physicalTypingPlayer == 1 && !netPlayerAssigned &&
                     (ev.type == T::KeyDown || ev.type == T::KeyUp) && ev.key == platform::Key::Enter) {
@@ -2392,6 +3071,31 @@ int main(int argc, char** argv) {
                 if (ev.type == T::Quit) quit = true;
                 if(active&&drillInput&&world.PortTypingDrillPlaying()&&ev.type==T::KeyDown&&!ev.repeat&&ev.alt&&ev.scanCode==60) {
                     world.ReturnToTypingDrillMenu();g_keys=menuPrevKeys=0;continue;
+                }
+                // The typing build's pause screen (world_typing_pause.cpp): F10 opens it (below: the start bit; the drill's own
+                // request), Escape no longer pauses. While it is up its keys go to the world: Up / Down move, Enter selects,
+                // Escape resumes (or backs out of the confirmation), F10 asks "return to main menu?".
+                if (active && (ev.type == T::KeyDown || ev.type == T::KeyUp)) {
+                    if (ev.type == T::KeyUp && ev.key == platform::Key::F10) g_keys &= ~play::kEscapeKey;   // the key that opened the screen
+                    if (world.PortTypingPaused()) {
+                        int pauseKey = 0;
+                        switch (ev.key) {
+                        case platform::Key::Up: pauseKey = game::World::kPauseUp; break;
+                        case platform::Key::Down: pauseKey = game::World::kPauseDown; break;
+                        case platform::Key::Enter: pauseKey = game::World::kPauseConfirm; break;
+                        case platform::Key::Escape: pauseKey = game::World::kPauseEscape; break;
+                        case platform::Key::F10: pauseKey = game::World::kPauseF10; break;
+                        default: break;
+                        }
+                        if (!pauseKey && ev.type == T::KeyDown && !ev.repeat && ev.ch >= 32 && ev.ch < 127) pauseKey = ev.ch;   // typed: a row's label selects it
+                        if (pauseKey) {
+                            const bool arrows = pauseKey == game::World::kPauseUp || pauseKey == game::World::kPauseDown;
+                            if (ev.type == T::KeyDown && (!ev.repeat || arrows)) world.PortPauseKey(pauseKey);
+                            continue;
+                        }
+                    } else if (play::TypingEscapeDropped(typingGameplay, world.PortTypingNameActive()) && ev.key == platform::Key::Escape) {
+                        continue;   // not pause any more (but Back in the editor / a name field)
+                    }
                 }
                 if(active&&drillInput&&ev.key==platform::Key::F10&&
                     (ev.type==T::KeyDown||ev.type==T::KeyUp)) {
@@ -2413,18 +3117,188 @@ int main(int argc, char** argv) {
                 }
                 if (active && (typingInput || drillInput)) {
                     const int typingPlayer = physicalTypingPlayer;
+                    if (ev.type == T::KeyDown) g_textRepeat = ev.repeat || (ev.scanCode >= 84 && ev.scanCode <= 99);  // their text is not typed again
                     auto queueTyping = [&](const std::string& text, bool cancel=false) {
                         if (cancel) { typingKeys[typingPlayer].clear(); typingCancel[typingPlayer] = true; }
                         else typingKeys[typingPlayer] += text;
                     };
+                    // What a code point typed in the active language stands for: the cell character (dead keys wait for their letter).
+                    auto languageCell = [&](char32_t cp) -> std::string {
+                        std::string typed;
+                        if (g_deadAccent) {
+                            const char32_t composed = game::TypingComposeDeadKey(g_deadAccent, cp);
+                            g_deadAccent = 0;
+                            if (composed) cp = composed;
+                        }
+                        if (cp == g_suppressText && cp >= 127) { g_suppressText = 0; return typed; }
+                        if (game::TypingIsDeadAccent(cp)) { g_deadAccent = cp; return typed; }
+                        if (cp < 127) {
+                            if (const char viaKey = game::TypingLanguageKeyCell(char(cp))) typed += viaKey;
+                            else if (cp > 32 && !game::TypingLanguageReserved(char(cp))) typed += char(cp);
+                        }
+                        else if (const char cell = game::TypingLanguageCell(cp)) typed += cell;
+                        else if (cp >= 0xFEF5 && cp <= 0xFEFB && cp != 0xFEF6 && cp != 0xFEF8 && cp != 0xFEFA) {
+                            // the Arabic lam-alef keys type two letters: lam, then alef (plain / with madda, hamza above, hamza below)
+                            const char32_t alef = cp == 0xFEFB ? 0x627 : cp == 0xFEF9 ? 0x625 : cp == 0xFEF7 ? 0x623 : 0x622;
+                            const char lam = game::TypingLanguageCell(0x644), second = game::TypingLanguageCell(alef);
+                            if (lam && second) { typed += lam; typed += second; }
+                        }
+                        return typed;
+                    };
+                    if (ev.type == T::KeyDown && KeyLayoutByLanguage() && game::TypingLanguageActive() && !world.PortTypingNameActive() && !world.PortTutorialActive() &&
+                        !(ev.scanCode >= 84 && ev.scanCode <= 99)) {
+                        // The layout follows the language: the key is read by position and typed as that language's keyboard would
+                        // (the OS layout, and the text events it produces, are ignored).
+                        const unsigned char plain = (unsigned char)game::TypingKeyCharacter(ev.scanCode, false, game::TypingKeyboard::US);
+                        const unsigned char shifted = (unsigned char)game::TypingKeyCharacter(ev.scanCode, true, game::TypingKeyboard::US);
+                        const game::KeyLayout layout = game::KeyLayoutForLanguage(game::TypingLanguageCode());
+                        if (ev.alt) {  // AltGr letters of the language (Hausa hook letters)
+                            if (const char32_t cp = game::KeyAltGrTypedFor(game::TypingLanguageCode(), plain, ev.shift)) {
+                                if (!ev.repeat) { const std::string typed = languageCell(cp); if (!typed.empty()) queueTyping(typed); }
+                                g_keys &= ~KeyBit(ev.key);
+                                continue;
+                            }
+                        }
+                        const char32_t script = game::KeyScriptCodepointFor(game::TypingLanguageCode(), ev.shift ? shifted : plain);
+                        // the scancode table gives a letter key's shifted character in lower case too: Shift on a letter key is the upper-case letter
+                        const unsigned char shiftedTyped = plain >= 'a' && plain <= 'z' ? (unsigned char)(plain - 32) : shifted;
+                        if (const char32_t cp = script ? script : game::KeyTypedFor(layout, plain, shiftedTyped, ev.shift); cp > 32) {
+                            if (!ev.repeat) { const std::string typed = languageCell(cp); if (!typed.empty()) queueTyping(typed); }
+                            g_keys &= ~KeyBit(ev.key);
+                            continue;
+                        }
+                    }
+                    if (ev.type == T::KeyDown && game::TypingLanguageActive() && !world.PortTypingNameActive() && !world.PortTutorialActive()) {
+                        // A key that types a letter outside ASCII is read here; the text event that follows it (an input
+                        // method delivers one, plain X11 only for Latin-1) must not type it a second time.
+                        g_suppressText = 0;
+                        if (ev.layoutCodepoint) {
+                            if (const char cell = game::TypingLanguageCell(ev.layoutCodepoint)) {
+                                if (!ev.repeat) queueTyping(std::string(1, cell));
+                                g_suppressText = ev.layoutCodepoint;
+                                g_keys &= ~KeyBit(ev.key);
+                                continue;
+                            }
+                        }
+                    }
+                    if (ev.type == T::KeyDown) g_editorKeyByPosition = false;
+                    if (ev.type == T::KeyDown && world.PortConfigEditorActive() && !ev.repeat && ev.key == platform::Key::Escape) {
+                        // Escape goes back one level (the editor reads it as the control code 0x1B); the position / layout handling below
+                        // must not see it, it swallowed the key in the lists
+                        queueTyping(std::string(1, '\x1b'));
+                        g_keys &= ~KeyBit(ev.key);
+                        continue;
+                    }
+                    if (ev.type == T::KeyDown && world.PortConfigEditorActive() && !ev.repeat) {
+                        // Configuration Mode's editor draws the keyboard of the language being edited: the key is read by position and types
+                        // what its keycap shows (key_layout.h EditorKeyCodepoint); the OS text event of the same press is dropped.
+                        char32_t cp = game::EditorKeyCodepoint(game::TypingLanguageCode(), ev.scanCode, ev.shift, ev.alt);
+                        if (world.PortConfigEditorEntryView() && !ev.alt) {
+                            // Delete / Reset: the language's letters (lang editor_delete / editor_reset) by position on the drawn keyboard, on
+                            // either level and before the input method of zh / yue / wuu / ja / ko / vi sees the key; a pending accent is dropped
+                            char32_t deleteKey, resetKey;
+                            game::TypingLanguageEditorKeys(deleteKey, resetKey);
+                            if (const char32_t hot = game::EditorHotKeyPress(game::TypingLanguageCode(), ev.scanCode, deleteKey, resetKey)) {
+                                g_editorKeyByPosition = true;
+                                g_deadAccent = 0;
+                                std::string typed;
+                                game::NameAppend(typed, hot);
+                                queueTyping(typed);
+                                g_keys &= ~KeyBit(ev.key);
+                                continue;
+                            }
+                        }
+                        if (cp) {
+                            g_editorKeyByPosition = true;
+                            std::string typed;
+                            if (g_deadAccent) {  // a pending accent composes with a letter, else it is typed as it is (accent twice = the accent twice)
+                                if (const char32_t composed = game::TypingComposeDeadKey(g_deadAccent, cp)) cp = composed;
+                                else game::NameAppend(typed, g_deadAccent);
+                                g_deadAccent = 0;
+                            }
+                            if (game::EditorKeyIsDead(game::TypingLanguageCode(), cp)) g_deadAccent = cp;
+                            else game::NameAppend(typed, cp);
+                            if (!typed.empty()) queueTyping(typed);
+                            g_keys &= ~KeyBit(ev.key);
+                            continue;
+                        }
+                    }
+                    if (ev.type == T::KeyDown && world.PortTypingNameActive()) {
+                        // Record name: a key that types a character outside ASCII is read here (plain X11 delivers text events only
+                        // for Latin-1); the text event that follows must not add it again. A dead key waits for its letter instead.
+                        g_suppressText = 0;
+                        if (ev.layoutCodepoint && !game::TypingIsDeadAccent(ev.layoutCodepoint)) {
+                            if (!ev.repeat) {
+                                std::string typed;
+                                game::NameAppend(typed, ev.layoutCodepoint);
+                                queueTyping(typed);
+                            }
+                            g_suppressText = ev.layoutCodepoint;
+                            g_keys &= ~KeyBit(ev.key);
+                            continue;
+                        }
+                    }
                     if (typingGameplay && ev.scanCode >= 58 && ev.scanCode <= 61) {
                         if (ev.type == T::KeyDown && !ev.repeat) typingItems[typingPlayer] |= uint8_t(1u << (ev.scanCode - 58));
+                        continue;
+                    }
+                    if (ev.type == T::Text && world.PortConfigEditorActive() && g_editorKeyByPosition) continue;  // typed by position already
+                    if (ev.type == T::Text && world.PortConfigEditorActive() && g_deadAccent && ev.text == " ") {  // dead key + Space: the accent itself
+                        std::string typed;
+                        game::NameAppend(typed, g_deadAccent);
+                        g_deadAccent = 0;
+                        queueTyping(typed);
+                        continue;
+                    }
+                    if (ev.type == T::Text && world.PortTypingNameActive()) {
+                        // A record name takes what the OS layout types (any script): the text events, UTF-8. Dead keys compose here
+                        // too when the platform delivers the accent and the letter separately.
+                        std::string typed;
+                        for (size_t at = 0, n; !g_textRepeat && at < ev.text.size(); at += n) {
+                            char32_t cp;
+                            n = game::NameDecode(ev.text, at, cp);
+                            if (!n) { n = 1; continue; }
+                            if (g_deadAccent) {
+                                if (const char32_t composed = game::TypingComposeDeadKey(g_deadAccent, cp)) cp = composed;
+                                g_deadAccent = 0;
+                            }
+                            if (cp == g_suppressText && cp >= 127) { g_suppressText = 0; continue; }
+                            if (cp >= 127 && game::TypingIsDeadAccent(cp)) { g_deadAccent = cp; continue; }
+                            if (cp >= 32) game::NameAppend(typed, cp);
+                        }
+                        if (!typed.empty()) queueTyping(typed);
                         continue;
                     }
                     if (ev.type == T::Text) {
                         // The selected US/UK keyboard uses physical keys. SDL
                         // text commits would duplicate those keys and follow
                         // the OS layout instead of the game's selected layout.
+                        // With a language active the text is what counts (dead keys, AltGr): letters of the language become
+                        // their cell character, ASCII stays itself unless the language uses it as a cell.
+                        if (game::TypingLanguageActive() && !world.PortTypingNameActive() && !g_textRepeat && !KeyLayoutByLanguage() && !world.PortTutorialActive()) {
+                            std::string typed;
+                            for (size_t at = 0; at < ev.text.size();) {
+                                const unsigned char lead = static_cast<unsigned char>(ev.text[at]);
+                                const int length = lead < 0x80 ? 1 : lead >= 0xF0 ? 4 : lead >= 0xE0 ? 3 : 2;
+                                char32_t cp = length == 1 ? lead : char32_t(lead & (0xFF >> (length + 1)));
+                                for (int k = 1; k < length && at + k < ev.text.size(); ++k) cp = (cp << 6) | (ev.text[at + k] & 0x3F);
+                                at += size_t(length);
+                                // Without an input method SDL delivers a dead key's accent and the letter as two texts.
+                                if (g_deadAccent) {
+                                    const char32_t composed = game::TypingComposeDeadKey(g_deadAccent, cp);
+                                    g_deadAccent = 0;
+                                    if (composed) cp = composed;
+                                }
+                                if (cp == g_suppressText && cp >= 127) { g_suppressText = 0; continue; }
+                                if (game::TypingIsDeadAccent(cp)) { g_deadAccent = cp; continue; }
+                                if (cp < 127) {
+                                    if (const char viaKey = game::TypingLanguageKeyCell(char(cp))) typed += viaKey;
+                                    else if (cp > 32 && !game::TypingLanguageReserved(char(cp))) typed += char(cp);
+                                }
+                                else if (const char cell = game::TypingLanguageCell(cp)) typed += cell;
+                            }
+                            if (!typed.empty()) queueTyping(typed);
+                        }
                         continue;
                     }
                     if(drillInput&&world.PortTypingDrillPlaying()&&ev.key==platform::Key::Escape&&
@@ -2432,27 +3306,32 @@ int main(int argc, char** argv) {
                         if(ev.type==T::KeyDown&&!ev.repeat)queueTyping(std::string(1,'\x1b'));
                         g_keys&=~KeyBit(ev.key);continue;
                     }
+                    if ((ev.key == platform::Key::Home || ev.key == platform::Key::End || ev.key == platform::Key::PageUp || ev.key == platform::Key::PageDown) &&
+                        (ev.type == T::KeyDown || ev.type == T::KeyUp) && world.PortConfigEditorActive()) {
+                        // Configuration Mode's editor: control codes 1-4 (auto-repeat allowed, like the arrows)
+                        if (ev.type == T::KeyDown) queueTyping(std::string(1, ev.key == platform::Key::Home ? '\x01' : ev.key == platform::Key::End ? '\x02' : ev.key == platform::Key::PageUp ? '\x03' : '\x04'));
+                        continue;
+                    }
                     if (ev.type == T::KeyDown && ev.key == platform::Key::Escape && world.PortTypingNameActive()) {
                         if (!ev.repeat) queueTyping(std::string(1, '\x1b'));
                         continue;
                     }
-                    if ((typingGameplay || drillInput) && ev.key == platform::Key::Backspace &&
+                    // (the tutorial reads Backspace as a pad bit: lesson 3's "Delete a Letter", menu Back)
+                    if ((typingGameplay || drillInput) && ev.key == platform::Key::Backspace && !world.PortTutorialActive() &&
                         (ev.type == T::KeyDown || ev.type == T::KeyUp)) {
                         if (ev.type == T::KeyDown && !ev.repeat) queueTyping({},true);
                         g_keys &= ~KeyBit(ev.key);
                         continue;
                     }
                     if ((ev.type == T::KeyDown || ev.type == T::KeyUp) &&
-                        (game::TypingKeyCharacter(ev.scanCode, ev.shift, world.PortTypingOptions().keyboard) ||
-                         (ev.ch >= 32 && ev.ch < 127) || ev.key == platform::Key::Backspace ||
+                        (TypingCharacterFor(ev, world.PortTypingOptions().keyboard, world.PortTutorialActive(), world.PortTutorialIsoKey()) ||
+                         (ev.ch >= 32 && ev.ch < 127) || (ev.key == platform::Key::Backspace && !world.PortTutorialActive()) ||
                          (world.PortTypingNameActive() && ev.scanCode == 43))) {
                         if (ev.type == T::KeyDown && !ev.repeat) {
-                            char typedKey = game::TypingKeyCharacter(ev.scanCode, ev.shift, world.PortTypingOptions().keyboard);
-                            if (world.PortTypingNameActive()) {
-                                if (ev.scanCode == 43) typedKey = ev.shift ? '\v' : '\t';
-                                else if (ev.key == platform::Key::Backspace) typedKey = '\b';
-                                else if (ev.shift && typedKey >= 'a' && typedKey <= 'z') typedKey -= 'a' - 'A';
-                            }
+                            char typedKey = TypingCharacterFor(ev, world.PortTypingOptions().keyboard, world.PortTutorialActive(), world.PortTutorialIsoKey());
+                            if (getenv("HOTD2_KEY_TRACE")) fprintf(stderr, "key: scancode %d keycode %d shift %d -> '%c' (%d)\n", ev.scanCode, int(ev.key), int(ev.shift), typedKey >= 32 ? typedKey : '?', int(typedKey));
+                            // Name entry: the letters arrive as text events (any script); only Backspace is a key.
+                            if (world.PortTypingNameActive()) typedKey = ev.key == platform::Key::Backspace ? '\b' : '\0';
                             if (typedKey) queueTyping(std::string(1,typedKey));
                         }
                         g_keys &= ~KeyBit(ev.key);
@@ -2591,6 +3470,7 @@ int main(int argc, char** argv) {
             }
             promptPrevKeys = g_keys;
             updateSystemCursor();
+#ifndef HOTD2_TOD_BUILD
             if (availableUpdate.empty()) availableUpdate = updates.TakeAvailable();
             if (updatePrompt.IsOpen()) {
                 auto mi = menuInput(updateKeys, keyboardPlayer());
@@ -2637,7 +3517,16 @@ int main(int argc, char** argv) {
                 wiiMouse = {};
                 if (guns) guns->BeginFrame();
             }
+#endif  // HOTD2_TOD_BUILD
             steps = updatePrompt.IsOpen() ? 0 : clock.Advance(plat.Seconds());
+            if (const char* wf = getenv("HOTD2_WARP")) {  // debug (test sessions): fast-forward; HOTD2_WARP=N or HOTD2_WARP=/path/file holding N (re-read every 30 frames)
+                static int warp = 1, reread = 0;
+                if (reread++ % 30 == 0) {
+                    if (wf[0] == '/') { std::ifstream f(wf); int v = 1; if (f >> v) warp = std::max(1, v); }
+                    else warp = std::max(1, atoi(wf));
+                }
+                steps *= warp;
+            }
             gameFrames += steps;
             if (runFrames > 0 && gameFrames >= runFrames) {
                 const double t = plat.Seconds() - runStart;
@@ -2651,6 +3540,31 @@ int main(int argc, char** argv) {
                 continue;
             }
         }
+        if (leds.Active()) {
+            if (world.TutorialKeyboardActive() || !leds.HasClients()) leds.Update(world.TutorialKeyboardActive(), world.TutorialLitKeys());
+            else {
+                const auto gameplay = GameplayLitKeys();
+                leds.Update(gameplay.first, gameplay.second);
+            }
+        }
+#ifndef _WIN32
+        if (ctl.Active()) {
+            ctl.Poll(ctlHandle);
+            if (ctlShotPath.empty() && ctlSeqLeft > 0) {
+                char name[600];
+                snprintf(name, sizeof(name), "%s/%04d.png", ctlSeqDir.c_str(), ctlSeqIndex++);
+                ctlShotPath = name; --ctlSeqLeft; gpu->RequestFrameCapture();
+            }
+            if (!ctlShotPath.empty()) {
+                std::vector<uint8_t> px;
+                int cw = 0, ch = 0;
+                if (gpu->TakeFrameCapture(&px, &cw, &ch)) {
+                    ctlShotResult = platform::Platform::SavePng(ctlShotPath, px, cw, ch) ? "saved " + ctlShotPath : "failed";
+                    ctlShotPath.clear();
+                }
+            }
+        }
+#endif
         sounds.clear();
         if (sndDriver && net.CatchingUp() != replayMuted) {
             replayMuted = net.CatchingUp();
@@ -2713,13 +3627,20 @@ int main(int argc, char** argv) {
             if (scoreInput.toggled) scoreNoticeUntil = frame + 150;
             const uint32_t scriptedKeyEdges = frameKeys & ~menuPrevKeys;
             int menuPausePlayer = 0;
+            if (world.PortPauseReturnRequested()) {   // "Exit to main menu" was confirmed on the typing build's pause screen
+                if (sndDriver) sndDriver->StopAll();
+                if (world.Hud().nightShiftPage == 12) world.ReturnToTypingDrillMenu();
+                world.RequestTitle();
+                g_keys = menuPrevKeys = 0;
+            }
+#ifndef HOTD2_TOD_BUILD   // the TOD build pauses with the world's own screen (world_typing_pause.cpp); play.exe's menu is not built
             if (menuEnabled && !net.CatchingUp() && !namePromptWasOpen) {
                 const game::WorldHud& hh = world.Hud();
-                if (hh.paused && !menu.IsOpen()) {
+                if (hh.paused && !menu.IsOpen() && !world.PortTypingPaused()) {   // (the typing build has its own pause screen)
                     menu.Open();
                     menu.SetNetworkRoom(world.NetworkRoom());
                     if (const char* dbg = getenv("HOTD2_PLAY_MENU");
-                        dbg && std::string(dbg) == "display") {  // debug: straight to the display page (screenshots)
+                        dbg && (std::string(dbg) == "display" || std::string(dbg) == "graphics")) {  // debug: settings capture entry
                         std::vector<uint32_t> ignore;
                         play::PauseMenu::Input step;
                         for (int k = 0; k < play::PauseMenu::kDisplay; ++k) {
@@ -2728,6 +3649,7 @@ int main(int argc, char** argv) {
                         }
                         step.pressed = 0x8;
                         menu.Update(step, volumes, ignore);
+                        if (std::string(dbg) == "graphics") menu.Display().SetPage(play::DisplayMenu::kGraphics);
                     }
                 }
                 if (!hh.paused && menu.IsOpen()) {
@@ -2758,12 +3680,12 @@ int main(int argc, char** argv) {
                         applyDisplay();
                         menu.Display().SetStatus(displayNotice);
                     }
-                    applyPackChoice(menu.Display());
                     if (graphicsReset) saveGraphicsReset(menu.Display());
                     if (sndDriver)
                         for (uint32_t id : menuSounds) game::PlayOptionSound(*sndDriver, sndTable, id);
-                    if (volumes != before || act != play::PauseMenu::Action::None || (pageWasOpen && !menu.DisplayOpen()))
-                        volumes.Save(settingsPath);  // leaving the menu / page keeps the settings
+                    if ((volumes != before || act != play::PauseMenu::Action::None || (pageWasOpen && !menu.DisplayOpen())) &&
+                        !volumes.Save(settingsPath))
+                        menu.Display().SetStatus("Could not save local options - check folder access.");
                     const auto deviceAction = menu.Display().TakeDeviceAction();
                     if (deviceAction == play::DisplayMenu::DeviceAction::Controllers) {
                         controllerPage.Open();
@@ -2805,6 +3727,7 @@ int main(int argc, char** argv) {
                     }
                 }
             }
+#endif  // HOTD2_TOD_BUILD
             // The display page over the Options screen: opened when the world reports a new request; while open it
             // takes the keys and the device buttons (the world gets no input, so the screen stays as it is).
             bool pageWasOpen = feedbackPage.IsOpen() || controllerPage.IsOpen() || wiiPage.IsOpen() || lightgunPage.IsOpen();
@@ -2971,7 +3894,6 @@ int main(int argc, char** argv) {
                     applyDisplay();
                     optionsPage.SetStatus(displayNotice);
                 }
-                applyPackChoice(optionsPage);
                 if (graphicsReset) saveGraphicsReset(optionsPage);
                 if (sndDriver)
                     for (uint32_t id : pageSounds) game::PlayOptionSound(*sndDriver, sndTable, id);
@@ -3013,16 +3935,27 @@ int main(int argc, char** argv) {
                                         !world.PortTypingReportActive() && (world.Hud().flags5900 & 0x18) == 0;
                     const bool activePlayer = world.Hud().player[p].state == 5;
                     const bool typingGameplay = play::TypingGameplayKeyboard(world.PortTypingActive(),world.PortTypingReportActive(),
-                                                                              world.Hud().subState,world.Hud().stageResults.shown);
-                    const uint32_t keys = play::WorldKeyboardBits(rawKeys, inGame, activePlayer,typingGameplay);
-                    const uint32_t keysPressed = play::WorldKeyboardBits(rawKeys & ~prevKeys, inGame, activePlayer,typingGameplay);
+                                                                              world.Hud().subState,world.Hud().stageResults.shown) && !world.PortSelectScreenActive();
+                    // Typing gameplay turns Enter into the in-play confirm (bit 4) for everybody; a player on the continue prompt (4), on
+                    // GAME OVER (6) or out of the game (9) needs the start bit (8) instead - with the partner still playing the sub state
+                    // stays 'gameplay' and their Enter never reached continue / join (player 2's keyboard path does the same check).
+                    const int pState = world.Hud().player[p].state;
+                    const bool typingConfirm = typingGameplay && pState != 4 && pState != 6 && pState != 9;
+                    const uint32_t keys = play::WorldKeyboardBits(rawKeys, inGame, activePlayer, typingConfirm);
+                    const uint32_t keysPressed = play::WorldKeyboardBits(rawKeys & ~prevKeys, inGame, activePlayer, typingConfirm);
                     if (p == kb) prevKeys = g_keys;
                     // The gun source resolves the aim (a raw-input relative mouse aims at the system pointer, like the
                     // original's mouse mode Input_GetMouseClientPos 0x0041EA80; only the first such player owns it).
                     const input::PlayerState ps =
                         play::DisplayPointer(guns ? guns->Player(dev) : input::PlayerState{}, volumes.display.graphics.crtCurvature);
                     if (!ps.connected) {
-                        if (p != kb) continue;
+                        if (p != kb) {
+                            // A keyboard-only second typist has no device to rebuild this from: without the reset the join
+                            // press (start) stayed in in[p] and every later input of that player paused the game.
+                            in[p].held = in[p].pressed = 0;
+                            in[p].fired = in[p].offscreen = false;
+                            continue;
+                        }
                         in[p] = game::WorldInput{};  // pad / keyboard player (input kind 0)
                         in[p].held = keys;
                         in[p].pressed = keysPressed;
@@ -3127,6 +4060,7 @@ int main(int argc, char** argv) {
             // The in-game online lobby: the world's Network screen (mode 15 state 1 with the port's hooks) with
             // play.exe's pages over it; it takes this machine's input (in[0]: keyboard, pad, the first device) and
             // lets only the top page's back through to the world.
+#ifndef HOTD2_TOD_BUILD
             if (menuEnabled && !netplay) {
                 const int ns = world.Hud().netState;
                 if (ns == 1 && lobby.page == Lobby::kOff) {
@@ -3146,7 +4080,9 @@ int main(int argc, char** argv) {
                     lobby = Lobby();
                 }
             }
+#endif  // HOTD2_TOD_BUILD
             bool lobbyStarted = false;
+#ifndef HOTD2_TOD_BUILD
             if (lobby.page != Lobby::kOff) {
                 auto sound = [&](uint32_t id) {
                     if (sndDriver) sndDriver->PlayGameSound(sndTable, id, game::SoundContext{15, 0});
@@ -3526,6 +4462,7 @@ int main(int argc, char** argv) {
                 typed.clear();  // no field to type into: the keys of this step are spent
                 typedBackspace = false;
             }
+#endif  // HOTD2_TOD_BUILD
             if (lobbyStarted) break;  // the next iteration runs the game's first step in lockstep
             if (!world.Hud().stageResults.active)
                 resultsPresented = false;
@@ -3537,6 +4474,42 @@ int main(int argc, char** argv) {
                     local.fired = local.offscreen = false;
                 }
             }
+            if (world.TodDemoActive() && (frameKeys & 0x8)) world.TodDemoAbort();
+            // Debug: HOTD2_AUTOTYPE_STOP_SCENE=N stops the debug auto typer for good once event scene N starts (the player types from there on).
+            static bool autoTypeStopped = false;
+            if (static const int stopScene = getenv("HOTD2_AUTOTYPE_STOP_SCENE") ? atoi(getenv("HOTD2_AUTOTYPE_STOP_SCENE")) : -1; stopScene >= 0 && !autoTypeStopped) {
+                int scene = -1;
+                if (std::sscanf(world.Hud().dbgCiv.c_str(), "sc %d", &scene) == 1 && scene >= stopScene) autoTypeStopped = true;
+            }
+            if (static const bool autoType = getenv("HOTD2_AUTOTYPE") != nullptr; world.TodDemoActive() || (autoType && !autoTypeStopped && world.PortTypingActive())) {  // the TOD attract demo: the host types for the player (about 15 characters per second); HOTD2_AUTOTYPE: debug, the same for a real run
+                static int demoTick = 0;
+                if (++demoTick % (getenv("HOTD2_AUTOTYPE") ? 1 : 4) == 0) {
+                    const auto prompts = world.PortTypingPrompts(0);
+                    const game::PortTypingPrompt* pick = nullptr;
+                    const bool quiz = std::any_of(prompts.begin(), prompts.end(), [](const auto& p) { return p.quizAnswer; });
+                    const auto wanted = [&](const game::PortTypingPrompt& p) { return !quiz || p.quizCorrect; };   // a quiz: only the right head's answer
+                    for (const auto& prompt : prompts) if (prompt.selected && wanted(prompt) && prompt.progress < prompt.text.size()) { pick = &prompt; break; }
+                    for (const auto& prompt : prompts) if (!pick && wanted(prompt) && !prompt.waiting && prompt.progress < prompt.text.size()) { pick = &prompt; break; }
+                    if (pick) typingKeys[0].push_back(pick->text[pick->progress]);
+                    // HOTD2_AUTOTYPE=2: a second typist for player 2 (joins by itself; takes the last open word, not player 1's pick)
+                    if (static const bool two = getenv("HOTD2_AUTOTYPE") && atoi(getenv("HOTD2_AUTOTYPE")) >= 2; two && !netplay) {
+                        const int state2 = world.Hud().player[1].state;
+                        if (state2 == 9 || state2 == 4) {
+                            if (demoTick % 120 == 0) typingButtons[1] |= 8u;
+                        } else if (state2 == 5) {
+                            const auto prompts2 = world.PortTypingPrompts(1);
+                            const game::PortTypingPrompt* pick2 = nullptr;
+                            const bool quiz2 = std::any_of(prompts2.begin(), prompts2.end(), [](const auto& p) { return p.quizAnswer; });
+                            for (const auto& prompt : prompts2) if (prompt.selected && (!quiz2 || prompt.quizCorrect) && prompt.progress < prompt.text.size()) { pick2 = &prompt; break; }
+                            const long pickIndex = pick ? long(pick - prompts.data()) : -1;
+                            for (long i = long(prompts2.size()) - 1; !pick2 && i >= 0; --i)
+                                if ((!quiz2 || prompts2[size_t(i)].quizCorrect) && !prompts2[size_t(i)].waiting &&
+                                    prompts2[size_t(i)].progress < prompts2[size_t(i)].text.size() && i != pickIndex) pick2 = &prompts2[size_t(i)];
+                            if (pick2) typingKeys[1].push_back(pick2->text[pick2->progress]);
+                        }
+                    }
+                }
+            }
             for (int p = 0; p < 2; ++p) if (!netplay || p == netLocal) {
                 in[p].typingText.clear(); in[p].typingCancel = false; in[p].typingItems = 0;
                 if (!menuWasOpen && !pageWasOpen && !namePromptWasOpen &&
@@ -3545,6 +4518,8 @@ int main(int argc, char** argv) {
                     in[p].typingText = typingKeys[p].substr(0,count);
                     typingKeys[p].erase(0,count);
                     in[p].typingCancel = typingCancel[p]; in[p].typingItems = typingItems[p];
+                    in[p].typingMods = shiftMods;
+                    if (shiftMods != sentShiftMods) { netPresent[p] = true; sentShiftMods = shiftMods; }
                     in[p].pressed |= typingButtons[p];
                     if (count || typingCancel[p] || typingItems[p] || typingButtons[p]) netPresent[p] = true;
                 } else typingKeys[p].clear();
@@ -3592,6 +4567,8 @@ int main(int argc, char** argv) {
             if (namePromptWasOpen && !netplay) continue;
             world.SetPortLeaderboardRecording(!headless && script.empty() && keyScript.empty() && !net.CatchingUp() &&
                                               !net.ReplayPending() && !replayStep);
+            // HOTD2_KEY_LAYOUT=language (development/tests): the tutorial keyboard follows the in-game language instead of the attached keyboard.
+            world.SetKeyLayout(laptopLayout());
             if (!networkDesync.Advance([&] { world.Step(); })) break;
             if (netplay) {
                 const uint32_t hash = WorldHash(world);
@@ -3728,6 +4705,7 @@ int main(int argc, char** argv) {
                     queueScore(record);
                 }
             }
+            syncGraphicsProfile();
             attract.Step(dir, (activeNightShift || world.Hud().typingHome) &&
                 (world.Hud().nightShiftPage >= 0 || lobby.page != Lobby::kOff) && world.Hud().nightShiftPage != 12 &&
                 !netplay && !modelGallery.IsOpen(),
@@ -3789,6 +4767,16 @@ int main(int argc, char** argv) {
                 last = now;
                 lastInline = inl;
                 lastGpu = gpu;
+            }
+            if (sndDriver) {   // Options > Sound settings (Type of the Dead): the group levels follow the world's settings
+                static std::array<int, game::kTypingSoundGroups> applied = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+                const auto levels = world.PortTypingOptions().soundLevels;
+                if (levels != applied) {
+                    applied = levels;
+                    float gains[game::kTypingSoundGroups];
+                    for (int g = 0; g < game::kTypingSoundGroups; ++g) gains[g] = float(levels[size_t(g)]) / 10.f;
+                    sndDriver->SetGroupGains(gains);
+                }
             }
             if (const int* pv = world.Hud().portVolumes;
                 pv[0] >= 0 && (pv[0] != volumes.music || pv[1] != volumes.guns || pv[2] != volumes.sfx ||
@@ -3872,7 +4860,7 @@ int main(int argc, char** argv) {
             std::string status=feedbackSettings.player[p].gun==input::feedback::GunType::Sinden
                                       ? sindenFeedback.Status(p) : gunFeedback.Status(p);
             if(feedbackSettings.player[p].controllerStrength)
-                status=std::string(controllers.Connected(p)?"Controller connected / ":"Controller disconnected / ")+status;
+                status.insert(0,controllers.Connected(p)?"Controller connected / ":"Controller disconnected / ");
             feedbackPage.SetStatus(p,status);
         }
         updateSystemCursor();  // pause/resume and menus apply before presentation throttling
@@ -4114,6 +5102,7 @@ int main(int argc, char** argv) {
             game::StageResultsSprites(assets.Exe(), world.Hud().stageResults, visibleFrames, results);
             sprites = scene.MakeSpriteDraws(results, 0.001f, nullptr);
             }
+#ifndef HOTD2_TOD_BUILD
         } else if (lobby.page != Lobby::kOff && activeNightShift && uiFont.Available()) {
             if (attract.Get())
                 buildAttractBackground();
@@ -4124,6 +5113,7 @@ int main(int argc, char** argv) {
             const auto lobbyHud = ModernLobbyHud(lobby, net);
             play::AppendNightShiftPanels(lobbyHud, sprites, viewportAspect, volumes.display.menuOpacity);
             uiFont.Append(lobbyHud.menuText, sprites, port::ViewportXScale(viewportAspect));
+#endif  // HOTD2_TOD_BUILD
         } else if (world.NetworkLobby() && world.Hud().nightShiftPage < 0) {
             // A connected lobby is a complete 2D screen, independent of the last stage's
             // camera, near plane, models and texture residency. Night Shift rooms
@@ -4167,26 +5157,7 @@ int main(int argc, char** argv) {
             game::WorldHud displayHud;
             auto& displayPage = optionsPage.IsOpen() ? optionsPage : menu.Display();
             displayPage.ModernHud(volumes.display, displayHud);
-            if (!displayPage.UiHidden() && displayPage.CurrentPage() == play::DisplayMenu::kPacks) {
-                packPreview.Select(displayPage.SelectedPackPath());
-                const auto& info = packPreview.Info();
-                const float left = packPreview.Image() ? 340.f : 34.f;
-                auto detail = [&](float y, const std::string& text) {
-                    if (!text.empty()) displayHud.menuText.push_back({left, y, text.substr(0, 40), .44f, 0xFFC1BAAC});
-                };
-                detail(244, info.caption);
-                if (info.original)
-                    detail(264, "No visual pack selected for next launch.");
-                else {
-                    detail(264, info.name);
-                    if (!info.author.empty()) detail(284, "By " + info.author);
-                    if (!info.version.empty()) detail(304, "Version " + info.version);
-                }
-                detail(324, info.message);
-            }
             play::AppendNightShiftPanels(displayHud, sprites, viewportAspect, volumes.display.menuOpacity);
-            if (!displayPage.UiHidden() && displayPage.CurrentPage() == play::DisplayMenu::kPacks)
-                packPreview.AppendSprites(sprites, 30, 240, 280, 86, port::ViewportXScale(viewportAspect));
             uiFont.Append(displayHud.menuText, sprites, port::ViewportXScale(viewportAspect));
             play::AppendMenuScrollHint(displayPage.ScrollHint(), sprites, viewportAspect);
             appendMenuCrosshairs();
@@ -4303,16 +5274,24 @@ int main(int argc, char** argv) {
                                        d.x, d.y, keyboardPlayer() + 1, deviceForPlayer(p));
                 fflush(stdout);
             }
+#ifndef HOTD2_TOD_BUILD
             if (lobby.page != Lobby::kOff) LobbySprites(assets.Exe(), lobby, net, defs);  // the online lobby's pages
+#endif
             // Game_UpdatePause 0x0040E500 sets the near plane to 0.001 (0x004194C0) before the PAUSE label
             if (!noHud) sprites = screens.Draws(world.Hud());                   // front-end bitmap screens first
             static const bool noTexRes = getenv("HOTD2_NO_TEXRES") != nullptr;  // comparisons: every sprite file loaded
-            const auto spr = scene.MakeSpriteDraws(defs, world.Hud().paused ? 0.001f : 0.8f, noTexRes ? nullptr : &world.Hud().texFiles);
+            const bool nativeGameplaySprites=world.GameMode()==6 && !world.Hud().paused && !world.PortTypingActive() &&
+                !world.PortTypingReportActive() && lobby.page==Lobby::kOff;
+            const auto spr = scene.MakeSpriteDraws(defs, world.Hud().paused ? 0.001f : 0.8f,
+                noTexRes ? nullptr : &world.Hud().texFiles,nativeGameplaySprites);
             sprites.insert(sprites.end(), spr.begin(), spr.end());
             if (!noHud && world.PortTypingActive() && !menu.IsOpen() && !optionsPage.IsOpen()) {
                 play::AppendNightShiftPanels(world.Hud(),sprites,viewportAspect,100);
                 if (uiFont.Available()) uiFont.Append(world.Hud().menuText,sprites,port::ViewportXScale(viewportAspect));
             }
+            if (!noHud && world.PortTypingActive() && !menu.IsOpen() && !optionsPage.IsOpen())
+                keyLabelFont.UseLanguageGlyphs(game::KeyCapsNameFor(game::KeyLayout(laptopLayout())));
+                keyLabelFont.Append(world.Hud().keyLabels,sprites,port::ViewportXScale(viewportAspect),world.Hud().keyLabelsUnderModels?7u:0xFu);
             if (!noHud && lobby.page == Lobby::kOff) {
                 for (const auto& hint : world.Hud().menuScrollHints)
                     play::AppendMenuScrollHint(hint, sprites, viewportAspect);
@@ -4343,7 +5322,7 @@ int main(int argc, char** argv) {
                 typingHud.menuText.push_back({16, 68, time, .36f, 0xFFF0BF48});
             }
             typingHud.menuText.push_back({12, 436, details, .44f, 0xFFF1EBDE});
-            typingHud.menuText.push_back({12, 460, "ESC PAUSE    BACKSPACE CANCEL WORD    F10 PAUSE    ALT+F2 TITLE", .38f, 0xFF99C8D1});
+            typingHud.menuText.push_back({12, 460, "F10 PAUSE MENU    BACKSPACE CANCEL WORD    ALT+F2 TITLE", .38f, 0xFF99C8D1});
             const std::array typingPrompts = {world.PortTypingPrompts(0), world.PortTypingPrompts(1)};
             const bool largeWords = world.PortTypingOptions().wordSize == game::TypingWordSize::Large;
             play::AppendTypingPromptOverlay(typingHud, typingPrompts, largeWords, !question.empty());
@@ -4357,18 +5336,6 @@ int main(int argc, char** argv) {
                     game::MenuTextScaled(assets.Exe(),line.x,line.y-12*line.scale,line.text,0,line.scale,fallback);
                 const auto draws=scene.MakeSpriteDraws(fallback,.0001f,nullptr);
                 sprites.insert(sprites.end(),draws.begin(),draws.end());
-            }
-        }
-        if (!noHud && !previewHidden && world.Hud().typingCanSkip && !menu.IsOpen() &&
-            !optionsPage.IsOpen() && !usernamePrompt.IsOpen()) {
-            if (uiFont.Available()) {
-                uiFont.Append({{508, 14, "TYPE SKIP", .64f, 0xFFF1EBDE}}, sprites, port::ViewportXScale(viewportAspect));
-            } else {
-                std::vector<game::SpriteDef> hint;
-                game::MenuTextScaled(assets.Exe(), 508, 8, "TYPE SKIP", 0, .72f, hint);
-                for (auto& glyph : hint) glyph.flags |= 0x700;
-                const auto overlay = scene.MakeSpriteDraws(hint, .0001f, nullptr);
-                sprites.insert(sprites.end(), overlay.begin(), overlay.end());
             }
         }
         if (!noHud && !modelGallery.IsOpen() && !previewHidden && world.Frame() < scoreNoticeUntil &&
@@ -4406,6 +5373,158 @@ int main(int argc, char** argv) {
             for (auto& s : status) s.flags |= 0x700;
             const auto overlay = scene.MakeSpriteDraws(status, 0.0001f, nullptr);
             sprites.insert(sprites.end(), overlay.begin(), overlay.end());
+        }
+        if (!noHud && (!world.Hud().glyphs.empty() || !world.Hud().rects.empty() || !world.Hud().icons.empty())) {
+            // Language glyphs (Hindi ...): quads from the language's alpha atlas, over the poster frames; the glyphs of record
+            // names (typing_names.h) come from the name atlas.
+            // Split into bands of at most 2048 rows: the Pi's VC4 GPU cannot take a texture taller than 2048 (the name atlas is
+            // 8192 tall), and an oversized upload would draw every glyph as a plain white quad. Glyph rows are boxHeight tall,
+            // so a band holds whole rows.
+            constexpr int kMaxTextureSide = 2048;
+            // levels[L]: the atlas re-packed (glyph_mip.h: every cell filtered on its own, one transparent texel around it) and, for L > 0,
+            // box-filtered down 2^L times; built when first asked for. Glyphs drawn much smaller than the atlas are sampled from the nearest
+            // level: a bilinear lookup of the full-size atlas at 1/4 scale skips texels, so thin strokes (the left component of the hanzi
+            // 临 at 15 px) break up into separate bars. The gutter keeps neighbouring cells out of the lookups at a quad's edge.
+            struct GlyphLevel { bool built = false; game::GlyphPacked packed; std::vector<port::RgbaImage> images; };
+            struct GlyphSheet { GlyphLevel levels[4]; uint32_t serial = 0; bool loaded = false; };
+            static GlyphSheet languageSheet, nameSheet, overlaySheet, uiSheet;
+            const auto sheetLevel = [](GlyphSheet& sheet, const game::TypingGlyphAtlas& atlas, int level) -> const GlyphLevel& {
+                if (sheet.loaded && sheet.serial != atlas.serial) for (auto& l : sheet.levels) l = GlyphLevel{};
+                sheet.serial = atlas.serial; sheet.loaded = true;
+                GlyphLevel& l = sheet.levels[level];
+                if (l.built) return l;
+                l.built = true;
+                const size_t count = atlas.baseCount > 0 ? size_t(atlas.baseCount) : atlas.rects.size();   // not the glyphs shaped at run time
+                std::vector<game::GlyphCell> cells(count);
+                for (size_t i = 0; i < count; ++i) cells[i] = {atlas.rects[i].x, atlas.rects[i].y, atlas.rects[i].w, atlas.rects[i].h};
+                // at most 2048 rows per texture: the Pi's VC4 GPU cannot take a taller one (the name atlas is 8192 tall), and an oversized
+                // upload would draw every glyph as a plain white quad
+                l.packed = game::GlyphPackLevel(atlas.alpha.data(), atlas.width, atlas.height, cells.data(), count, atlas.boxHeight, level, kMaxTextureSide);
+                for (const auto& band : l.packed.bands) {
+                    port::RgbaImage image;
+                    image.width = band.width; image.height = band.height; image.noMips = true;
+                    image.pixels.assign(size_t(band.width) * size_t(band.height) * 4, 255);
+                    for (size_t i = 0, n = band.alpha.size(); i < n; ++i) image.pixels[i * 4 + 3] = band.alpha[i];
+                    l.images.push_back(std::move(image));
+                }
+                return l;
+            };
+            const float hs = port::ViewportXScale(viewportAspect);
+            size_t order = 0;
+            size_t rectOrder = 0;
+            for (const auto& r : world.Hud().rects) {   // Configuration Mode's boxes: behind the glyphs, in front of the lesson screen
+                port::ModelRenderer::SpriteDraw sprite{};
+                sprite.depth = .00006f - float(rectOrder++) * .00000001f;
+                sprite.key = 0x8000000F; sprite.isp = 0xE4000000; sprite.tsp = 0x94918000;
+                const float x0 = 320 + (r.x0 - 320) * hs, x1 = 320 + (r.x1 - 320) * hs;
+                sprite.v[0] = {x0, r.y0, 0, 1, r.color, 0, 0, 0}; sprite.v[1] = {x0, r.y1, 0, 1, r.color, 0, 0, 1};
+                sprite.v[2] = {x1, r.y0, 0, 1, r.color, 0, 1, 0}; sprite.v[3] = {x1, r.y1, 0, 1, r.color, 0, 1, 1};
+                sprites.push_back(sprite);
+            }
+            static std::map<std::string, port::RgbaImage> iconImages;   // name -> picture (width 0: missing); node addresses stay valid
+            for (const auto& icon : world.Hud().icons) {
+                auto found = iconImages.find(icon.name);
+                if (found == iconImages.end()) {
+                    port::RgbaImage image;
+                    port::PngImage png;
+                    if (icon.name.find_first_of("/\\.") == std::string::npos &&
+                        port::ReadPngFile(game::TypingLanguageDirectory() + "/flags/" + icon.name + ".png", png) && png.width > 0 && png.height > 0) {
+                        image.width = png.width; image.height = png.height; image.pixels = std::move(png.rgba);
+                    }
+                    found = iconImages.emplace(icon.name, std::move(image)).first;
+                }
+                if (found->second.width == 0) continue;
+                port::ModelRenderer::SpriteDraw sprite{};
+                sprite.texture = &found->second; sprite.linear = true;
+                sprite.depth = .00007f - float(rectOrder++) * .00000001f;
+                sprite.key = 0x8000000F; sprite.isp = 0xE4000000; sprite.tsp = 0x94918000;
+                const float x0 = 320 + (icon.x - 320) * hs, x1 = 320 + (icon.x + icon.w - 320) * hs;
+                sprite.v[0] = {x0, icon.y, 0, 1, icon.color, 0, 0, 0}; sprite.v[1] = {x0, icon.y + icon.h, 0, 1, icon.color, 0, 0, 1};
+                sprite.v[2] = {x1, icon.y, 0, 1, icon.color, 0, 1, 0}; sprite.v[3] = {x1, icon.y + icon.h, 0, 1, icon.color, 0, 1, 1};
+                sprites.push_back(sprite);
+            }
+            for (const auto& g : world.Hud().glyphs) {
+                const game::TypingGlyphAtlas* atlas = g.ui ? game::TypingUiAtlas() : g.names ? game::TypingNameAtlas() : g.overlay ? game::TypingLanguageOverlayAtlas() : game::TypingLanguageAtlas();
+                if (!atlas || g.glyph < 0 || size_t(g.glyph) >= atlas->rects.size()) continue;
+                GlyphSheet& sheet = g.ui ? uiSheet : g.names ? nameSheet : g.overlay ? overlaySheet : languageSheet;
+                const auto& r = atlas->rects[size_t(g.glyph)];
+                if (atlas->baseCount > 0 && g.glyph >= atlas->baseCount) {
+                    // shaped at run time (a word the player typed): a small picture of its own, made once per glyph of this atlas load
+                    static std::map<std::pair<uint32_t, int>, port::RgbaImage> shapedImages;
+                    auto found = shapedImages.find({atlas->serial, g.glyph});
+                    if (found == shapedImages.end()) {
+                        port::RgbaImage image;
+                        image.width = r.w + 2; image.height = atlas->boxHeight + 2; image.noMips = true;   // one transparent texel around the glyph
+                        image.pixels.assign(size_t(image.width) * size_t(image.height) * 4, 255);
+                        for (size_t i = 0; i < size_t(image.width) * size_t(image.height); ++i) image.pixels[i * 4 + 3] = 0;
+                        for (int y = 0; y < atlas->boxHeight; ++y)
+                            for (int x = 0; x < r.w; ++x)
+                                image.pixels[(size_t(y + 1) * size_t(image.width) + size_t(x + 1)) * 4 + 3] = atlas->alpha[size_t(r.y + y) * size_t(atlas->width) + size_t(r.x + x)];
+                        found = shapedImages.emplace(std::make_pair(atlas->serial, g.glyph), std::move(image)).first;
+                    }
+                    port::ModelRenderer::SpriteDraw sprite{};
+                    sprite.texture = &found->second; sprite.linear = true;
+                    sprite.depth = (g.front ? .000045f : .0002f) - float(order++) * .00000001f;
+                    sprite.key = 0x8000000F; sprite.isp = 0xE4000000; sprite.tsp = 0x94918000;
+                    const float x0 = 320 + (g.x - 320) * hs, x1 = 320 + (g.x + g.w - 320) * hs, y0 = g.y, y1 = g.y + g.h;
+                    const float su0 = 1.f / float(found->second.width), su1 = float(r.w + 1) / float(found->second.width);
+                    const float sv0 = 1.f / float(found->second.height), sv1 = float(atlas->boxHeight + 1) / float(found->second.height);
+                    sprite.v[0] = {x0, y0, 0, 1, g.color, 0, su0, sv0}; sprite.v[1] = {x0, y1, 0, 1, g.color, 0, su0, sv1};
+                    sprite.v[2] = {x1, y0, 0, 1, g.color, 0, su1, sv0}; sprite.v[3] = {x1, y1, 0, 1, g.color, 0, su1, sv1};
+                    sprites.push_back(sprite);
+                    continue;
+                }
+                port::ModelRenderer::SpriteDraw sprite{};
+                const int level = g.h > 0.f && atlas->boxHeight > 0 ? game::GlyphMipLevel(float(atlas->boxHeight) / g.h) : 0;
+                if (!g.ui && g.names) {
+                    // The name atlas (13,000 glyphs, 2048x8192) is never packed and uploaded as a whole: a screen that shows a few dozen of its
+                    // glyphs (the language list's own names) made the Pi's first frame take seconds. Each glyph used gets a picture of its own at
+                    // its level (same filtering and gutter as the sheets), made once per atlas load.
+                    struct One { port::RgbaImage image; game::GlyphSlot slot; };
+                    static std::map<std::tuple<uint32_t, int, int>, One> ones;
+                    auto found = ones.find({atlas->serial, g.glyph, level});
+                    if (found == ones.end()) {
+                        One one;
+                        if (r.w > 0 && r.x + r.w <= atlas->width && r.y + atlas->boxHeight <= atlas->height) {
+                            std::vector<uint8_t> cell(size_t(r.w) * size_t(atlas->boxHeight));
+                            for (int y = 0; y < atlas->boxHeight; ++y)
+                                std::copy_n(atlas->alpha.data() + size_t(r.y + y) * size_t(atlas->width) + size_t(r.x), r.w, cell.data() + size_t(y) * size_t(r.w));
+                            const game::GlyphCell c{0, 0, r.w, atlas->boxHeight};
+                            const auto packedOne = game::GlyphPackLevel(cell.data(), r.w, atlas->boxHeight, &c, 1, atlas->boxHeight, level, kMaxTextureSide);
+                            if (!packedOne.bands.empty() && !packedOne.slots.empty() && packedOne.slots[0].band == 0) {
+                                const auto& band = packedOne.bands[0];
+                                one.image.width = band.width; one.image.height = band.height; one.image.noMips = true;
+                                one.image.pixels.assign(size_t(band.width) * size_t(band.height) * 4, 255);
+                                for (size_t i = 0, n = band.alpha.size(); i < n; ++i) one.image.pixels[i * 4 + 3] = band.alpha[i];
+                                one.slot = packedOne.slots[0];
+                            }
+                        }
+                        found = ones.emplace(std::make_tuple(atlas->serial, g.glyph, level), std::move(one)).first;
+                    }
+                    if (found->second.slot.band < 0) continue;
+                    const game::GlyphSlot& slot = found->second.slot;
+                    sprite.texture = &found->second.image; sprite.linear = true;
+                    sprite.depth = (g.front ? .000045f : .00005f) - float(order++) * .00000001f;   // record names are also drawn in front of the name dialog's paper
+                    sprite.key = 0x8000000F; sprite.isp = 0xE4000000; sprite.tsp = 0x94918000;
+                    const float x0 = 320 + (g.x - 320) * hs, x1 = 320 + (g.x + g.w - 320) * hs, y0 = g.y, y1 = g.y + g.h;
+                    sprite.v[0] = {x0, y0, 0, 1, g.color, 0, slot.u0, slot.v0}; sprite.v[1] = {x0, y1, 0, 1, g.color, 0, slot.u0, slot.v1};
+                    sprite.v[2] = {x1, y0, 0, 1, g.color, 0, slot.u1, slot.v0}; sprite.v[3] = {x1, y1, 0, 1, g.color, 0, slot.u1, slot.v1};
+                    sprites.push_back(sprite);
+                    continue;
+                }
+                const GlyphLevel& packed = sheetLevel(sheet, *atlas, level);
+                if (size_t(g.glyph) >= packed.packed.slots.size()) continue;
+                const game::GlyphSlot& slot = packed.packed.slots[size_t(g.glyph)];
+                if (slot.band < 0) continue;
+                sprite.texture = &packed.images[size_t(slot.band)]; sprite.linear = true;
+                sprite.depth = (g.ui ? .00004f : g.front ? .000045f : g.names ? .00005f : .0002f) - float(order++) * .00000001f;   // record names are also drawn in front of the name dialog's paper
+                sprite.key = 0x8000000F; sprite.isp = 0xE4000000; sprite.tsp = 0x94918000;
+                const float x0 = 320 + (g.x - 320) * hs, x1 = 320 + (g.x + g.w - 320) * hs, y0 = g.y, y1 = g.y + g.h;
+                const float u0 = slot.u0, u1 = slot.u1, v0 = slot.v0, v1 = slot.v1;
+                sprite.v[0] = {x0, y0, 0, 1, g.color, 0, u0, v0}; sprite.v[1] = {x0, y1, 0, 1, g.color, 0, u0, v1};
+                sprite.v[2] = {x1, y0, 0, 1, g.color, 0, u1, v0}; sprite.v[3] = {x1, y1, 0, 1, g.color, 0, u1, v1};
+                sprites.push_back(sprite);
+            }
         }
         if (networkDesync.Active()) {
             game::WorldHud failure;
@@ -4495,6 +5614,13 @@ int main(int argc, char** argv) {
         else
             renderer.DrawGame(gpu->TargetWidth(), gpu->TargetHeight(), vp.m, &scene.lighting, &scene.fog, scene.view.m, &sprites,
                               &scene.itemLights, scene.projection.m);
+        if(!gpu->NaomiSortError().empty()) {
+            if(headless) {std::fprintf(stderr,"Native transparency: frame %d, target %dx%d: %s\n",world.Frame(),gpu->TargetWidth(),gpu->TargetHeight(),gpu->NaomiSortError().c_str());return 1;}
+            if(gpu->NaomiSortError()!=displayNotice) {
+                displayNotice=gpu->NaomiSortError();optionsPage.SetStatus(displayNotice);menu.Display().SetStatus(displayNotice);
+                std::fprintf(stderr,"Native transparency: frame %d, target %dx%d: %s\n",world.Frame(),gpu->TargetWidth(),gpu->TargetHeight(),displayNotice.c_str());
+            }
+        }
         if (!gpu->HudCompositionError().empty() && gpu->HudCompositionError() != displayNotice) {
             displayNotice = gpu->HudCompositionError();
             optionsPage.SetStatus(displayNotice);

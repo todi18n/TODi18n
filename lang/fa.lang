@@ -1,0 +1,270 @@
+name فارسی
+menu Persian
+glyphcell 65 0
+glyphcell 66 1
+glyphcell 67 2
+glyphcell 68 3
+glyphcell 69 4
+glyphcell 70 5
+glyphcell 71 6
+glyphcell 72 7
+glyphcell 73 8
+glyphcell 74 9
+glyphcell 75 10
+glyphcell 76 11
+glyphcell 77 12
+glyphcell 78 13
+glyphcell 79 14
+glyphcell 80 15
+glyphcell 81 16
+glyphcell 82 17
+glyphcell 83 18
+glyphcell 84 19
+glyphcell 85 20
+glyphcell 86 21
+glyphcell 87 22
+glyphcell 88 23
+glyphcell 89 24
+glyphcell 90 25
+glyphcell 49 26
+glyphcell 50 27
+glyphcell 51 28
+glyphcell 52 29
+glyphcell 53 30
+glyphcell 54 31
+glyphcell 55 32
+glyphcell 56 33
+glyphcell 57 34
+glyphcell 48 35
+rtl_letter 1576 1 1
+form 1576 0 0 0
+form 1576 0 1 75
+form 1576 1 0 37
+form 1576 1 1 55
+rtl_letter 1662 1 1
+form 1662 0 0 1
+form 1662 0 1 43
+form 1662 1 0 88
+form 1662 1 1 89
+rtl_letter 1578 1 1
+form 1578 0 0 2
+form 1578 0 1 90
+form 1578 1 0 73
+form 1578 1 1 69
+rtl_letter 1579 1 1
+form 1579 0 0 3
+form 1579 0 1 79
+form 1579 1 0 91
+form 1579 1 1 92
+rtl_letter 1580 1 1
+form 1580 0 0 4
+form 1580 0 1 66
+form 1580 1 0 93
+form 1580 1 1 83
+rtl_letter 1670 1 1
+form 1670 0 0 5
+form 1670 0 1 42
+form 1670 1 0 94
+form 1670 1 1 95
+rtl_letter 1581 1 1
+form 1581 0 0 6
+form 1581 0 1 68
+form 1581 1 0 56
+form 1581 1 1 96
+rtl_letter 1582 1 1
+form 1582 0 0 7
+form 1582 0 1 70
+form 1582 1 0 97
+form 1582 1 1 98
+rtl_letter 1587 1 1
+form 1587 0 0 8
+form 1587 0 1 72
+form 1587 1 0 99
+form 1587 1 1 84
+rtl_letter 1588 1 1
+form 1588 0 0 9
+form 1588 0 1 36
+form 1588 1 0 100
+form 1588 1 1 49
+rtl_letter 1589 1 1
+form 1589 0 0 10
+form 1589 0 1 54
+form 1589 1 0 101
+form 1589 1 1 102
+rtl_letter 1590 1 1
+form 1590 0 0 11
+form 1590 0 1 78
+form 1590 1 0 103
+form 1590 1 1 104
+rtl_letter 1591 1 1
+form 1591 0 0 12
+form 1591 0 1 76
+form 1591 1 0 105
+form 1591 1 1 106
+rtl_letter 1592 1 1
+form 1592 0 0 13
+form 1592 0 1 57
+form 1592 1 0 107
+form 1592 1 1 58
+rtl_letter 1593 1 1
+form 1593 0 0 14
+form 1593 0 1 48
+form 1593 1 0 108
+form 1593 1 1 109
+rtl_letter 1594 1 1
+form 1594 0 0 15
+form 1594 0 1 59
+form 1594 1 0 110
+form 1594 1 1 111
+rtl_letter 1601 1 1
+form 1601 0 0 16
+form 1601 0 1 81
+form 1601 1 0 112
+form 1601 1 1 113
+rtl_letter 1602 1 1
+form 1602 0 0 17
+form 1602 0 1 61
+form 1602 1 0 50
+form 1602 1 1 114
+rtl_letter 1705 1 1
+form 1705 0 0 18
+form 1705 0 1 46
+form 1705 1 0 115
+form 1705 1 1 116
+rtl_letter 1711 1 1
+form 1711 0 0 19
+form 1711 0 1 38
+form 1711 1 0 117
+form 1711 1 1 87
+rtl_letter 1604 1 1
+form 1604 0 0 20
+form 1604 0 1 74
+form 1604 1 0 39
+form 1604 1 1 62
+rtl_letter 1605 1 1
+form 1605 0 0 21
+form 1605 0 1 45
+form 1605 1 0 53
+form 1605 1 1 118
+rtl_letter 1606 1 1
+form 1606 0 0 22
+form 1606 0 1 40
+form 1606 1 0 64
+form 1606 1 1 82
+rtl_letter 1607 1 1
+form 1607 0 0 23
+form 1607 0 1 63
+form 1607 1 0 71
+form 1607 1 1 51
+rtl_letter 1740 1 1
+form 1740 0 0 24
+form 1740 0 1 65
+form 1740 1 0 77
+form 1740 1 1 86
+rtl_letter 1574 1 1
+form 1574 0 0 25
+form 1574 0 1 119
+form 1574 1 0 120
+form 1574 1 1 85
+rtl_letter 1575 0 1
+form 1575 0 0 26
+form 1575 1 0 41
+rtl_letter 1570 0 1
+form 1570 0 0 27
+form 1570 1 0 121
+rtl_letter 1583 0 1
+form 1583 0 0 28
+form 1583 1 0 44
+rtl_letter 1584 0 1
+form 1584 0 0 29
+form 1584 1 0 60
+rtl_letter 1585 0 1
+form 1585 0 0 30
+form 1585 1 0 52
+rtl_letter 1586 0 1
+form 1586 0 0 31
+form 1586 1 0 67
+rtl_letter 1688 0 1
+form 1688 0 0 32
+form 1688 1 0 122
+rtl_letter 1608 0 1
+form 1608 0 0 33
+form 1608 1 0 47
+rtl_letter 1572 0 1
+form 1572 0 0 34
+form 1572 1 0 80
+rtl_letter 1569 0 0
+form 1569 0 0 35
+glyphcell 33 123
+glyphcell 34 124
+glyphcell 35 125
+glyphcell 36 126
+glyphcell 37 127
+glyphcell 38 128
+glyphcell 39 129
+glyphcell 40 130
+glyphcell 41 131
+glyphcell 42 132
+glyphcell 43 133
+glyphcell 44 134
+glyphcell 45 135
+glyphcell 46 136
+glyphcell 47 137
+glyphcell 58 138
+glyphcell 59 139
+glyphcell 60 140
+glyphcell 61 141
+glyphcell 62 142
+glyphcell 63 143
+glyphcell 64 144
+glyphcell 91 145
+glyphcell 92 146
+glyphcell 93 147
+glyphcell 94 148
+glyphcell 95 149
+glyphcell 96 150
+glyphcell 123 151
+glyphcell 124 152
+glyphcell 125 153
+glyphcell 126 154
+glyphs 64 96 56 4
+rtl 1
+letter 1576 65 0 0 0 glyph
+letter 1662 66 0 0 0 glyph
+letter 1578 67 0 0 0 glyph
+letter 1579 68 0 0 0 glyph
+letter 1580 69 0 0 0 glyph
+letter 1670 70 0 0 0 glyph
+letter 1581 71 0 0 0 glyph
+letter 1582 72 0 0 0 glyph
+letter 1587 73 0 0 0 glyph
+letter 1588 74 0 0 0 glyph
+letter 1589 75 0 0 0 glyph
+letter 1590 76 0 0 0 glyph
+letter 1591 77 0 0 0 glyph
+letter 1592 78 0 0 0 glyph
+letter 1593 79 0 0 0 glyph
+letter 1594 80 0 0 0 glyph
+letter 1601 81 0 0 0 glyph
+letter 1602 82 0 0 0 glyph
+letter 1705 83 0 0 0 glyph
+letter 1711 84 0 0 0 glyph
+letter 1604 85 0 0 0 glyph
+letter 1605 86 0 0 0 glyph
+letter 1606 87 0 0 0 glyph
+letter 1607 88 0 0 0 glyph
+letter 1740 89 0 0 0 glyph
+letter 1574 90 0 0 0 glyph
+letter 1575 49 0 0 0 glyph
+letter 1570 50 0 0 0 glyph
+letter 1583 51 0 0 0 glyph
+letter 1584 52 0 0 0 glyph
+letter 1585 53 0 0 0 glyph
+letter 1586 54 0 0 0 glyph
+letter 1688 55 0 0 0 glyph
+letter 1608 56 0 0 0 glyph
+letter 1572 57 0 0 0 glyph
+letter 1569 48 0 0 0 glyph
+# Configuration Mode hot keys: the first letters of the language's words, on the language's keyboard (proposals, need a native-speaker check)
+editor_delete 62d حذف
+editor_reset 628 بازنشانی

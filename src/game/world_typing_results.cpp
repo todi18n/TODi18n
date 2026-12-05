@@ -1,6 +1,8 @@
 #include <algorithm>
 #include <array>
 #include <bit>
+#include <cstdio>
+#include <cstdlib>
 
 #include "game/typing_results.h"
 #include "game/world_internal.h"
@@ -147,6 +149,19 @@ void DrawTypingChapterResults(World::Impl& world, int phase, int remaining, floa
     ScoreGraph(world,layout,alpha,phase!=0);
     for (size_t i=0;i<layout.pieces.size();++i)
         if (layout.visible[i]) Submit(world,layout.pieces[i],int(i),alpha);
+    if (getenv("HOTD2_RESLOG")) {
+        static int last = -1;
+        const auto* sprite = world.typingReference.SourceSprite(0x4000 + 0x240);
+        int visible = 0; for (bool v : layout.visible) visible += v;
+        if (world.frame != last && world.frame % 30 == 0) {
+            last = world.frame;
+            fprintf(stderr, "RESLOG frame %d phase %d visible %d hudSprites %zu atlasFile %d state %d alpha %.2f\n", world.frame, phase, visible, world.hudSprites.size(),
+                    sprite ? int(sprite->file) : -1, sprite && sprite->file < world.texFiles.size() ? int(world.texFiles[sprite->file]) : -1, alpha);
+            fprintf(stderr, "RESLOG   draws %zu menuPanels %zu menuText %zu:", world.draws.size(), world.hud.menuPanels.size(), world.hud.menuText.size());
+            for (size_t i = 0; i < world.draws.size() && i < 12; ++i) fprintf(stderr, " %d", int(world.draws[i].model));
+            fprintf(stderr, "\n");
+        }
+    }
     const size_t before=world.hudSprites.size();
     world.TypingSprite(0,155,115,alpha,.1f,0xA,0x00490830);
     if (world.hudSprites.size()!=before) world.hudSprites.back().sx=world.hudSprites.back().sy=.25f;

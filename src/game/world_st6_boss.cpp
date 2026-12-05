@@ -1154,6 +1154,7 @@ void BeginEmperorDialogue(World::Impl& w, FinalBossTask& b, uint32_t serial) {
     for (const auto& bank : TypingWordBanks()) if (bank.group == 8) ++bankCount;
     if (!bankCount) return;
     const auto* bank = FindTypingWordBank(8, 1 + w.Rand(0x00415604) % bankCount);
+    if (const auto* forced = TypingBossBankOverride(8)) bank = forced;   // test hook
     if (!bank) return;
     const auto words = TypingWords(*bank);
     if (words.size() < 4) return;
@@ -1162,6 +1163,8 @@ void BeginEmperorDialogue(World::Impl& w, FinalBossTask& b, uint32_t serial) {
     b.typingRevealFrames = 120;
     b.typingDialogueActive = true;
     w.typingQuestion = words.front().text;
+    w.typingQuestionRecord = words.front().text.data();
+    TypingDebugLog("QUESTION", words.front().text);
     w.typingQuestionSeconds = 0; // Dialogue has no independent quiz deadline.
     w.typingHud.questionSlide = -960;
     w.typingHud.questionVisible = false;

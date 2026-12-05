@@ -623,6 +623,7 @@ void World::Impl::SpawnFish(Task& t, SpawnTask& s) {
     }
     auto d = std::make_unique<FishTask>();
     FishTask& f = *d;
+    SetTypingSpawnOrigin(f, r);  // word post of the swimming fish (actor type 0x51, like the school 0x42 / 0x46)
     f.fn = 0x00438730;
     f.record = r;
     f.flags34 = r.flags | 1;

@@ -202,6 +202,16 @@ def _convert_actor(mem, record, actor, location, remap, maps, motions, issue):
                     issue("npc_script_pointer", **location, address=f"{address:08X}")
                     break
                 if op == -1 or op == 0x12:
+                    # A player-count branch (op 0xA n ... end ... op 0xA -2) puts the other branch after the end op of the first
+                    # one: the 0xA -2 marker that follows continues the script (agents in chapter 3's boat scenes). Without
+                    # this the commands after the marker kept the reference's own camera / motion / path ids.
+                    try:
+                        marker = read16(address + 8) == 0xA and read16(address + 10) == -2
+                    except ValueError:
+                        marker = False
+                    if marker:
+                        address += 8
+                        continue
                     break
                 if op in (2, 3):
                     field(address + 4, motions, "npc_motion", 2)
@@ -209,6 +219,14 @@ def _convert_actor(mem, record, actor, location, remap, maps, motions, issue):
                     camera(address + 4)
                 if op == 0xF:
                     pending.append(mem.u32(address + 4))
+                    # A jump also ends a player-count branch: the next branch (op 0xA -2) follows it (chapters 2, 4, 5, 6).
+                    try:
+                        marker = read16(address + 8) == 0xA and read16(address + 10) == -2
+                    except ValueError:
+                        marker = False
+                    if marker:
+                        address += 8
+                        continue
                     break
                 if not 0 <= op <= 0x11:
                     issue("npc_script_command", **location, opcode=op, address=f"{address:08X}")
@@ -218,6 +236,20 @@ def _convert_actor(mem, record, actor, location, remap, maps, motions, issue):
             else:
                 issue("npc_script_limit", **location, address=f"{start:08X}")
 
+    if actor == 0x6F:
+        # Lesson controller (Todus 0x49B6E0).  Only the kind word is authored: the low half of record+4 selects the
+        # controller state (0 lesson select, 1..5 lesson sets); the rest of the 36-byte header overlaps the scene's
+        # variant table and the script that follows it, so there are no resource fields to convert.
+        # lesevtbl.bin ends inside its last record (scene 11's controller is 6 bytes: the file is cut after the kind half);
+        # the missing half is then whatever follows the file in the original's buffer, so only the kind is checked.
+        kind = read16(record + 4)
+        try:
+            camera = read16(record + 6)
+        except ValueError:
+            camera = -1
+        if not 0 <= kind <= 5 or camera != -1:
+            issue("lesson_controller_kind", **location, address=f"{record:08X}", kind=kind, camera=camera)
+        return True
     # Reference-only game-flow actors have compact records (as little as eight
     # bytes). Their constructors consume globals/state selectors, with no
     # authored asset operands; reading a full position/parameter record here
@@ -379,6 +411,10 @@ def _convert_actor(mem, record, actor, location, remap, maps, motions, issue):
         return True
     if actor == 0x18:
         camera(p + 12)
+        # The riders of a vehicle (chapter 3's boat zombies) use the generic enemy parameter layout: behaviour bytes at p + 2 / 3,
+        # motion lists at the pointers p + 4 / p + 8. Their motion ids were left as the reference's own, so the port played
+        # other clips (a root-moving jump that carried the zombie off the boat).
+        convert_enemy(mem, record, location, remap, maps, motions, issue)
         return True
     if actor == 0x29:
         camera(p)
@@ -403,4 +439,4 @@ def _convert_actor(mem, record, actor, location, remap, maps, motions, issue):
     # their model/motion choices are in the native actor implementation.
     return actor in {0x11, 0x14, 0x15, 0x16, 0x17, 0x19, 0x21, 0x26, 0x27,
                      0x28, 0x2A, 0x2B, 0x2D, 0x32, 0x40, 0x42, 0x43,
-                     0x45, 0x46, 0x51, 0x52, 0x53}
+                     0x45, 0x46, 0x50, 0x51, 0x52, 0x53}  # 0x50: the story sequences' title cards (Tod_e 0x4AA5E0 reads one kind byte)

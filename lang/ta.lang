@@ -1,0 +1,108 @@
+name தமிழ்
+menu Tamil
+glyphcell 65 0
+glyphcell 66 1
+glyphcell 67 2
+glyphcell 68 3
+glyphcell 69 4
+glyphcell 70 5
+glyphcell 71 6
+glyphcell 72 7
+glyphcell 73 8
+glyphcell 74 9
+glyphcell 75 10
+glyphcell 76 11
+glyphcell 77 12
+glyphcell 78 13
+glyphcell 79 14
+glyphcell 80 15
+glyphcell 81 16
+glyphcell 82 17
+glyphcell 83 18
+glyphcell 84 19
+glyphcell 85 20
+glyphcell 86 21
+glyphcell 87 22
+glyphcell 88 23
+glyphcell 89 24
+glyphcell 90 25
+glyphcell 48 26
+glyphcell 49 27
+glyphcell 50 28
+glyphcell 51 29
+glyphcell 52 30
+glyphcell 53 31
+glyphcell 54 32
+glyphcell 55 33
+glyphcell 56 34
+glyphcell 57 35
+glyphcell 63 36
+glyphcell 33 37
+glyphcell 37 38
+glyphcell 36 39
+glyphcell 35 40
+glyphcell 64 41
+glyphcell 44 42
+glyphcell 45 43
+glyphcell 34 44
+glyphcell 38 45
+glyphcell 47 46
+glyphs 64 96 56 4
+letter 2965 65 0 0 0 glyph
+letter 2970 66 0 0 0 glyph
+letter 2975 67 0 0 0 glyph
+letter 2980 68 0 0 0 glyph
+letter 2986 69 0 0 0 glyph
+letter 2993 70 0 0 0 glyph
+letter 2969 71 0 0 0 glyph
+letter 2974 72 0 0 0 glyph
+letter 2979 73 0 0 0 glyph
+letter 2984 74 0 0 0 glyph
+letter 2990 75 0 0 0 glyph
+letter 2985 76 0 0 0 glyph
+letter 2991 77 0 0 0 glyph
+letter 2992 78 0 0 0 glyph
+letter 2994 79 0 0 0 glyph
+letter 2997 80 0 0 0 glyph
+letter 2996 81 0 0 0 glyph
+letter 2995 82 0 0 0 glyph
+letter 2972 83 0 0 0 glyph
+letter 2999 84 0 0 0 glyph
+letter 3000 85 0 0 0 glyph
+letter 3001 86 0 0 0 glyph
+letter 2949 87 0 0 0 glyph
+letter 2950 88 0 0 0 glyph
+letter 2951 89 0 0 0 glyph
+letter 2952 90 0 0 0 glyph
+letter 2953 48 0 0 0 glyph
+letter 2954 49 0 0 0 glyph
+letter 2958 50 0 0 0 glyph
+letter 2959 51 0 0 0 glyph
+letter 2960 52 0 0 0 glyph
+letter 2962 53 0 0 0 glyph
+letter 2963 54 0 0 0 glyph
+letter 2964 55 0 0 0 glyph
+letter 3006 56 0 0 0 glyph
+letter 3007 57 0 0 0 glyph
+letter 3008 63 0 0 0 glyph
+letter 3009 33 0 0 0 glyph
+letter 3010 37 0 0 0 glyph
+letter 3014 36 0 0 0 glyph
+letter 3015 35 0 0 0 glyph
+letter 3016 64 0 0 0 glyph
+letter 3018 44 0 0 0 glyph
+letter 3019 45 0 0 0 glyph
+letter 3020 34 0 0 0 glyph
+letter 3021 38 0 0 0 glyph
+letter 2947 47 0 0 0 glyph
+shape_font fonts/NotoSansTamil-Regular.ttf
+shape_lang ta
+shape_style tamil
+shape_class cons 0B95-0BB9
+shape_class virama 0BCD
+shape_class signs 0BBE-0BCC 0BD7
+shape_class marks 0B82-0B83
+shape_class vowels 0B85-0B94
+# Configuration Mode hot keys: the first letters of the language's words, on the language's keyboard (proposals, need a native-speaker check)
+editor_delete ba8 நீக்கு
+editor_reset bae மீட்டமை

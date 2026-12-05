@@ -71,7 +71,7 @@ void SelectionAndScoring() {
     mode.typeCharacters(std::string(1,unused));
     Require(mode.stats().errors == 0 && mode.stats().correctCharacters == 0,
             "unmatched first key does not count as an attempt");
-    const auto chosen = prompts.front();
+    const auto& chosen = prompts.front();
     Require(chosen.text.size() > 1, "selected word exercises partial input");
     mode.typeCharacters(chosen.text.substr(0,1));
     mode.update(1, true);

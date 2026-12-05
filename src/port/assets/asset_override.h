@@ -12,6 +12,8 @@ namespace port {
 
 // The pack directory, or empty.
 const std::string& AssetDir();
+// A copy of the pack directory, safe to keep across SetAssetDir (AssetDir() refers to the live setting).
+std::string AssetDirSnapshot();
 // Sets the pack directory unless HOTD2_ASSET_DIR is set.
 void SetAssetDir(const std::string& dir);
 

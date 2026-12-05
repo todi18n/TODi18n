@@ -3,8 +3,10 @@
 
 #include <cstring>
 #include <filesystem>
+#include <fstream>
 
 #include "game/world_modes.h"
+#include "game/typing_names.h"
 #include "game/menu_audio.h"
 
 namespace game {
@@ -12,6 +14,14 @@ namespace game {
 // ---------------------------------------------------------------------------------------------------------------------
 // Persistent data: Game_Load 0x004A0B60 (+ 0x0041C490(1) tables, 0x0040AB50 settings / grades / items)
 // ---------------------------------------------------------------------------------------------------------------------
+
+namespace {
+// The typing build never writes the shooting save (ModesState::Store returns early), but the boss grades (the stars of the
+// boss select) are progress in Typing of the Dead too: they live in a 10-byte file next to the port's save.
+std::string BossGradesPath(const std::string& savePath) { return savePath.empty() ? std::string() : savePath + ".typing.bossgrades"; }
+// The typing build's boss time tables (tables 2..11 of 0x0057A354): empty (0) until a boss is beaten, 10 x 10 x {int32 time, char[4] name}.
+std::string BossTimesPath(const std::string& savePath) { return savePath.empty() ? std::string() : savePath + ".typing.bosstimes"; }
+}  // namespace
 
 void ModesState::Load(World::Impl& w) {
     std::string why;
@@ -24,10 +34,31 @@ void ModesState::Load(World::Impl& w) {
         saveFromGame = save.LoadOriginal(dir, w.exe, &why);  // read-only; defaults (0x00401060) when missing
         if (!saveFromGame) w.Note("save data: " + why + " (defaults 0x00401060)");
     }
+    if (w.cfg.portTyping || w.TodFront()) {  // the typing build's boss grades (written by Store)
+        std::ifstream f(BossGradesPath(savePath), std::ios::binary);
+        char g[10];
+        if (f.read(g, 10))
+            for (int i = 0; i < 10; ++i) save.SetU8(SaveData::kBossGrades + static_cast<uint32_t>(i), static_cast<uint8_t>(g[i]));
+    }
     for (const auto& [va, bytes] : w.cfg.savePatch)  // test setup (WorldConfig::savePatch)
         for (size_t i = 0; i < bytes.size(); ++i) save.SetU8(va + static_cast<uint32_t>(i), bytes[i]);
     for (int t = 0; t < SaveData::kTables; ++t)  // 0x0041C490(1): save 0x009C97A0 -> the tables 0x0057A354[t]
         for (int i = 0; i < 10; ++i) tables[t][i] = save.Entry(t, i);
+    if (w.cfg.portTyping || w.TodFront()) {  // Typing of the Dead keeps its own boss records: empty, then what the file holds
+        for (int t = 2; t < SaveData::kTables; ++t)
+            for (int i = 0; i < 10; ++i) tables[t][i] = RankEntry{};
+        std::ifstream f(BossTimesPath(savePath), std::ios::binary);
+        for (int t = 2; t < SaveData::kTables && f; ++t)
+            for (int i = 0; i < 10; ++i) {
+                int32_t score = 0;
+                char text[13] = {};
+                if (!f.read(reinterpret_cast<char*>(&score), 4) || !f.read(text, 13)) break;
+                text[12] = 0;
+                tables[t][i].score = score;
+                tables[t][i].b4 = -1;
+                if (NameValid(text, 3)) memcpy(tables[t][i].text, text, sizeof(text));
+            }
+    }
     for (int i = 0; i < 10; ++i) {  // 0x0040AB50
         trainGrades[i] = save.S8(SaveData::kTrainGrades + static_cast<uint32_t>(i));
         bossGrades[i] = save.S8(SaveData::kBossGrades + static_cast<uint32_t>(i));
@@ -38,6 +69,18 @@ void ModesState::Load(World::Impl& w) {
 // Game_Save 0x004011F0: the callers copy their runtime values into the block first (0x00425F40 grades / items, the
 // options screen its settings, the name entry its table): here every runtime copy is written back, then the port's file
 void ModesState::Store(World::Impl& w) {
+    if ((w.cfg.portTyping || w.TodFront()) && !RandomizerActive(w) && !savePath.empty()) {  // only the boss grades persist in the typing build
+        char g[10];
+        for (int i = 0; i < 10; ++i) g[i] = static_cast<char>(bossGrades[i]);
+        std::ofstream(BossGradesPath(savePath), std::ios::binary | std::ios::trunc).write(g, 10);
+        std::ofstream f(BossTimesPath(savePath), std::ios::binary | std::ios::trunc);
+        for (int t = 2; t < SaveData::kTables; ++t)
+            for (int i = 0; i < 10; ++i) {
+                const int32_t score = tables[t][i].score;
+                f.write(reinterpret_cast<const char*>(&score), 4);
+                f.write(tables[t][i].text, 13);
+            }
+    }
     if (w.cfg.portTyping || RandomizerActive(w)) return;  // Alternate campaigns never replace shooting records or unlocks.
     for (int t = 0; t < SaveData::kTables; ++t)  // 0x0041C5C0
         for (int i = 0; i < 10; ++i) save.SetEntry(t, i, tables[t][i]);
@@ -72,6 +115,7 @@ void ModesBoot(World::Impl& w) {
 // 0x00496B70: credits a game type gets (original mode 6, training / boss 1, arcade the setting + 1 or free play -1)
 int ModesCredits(World::Impl& w, int entry) {
     if (entry == 1) return 6;
+    if (entry == 3 && w.cfg.portFeatures && !w.cfg.portNetworkRoom) return 0; // per-player entries, not shared continues
     if (entry > 1 && entry < 4) return 1;
     return w.cfg.creditSetting == -1 ? -1 : w.cfg.creditSetting + 1;
 }
@@ -96,6 +140,7 @@ bool ModesMenuConfirm(World::Impl& w, int e) {
         // 0x009A21C0 = 1, credits 0x00406F60(0x00496B70(e)), 0x009CA08C = e, 0x009A2BBC = 0, sound 0x121A9; the player's
         // task (later in the list) sees the same trigger / start: Player_TryJoin -> Game_SetState(6)
         w.front.menuConfirmed = true;
+        if (e == 3) m.bossJoinedPlayers = 0;
         const int credits = ModesCredits(w, e);
         if (credits == -1) {
             w.cfg.freePlay = true;

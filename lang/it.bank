@@ -1,0 +1,899 @@
+bank Z000L010 101
+7 0 tu
+7 0 la
+8 0 s3
+8 0 io
+8 0 il
+8 0 lo
+8 0 le
+8 0 t1
+9 0 no
+9 0 un
+11 0 tuo
+11 0 suo
+11 0 tre
+11 0 sei
+12 0 lui
+12 0 lei
+12 0 una
+12 0 gli
+12 0 uva
+12 0 zia
+12 0 due
+12 0 mai
+13 0 gi0
+13 0 noi
+13 0 voi
+13 0 mio
+13 0 ape
+13 0 zio
+13 0 uno
+13 0 gi5
+14 0 sale
+14 0 casa
+14 0 rosa
+14 0 alto
+14 0 otto
+14 0 sera
+14 0 ci4
+15 0 pi5
+15 0 pu4
+15 0 tut5
+15 0 dito
+15 0 naso
+15 0 riso
+15 0 sole
+15 0 lago
+15 0 orso
+15 0 rana
+16 0 testa
+16 0 viso
+16 0 olio
+16 0 mela
+16 0 luna
+16 0 mare
+16 0 sasso
+16 0 oggi
+16 0 ieri
+17 0 mano
+17 0 latte
+17 0 uovo
+17 0 pera
+17 0 torta
+17 0 tetto
+17 0 muro
+17 0 nave
+17 0 cane
+17 0 gatto
+17 0 topo
+17 0 uomo
+17 0 nero
+17 0 basso
+17 0 sette
+17 0 cos3
+18 0 cio1
+18 0 pane
+18 0 vino
+18 0 pasta
+18 0 scala
+18 0 sedia
+18 0 letto
+18 0 carta
+18 0 borsa
+18 0 neve
+18 0 isola
+18 0 lupo
+18 0 rosso
+18 0 nove
+18 0 tardi
+18 0 lass5
+19 0 # & $
+19 0 @ * /
+19 0 gamba
+19 0 birra
+19 0 aceto
+19 0 aglio
+19 0 aereo
+19 0 tigre
+19 0 largo
+19 0 forte
+19 0 amaro
+19 0 notte
+19 0 per4
+bank Z000L020 183
+20 0 citt0
+20 0 dente
+20 0 burro
+20 0 pepe
+20 0 bagno
+20 0 porta
+20 0 libro
+20 0 calza
+20 0 tuono
+20 0 valle
+20 0 bosco
+20 0 prato
+20 0 fiore
+20 0 strada
+20 0 paese
+20 0 treno
+20 0 ragno
+20 0 madre
+20 0 amica
+20 0 viola
+20 0 corto
+20 0 caldo
+20 0 bello
+20 0 lento
+20 0 vuoto
+20 0 sabato
+20 0 estate
+20 0 trib5
+21 0 caff1
+21 0 virt5
+21 0 bocca
+21 0 acqua
+21 0 carne
+21 0 frutta
+21 0 pesca
+21 0 patata
+21 0 fungo
+21 0 matita
+21 0 zaino
+21 0 gonna
+21 0 stella
+21 0 cielo
+21 0 vento
+21 0 fiume
+21 0 monte
+21 0 sabbia
+21 0 capra
+21 0 leone
+21 0 padre
+21 0 amico
+21 0 donna
+21 0 verde
+21 0 lungo
+21 0 buono
+21 0 triste
+21 0 dolce
+21 0 dieci
+21 0 venti
+21 0 cento
+21 0 mille
+21 0 marzo
+21 0 agosto
+21 0 adesso
+22 0 piede
+22 0 pesce
+22 0 pollo
+22 0 carota
+22 0 gelato
+22 0 stanza
+22 0 ponte
+22 0 chiesa
+22 0 mucca
+22 0 nonna
+22 0 cuoco
+22 0 nuovo
+22 0 brutto
+22 0 trenta
+23 0 pizza
+23 0 banana
+23 0 tavolo
+23 0 penna
+23 0 albero
+23 0 foglia
+23 0 scuola
+23 0 maiale
+23 0 volpe
+23 0 balena
+23 0 figlia
+23 0 nonno
+23 0 marito
+23 0 giallo
+23 0 stanco
+23 0 pieno
+23 0 spesso
+24 0 lingua
+24 0 camera
+24 0 salotto
+24 0 chiave
+24 0 scarpa
+24 0 giacca
+24 0 nebbia
+24 0 aquila
+24 0 squalo
+24 0 figlio
+24 0 grigio
+24 0 grande
+24 0 stretto
+24 0 freddo
+24 0 debole
+24 0 facile
+24 0 maggio
+24 0 luglio
+24 0 presto
+24 0 ancora
+24 0 laggi5
+25 0 occhio
+25 0 divano
+25 0 nuvola
+25 0 autobus
+25 0 moglie
+25 0 bianco
+25 0 felice
+25 0 dodici
+25 0 aprile
+25 0 giugno
+25 0 domani
+25 0 verit0
+26 0 luned3
+26 0 limone
+26 0 fragola
+26 0 cucina
+26 0 vestito
+26 0 piazza
+26 0 pecora
+26 0 sorella
+26 0 cugino
+26 0 maestro
+26 0 medico
+26 0 veloce
+26 0 undici
+26 0 ottobre
+26 0 mattina
+26 0 sempre
+27 0 arancia
+27 0 armadio
+27 0 valigia
+27 0 gallina
+27 0 civetta
+27 0 ragazza
+27 0 signora
+27 0 cattivo
+27 0 quattro
+27 0 perch2
+28 0 perci4
+28 0 verdura
+28 0 insalata
+28 0 lampada
+28 0 mercato
+28 0 viaggio
+28 0 cavallo
+28 0 ragazzo
+28 0 signore
+28 0 pittore
+28 0 cinque
+28 0 marted3
+28 0 autunno
+28 0 libert0
+28 0 Ciao!
+29 0 braccio
+29 0 camicia
+29 0 pioggia
+29 0 collina
+29 0 vacanza
+29 0 scimmia
+29 0 farfalla
+29 0 formica
+29 0 delfino
+29 0 bambino
+29 0 azzurro
+29 0 marrone
+29 0 giovane
+29 0 gennaio
+29 0 qualit0
+bank Z000L030 77
+30 0 Per4 no
+30 0 capelli
+30 0 cipolla
+30 0 biscotto
+30 0 finestra
+30 0 fulmine
+30 0 castello
+30 0 negozio
+30 0 uccello
+30 0 fratello
+30 0 vecchio
+30 0 gioved3
+31 0 venerd3
+31 0 spiaggia
+31 0 stazione
+31 0 elefante
+31 0 tartaruga
+31 0 cantante
+31 0 febbraio
+31 0 inverno
+31 0 Scusi!
+31 0 Chi 1?
+32 0 Ahim1!
+32 0 giardino
+32 0 telefono
+32 0 orologio
+32 0 ospedale
+32 0 avvocato
+32 0 piccolo
+32 0 Prego.
+33 0 maglione
+33 0 macchina
+33 0 motorino
+33 0 serpente
+33 0 felicit0
+33 0 quantit0
+33 0 Salute!
+33 0 Piove.
+33 0 Ho sete.
+34 0 zucchero
+34 0 specchio
+34 0 quaderno
+34 0 cappotto
+34 0 biglietto
+34 0 coniglio
+34 0 domenica
+34 0 settembre
+34 0 dicembre
+34 0 giovent5
+34 0 @ vero.
+34 0 @ tutto.
+35 0 pomodoro
+35 0 novembre
+35 0 Auguri!
+35 0 @ tardi.
+35 0 Ho fame.
+36 0 @ vero!
+36 0 formaggio
+36 0 cappello
+36 0 villaggio
+36 0 aeroporto
+36 0 Nevica.
+37 0 pantaloni
+37 0 temporale
+37 0 pompiere
+37 0 contadino
+37 0 arancione
+37 0 difficile
+37 0 Va bene.
+38 0 primavera
+38 0 Dov'1?
+39 0 Perch2?
+39 0 bicicletta
+39 0 mercoled3
+39 0 Com'1?
+39 0 Fa caldo.
+39 0 Ho caldo.
+bank Z000L040 21
+40 0 @ gi0 tardi
+40 0 Ho sonno.
+41 0 universit0
+41 0 cioccolato
+41 0 A presto!
+41 0 @ presto.
+43 0 Non lo so.
+43 0 Fa freddo.
+43 0 Ho freddo.
+45 0 Arrivederci
+45 0 Come stai?
+45 0 Pi5 tardi.
+46 0 Che bello!
+46 0 Buonasera!
+46 0 Tutto bene.
+46 0 Cos3 cos3.
+47 0 Grazie mille
+47 0 Perch2 s3.
+47 0 Sono a casa.
+48 0 Buon anno!
+48 0 @ un sogno.
+bank Z000L050 34
+50 0 Cos3 1 la vita
+50 0 Per favore.
+50 0 Perch2 no?
+51 0 Che cos'1?
+51 0 Buonanotte!
+51 0 D'accordo.
+51 0 @ la verit0.
+51 0 Pi5 o meno.
+51 0 Abito a Roma.
+51 0 Sono stanco.
+52 0 buon appetito
+52 0 @ tutto qui?
+53 0 Che fortuna!
+53 0 Buon Natale!
+53 0 Sono felice.
+53 0 Vado al mare.
+54 0 Buongiorno!
+54 0 Mi dispiace.
+54 0 Certo che s3.
+55 0 Che bella citt0
+55 0 @ stato bello.
+55 0 C'1 il sole.
+56 0 Che peccato!
+56 0 Che ore sono?
+56 0 Non capisco.
+56 0 Vado a scuola.
+57 0 Arrivederci!
+57 0 Quanto costa?
+57 0 @ ora di cena.
+59 0 ci4 che 1 giusto
+59 0 Grazie mille!
+59 0 Con permesso.
+59 0 Buon viaggio!
+59 0 Vado in citt0.
+bank Z000L060 22
+60 0 Ci4 che conta.
+60 0 Cos3 1 la vita.
+60 0 Abito a Milano.
+60 0 @ molto buono.
+60 0 Quando parti?
+61 0 Niente da fare.
+61 0 Oggi 1 luned3.
+61 0 Ho vent'anni.
+62 0 @ troppo caro.
+63 0 @ ora di andare.
+64 0 Buon appetito!
+65 0 Crepi il lupo!
+65 0 Sono in ritardo.
+65 0 Chiudi la porta.
+66 0 La luna 1 piena.
+67 0 Mi piace la pizza
+67 0 Che bella citt0!
+67 0 Il sole splende.
+68 0 Mi chiamo Marco.
+68 0 Lei 1 un medico.
+68 0 Quanti anni hai?
+68 0 Accendi la luce.
+bank Z000L070 26
+70 0 Il caff1 1 caldo.
+70 0 Dov'1 il bagno?
+70 0 Cos'1 successo?
+72 0 La citt0 1 grande.
+72 0 Domani 1 marted3.
+73 0 In bocca al lupo!
+73 0 Ciao, come stai?
+73 0 Sono uno studente.
+73 0 Prendi le chiavi.
+75 0 Sto bene, grazie.
+75 0 Ieri era domenica.
+75 0 Perch2 sei triste?
+75 0 Il tempo 1 denaro.
+76 0 Buon compleanno!
+76 0 Che giorno 1 oggi?
+76 0 Mi piace il caff1.
+76 0 Fuori piove forte.
+77 0 Mi piace la pizza.
+77 0 Mi piace il gelato.
+77 0 Vada sempre dritto.
+77 0 Ci vediamo domani.
+77 0 Che cosa vuoi fare?
+78 0 Che c'1 di nuovo?
+79 0 Questa 1 la mia casa.
+79 0 Il cielo 1 azzurro.
+79 0 La neve cade piano.
+bank Z000L080 21
+80 0 Dov'1 la stazione?
+80 0 Lui 1 un ingegnere.
+80 0 Dov'1 la farmacia?
+80 0 Pi5 tardi ti chiamo.
+80 0 @ gi0 mezzogiorno.
+80 0 Chi 1 quell'uomo?
+81 0 Vengo dalla Sicilia.
+81 0 Che cosa 1 successo?
+82 0 @ una bella giornata.
+83 0 Quanto costa questo?
+83 0 Meglio tardi che mai.
+83 0 Chi si contenta gode.
+84 0 Dov'1 l'ospedale?
+84 0 Ho perso il telefono.
+85 0 Perch2 1 cos3 tardi?
+85 0 Ci vediamo a casa mia.
+86 0 Il treno 1 in ritardo.
+86 0 Ogni lasciata 1 persa.
+88 0 L'unione fa la forza.
+88 0 Chi fa da s2 fa per tre.
+88 0 Pi5 studio, meno so.
+bank Z000L090 16
+90 0 Mia sorella canta bene.
+91 0 Spegni la televisione.
+91 0 Domani vado a lavorare.
+91 0 Ho un forte mal di testa.
+91 0 La virt5 sta nel mezzo.
+92 0 Aiutati che Dio t'aiuta.
+93 0 Non mi piace il pesce.
+93 0 Il conto, per favore.
+93 0 Un caff1 e un cornetto.
+93 0 Ogni promessa 1 debito.
+93 0 A che ora apre il museo?
+95 0 Acqua naturale o gassata?
+98 0 La ragazza beve il caff1.
+99 0 Andiamo a mangiare fuori.
+99 0 Can che abbaia non morde.
+99 0 La notte porta consiglio.
+bank Z000L100 46
+100 0 Il gatto dorme sul divano.
+100 0 Il biglietto vale due ore.
+101 0 Mia madre cucina la pasta.
+101 0 La nonna prepara la torta.
+102 0 Come si arriva in centro?
+103 0 I bambini giocano a palla.
+103 0 Ride bene chi ride ultimo.
+104 0 Il volo 1 stato cancellato.
+104 0 @ tutto quel che ho da dire.
+105 0 Perci4 sono rimasto a casa.
+105 0 Ieri sono andato al cinema.
+105 0 Stasera cuciniamo insieme.
+106 0 Parlo un po' d'italiano.
+106 0 La felicit0 non si compra.
+107 0 Il bambino mangia una mela.
+107 0 Prego, si accomodi pure.
+108 0 Vorrei un t1, per favore.
+109 0 Il cane corre nel giardino.
+109 0 Mio fratello gioca a calcio.
+109 0 Ho visto un film bellissimo.
+110 0 Un tavolo per due, grazie.
+110 0 Ho comprato un libro nuovo.
+110 0 Il museo 1 chiuso il luned3.
+110 0 Dagli amici mi guardi Iddio.
+111 0 Mia nonna fa la pasta in casa.
+111 0 Avete una taglia pi5 grande?
+112 0 Mio padre legge il giornale.
+112 0 Chi dorme non piglia pesci.
+112 0 Moglie e buoi dei paesi tuoi.
+113 0 Parlare 1 facile, agire no.
+114 0 Il nonno racconta una storia.
+114 0 L'appetito vien mangiando.
+114 0 Tutte le strade portano a Roma.
+114 0 Perch2 la vita 1 cos3 breve?
+115 0 Il mattino ha l'oro in bocca.
+115 0 Non mi sento molto bene oggi.
+115 0 Posso provare questa giacca?
+116 0 Giri a destra, poi a sinistra.
+117 0 Sono andato a letto molto tardi.
+117 0 Cos'1 quel rumore l0 fuori?
+117 0 L'albergo si trova in centro.
+118 0 Gallina vecchia fa buon brodo.
+118 0 Quanto manca per la stazione?
+119 0 Cos3 non si pu4 andare avanti.
+119 0 Una rondine non fa primavera.
+119 0 Roma non fu fatta in un giorno.
+bank Z000L110 46
+100 0 Il gatto dorme sul divano.
+100 0 Il biglietto vale due ore.
+101 0 Mia madre cucina la pasta.
+101 0 La nonna prepara la torta.
+102 0 Come si arriva in centro?
+103 0 I bambini giocano a palla.
+103 0 Ride bene chi ride ultimo.
+104 0 Il volo 1 stato cancellato.
+104 0 @ tutto quel che ho da dire.
+105 0 Perci4 sono rimasto a casa.
+105 0 Ieri sono andato al cinema.
+105 0 Stasera cuciniamo insieme.
+106 0 Parlo un po' d'italiano.
+106 0 La felicit0 non si compra.
+107 0 Il bambino mangia una mela.
+107 0 Prego, si accomodi pure.
+108 0 Vorrei un t1, per favore.
+109 0 Il cane corre nel giardino.
+109 0 Mio fratello gioca a calcio.
+109 0 Ho visto un film bellissimo.
+110 0 Un tavolo per due, grazie.
+110 0 Ho comprato un libro nuovo.
+110 0 Il museo 1 chiuso il luned3.
+110 0 Dagli amici mi guardi Iddio.
+111 0 Mia nonna fa la pasta in casa.
+111 0 Avete una taglia pi5 grande?
+112 0 Mio padre legge il giornale.
+112 0 Chi dorme non piglia pesci.
+112 0 Moglie e buoi dei paesi tuoi.
+113 0 Parlare 1 facile, agire no.
+114 0 Il nonno racconta una storia.
+114 0 L'appetito vien mangiando.
+114 0 Tutte le strade portano a Roma.
+114 0 Perch2 la vita 1 cos3 breve?
+115 0 Il mattino ha l'oro in bocca.
+115 0 Non mi sento molto bene oggi.
+115 0 Posso provare questa giacca?
+116 0 Giri a destra, poi a sinistra.
+117 0 Sono andato a letto molto tardi.
+117 0 Cos'1 quel rumore l0 fuori?
+117 0 L'albergo si trova in centro.
+118 0 Gallina vecchia fa buon brodo.
+118 0 Quanto manca per la stazione?
+119 0 Cos3 non si pu4 andare avanti.
+119 0 Una rondine non fa primavera.
+119 0 Roma non fu fatta in un giorno.
+bank Z000L120 48
+120 0 Vorrei un bicchiere d'acqua.
+120 0 Apri la finestra, per favore.
+120 0 La libert0 1 un bene prezioso.
+121 0 Che cosa c'1 per cena stasera?
+121 0 Tutti i giovani amano la musica.
+121 0 Patti chiari, amicizia lunga.
+122 0 C'1 una farmacia qui vicino?
+123 0 Come dolce, una fetta di torta.
+124 0 Parli pi5 piano, per favore.
+124 0 Il suo passaporto, per favore.
+125 0 In inverno qui fa molto freddo.
+125 0 Il caff1 italiano 1 il migliore.
+125 0 Il sabato mattina vado al mercato.
+126 0 Vorrei una camera per due notti.
+127 0 Ti telefono appena arrivo a casa.
+127 0 Mi serve un medico, 1 urgente.
+127 0 Un buon libro 1 un amico fedele.
+128 0 @ pi5 facile di quanto pensassi.
+128 0 La mia macchina 1 dal meccanico.
+129 0 Chi va piano va sano e va lontano.
+129 0 Paese che vai, usanza che trovi.
+129 0 Tra il dire e il fare c'1 il mare.
+130 0 Non 1 tutto oro quel che luccica.
+130 0 Faccio sconto solo se compra due.
+130 0 Ogni mattina bevo un caff1 al bar.
+131 0 Il mercato 1 aperto fino alle due.
+131 0 Perch2 non prendiamo un gelato?
+131 0 Salve, ho prenotato a nome Rossi.
+133 0 Chi trova un amico trova un tesoro.
+133 0 Rosso di sera, bel tempo si spera.
+133 0 Mi scusi, 1 libero questo posto?
+134 0 Che cosa mi consiglia di mangiare?
+135 0 Meglio un uovo oggi che la gallina.
+135 0 Dove posso comprare un biglietto?
+136 0 Perch2 non vieni con noi al lago?
+136 0 La pizza 1 stata inventata a Napoli.
+136 0 Ci sono molte chiese antiche a Roma.
+136 0 La festa comincia alle nove di sera.
+136 0 Se 1 possibile, il tavolo vicino.
+136 0 Vorrei pagare, 1 tutto compreso?
+136 0 Ho smarrito la valigia in aeroporto.
+137 0 @ una storia vecchia come il mondo.
+137 0 Tutto 1 bene quel che finisce bene.
+137 0 Dalla finestra si vede tutta la valle.
+138 0 Dopo cena facciamo una passeggiata.
+138 0 Il negozio chiude alle sette di sera.
+138 0 Il pranzo di Natale dura fino a sera.
+139 0 Ahim1, ho dimenticato la password!
+bank Z000L130 48
+120 0 Vorrei un bicchiere d'acqua.
+120 0 Apri la finestra, per favore.
+120 0 La libert0 1 un bene prezioso.
+121 0 Che cosa c'1 per cena stasera?
+121 0 Tutti i giovani amano la musica.
+121 0 Patti chiari, amicizia lunga.
+122 0 C'1 una farmacia qui vicino?
+123 0 Come dolce, una fetta di torta.
+124 0 Parli pi5 piano, per favore.
+124 0 Il suo passaporto, per favore.
+125 0 In inverno qui fa molto freddo.
+125 0 Il caff1 italiano 1 il migliore.
+125 0 Il sabato mattina vado al mercato.
+126 0 Vorrei una camera per due notti.
+127 0 Ti telefono appena arrivo a casa.
+127 0 Mi serve un medico, 1 urgente.
+127 0 Un buon libro 1 un amico fedele.
+128 0 @ pi5 facile di quanto pensassi.
+128 0 La mia macchina 1 dal meccanico.
+129 0 Chi va piano va sano e va lontano.
+129 0 Paese che vai, usanza che trovi.
+129 0 Tra il dire e il fare c'1 il mare.
+130 0 Non 1 tutto oro quel che luccica.
+130 0 Faccio sconto solo se compra due.
+130 0 Ogni mattina bevo un caff1 al bar.
+131 0 Il mercato 1 aperto fino alle due.
+131 0 Perch2 non prendiamo un gelato?
+131 0 Salve, ho prenotato a nome Rossi.
+133 0 Chi trova un amico trova un tesoro.
+133 0 Rosso di sera, bel tempo si spera.
+133 0 Mi scusi, 1 libero questo posto?
+134 0 Che cosa mi consiglia di mangiare?
+135 0 Meglio un uovo oggi che la gallina.
+135 0 Dove posso comprare un biglietto?
+136 0 Perch2 non vieni con noi al lago?
+136 0 La pizza 1 stata inventata a Napoli.
+136 0 Ci sono molte chiese antiche a Roma.
+136 0 La festa comincia alle nove di sera.
+136 0 Se 1 possibile, il tavolo vicino.
+136 0 Vorrei pagare, 1 tutto compreso?
+136 0 Ho smarrito la valigia in aeroporto.
+137 0 @ una storia vecchia come il mondo.
+137 0 Tutto 1 bene quel che finisce bene.
+137 0 Dalla finestra si vede tutta la valle.
+138 0 Dopo cena facciamo una passeggiata.
+138 0 Il negozio chiude alle sette di sera.
+138 0 Il pranzo di Natale dura fino a sera.
+139 0 Ahim1, ho dimenticato la password!
+bank Z000L140 51
+140 0 Il libro che hai letto 1 molto famoso.
+140 0 Dove c'1 gusto non c'1 perdenza.
+140 0 Pu4 chiamare un taxi, per favore?
+141 0 La citt0 1 piena di turisti in agosto.
+142 0 Il professore ha spiegato la lezione.
+142 0 Il treno 1 partito cinque minuti fa.
+143 0 Il treno per Firenze parte alle otto.
+143 0 Mi piace passeggiare in riva al mare.
+143 0 Venerd3 sera andiamo tutti al cinema.
+143 0 A caval donato non si guarda in bocca.
+143 0 La qualit0 conta pi5 della quantit0.
+144 0 Il cane abbaia ogni volta che suonano.
+144 0 Non ho mai visto una citt0 cos3 bella.
+144 0 Quanto tempo ci vuole per arrivare?
+144 0 Grazie mille, 1 stato molto gentile.
+144 0 Per primo gli spaghetti al pomodoro.
+145 0 D'estate andiamo sempre in montagna.
+145 0 Ho dimenticato l'ombrello sul treno.
+145 0 Pu4 portarmi il men5, per favore?
+145 0 Un bicchiere di vino rosso della casa.
+145 0 Non 1 mai troppo tardi per imparare.
+146 0 La mia citt0 1 piccola ma molto bella.
+146 0 Il luned3 1 il giorno pi5 difficile.
+146 0 Il treno ha quaranta minuti di ritardo.
+147 0 Ha detto che sarebbe arrivato pi5 tardi.
+147 0 Buongiorno, un caff1 e un cornetto.
+148 0 La verit0 non 1 sempre facile da dire.
+150 0 Ad aprile il tempo cambia ogni giorno.
+150 0 La citt0 1 famosa per la sua universit0.
+151 0 Sono nato in una piccola citt0 di mare.
+151 0 A Capodanno si mangiano le lenticchie.
+151 0 Per la mia et0 sono ancora molto attivo.
+152 0 Scusi, pu4 ripetere pi5 lentamente?
+152 0 Mi sono svegliato presto questa mattina.
+152 0 Chi ben comincia 1 a met0 dell'opera.
+152 0 Il lupo perde il pelo ma non il vizio.
+153 0 Che cos'1 successo alla tua bicicletta?
+154 0 Il colore mi piace, ma 1 troppo caro.
+154 0 Sulla collina c'1 un vecchio castello.
+155 0 Non 1 facile imparare una lingua nuova.
+155 0 Possiamo pagare con la carta di credito?
+155 0 Mi dispiace, non ho capito la domanda.
+156 0 Quest'anno l'estate 1 stata molto calda.
+157 0 Mi pu4 dare un consiglio, per favore?
+157 0 Natale con i tuoi, Pasqua con chi vuoi.
+157 0 Scusi, dov'1 la fermata dell'autobus?
+157 0 La primavera 1 la mia stagione preferita.
+157 0 La domenica pranziamo tutti dalla nonna.
+158 0 Buonasera, avete un tavolo per quattro?
+158 0 Nel bosco abitano volpi, lupi e cervi.
+159 0 Dammi retta, 1 un affare da non perdere.
+bank Z000L150 51
+140 0 Il libro che hai letto 1 molto famoso.
+140 0 Dove c'1 gusto non c'1 perdenza.
+140 0 Pu4 chiamare un taxi, per favore?
+141 0 La citt0 1 piena di turisti in agosto.
+142 0 Il professore ha spiegato la lezione.
+142 0 Il treno 1 partito cinque minuti fa.
+143 0 Il treno per Firenze parte alle otto.
+143 0 Mi piace passeggiare in riva al mare.
+143 0 Venerd3 sera andiamo tutti al cinema.
+143 0 A caval donato non si guarda in bocca.
+143 0 La qualit0 conta pi5 della quantit0.
+144 0 Il cane abbaia ogni volta che suonano.
+144 0 Non ho mai visto una citt0 cos3 bella.
+144 0 Quanto tempo ci vuole per arrivare?
+144 0 Grazie mille, 1 stato molto gentile.
+144 0 Per primo gli spaghetti al pomodoro.
+145 0 D'estate andiamo sempre in montagna.
+145 0 Ho dimenticato l'ombrello sul treno.
+145 0 Pu4 portarmi il men5, per favore?
+145 0 Un bicchiere di vino rosso della casa.
+145 0 Non 1 mai troppo tardi per imparare.
+146 0 La mia citt0 1 piccola ma molto bella.
+146 0 Il luned3 1 il giorno pi5 difficile.
+146 0 Il treno ha quaranta minuti di ritardo.
+147 0 Ha detto che sarebbe arrivato pi5 tardi.
+147 0 Buongiorno, un caff1 e un cornetto.
+148 0 La verit0 non 1 sempre facile da dire.
+150 0 Ad aprile il tempo cambia ogni giorno.
+150 0 La citt0 1 famosa per la sua universit0.
+151 0 Sono nato in una piccola citt0 di mare.
+151 0 A Capodanno si mangiano le lenticchie.
+151 0 Per la mia et0 sono ancora molto attivo.
+152 0 Scusi, pu4 ripetere pi5 lentamente?
+152 0 Mi sono svegliato presto questa mattina.
+152 0 Chi ben comincia 1 a met0 dell'opera.
+152 0 Il lupo perde il pelo ma non il vizio.
+153 0 Che cos'1 successo alla tua bicicletta?
+154 0 Il colore mi piace, ma 1 troppo caro.
+154 0 Sulla collina c'1 un vecchio castello.
+155 0 Non 1 facile imparare una lingua nuova.
+155 0 Possiamo pagare con la carta di credito?
+155 0 Mi dispiace, non ho capito la domanda.
+156 0 Quest'anno l'estate 1 stata molto calda.
+157 0 Mi pu4 dare un consiglio, per favore?
+157 0 Natale con i tuoi, Pasqua con chi vuoi.
+157 0 Scusi, dov'1 la fermata dell'autobus?
+157 0 La primavera 1 la mia stagione preferita.
+157 0 La domenica pranziamo tutti dalla nonna.
+158 0 Buonasera, avete un tavolo per quattro?
+158 0 Nel bosco abitano volpi, lupi e cervi.
+159 0 Dammi retta, 1 un affare da non perdere.
+bank Z000L160 32
+150 0 Ad aprile il tempo cambia ogni giorno.
+150 0 La citt0 1 famosa per la sua universit0.
+151 0 Sono nato in una piccola citt0 di mare.
+151 0 A Capodanno si mangiano le lenticchie.
+151 0 Per la mia et0 sono ancora molto attivo.
+152 0 Scusi, pu4 ripetere pi5 lentamente?
+152 0 Mi sono svegliato presto questa mattina.
+152 0 Chi ben comincia 1 a met0 dell'opera.
+152 0 Il lupo perde il pelo ma non il vizio.
+153 0 Che cos'1 successo alla tua bicicletta?
+154 0 Il colore mi piace, ma 1 troppo caro.
+154 0 Sulla collina c'1 un vecchio castello.
+155 0 Non 1 facile imparare una lingua nuova.
+155 0 Possiamo pagare con la carta di credito?
+155 0 Mi dispiace, non ho capito la domanda.
+156 0 Quest'anno l'estate 1 stata molto calda.
+157 0 Mi pu4 dare un consiglio, per favore?
+157 0 Natale con i tuoi, Pasqua con chi vuoi.
+157 0 Scusi, dov'1 la fermata dell'autobus?
+157 0 La primavera 1 la mia stagione preferita.
+157 0 La domenica pranziamo tutti dalla nonna.
+158 0 Buonasera, avete un tavolo per quattro?
+158 0 Nel bosco abitano volpi, lupi e cervi.
+159 0 Dammi retta, 1 un affare da non perdere.
+160 0 Mio zio vive in campagna con le pecore.
+161 0 Per secondo vorrei il pesce alla griglia.
+162 0 In autunno la campagna 1 piena di colori.
+163 0 Ho mangiato troppo, ora ho mal di pancia.
+163 0 Vorrei un caff1 senza zucchero, grazie.
+165 0 Siamo arrivati all'aeroporto in anticipo.
+165 0 Errare 1 umano, perseverare 1 diabolico.
+165 0 Il lago 1 tranquillo e l'acqua 1 limpida.
+bank Z000L170 32
+150 0 Ad aprile il tempo cambia ogni giorno.
+150 0 La citt0 1 famosa per la sua universit0.
+151 0 Sono nato in una piccola citt0 di mare.
+151 0 A Capodanno si mangiano le lenticchie.
+151 0 Per la mia et0 sono ancora molto attivo.
+152 0 Scusi, pu4 ripetere pi5 lentamente?
+152 0 Mi sono svegliato presto questa mattina.
+152 0 Chi ben comincia 1 a met0 dell'opera.
+152 0 Il lupo perde il pelo ma non il vizio.
+153 0 Che cos'1 successo alla tua bicicletta?
+154 0 Il colore mi piace, ma 1 troppo caro.
+154 0 Sulla collina c'1 un vecchio castello.
+155 0 Non 1 facile imparare una lingua nuova.
+155 0 Possiamo pagare con la carta di credito?
+155 0 Mi dispiace, non ho capito la domanda.
+156 0 Quest'anno l'estate 1 stata molto calda.
+157 0 Mi pu4 dare un consiglio, per favore?
+157 0 Natale con i tuoi, Pasqua con chi vuoi.
+157 0 Scusi, dov'1 la fermata dell'autobus?
+157 0 La primavera 1 la mia stagione preferita.
+157 0 La domenica pranziamo tutti dalla nonna.
+158 0 Buonasera, avete un tavolo per quattro?
+158 0 Nel bosco abitano volpi, lupi e cervi.
+159 0 Dammi retta, 1 un affare da non perdere.
+160 0 Mio zio vive in campagna con le pecore.
+161 0 Per secondo vorrei il pesce alla griglia.
+162 0 In autunno la campagna 1 piena di colori.
+163 0 Ho mangiato troppo, ora ho mal di pancia.
+163 0 Vorrei un caff1 senza zucchero, grazie.
+165 0 Siamo arrivati all'aeroporto in anticipo.
+165 0 Errare 1 umano, perseverare 1 diabolico.
+165 0 Il lago 1 tranquillo e l'acqua 1 limpida.
+bank Z000L180 8
+160 0 Mio zio vive in campagna con le pecore.
+161 0 Per secondo vorrei il pesce alla griglia.
+162 0 In autunno la campagna 1 piena di colori.
+163 0 Ho mangiato troppo, ora ho mal di pancia.
+163 0 Vorrei un caff1 senza zucchero, grazie.
+165 0 Siamo arrivati all'aeroporto in anticipo.
+165 0 Errare 1 umano, perseverare 1 diabolico.
+165 0 Il lago 1 tranquillo e l'acqua 1 limpida.
+bank Z000L190 8
+160 0 Mio zio vive in campagna con le pecore.
+161 0 Per secondo vorrei il pesce alla griglia.
+162 0 In autunno la campagna 1 piena di colori.
+163 0 Ho mangiato troppo, ora ho mal di pancia.
+163 0 Vorrei un caff1 senza zucchero, grazie.
+165 0 Siamo arrivati all'aeroporto in anticipo.
+165 0 Errare 1 umano, perseverare 1 diabolico.
+165 0 Il lago 1 tranquillo e l'acqua 1 limpida.
+bank Z000L200 8
+160 0 Mio zio vive in campagna con le pecore.
+161 0 Per secondo vorrei il pesce alla griglia.
+162 0 In autunno la campagna 1 piena di colori.
+163 0 Ho mangiato troppo, ora ho mal di pancia.
+163 0 Vorrei un caff1 senza zucchero, grazie.
+165 0 Siamo arrivati all'aeroporto in anticipo.
+165 0 Errare 1 umano, perseverare 1 diabolico.
+165 0 Il lago 1 tranquillo e l'acqua 1 limpida.

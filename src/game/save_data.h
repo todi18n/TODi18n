@@ -24,6 +24,7 @@ struct RankEntry {           // 16 bytes (ranking tables 0x0057A354[12], copied 
     int16_t pad = 0;         // +0x06
     int32_t score = 0;       // +0x08 score (boss tables: time in frames)
     int32_t c = -1;          // +0x0C
+    char text[13] = {};      // port only (typing build, boss tables): the name as UTF-8, up to 3 code points; empty: `name`
 };
 
 class SaveData {

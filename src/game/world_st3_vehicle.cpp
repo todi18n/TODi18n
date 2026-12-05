@@ -364,7 +364,7 @@ void Motion0(World::Impl& w, VehicleTask& v) {
     }
     if (v.state == 1) {
         float p[3];
-        if (EvalPath(w, 0x151, static_cast<float>(v.tick), p, v.rot)) memcpy(v.pos, p, 12);  // 0x00440130
+        if (EvalPath(w, w.typingReferenceActive ? 0x4173 : 0x151, static_cast<float>(v.tick), p, v.rot)) memcpy(v.pos, p, 12);  // 0x00440130
         if (0x275 < v.tick) ++v.state;
         Mat4 m = Mat4::Identity();
         VehicleOps(m, v.pos, v.rot);
@@ -375,7 +375,7 @@ void Motion0(World::Impl& w, VehicleTask& v) {
         count = true;
     } else if (v.state == 2) {
         float p[3];
-        if (EvalPath(w, 0x151, static_cast<float>(v.tick), p, v.rot)) memcpy(v.pos, p, 12);
+        if (EvalPath(w, w.typingReferenceActive ? 0x4173 : 0x151, static_cast<float>(v.tick), p, v.rot)) memcpy(v.pos, p, 12);
         if (static_cast<int>(exe.U32(0x0057727C)) <= v.tick) ++v.state;
         else count = true;
     }
@@ -610,7 +610,7 @@ bool Motion9(World::Impl& w, VehicleTask& v) {  // false: removed
 void TaskVehicle(Task& t) {  // 0x0043FE90
     World::Impl& w = *CurrentWorld();
     VehicleTask& v = t.As<VehicleTask>();
-    if (w.runner->camera.camId == v.endCam && w.runner->camera.tick == v.endTick) {
+    if (CameraIs(w.runner->camera.camId, v.endCam) && w.runner->camera.tick == v.endTick) {
         w.EnemyDestroy(v);
         return;
     }
@@ -686,7 +686,7 @@ void Beh46(World::Impl& w, EnemyTask& e) {
         mx::Transform(inv, w.playerPos, p);
         w.EnemyTurnTo(e, p[0], p[2], 0x68);  // 0x00409F90
     }
-    if (w.runner->camera.camId == e.record.ParamS16(0xC) && w.runner->camera.tick == e.record.ParamS16(0xE)) {
+    if (CameraIs(w.runner->camera.camId, e.record.ParamS16(0xC)) && w.runner->camera.tick == e.record.ParamS16(0xE)) {
         e.behaviour = e.record.ParamS8(3);
         e.sub = 0;
     }
@@ -719,7 +719,7 @@ void TaskVehicleEnemy(Task& t) {  // 0x0045CD60 / 0x0045CD90
     }
     w.EnemyUpdate(e);  // 0x004533F0
     if (e.behaviour == e.record.ParamS8(3) && e.sub == 0 && e.record.ParamS32(0xC) != -1 &&
-        w.runner->camera.tick < e.record.ParamS16(0xE) && w.runner->camera.camId == e.record.ParamS16(0xC)) {
+        w.runner->camera.tick < e.record.ParamS16(0xE) && CameraIs(w.runner->camera.camId, e.record.ParamS16(0xC))) {
         e.behaviour = 0x2E;
         e.sub = 0;
     }
@@ -769,6 +769,7 @@ void World::Impl::SpawnVehicle(Task& t, SpawnTask& s) {
     v.motion = exe.U32(0x005926A8 + 4 * static_cast<uint32_t>(r.ParamS32(0x10)));
     v.mode = r.ParamS32(0x14);
     v.state = 0;
+    if (getenv("HOTD2_SPAWNLOG")) fprintf(stderr, "VEHICLE addr %X model %d motionIdx %d mode %d objMesh %d endCam %d endTick %d\n", r.addr, int(v.model), int(r.ParamS32(0x10)), int(v.mode), int(v.objMesh), int(r.ParamS16(8)), int(r.ParamS16(0xA)));
     v.endCam = r.ParamS16(8);
     v.endTick = r.ParamS16(0xA);
     const int32_t sc = r.ParamS32(0xC);

@@ -2,10 +2,6 @@
 // Decodes every texture with src/game/texture.cpp and compares the SHA-256 of its RGBA output
 // with the reference produced by `python tools/tex_export.py --hashes`.
 
-#include <windows.h>
-
-#include <bcrypt.h>
-
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
@@ -17,22 +13,11 @@
 
 #include "game/exe_image.h"
 #include "game/prs.h"
+#include "game/string_join.h"
 #include "game/texture.h"
-
-#pragma comment(lib, "bcrypt.lib")
+#include "sha256.h"
 
 namespace fs = std::filesystem;
-
-static std::string Sha256Hex(const uint8_t* data, size_t size) {
-    BCRYPT_ALG_HANDLE alg = nullptr;
-    BCryptOpenAlgorithmProvider(&alg, BCRYPT_SHA256_ALGORITHM, nullptr, 0);
-    uint8_t digest[32];
-    BCryptHash(alg, nullptr, 0, const_cast<PUCHAR>(data), static_cast<ULONG>(size), digest, sizeof(digest));
-    BCryptCloseAlgorithmProvider(alg, 0);
-    char hex[65];
-    for (int i = 0; i < 32; ++i) snprintf(hex + i * 2, 3, "%02x", digest[i]);
-    return hex;
-}
 
 static std::vector<uint8_t> LoadDecoded(const fs::path& p) {
     std::ifstream f(p, std::ios::binary);
@@ -66,7 +51,7 @@ int main(int argc, char** argv) {
         ss >> name >> idx;
         std::getline(ss, rest);
         if (!rest.empty() && rest[0] == ' ') rest.erase(0, 1);
-        ref[name + " " + idx] = rest;
+        ref[game::Join({name, " ", idx})] = rest;
     }
 
     // name idx -> palette bank, from the emulated Tex_GetPaletteBank (tools/tex_export.py).
@@ -77,7 +62,7 @@ int main(int argc, char** argv) {
         std::ifstream bf(bp);
         std::string name, idx;
         int bank;
-        while (bf >> name >> idx >> bank) bankOf[name + " " + idx] = bank;
+        while (bf >> name >> idx >> bank) bankOf[game::Join({name, " ", idx})] = bank;
     }
 
     game::ExeImage exe;

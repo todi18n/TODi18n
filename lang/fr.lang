@@ -1,0 +1,73 @@
+name Français
+menu French
+glyphcell 48 0
+glyphcell 36 1
+glyphcell 49 2
+glyphcell 50 3
+glyphcell 34 4
+glyphcell 35 5
+glyphcell 51 6
+glyphcell 47 7
+glyphcell 52 8
+glyphcell 40 9
+glyphcell 53 10
+glyphcell 38 11
+glyphcell 55 12
+glyphcell 41 13
+glyphcell 64 14
+glyphcell 54 15
+glyphcell 56 16
+glyphcell 57 17
+glyphcell 37 18
+glyphcell 42 19
+glyphcell 58 20
+overlay 18 18 18 1
+letter 233 48 101 201 0 acute
+letter 201 36 69 233 1 acute
+letter 232 49 101 0 0 grave
+letter 234 50 101 202 0 circumflex
+letter 202 34 69 234 1 circumflex
+letter 235 35 101 0 0 diaeresis
+letter 224 51 97 192 0 grave
+letter 192 47 65 224 1 grave
+letter 226 52 97 194 0 circumflex
+letter 194 40 65 226 1 circumflex
+letter 231 53 99 199 0 cedilla
+letter 199 38 67 231 1 cedilla
+letter 238 55 105 206 0 dotless,circumflex
+letter 206 41 73 238 1 circumflex
+letter 239 64 105 0 0 dotless,diaeresis
+letter 244 54 111 0 0 circumflex
+letter 251 56 117 0 0 circumflex
+letter 249 57 117 0 0 grave
+letter 252 37 117 0 0 diaeresis
+letter 339 42 109 338 0 parts:oe
+letter 338 58 77 339 1 parts:OE
+alias 200 232
+alias 203 235
+alias 207 239
+alias 212 244
+alias 219 251
+alias 217 249
+alias 220 252
+ascii 233 e
+ascii 201 E
+ascii 232 e
+ascii 234 e
+ascii 202 E
+ascii 235 e
+ascii 224 a
+ascii 192 A
+ascii 226 a
+ascii 194 A
+ascii 231 c
+ascii 199 C
+ascii 238 i
+ascii 206 I
+ascii 239 i
+ascii 244 o
+ascii 251 u
+ascii 249 u
+ascii 252 u
+ascii 339 oe
+ascii 338 Oe

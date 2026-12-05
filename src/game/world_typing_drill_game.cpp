@@ -1,6 +1,7 @@
 #include "game/world_typing_drill_game.h"
 #include "game/world_internal.h"
 #include "game/world_held.h"
+#include "game/world_modes.h"
 #include "game/world_typing_drill_result_visuals.h"
 
 #include <algorithm>
@@ -111,7 +112,9 @@ void Instructions(World::Impl& w) {
 }
 
 void WordPreference(World::Impl& w) {
-    w.typing.setDrillSpecialKeyWeights(w.typingDrillGame.exercise==10||w.typingDrillGame.exercise==11);
+    // Todus.exe 0x004B2353..2377: the 75-way alphabet/number/symbol mixture is used in drill scenes 1, 7 and 23,
+    // i.e. all three Special Keys drills (exercises 9, 10, 11), not only the last two.
+    w.typing.setDrillSpecialKeyWeights(w.typingDrillGame.exercise>=9&&w.typingDrillGame.exercise<=11);
     if(w.typingDrill.controller.supplementary())
         w.typing.setWordCharacterPreference(1,w.typingDrill.controller.supplementaryKeys());
     else if(w.typingDrillGame.exercise==2)
@@ -303,10 +306,14 @@ bool SourceModelIn(World::Impl& w,int model,int first,int last) {
 
 int PendingAxes(World::Impl& w) {
     // Source4AA3A0 counts unthrown hand attachments and live axe props.
-    int count=0;
+    // A weapon that has left the hand is a ThrownTask: it stays a pending axe while it flies, otherwise the course
+    // moves on (camera pan to the next row) with that axe still to type, and its key can no longer be typed.
+    int count=ThrownWeaponsInFlight(w);
     for(Task* task:w.ts.Live()) {
         if(auto* e=dynamic_cast<EnemyTask*>(task->data.get())) {
-            if(e->behaviour==7&&(e->anim.kind==0x13||e->anim.kind==0x14)) {
+            // Todus.exe 0x004AB958 compares obj+0x1310 with 7; for these throwers that is the variant (7 until the
+            // last weapon is gone), the same field Beh33 tests, not the behaviour.
+            if(e->variant==7&&(e->anim.kind==0x13||e->anim.kind==0x14)) {
                 const int m5=w.typingReference.NativeEnemyModel(e->anim.kind,5,e->anim.nodes[5].model);
                 const int m8=w.typingReference.NativeEnemyModel(e->anim.kind,8,e->anim.nodes[8].model);
                 if(e->anim.kind==0x13) {
@@ -356,6 +363,7 @@ void FinalCount(World::Impl& w,DrillTask& d) {
         if(s.courseCount==62){s.lastEnemies=w.liveEnemies-1;d.finalPhase=3;}break;
     case 3:if(s.courseCount==s.completedWords)d.finalPhase=0;
         else {if(w.liveEnemies<s.lastEnemies)s.courseCount+=s.lastEnemies-w.liveEnemies;s.lastEnemies=w.liveEnemies;}break;
+        default: break;
     }
     s.courseCount=std::clamp(s.courseCount,0,999);
 }
@@ -409,6 +417,7 @@ void Run(World::Impl& w,DrillTask& d) {
     }
     case 12:Timer(w,s.elapsedTicks);FinalCount(w,d);Count(w,100-s.courseCount,0xE82,true);
         if(s.courseCount>=100)End(w,TypingDrillEndReason::CourseComplete);break;
+        default: break;
     }
     //4A6AD4 runs after the course-specific test. Accuracy2 observes the
     // awarded life first; every active lesson then restores its single life.
@@ -470,7 +479,7 @@ void Frame(Task& task) {
                 if(e->behaviour==14) {
                     const int ticks=e->counter1330;
                     if(ticks==179||ticks==119||ticks==59)w.TypingSound(0x000A00A9);
-                    if(ticks>0){sprite=0xB8E+(ticks-1)/60;alpha=float((ticks-1)%60)/60;}
+                    if(ticks>0){sprite=0xB8E + (ticks-1)/60;alpha=float((ticks-1)%60)/60;}
                     else d.goTicks=60;
                 } else {
                     if(d.goTicks>0){sprite=0xBD0;alpha=float(--d.goTicks)/60;}

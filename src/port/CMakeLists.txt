@@ -20,8 +20,10 @@ if(WIN32)
 endif()
 
 # Optional asset pack lookup (HOTD2_ASSET_DIR; notes/agents/remaster.md), shared by the renderer and the audio backends.
-add_library(port_assets STATIC assets/asset_override.cpp)
-target_include_directories(port_assets PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+add_library(port_assets STATIC assets/asset_override.cpp assets/naomi_audio.cpp render/png_read.cpp)
+target_include_directories(port_assets PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/src)
+add_executable(naomi_audio_test ${PROJECT_SOURCE_DIR}/tests/naomi_audio_test.cpp)
+target_link_libraries(naomi_audio_test PRIVATE port_assets game_sound)
 
 # Optional startup release check, independent of SDL and deterministic game / net state.
 add_library(port_update STATIC update/update_check.cpp update/update_install.cpp update/typing_content.cpp)
@@ -58,8 +60,8 @@ if(WIN32)
 endif()
 
 # Asset loading + the backend-neutral model / sprite renderer on top of the native decoders in src/game.
-add_library(port_render STATIC render/asset_store.cpp render/model_renderer.cpp render/render_pose.cpp scene/scene.cpp render/front_screens.cpp
-                               render/png_read.cpp render/ui_font.cpp)
+add_library(port_render STATIC render/asset_store.cpp assets/naomi_visuals.cpp render/model_renderer.cpp render/naomi_flash_sort.cpp render/render_pose.cpp scene/scene.cpp render/front_screens.cpp
+                               render/ui_font.cpp render/key_label_font.cpp)
 target_include_directories(port_render PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(port_render PUBLIC game port_assets)
 
@@ -153,6 +155,7 @@ if(WIN32)
   target_include_directories(port_audio PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
   target_compile_definitions(port_audio PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
   target_link_libraries(port_audio PUBLIC game_sound port_assets xaudio2 ole32)
+  target_link_libraries(naomi_audio_test PRIVATE port_audio)
 
   # input_test.exe - two-player crosshair test for mice / light guns (Win32 raw input, no SDL).
   add_executable(input_test WIN32 tools/input_test.cpp)
@@ -163,6 +166,8 @@ if(HOTD2_SDL3)
   add_library(port_audio_sdl STATIC audio/sdl_audio_backend.cpp)
   target_include_directories(port_audio_sdl PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
   target_link_libraries(port_audio_sdl PUBLIC game_sound port_assets hotd2_sdl3)
+  target_link_libraries(naomi_audio_test PRIVATE port_audio_sdl)
+  target_compile_definitions(naomi_audio_test PRIVATE HOTD2_TEST_SDL)
   # Channel semantics of the SDL sound backend on SDL's disk audio driver (tests/sdl_audio_test.cpp).
   add_executable(sdl_audio_test ${CMAKE_SOURCE_DIR}/tests/sdl_audio_test.cpp)
   target_link_libraries(sdl_audio_test PRIVATE port_audio_sdl)
@@ -171,6 +176,15 @@ if(HOTD2_SDL3)
 
   add_library(port_platform STATIC platform/platform_sdl.cpp)
   target_include_directories(port_platform PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+  if(UNIX AND NOT APPLE)  # per-keyboard identity on X11 (SDL reports every keyboard as 0 there): XInput2 raw key events
+    find_package(X11)
+    if(X11_FOUND AND X11_Xi_FOUND)
+      target_sources(port_platform PRIVATE platform/x11_keyboards.cpp)
+      target_include_directories(port_platform PRIVATE ${X11_INCLUDE_DIR} ${X11_Xi_INCLUDE_PATH})
+      target_link_libraries(port_platform PUBLIC ${X11_LIBRARIES} ${X11_Xi_LIB})
+      target_compile_definitions(port_platform PRIVATE HOTD2_HAVE_X11_KEYBOARDS)
+    endif()
+  endif()
   target_link_libraries(port_platform PUBLIC port_render port_input_core port_audio_sdl hotd2_sdl3)
   if(WIN32)
     target_compile_definitions(port_platform PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
@@ -186,6 +200,14 @@ if(HOTD2_SDL3)
     target_link_libraries(port_platform PUBLIC port_gpu_sdl)
   endif()
 
+  option(HOTD2_GLES2 "Build the OpenGL ES 2.0 renderer backend (--renderer gles2; Raspberry Pi 1/3, docs/RASPBERRY-PI-1-PORT.md)" ON)
+  if(HOTD2_GLES2)
+    add_library(port_gpu_gles2 STATIC render/gles2_device.cpp)
+    target_link_libraries(port_gpu_gles2 PUBLIC port_render hotd2_sdl3)
+    target_compile_definitions(port_platform PRIVATE HOTD2_HAVE_GLES2)
+    target_link_libraries(port_platform PUBLIC port_gpu_gles2)
+  endif()
+
   # snd_play.exe - plays sound ids through the ported sound layer.
   add_executable(snd_play tools/snd_play.cpp)
   target_link_libraries(snd_play PRIVATE port_platform)
@@ -198,9 +220,27 @@ if(HOTD2_SDL3)
   add_executable(scene_viewer tools/scene_viewer.cpp)
   target_link_libraries(scene_viewer PRIVATE port_platform)
 
+  # Shaper for words the player edits in glyph languages (HarfBuzz outlines, stb_truetype coverage; root CMakeLists fetches HarfBuzz).
+  add_library(port_text STATIC text/typing_shaper.cpp)
+  target_include_directories(port_text PUBLIC ${CMAKE_SOURCE_DIR}/src)
+  target_link_libraries(port_text PUBLIC hotd2_harfbuzz)
+  add_executable(typing_shaper_test ${CMAKE_SOURCE_DIR}/tests/typing_shaper_test.cpp ${CMAKE_SOURCE_DIR}/src/game/typing_language.cpp)
+  target_link_libraries(typing_shaper_test PRIVATE port_text)
+  add_test(NAME typing_shaper_test COMMAND typing_shaper_test ${CMAKE_SOURCE_DIR}/lang)
+
   # play.exe - playable game on the native world (game mode 6): gun input, gameplay HUD, sound.
-  add_executable(play tools/play.cpp)
-  target_link_libraries(play PRIVATE port_platform game_hud port_play port_net port_update)
+  add_executable(play tools/play.cpp platform/platform_release.cpp)
+  target_link_libraries(play PRIVATE port_platform game_hud port_play port_net port_update port_text)
+  # tod - the Typing of the Dead build: the same program without anything online (src/port/tod, root CMakeLists).
+  add_executable(tod tools/play.cpp)
+  target_compile_definitions(tod PRIVATE HOTD2_TOD_BUILD=1)
+  # A single-language build: -DHOTD2_TOD_ONLY_LANGUAGE=de offers only that language (Options > Language settings, Configuration Mode).
+  set(HOTD2_TOD_ONLY_LANGUAGE "" CACHE STRING "tod: build for one todi18n language only (code, e.g. de); empty = all languages")
+  if(HOTD2_TOD_ONLY_LANGUAGE)
+    target_compile_definitions(tod PRIVATE HOTD2_ONLY_LANGUAGE="${HOTD2_TOD_ONLY_LANGUAGE}")
+  endif()
+  target_include_directories(tod BEFORE PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tod/shadow)
+  target_link_libraries(tod PRIVATE port_platform game_hud port_play_tod port_net_stub port_update_stub port_text)
   add_executable(gamepad_platform_test ${CMAKE_SOURCE_DIR}/tests/gamepad_platform_test.cpp)
   target_link_libraries(gamepad_platform_test PRIVATE port_platform)
   if(WIN32)
@@ -231,7 +271,7 @@ if(HOTD2_SDL3)
     file(GENERATE OUTPUT "${HOTD2_RC}" CONTENT "1 ICON \"${HOTD2_ICON}\"\n")
     set_property(SOURCE "${HOTD2_RC}" PROPERTY OBJECT_DEPENDS "${HOTD2_ICON}")
     add_executable(hotd2 WIN32 tools/play.cpp "${HOTD2_RC}")
-    target_link_libraries(hotd2 PRIVATE port_platform game_hud port_play port_net port_update)
+    target_link_libraries(hotd2 PRIVATE port_platform game_hud port_play port_net port_update port_text)
     target_compile_definitions(hotd2 PRIVATE PLAY_GUI=1)
     if(MSVC)
       # The GUI subsystem's own entry (WinMain in play.cpp forwards to main): a GUI exe entered through the console

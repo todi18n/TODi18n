@@ -1,0 +1,129 @@
+name 한국어
+menu Korean
+glyphcell 65 0
+glyphcell 66 1
+glyphcell 67 2
+glyphcell 68 3
+glyphcell 69 4
+glyphcell 70 5
+glyphcell 71 6
+glyphcell 72 7
+glyphcell 73 8
+glyphcell 74 9
+glyphcell 75 10
+glyphcell 76 11
+glyphcell 77 12
+glyphcell 78 13
+glyphcell 79 14
+glyphcell 80 15
+glyphcell 81 16
+glyphcell 82 17
+glyphcell 83 18
+glyphcell 84 19
+glyphcell 85 20
+glyphcell 86 21
+glyphcell 87 22
+glyphcell 88 23
+glyphcell 89 24
+glyphcell 90 25
+glyphcell 48 26
+glyphcell 49 27
+glyphcell 50 28
+glyphcell 51 29
+glyphcell 52 30
+glyphcell 53 31
+glyphcell 54 32
+glyphs 64 96 56 4
+letter 12593 65 0 0 0 glyph
+letter 12594 66 0 0 0 glyph
+letter 12596 67 0 0 0 glyph
+letter 12599 68 0 0 0 glyph
+letter 12600 69 0 0 0 glyph
+letter 12601 70 0 0 0 glyph
+letter 12609 71 0 0 0 glyph
+letter 12610 72 0 0 0 glyph
+letter 12611 73 0 0 0 glyph
+letter 12613 74 0 0 0 glyph
+letter 12614 75 0 0 0 glyph
+letter 12615 76 0 0 0 glyph
+letter 12616 77 0 0 0 glyph
+letter 12617 78 0 0 0 glyph
+letter 12618 79 0 0 0 glyph
+letter 12619 80 0 0 0 glyph
+letter 12620 81 0 0 0 glyph
+letter 12621 82 0 0 0 glyph
+letter 12622 83 0 0 0 glyph
+letter 12623 84 0 0 0 glyph
+letter 12624 85 0 0 0 glyph
+letter 12625 86 0 0 0 glyph
+letter 12626 87 0 0 0 glyph
+letter 12627 88 0 0 0 glyph
+letter 12628 89 0 0 0 glyph
+letter 12629 90 0 0 0 glyph
+letter 12630 48 0 0 0 glyph
+letter 12631 49 0 0 0 glyph
+letter 12635 50 0 0 0 glyph
+letter 12636 51 0 0 0 glyph
+letter 12640 52 0 0 0 glyph
+letter 12641 53 0 0 0 glyph
+letter 12643 54 0 0 0 glyph
+key 113 12610
+key 119 12616
+key 101 12599
+key 114 12593
+key 116 12613
+key 121 12635
+key 117 12629
+key 105 12625
+key 111 12624
+key 112 12628
+key 97 12609
+key 115 12596
+key 100 12615
+key 102 12601
+key 103 12622
+key 104 12631
+key 106 12627
+key 107 12623
+key 108 12643
+key 122 12619
+key 120 12620
+key 99 12618
+key 118 12621
+key 98 12640
+key 110 12636
+key 109 12641
+key 81 12611
+key 87 12617
+key 69 12600
+key 82 12594
+key 84 12614
+key 89 12635
+key 85 12629
+key 73 12625
+key 79 12626
+key 80 12630
+key 65 12609
+key 83 12596
+key 68 12615
+key 70 12601
+key 71 12622
+key 72 12631
+key 74 12627
+key 75 12623
+key 76 12643
+key 90 12619
+key 88 12620
+key 67 12618
+key 86 12621
+key 66 12640
+key 78 12636
+key 77 12641
+shape_font fonts/NanumGothic.ttf
+shape_lang ko
+shape_style korean
+shape_class cons 3131-314E
+shape_class vowels 314F-3163
+# Configuration Mode hot keys: the first letters of the language's words, on the language's keyboard (proposals, need a native-speaker check)
+editor_delete 3145 삭제
+editor_reset 314a 초기화

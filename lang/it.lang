@@ -1,0 +1,39 @@
+name Italiano
+menu Italian
+glyphcell 48 0
+glyphcell 36 1
+glyphcell 49 2
+glyphcell 64 3
+glyphcell 50 4
+glyphcell 47 5
+glyphcell 51 6
+glyphcell 35 7
+glyphcell 52 8
+glyphcell 38 9
+glyphcell 53 10
+glyphcell 42 11
+overlay 18 18 18 1
+letter 224 48 97 192 0 grave
+letter 192 36 65 224 1 grave
+letter 232 49 101 200 0 grave
+letter 200 64 69 232 1 grave
+letter 233 50 101 201 0 acute
+letter 201 47 69 233 1 acute
+letter 236 51 105 204 0 dotless,grave
+letter 204 35 73 236 1 grave
+letter 242 52 111 210 0 grave
+letter 210 38 79 242 1 grave
+letter 249 53 117 217 0 grave
+letter 217 42 85 249 1 grave
+ascii 224 a
+ascii 192 A
+ascii 232 e
+ascii 200 E
+ascii 233 e
+ascii 201 E
+ascii 236 i
+ascii 204 I
+ascii 242 o
+ascii 210 O
+ascii 249 u
+ascii 217 U

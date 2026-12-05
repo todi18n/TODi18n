@@ -1,0 +1,2306 @@
+[
+  {
+    "id": "0x2000003b",
+    "file": "voice/org/tod_h_001.wav",
+    "english": "Which lecture would you like to hear first? Choose one.",
+    "language": "de",
+    "translation": "Welche Übung möchtest du als erste hören? Wähle eine aus.",
+    "description": "Instructor comment 1 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 3.51
+  },
+  {
+    "id": "0x2000003c",
+    "file": "voice/org/tod_h_002.wav",
+    "english": "Which training session would you like to try first? Choose one.",
+    "language": "de",
+    "translation": "Welche Trainingseinheit möchtest du zuerst versuchen? Wähle eine aus.",
+    "description": "Instructor comment 2 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 3.72
+  },
+  {
+    "id": "0x2000003d",
+    "file": "voice/org/tod_h_003.wav",
+    "english": "Go on, hurry up, choose one.",
+    "language": "de",
+    "translation": "Na los, mach hinne, entscheide dich.",
+    "description": "Instructor comment 3 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 2.73
+  },
+  {
+    "id": "0x2000003e",
+    "file": "voice/org/tod_h_004.wav",
+    "english": "You still haven't done it? Stop wasting my time and choose one.",
+    "language": "de",
+    "translation": "Immer noch nicht entschieden? Hör auf meine Zeit zu verschwenden und entscheide dich endlich.",
+    "description": "Instructor comment 4 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 3.78
+  },
+  {
+    "id": "0x2000003f",
+    "file": "voice/org/tod_h_005.wav",
+    "english": "Come on! I haven't got all day!",
+    "language": "de",
+    "translation": "Na los! Ich habe nicht den ganzen Tag Zeit!",
+    "description": "Instructor comment 5 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 2.7
+  },
+  {
+    "id": "0x20000040",
+    "file": "voice/org/tod_h_006.wav",
+    "english": "I'll explain again if you haven't fully understood until now. Select Yes if you want to listen to the explanation again.",
+    "language": "de",
+    "translation": "Ich kann es nochmal erklären, solltest du es bis jetzt noch nicht ganz verstanden haben. Wähle 'Ja' aus, wenn du dir die Erklärung noch einmal anhören möchtest.",
+    "description": "Instructor comment 6 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 7.58
+  },
+  {
+    "id": "0x20000041",
+    "file": "voice/org/tod_h_007.wav",
+    "english": "Select Yes if you'd like to retry this training session.",
+    "language": "de",
+    "translation": "Wähle Ja aus wenn du diese Übungseinheit wiederholen möchtest.",
+    "description": "Instructor comment 7 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 3.8
+  },
+  {
+    "id": "0x20000042",
+    "file": "voice/org/tod_h_008.wav",
+    "english": "Would you like to retry the general test?",
+    "language": "de",
+    "translation": "Möchtest du die Gesamtprüfung wiederholen?",
+    "description": "Instructor comment 8 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 2.57
+  },
+  {
+    "id": "0x20000043",
+    "file": "voice/org/tod_h_009.wav",
+    "english": "Have you understood everything so far?",
+    "language": "de",
+    "translation": "Hast du bis hierher alles verstanden?",
+    "description": "Instructor comment 9 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 2.49
+  },
+  {
+    "id": "0x20000044",
+    "file": "voice/org/tod_h_010.wav",
+    "english": "I see. Make sure that you listen well next time.",
+    "language": "de",
+    "translation": "Verstehe. Achte darauf, dass du das nächste Mal richtig zuhörst.",
+    "description": "Instructor comment 10 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 3.17
+  },
+  {
+    "id": "0x20000045",
+    "file": "voice/org/tod_h_011.wav",
+    "english": "Okay, once more.",
+    "language": "de",
+    "translation": "Okay, noch mal.",
+    "description": "Instructor comment 11 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 1.85
+  },
+  {
+    "id": "0x20000046",
+    "file": "voice/org/tod_h_012.wav",
+    "english": "Good stuff!",
+    "language": "de",
+    "translation": "Prima!",
+    "description": "Instructor comment 12 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 1.36
+  },
+  {
+    "id": "0x20000047",
+    "file": "voice/org/tod_h_013.wav",
+    "english": "Roger, you've got a lot of ambition.",
+    "language": "de",
+    "translation": "Alles klar, du hast eine Menge Ehrgeiz.",
+    "description": "Instructor comment 13 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 2.74
+  },
+  {
+    "id": "0x20000048",
+    "file": "voice/org/tod_h_014.wav",
+    "english": "Good! Remember everything that you've learned so far and try to put it into practice.",
+    "language": "de",
+    "translation": "Gut! Ruf dir alles was du bis jetzt gelernt hast in Erinnerung und setze es in die Tat um.",
+    "description": "Instructor comment 14 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 4.97
+  },
+  {
+    "id": "0x20000049",
+    "file": "voice/org/tod_h_015.wav",
+    "english": "Okay, aim to improve your technique.",
+    "language": "de",
+    "translation": "Okay, versuch deine Technik zu verbessern",
+    "description": "Instructor comment 15 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 2.86
+  },
+  {
+    "id": "0x2000004a",
+    "file": "voice/org/tod_h_016.wav",
+    "english": "Hmm, I see.",
+    "language": "de",
+    "translation": "Hmm, verstehe.",
+    "description": "Instructor comment 16 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 2.09
+  },
+  {
+    "id": "0x2000004b",
+    "file": "voice/org/tod_h_017.wav",
+    "english": "Train hard in the next stage.",
+    "language": "de",
+    "translation": "Leg dich in der nächsten Stufe ins Zeug.",
+    "description": "Instructor comment 17 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 2.1
+  },
+  {
+    "id": "0x2000004c",
+    "file": "voice/org/tod_h_018.wav",
+    "english": "This is a chart with an analysis of your typing speed.",
+    "language": "de",
+    "translation": "In diesem Diagramm wird eine Analyse deiner Schreibgeschwindigkeit dargestellt.",
+    "description": "Instructor comment 18 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 3.72
+  },
+  {
+    "id": "0x2000004d",
+    "file": "voice/org/tod_h_019.wav",
+    "english": "These are the keys that you were bad at.",
+    "language": "de",
+    "translation": "An diesen Tasten musst du noch üben.",
+    "description": "Instructor comment 19 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 2.89
+  },
+  {
+    "id": "0x2000004e",
+    "file": "voice/org/tod_h_020.wav",
+    "english": "I'm sorry to say that I'd like you to take a supplementary drill. This drill will concentrate on your weak keys.",
+    "language": "de",
+    "translation": "Tut mir leid, aber du wirst eine zusätzliche Übung absolvieren müssen. Diese Übung wird sich auf deine schwächsten Tasten konzentrieren. ",
+    "description": "Instructor comment 20 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 6.91
+  },
+  {
+    "id": "0x2000004f",
+    "file": "voice/org/tod_h_021.wav",
+    "english": "I'm sorry to say that it looks as though you need to take a supplementary drill.",
+    "language": "de",
+    "translation": "Tut mir leid, aber es sieht so aus als würdest du eine zusätzliche Übung absolvieren müssen.",
+    "description": "Instructor comment 21 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 4.66
+  },
+  {
+    "id": "0x20000050",
+    "file": "voice/org/tod_h_022.wav",
+    "english": "Here's a supplementary drill for you.",
+    "language": "de",
+    "translation": "Hier ist eine zusätzliche Übung für dich.",
+    "description": "Instructor comment 22 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 2.68
+  },
+  {
+    "id": "0x20000051",
+    "file": "voice/org/tod_h_023.wav",
+    "english": "Congratulations, you passed the test!",
+    "language": "de",
+    "translation": "Gratulation, du hast den Test bestanden!",
+    "description": "Instructor comment 23 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 2.81
+  },
+  {
+    "id": "0x20000052",
+    "file": "voice/org/tod_h_024.wav",
+    "english": "It looks as though you cleared the test!",
+    "language": "de",
+    "translation": "Sieht so aus als hättest du den Test absolviert!",
+    "description": "Instructor comment 24 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 2.14
+  },
+  {
+    "id": "0x20000053",
+    "file": "voice/org/tod_h_025.wav",
+    "english": "Okay, go on to the next stage.",
+    "language": "de",
+    "translation": "Okay, fahre mit der nächsten Stufe fort.",
+    "description": "Instructor comment 25 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 3.3
+  },
+  {
+    "id": "0x20000054",
+    "file": "voice/org/tod_h_026.wav",
+    "english": "What a pity that you finished with such a result.",
+    "language": "de",
+    "translation": "Wie schade, dass du den Test mit so einem Ergebnis beendet hast.",
+    "description": "Instructor comment 26 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 2.68
+  },
+  {
+    "id": "0x20000055",
+    "file": "voice/org/tod_h_027.wav",
+    "english": "You failed the test.",
+    "language": "de",
+    "translation": "Du hast den Test nicht bestanden.",
+    "description": "Instructor comment 27 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 2.08
+  },
+  {
+    "id": "0x20000056",
+    "file": "voice/org/tod_h_028.wav",
+    "english": "You put up a good fight!",
+    "language": "de",
+    "translation": "Du hast alles gegeben!",
+    "description": "Instructor comment 28 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 2.12
+  },
+  {
+    "id": "0x20000057",
+    "file": "voice/org/tod_h_029.wav",
+    "english": "I wish you good luck.",
+    "language": "de",
+    "translation": "Ich wünsche dir viel Glück.",
+    "description": "Instructor comment 29 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 1.53
+  },
+  {
+    "id": "0x20000058",
+    "file": "voice/org/tod_h_030.wav",
+    "english": "Alright, are you ready?",
+    "language": "de",
+    "translation": "So, bist du bereit?",
+    "description": "Instructor comment 30 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 2.05
+  },
+  {
+    "id": "0x20000059",
+    "file": "voice/org/tod_h_031.wav",
+    "english": "Ready?",
+    "language": "de",
+    "translation": "Bereit?",
+    "description": "Instructor comment 31 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 1.0
+  },
+  {
+    "id": "0x2000005a",
+    "file": "voice/org/tod_h_032.wav",
+    "english": "Okay, press Enter.",
+    "language": "de",
+    "translation": "Okay, betätige Enter.",
+    "description": "Instructor comment 32 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 2.43
+  },
+  {
+    "id": "0x2000005b",
+    "file": "voice/org/tod_h_033.wav",
+    "english": "Press the Enter key.",
+    "language": "de",
+    "translation": "Betätige die Eingabetaste.",
+    "description": "Instructor comment 33 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 1.53
+  },
+  {
+    "id": "0x2000005c",
+    "file": "voice/org/tod_h_034.wav",
+    "english": "Press Enter.",
+    "language": "de",
+    "translation": "Drücke Enter.",
+    "description": "Instructor comment 34 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 1.55
+  },
+  {
+    "id": "0x2000005d",
+    "file": "voice/org/tod_h_035.wav",
+    "english": "Congratulations!",
+    "language": "de",
+    "translation": "Gratulation!",
+    "description": "Instructor comment 35 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 1.97
+  },
+  {
+    "id": "0x2000005e",
+    "file": "voice/org/tod_h_036.wav",
+    "english": "TOO BAD",
+    "language": "de",
+    "translation": "So ein Jammer!",
+    "description": "Instructor comment 36 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 1.83
+  },
+  {
+    "id": "0x2000005f",
+    "file": "voice/org/tod_l1k_4_012.wav",
+    "english": "At the moment, the exclamation mark, the double quotation mark, the pound sign, the dollar sign and the percent mark are being highlighted. These are originally the 1, 2, 3, 4 and 5 keys that you type with your left hand. In short, there is no reason why you should break the home position if you press the right shift key when typing special keys with your left hand. Now press the left shift key.",
+    "language": "de",
+    "translation": "Im Moment sind das Ausrufezeichen, das Anführungszeichen, das Paragrafenzeichen, das Dollarzeichen und das Prozentzeichen hervorgehoben. Dies sind eigentlich die 1, 2, 3, 4 und 5 Tasten, die du mit deiner linken Hand bedienst. Kurzgesagt, gibt es keinen Grund, weshalb du die Grundstellung verlassen solltest falls du die rechte Umschalttaste drückst, wenn du die Sonderzeichen mit deiner linken Hand tippst. Drücke jetzt die linke Umschalttaste.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): key-practice instruction, part 4, line 12",
+    "seconds": 27.7
+  },
+  {
+    "id": "0x20000060",
+    "file": "voice/org/tod_l1k_4_019.wav",
+    "english": "As I just mentioned, the special keys that you type with the right shift key are the exclamation mark, the double quotation mark, the pound sign, the dollar sign, and the percent mark. Go ahead and try for yourself.",
+    "language": "de",
+    "translation": "Wie ich bereits erwähnte, sind die Sonderzeichen, die du mit der rechten Umschalttaste tippst, das Ausrufezeichen, das Anführungszeichen, das Paragrafenzeichen, das Dollarzeichen und das Prozentzeichen. Nur zu, versuche es selbst.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): key-practice instruction, part 4, line 19",
+    "seconds": 13.81
+  },
+  {
+    "id": "0x20000061",
+    "file": "voice/org/tod_l1r_1_001.wav",
+    "english": "I'm sure that you already know that touch typing is a technique, whereby you type without looking at the keyboard.",
+    "language": "de",
+    "translation": "Ich bin mir sicher, dass du schon weißt, dass das Zehnfingersystem eine Technik ist, bei der du schreibst, ohne auf die Tastatur zu schauen.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 1, line 1, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 6.13
+  },
+  {
+    "id": "0x20000062",
+    "file": "voice/org/tod_l1r_1_002.wav",
+    "english": "In normal society, this is the chief merit of being able to touch type.",
+    "language": "de",
+    "translation": "Unter normalen Umständen, sind das die wichtigsten Vorzüge des Zehnfingersystems.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 1, line 2, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 5.1
+  },
+  {
+    "id": "0x20000063",
+    "file": "voice/org/tod_l1r_1_003.wav",
+    "english": "But for us at AMS, being able to touch type or not is a matter of life or death. Do you understand?",
+    "language": "de",
+    "translation": "Aber für uns bei AMS, entscheidet die Fähigkeit das Zehnfingersystem zu beherrschen über Leben und Tod. Verstehst du?",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 1, line 3, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 7.82
+  },
+  {
+    "id": "0x20000064",
+    "file": "voice/org/tod_l1r_1_004.wav",
+    "english": "This is what happens if you can't touch type.",
+    "language": "de",
+    "translation": "Das passiert, wenn du das Zehnfingersystem nicht beherrschst.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 1, line 4, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 2.84
+  },
+  {
+    "id": "0x20000065",
+    "file": "voice/org/tod_l1r_1_005.wav",
+    "english": "I think you get the picture. Look at the keyboard each time, and there's no way that you're going to get them. It's like facing certain death. If you want to be able to live to take your pension, start training.",
+    "language": "de",
+    "translation": "Ich denke du kapierst. Schau immerzu auf die Tastatur, und du wirst es nie im Leben schaffen, sie zu kriegen. Das bedeutet den sicheren Tod. Falls du lange genug leben möchtest um in Rente zu gehen, fang an zu üben.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 1, line 5, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 12.1
+  },
+  {
+    "id": "0x20000066",
+    "file": "voice/org/tod_l1r_1_006.wav",
+    "english": "So let's start with the most basic of basics, the home position.",
+    "language": "de",
+    "translation": "Lass uns also mit dem grundlegendsten der Grundlagen anfangen, der Grundstellung.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 1, line 6, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 5.0
+  },
+  {
+    "id": "0x20000067",
+    "file": "voice/org/tod_l1r_1_007.wav",
+    "english": "The HOME position is how you place your fingers on the keyboard when you are typing. It is crucial to touch typing.",
+    "language": "de",
+    "translation": "Die Grundstellung bedeutet wie du deine Finger auf der Tastatur platzierst wenn du tippst. Sie ist entscheidend für das Zehnfingersystem.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 1, line 7, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 7.27
+  },
+  {
+    "id": "0x20000068",
+    "file": "voice/org/tod_l1r_1_008.wav",
+    "english": "So look at the screen and place your fingers over the same keys as shown.",
+    "language": "de",
+    "translation": "Siehe also auf den Bildschirm und platziere deine Finger über den gleichen Tasten, die angezeigt werden.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 1, line 8, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 4.94
+  },
+  {
+    "id": "0x20000069",
+    "file": "voice/org/tod_l1r_1_009.wav",
+    "english": "Don't just put your fingers anywhere you have to place your left index finger over the F key and your right index finger over the J key. Do you see the raised marks over the F and J keys? They're there to help you find them without looking.",
+    "language": "de",
+    "translation": "Lege deine Finger nicht einfach irgendwo ab. Du musst deinen linken Zeigefinger auf der F-Taste ablegen und deinen rechten Zeigefinger auf der J-Taste. Spürst du die kleine Erhebung auf den F und J-Tasten? Die gibt es damit du sie findest ohne zu gucken.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 1, line 9, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 17.33
+  },
+  {
+    "id": "0x2000006a",
+    "file": "voice/org/tod_l1r_1_010.wav",
+    "english": "Place and keep your 8 fingers over the center 8 keys, as shown on the screen. This is called the HOME position.",
+    "language": "de",
+    "translation": "Platziere deine acht Finger auf den acht zentralen Tasten, wie auf dem Bildschirm angezeigt. Das nennt man die Grundstellung.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 1, line 10, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 8.14
+  },
+  {
+    "id": "0x2000006b",
+    "file": "voice/org/tod_l1r_1_011.wav",
+    "english": "Okay, now try and type the home position keys. Don't forget to always return to the home position after typing. Simply by doing this, you'll make considerably less mistakes. Typing isn't so difficult as long as you remember to keep touching those little marks on the F and J keys.",
+    "language": "de",
+    "translation": "Okay, versuche jetzt die Tasten der Grundstellung zu tippen. Vergiss nach dem Tippen nicht, immer wieder in die Grundstellung zurückzukehren. Wenn du dich daran hältst, wirst du bedeutend weniger Fehler machen. Tippen ist nicht so schwierig, solange du dich daran erinnerst immer wieder die kleinen Erhebungen auf den F und J-Tasten zu berühren.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 1, line 11, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 18.93
+  },
+  {
+    "id": "0x2000006c",
+    "file": "voice/org/tod_l1r_1_012.wav",
+    "english": "Now type the highlighted keys without breaking the Home position.",
+    "language": "de",
+    "translation": "Tippe nun die hervorgehobenen Tasten ohne die Grundstellung zu verlassen.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 1, line 12, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 4.81
+  },
+  {
+    "id": "0x2000006d",
+    "file": "voice/org/tod_l1r_1_014.wav",
+    "english": "This is the end of lesson one, the road to touch typing. If you forget everything else, at the very least, don't forget the home position.",
+    "language": "de",
+    "translation": "Dies ist das Ende der ersten Lektion, der Pfad zum Zehnfingersystem. Falls du alles andere vergessen hast, vergiss zumindest nicht die Grundstellung.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 1, line 14, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 10.06
+  },
+  {
+    "id": "0x2000006e",
+    "file": "voice/org/tod_l1r_2_001.wav",
+    "english": "Now it's time to start your left hand finger movement training. Before we start, let's reconfirm which fingers are responsible for typing which keys. Look at the on-screen keyboard.",
+    "language": "de",
+    "translation": "Nun ist es Zeit mit dem Training für die Finger der linken Hand zu beginnen. Bevor wir loslegen, lass uns vergewissern, welche Finger für welche Tasten verantwortlich sind. Sieh auf die Tastatur auf dem Bildschirm.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 2, line 1, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 11.78
+  },
+  {
+    "id": "0x2000006f",
+    "file": "voice/org/tod_l1r_2_002.wav",
+    "english": "First, the four keys of the left little finger.",
+    "language": "de",
+    "translation": "Als erstes, die fünf Tasten des linken kleinen Fingers.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 2, line 2, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 4.16
+  },
+  {
+    "id": "0x20000070",
+    "file": "voice/org/tod_l1r_2_003.wav",
+    "english": "the four keys of the left ring finger.",
+    "language": "de",
+    "translation": "Die vier Tasten des linken Ringfingers.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 2, line 3, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 3.19
+  },
+  {
+    "id": "0x20000071",
+    "file": "voice/org/tod_l1r_2_004.wav",
+    "english": "the four keys of the left middle finger.",
+    "language": "de",
+    "translation": "Die vier Tasten des linken Mittelfingers.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 2, line 4, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 3.04
+  },
+  {
+    "id": "0x20000072",
+    "file": "voice/org/tod_l1r_2_005.wav",
+    "english": "Unlike the other fingers, the left index finger is responsible for 8 keys. This finger is relatively dexterous and therefore has to do a lot.",
+    "language": "de",
+    "translation": "Anders als die anderen Finger, ist der linke Zeigefinger für acht Tasten zuständig. Dieser Finger ist ziemlich geschickt und muss daher eine Menge leisten.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 2, line 5, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 10.12
+  },
+  {
+    "id": "0x20000073",
+    "file": "voice/org/tod_l1r_2_006.wav",
+    "english": "So let's put this into action before you forget everything. Type each key with the correct finger when a key is highlighted.",
+    "language": "de",
+    "translation": "Lass uns das Gelernte in die Tat umsetzen, bevor du alles vergisst. Tippe jede Taste mit dem korrekten Finger, sobald die Taste hervorgehoben ist.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 2, line 6, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 7.09
+  },
+  {
+    "id": "0x20000074",
+    "file": "voice/org/tod_l1r_2_007.wav",
+    "english": "First the left-hand little finger. This finger types four keys. At first it will be a little bit difficult to move your little finger as it won't be used to it. But with practice, it will become very quick.",
+    "language": "de",
+    "translation": "Als erstes kommt der kleine Finger der linken Hand. Dieser Finger hat fünf Tasten. Am Anfang wird es ein wenig schwer sein, deinen kleinen Finger so zu bewegen, weil er nicht daran gewöhnt ist. Aber mit ein wenig Übung wird er sehr flink.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 2, line 7, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 12.08
+  },
+  {
+    "id": "0x20000075",
+    "file": "voice/org/tod_l1r_2_008.wav",
+    "english": "Next, the left hand ring finger. These are the four keys that it is responsible for.",
+    "language": "de",
+    "translation": "Als nächstes, der linke Ringfinger. Dies sind die vier Tasten für die er zuständig ist.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 2, line 8, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 6.13
+  },
+  {
+    "id": "0x20000076",
+    "file": "voice/org/tod_l1r_2_009.wav",
+    "english": "Next, the left hand middle finger. This finger is also responsible for four keys.",
+    "language": "de",
+    "translation": "Als nächstes, der linke Mittelfinger. Dieser Finger ist ebenso für vier Tasten verantwortlich.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 2, line 9, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 6.85
+  },
+  {
+    "id": "0x20000077",
+    "file": "voice/org/tod_l1r_2_010.wav",
+    "english": "And finally, we come to the left hand index finger. As I mentioned before, this finger is responsible for 8 keys. You'll have to concentrate even more this time.",
+    "language": "de",
+    "translation": "Und zu guter Letzt kommen wir zum linken Zeigefinger. Wie ich bereits erwähnte, ist dieser Finger für acht Tasten zuständig. Du wirst dich jetzt sogar noch mehr konzentrieren müssen.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 2, line 10, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 11.19
+  },
+  {
+    "id": "0x20000078",
+    "file": "voice/org/tod_l1r_2_011.wav",
+    "english": "This is the end of the left hand finger movement training. I'm sure that you're feeling tired, but you'll have to practice these basics hard in order to master touch typing.",
+    "language": "de",
+    "translation": "Dies ist das Ende des Trainings für die Finger der linken Hand. Ich bin mir sicher, dass du dich ausgelaugt fühlst, aber du wirst diese Grundlagen oft üben müssen um das Zehnfingersystem zu meistern.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 2, line 11, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 10.1
+  },
+  {
+    "id": "0x20000079",
+    "file": "voice/org/tod_l1r_3_001.wav",
+    "english": "Let's begin the right hand finger movement training. Firstly, I'm going to briefly explain the keys that each key is responsible for. Look at the on-screen keyboard.",
+    "language": "de",
+    "translation": "Lass uns mit dem Training für die Finger der rechten Hand beginnen. Als erstes werde ich kurz erklären, für welche Tasten welcher Finger zuständig ist. Sieh dir die Tastatur auf dem Bildschirm an.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 3, line 1, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 10.9
+  },
+  {
+    "id": "0x2000007a",
+    "file": "voice/org/tod_l1r_3_002.wav",
+    "english": "These are the eight keys of the right index finger.",
+    "language": "de",
+    "translation": "Dies sind die acht Tasten des rechten Zeigefingers.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 3, line 2, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 3.25
+  },
+  {
+    "id": "0x2000007b",
+    "file": "voice/org/tod_l1r_3_003.wav",
+    "english": "These are the four keys of the right middle finger.",
+    "language": "de",
+    "translation": "Dies sind die vier Tasten des rechten Mittelfingers.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 3, line 3, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 3.27
+  },
+  {
+    "id": "0x2000007c",
+    "file": "voice/org/tod_l1r_3_004.wav",
+    "english": "These are the four keys of the right ring finger.",
+    "language": "de",
+    "translation": "Dies sind die Tasten des rechten Ringfingers.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 3, line 4, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 3.23
+  },
+  {
+    "id": "0x2000007d",
+    "file": "voice/org/tod_l1r_3_005.wav",
+    "english": "These are the 10 keys that the right little finger is responsible for.",
+    "language": "de",
+    "translation": "Dies sind die zehn Tasten, für die der rechte kleine Finger zuständig ist.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 3, line 5, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 4.22
+  },
+  {
+    "id": "0x2000007e",
+    "file": "voice/org/tod_l1r_3_006.wav",
+    "english": "So let's put things into action. Press the keys of each finger that I've just explained.",
+    "language": "de",
+    "translation": "Lass uns nun mit den Übungen anfangen. Tippe die Tasten von jedem Finger, wie ich es gerade erklärt habe.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 3, line 6, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 5.48
+  },
+  {
+    "id": "0x2000007f",
+    "file": "voice/org/tod_l1r_3_007.wav",
+    "english": "Just like the left index finger, the right index finger handles 8 keys. Watch out for the Y and 6, as they are quite far from the home position.",
+    "language": "de",
+    "translation": "Genau wie der linke Zeigefinger, bedient der rechte Zeigefinger acht Tasten. Gib acht auf das Z und die 6, denn sie sind ziemlich weit von der Grundstellung entfernt.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 3, line 7, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 10.73
+  },
+  {
+    "id": "0x20000080",
+    "file": "voice/org/tod_l1r_3_008.wav",
+    "english": "Let's move on to the right hand middle finger. This is the area of keys that this finger is responsible for. Many people don't realize that the right hand middle finger types the comma, so pay extra attention to learning this key.",
+    "language": "de",
+    "translation": "Lass uns mit dem rechten Mittelfinger weitermachen. Dies ist das Gebiet der Tasten für die dieser Finger zuständig ist. Viele Leute begreifen nicht, dass der rechte Mittelfinger das Komma tippt, also schenke dem Lernen dieser Taste besondere Aufmerksamkeit.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 3, line 8, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 14.21
+  },
+  {
+    "id": "0x20000081",
+    "file": "voice/org/tod_l1r_3_009.wav",
+    "english": "Good! You're doing well. Now we'll learn the four keys of the right ring finger. Just like the comma, there are loads of people who can't remember to type the period with the right ring finger. Don't be like them!",
+    "language": "de",
+    "translation": "Gut! Du machst das prima. Wir werden nun die vier Tasten des rechten Ringfingers lernen. Genau wie das Komma, gibt es sehr viele Leute, die nicht kapieren, dass der Punkt vom rechten Ringfinger bedient wird. Sei nicht wie sie!",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 3, line 9, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 13.61
+  },
+  {
+    "id": "0x20000082",
+    "file": "voice/org/tod_l1r_3_010.wav",
+    "english": "And now, we finally come to the last finger, the right hand little finger. This finger is responsible for 10 keys. I know, that's a lot of keys but they're not all used so often, so don't worry.",
+    "language": "de",
+    "translation": "Und nun, kommen wir endlich zum letzten Finger, dem kleinen Finger der rechten Hand. Dieser Finger ist für zehn Tasten zuständig. Ich weiß, das sind eine Menge Tasten, sie werden allerdings nicht so oft gebraucht, also mach dir nichts draus.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 3, line 10, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 12.32
+  },
+  {
+    "id": "0x20000083",
+    "file": "voice/org/tod_l1r_3_011.wav",
+    "english": "Let's practice the eight important keys.",
+    "language": "de",
+    "translation": "Lass uns die acht wichtigen Tasten üben.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 3, line 11, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 3.26
+  },
+  {
+    "id": "0x20000084",
+    "file": "voice/org/tod_l1r_3_012.wav",
+    "english": "Good, we finished. To master touch typing, it is essential that you press keys only with the fingers that are responsible for them. There are so many people who have been typing in their own way for years without learning touch typing. Such people either aren't keeping the home position or they're using the wrong fingers to type the wrong keys. Don't be like one of them. Do you really wanna master touch typing?",
+    "language": "de",
+    "translation": "Gut, wir sind durch. Um das Zehnfingersystem zu meistern, ist es essentiell, dass du die Tasten nur mit den Fingern bedienst, die dafür zuständig sind. Es gibt so viele Leute, die jahrelang auf ihre eigene Art getippt haben, ohne das Zehnfingersystem zu lernen. Solche Leute bewahren entweder die Grundstellung nicht ein oder sie benutzen die falschen Finger um die falschen Tasten zu tippen. Sei nicht wie einer von ihnen. Möchtest du das Zehnfingersystem wirklich beherrschen?",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 3, line 12, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 24.3
+  },
+  {
+    "id": "0x20000085",
+    "file": "voice/org/tod_l1r_4_001.wav",
+    "english": "I'll explain a few things before we move on to the Shift Special Key Training session. When you type while holding the Shift key down, you can type totally different keys. These are called the Shift Special Keys.",
+    "language": "de",
+    "translation": "Ich werde ein paar Dinge erklären, bevor wir mit dem Umschalttasten-Sonderzeichen Training fortfahren. Wenn du tippst während die Umschalttaste gedrückt gehalten wird, kannst du komplett andere Zeichen tippen. Diese Tasten nennt man Sonderzeichen.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 4, line 1, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 12.7
+  },
+  {
+    "id": "0x20000086",
+    "file": "voice/org/tod_l1r_4_003.wav",
+    "english": "Look at the screen.",
+    "language": "de",
+    "translation": "Sieh auf den Bildschirm.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 4, line 3, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 1.71
+  },
+  {
+    "id": "0x20000087",
+    "file": "voice/org/tod_l1r_4_004.wav",
+    "english": "There are symbols above all of the number keys, these all appear when you type with the shift key held down.",
+    "language": "de",
+    "translation": "Über allen Zahlentasten befinden sich Symbole. Diese Symbole erscheinen alle, wenn die Umschalttaste gehalten wird.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 4, line 4, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 6.39
+  },
+  {
+    "id": "0x20000088",
+    "file": "voice/org/tod_l1r_4_005.wav",
+    "english": "Press the SHIFT key.",
+    "language": "de",
+    "translation": "Drücke die Umschalttaste.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 4, line 5, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 1.65
+  },
+  {
+    "id": "0x20000089",
+    "file": "voice/org/tod_l1r_4_006.wav",
+    "english": "At the moment, the shift special keys are being highlighted. Try and remember where all of the symbol keys are located. Press the Enter key to continue.",
+    "language": "de",
+    "translation": "Im Moment werden die Sonderzeichen hervorgehoben. Versuche dir zu merken wo all die Sonderzeichentasten angeordnet sind. Drücke die Eingabetaste um fortzufahren.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 4, line 6, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 9.7
+  },
+  {
+    "id": "0x2000008a",
+    "file": "voice/org/tod_l1r_4_007.wav",
+    "english": "Okay, time for some practical instructions. There are two shift keys, one on the left and one on the right of the keyboard. They have the same function, so it doesn't matter which one you press. However, to master touch typing, you should be aware of the differences. The following instructions will be difficult, so pay close attention.",
+    "language": "de",
+    "translation": "Okay, es ist Zeit für einige praktische Anweisungen. Es gibt zwei Umschalttasten, eine auf der linken und eine auf der rechten Seite der Tastatur. Sie haben dieselbe Funktion, also spielt es keine Rolle, welche von beiden gehalten wird. Allerdings sollten dir die Unterschiede klar sein, wenn du das Zehnfingersystem meistern willst. Die folgenden Anweisungen werden schwierig sein, also sei besonders aufmerksam.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 4, line 7, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 20.79
+  },
+  {
+    "id": "0x2000008b",
+    "file": "voice/org/tod_l1r_4_008.wav",
+    "english": "If the special key that you want to type is in the left half of the keyboard, then you should press the right shift key.",
+    "language": "de",
+    "translation": "Falls das Sonderzeichen, das du tippen möchtest, auf der linken Hälfte der Tastatur angesiedelt ist, dann solltest du die rechte Umschalttaste halten.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 4, line 8, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 6.37
+  },
+  {
+    "id": "0x2000008c",
+    "file": "voice/org/tod_l1r_4_009.wav",
+    "english": "And if the special key that you want to type is in the right half of the keyboard, then you should press the left shift key.",
+    "language": "de",
+    "translation": "Und falls das Sonderzeichen, das du tippen möchtest, auf der rechten Hälfte der Tastatur angesiedelt ist, dann solltest du die linke Umschalttaste halten.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 4, line 9, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 6.67
+  },
+  {
+    "id": "0x2000008d",
+    "file": "voice/org/tod_l1r_4_010.wav",
+    "english": "Let's check. Press the right shift key.",
+    "language": "de",
+    "translation": "Lass es uns ausprobieren. Drücke die rechte Umschalttaste.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 4, line 10, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 3.47
+  },
+  {
+    "id": "0x2000008e",
+    "file": "voice/org/tod_l1r_4_011.wav",
+    "english": "Press the right shift key.",
+    "language": "de",
+    "translation": "Drücke die rechte Umschalttaste.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 4, line 11, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 1.77
+  },
+  {
+    "id": "0x2000008f",
+    "file": "voice/org/tod_l1r_4_012.wav",
+    "english": "At the moment, the exclamation mark, the app mark, the sharp sign, the dollar sign, and the percent mark are being highlighted. These are originally the 1, 2, 3, 4, and 5 keys that you type with your left hand. In short, there's no reason why you should break the home position if you press the right shift key when typing special keys with your left hand. Now, press the left shift key.",
+    "language": "de",
+    "translation": "Im Moment sind das Ausrufezeichen, das Anführungszeichen, das Paragrafenzeichen, das Dollarzeichen und das Prozentzeichen hervorgehoben. Das sind eigentlich die Tasten 1, 2, 3, 4 und 5, die du mit deiner linken Hand tippst. Kurzgesagt, gibt es keinen Anlass dazu, die Grundstellung zu verlassen wenn du die rechte Umschalttaste hältst um Sonderzeichen mit der linken Hand einzugeben. Drücke jetzt die linke Umschalttaste.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 4, line 12, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 29.22
+  },
+  {
+    "id": "0x20000090",
+    "file": "voice/org/tod_l1r_4_013.wav",
+    "english": "Press the left shift key.",
+    "language": "de",
+    "translation": "Drücke die linke Umschalttaste.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 4, line 13, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 2.19
+  },
+  {
+    "id": "0x20000091",
+    "file": "voice/org/tod_l1r_4_014.wav",
+    "english": "Now the carrot mark, the and sign, the asterisk, the opening parenthesis, the closing parenthesis, and the question mark are highlighted. These are originally the 6, 7, 8, 9, 0, and slash mark keys.",
+    "language": "de",
+    "translation": "Nun sind das Kaufmännische Und, der Schrägstrich, die öffnende Klammer, die schließende Klammer, das Gleichheitszeichen und der Unterstrich hervorgehoben. Das sind eigentlich die Tasten 6, 7, 8, 9, 0 und das Minuszeichen.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 4, line 14, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 16.44
+  },
+  {
+    "id": "0x20000092",
+    "file": "voice/org/tod_l1r_4_015.wav",
+    "english": "Do you see? The reason that there are different keys for the left and right shift keys is in order not to break the home position. You must learn this.",
+    "language": "de",
+    "translation": "Siehst du? Der Grund weshalb es unterschiedliche Tasten für die linke und die rechte Umschalttaste gibt liegt darin, nicht die Grundstellung verlassen zu müssen. Das musst du lernen.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 4, line 15, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 10.57
+  },
+  {
+    "id": "0x20000093",
+    "file": "voice/org/tod_l1r_4_016.wav",
+    "english": "There are other shift special keys too, but these keys are used a lot. The next lecture will be about these keys.",
+    "language": "de",
+    "translation": "Es gibt auch noch andere Sonderzeichen, aber die werden weniger häufig gebraucht. Die nächste Lektion befasst sich mit diesen Tasten.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 4, line 16, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 7.09
+  },
+  {
+    "id": "0x20000094",
+    "file": "voice/org/tod_l1r_4_017.wav",
+    "english": "Okay, let's start the practical training.",
+    "language": "de",
+    "translation": "Okay, lass uns mit dem praktischen Training beginnen.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 4, line 17, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 3.0
+  },
+  {
+    "id": "0x20000095",
+    "file": "voice/org/tod_l1r_4_018.wav",
+    "english": "Firstly, let's practice typing the right shift special keys. Press the right shift key with your right little finger. Be careful not to press another key by accident.",
+    "language": "de",
+    "translation": "Lass uns als erstes die Sonderzeichen der rechten Umschalttaste üben. Halte die rechte Umschalttaste mit deinem rechten kleinen Finger gedrückt. Achte darauf, nicht aus versehen eine andere Taste zu drücken.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 4, line 18, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 10.39
+  },
+  {
+    "id": "0x20000096",
+    "file": "voice/org/tod_l1r_4_019.wav",
+    "english": "As I just mentioned, the special keys that you type with the right shift key are the exclamation mark, the at mark, the sharp sign, the dollar sign, and the percent mark. Go ahead and try for yourself.",
+    "language": "de",
+    "translation": "Wie ich gerade erwähnte, sind die Sonderzeichen, die du mit der rechten Umschalttaste drückst das Ausrufezeichen, das Anführungszeichen, das Paragrafenzeichen, das Dollarzeichen und das Prozentzeichen. Nur zu, probiere es selbst aus.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 4, line 19, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 13.26
+  },
+  {
+    "id": "0x20000097",
+    "file": "voice/org/tod_l1r_4_020.wav",
+    "english": "Now we move on to the left shift special keys. There are six. The caret mark, the and sign, the asterisk, the opening parenthesis, the closing parenthesis, and the question mark. Go on, have a go. You'll have to reach a bit to type the question mark, so be careful.",
+    "language": "de",
+    "translation": "Als Nächstes kommen wir zu den Sonderzeichen der linken Umschalttaste. Davon gibt es sechs. Das kaufmännische Und, der Schrägstrich, die öffnende Klammer, die schließende Klammer, das Gleichheitszeichen und der Unterstrich. Du wirst deinen Finger ein wenig strecken müssen, um den Unterstrich zu erreichen, also sei aufmerksam.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 4, line 20, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 18.0
+  },
+  {
+    "id": "0x20000098",
+    "file": "voice/org/tod_l1r_4_021.wav",
+    "english": "Good! This is the end of the Shift's special key lesson. You should also master the knack of typing the number keys. The game doesn't judge you on whether or not you use the correct Shift key, right or left. But in order to get a firm grip on touch typing, you should make an effort to use this technique.",
+    "language": "de",
+    "translation": "Gut! Dies ist das Ende der Lektion über Sonderzeichen mit der Umschalttaste. Du solltest auch beim Tippen der Nummertasten den richtigen Dreh raus bekommen. Das Spiel bewertet nicht, ob du die korrekte Umschalttaste, rechts oder links, benutzt oder nicht. Aber um das Zehnfingersystem in den Griff zu bekommen, solltest du dich anstrengen, diese Technik einzusetzen.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 4, line 21, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 17.51
+  },
+  {
+    "id": "0x20000099",
+    "file": "voice/org/tod_l1r_m_000.wav",
+    "english": "Hi, my name is James. I'm an AMS agent. You're about to start some serious training. I want you to learn the basics and quickly become an agent.",
+    "language": "de",
+    "translation": "Hi, mein Name ist James. Ich bin ein AMS Agent. In Kürze wirst du mit einem ordentlichen Training starten. Ich möchte, dass du die Grundlagen lernst und zügig selbst ein Agent wirst.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): instructor comment on the lesson's menu / entry screen, line 0 (spoken when the lesson menu or an item is entered)",
+    "seconds": 9.73
+  },
+  {
+    "id": "0x2000009a",
+    "file": "voice/org/tod_l1r_m_001.wav",
+    "english": "You're going to hear several lectures in this tutorial. We're going to start from the basics. Select one of the green items.",
+    "language": "de",
+    "translation": "Du wirst in diesem Tutorial einige Lektionen hören. Wir beginnen mit den Grundlagen. Wähle einen der grünen Menüpunkte aus.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): instructor comment on the lesson's menu / entry screen, line 1 (spoken when the lesson menu or an item is entered)",
+    "seconds": 7.68
+  },
+  {
+    "id": "0x2000009b",
+    "file": "voice/org/tod_l1r_m_002.wav",
+    "english": "Good. The road to touch typing.",
+    "language": "de",
+    "translation": "Alles klar. Der Pfad zum Zehnfingersystem.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): instructor comment on the lesson's menu / entry screen, line 2 (spoken when the lesson menu or an item is entered)",
+    "seconds": 2.84
+  },
+  {
+    "id": "0x2000009c",
+    "file": "voice/org/tod_l1r_m_003.wav",
+    "english": "Okay, left hand finger training.",
+    "language": "de",
+    "translation": "Okay, Training für die Finger der linken Hand.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): instructor comment on the lesson's menu / entry screen, line 3 (spoken when the lesson menu or an item is entered)",
+    "seconds": 3.16
+  },
+  {
+    "id": "0x2000009d",
+    "file": "voice/org/tod_l1r_m_004.wav",
+    "english": "I see, right hand finger training.",
+    "language": "de",
+    "translation": "Verstehe, Training für die Finger der rechten Hand.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): instructor comment on the lesson's menu / entry screen, line 4 (spoken when the lesson menu or an item is entered)",
+    "seconds": 3.18
+  },
+  {
+    "id": "0x2000009e",
+    "file": "voice/org/tod_l1r_m_005.wav",
+    "english": "Roger, shift special keys.",
+    "language": "de",
+    "translation": "Verstanden, Sonderzeichen mit der Umschalttaste.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): instructor comment on the lesson's menu / entry screen, line 5 (spoken when the lesson menu or an item is entered)",
+    "seconds": 3.35
+  },
+  {
+    "id": "0x2000009f",
+    "file": "voice/org/tod_l2r_1_001.wav",
+    "english": "There are three options in this training session, basic, advanced, and a final test.",
+    "language": "de",
+    "translation": "In dieser Übungseinheit gibt es drei Optionen: einfach, fortgeschritten und ein Abschlusstest.",
+    "description": "Lesson 2 (key positions): lecture part 1, line 1, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 6.07
+  },
+  {
+    "id": "0x200000a0",
+    "file": "voice/org/tod_l2r_1_002.wav",
+    "english": "I'll now give you some basic training. A letter and a gauge are being displayed at the top of the display.",
+    "language": "de",
+    "translation": "Ich werde dir nun ein grundlegendes Training geben. Ein Buchstabe und ein Balken werden auf dem Bildschirm angezeigt.",
+    "description": "Lesson 2 (key positions): lecture part 1, line 2, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 7.32
+  },
+  {
+    "id": "0x200000a1",
+    "file": "voice/org/tod_l2r_1_003.wav",
+    "english": "As soon as the letter is displayed, the gauge will start to change color from green to yellow, to orange to red, and finally black.",
+    "language": "de",
+    "translation": "Sobald der Buchstabe angezeigt wird, startet der Balken seine Farbe zu ändern. Von grün zu gelb, zu orange, zu rot und schließlich zu schwarz.",
+    "description": "Lesson 2 (key positions): lecture part 1, line 3, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 7.38
+  },
+  {
+    "id": "0x200000a2",
+    "file": "voice/org/tod_l2r_1_004.wav",
+    "english": "You should try to type the letter before the gauge turns red. This is a pass. However, you will have to do an extra training session if the gauge falls to red or lower. So try hard and type quickly.",
+    "language": "de",
+    "translation": "Du solltest versuchen den Buchstaben zu tippen, ehe der Balken rot wird. Damit hast du bestanden. Du wirst jedoch eine zusätzliche Übungseinheit absolvieren müssen, sobald der Balken auf rot oder schlechter wechselt. Also gib dir Mühe und tippe schnell.",
+    "description": "Lesson 2 (key positions): lecture part 1, line 4, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 12.11
+  },
+  {
+    "id": "0x200000a3",
+    "file": "voice/org/tod_l2r_1_005.wav",
+    "english": "The highlighted letters will reduce as the gauge changes color. At first, when the gauge is green, none of the keys are highlighted. Then half of them are. Then less and less until the gauge is black. And only the key that you have to type is highlighted. Think! That's the end of the Lesson 2 explanation.",
+    "language": "de",
+    "translation": "Die hervorgehobenen Tasten werden reduziert sobald der Balken die Farbe ändert. Anfangs, solange der Balken grün ist, wird keine Taste hervorgehoben. Danach wird die Hälfte der Tasten hervorgehoben. Danach werden die hervorgehobenen Tasten weniger und weniger, bis der Balken schwarz ist und nur noch eine einzige Taste hervorgehoben ist, die du tippen musst. Dies ist das Ende der Erklärung für die zweite Lektion.",
+    "description": "Lesson 2 (key positions): lecture part 1, line 5, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 19.07
+  },
+  {
+    "id": "0x200000a4",
+    "file": "voice/org/tod_l2r_1_006.wav",
+    "english": "You should aim to memorize the positions of all the most frequently used keys in Mastering the Most Important Keys Basic Version. First master the vowels A, E, I, O, and U, plus the home position anchors, F and J.",
+    "language": "de",
+    "translation": "Du solltest dir vornehmen, die Positionen der am häufigsten gebrauchten Tasten in 'Die wichtigsten Tasten meistern - einfache Version' zu merken. Meistere zuerst die Vokale A, E, I, O und U und die Orientierungstasten der Grundstellung F und J.",
+    "description": "Lesson 2 (key positions): lecture part 1, line 6, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 17.02
+  },
+  {
+    "id": "0x200000a5",
+    "file": "voice/org/tod_l2r_1_007.wav",
+    "english": "Next is, Mastering the Most Important Keys, Advanced Version. The keys on the screen are the basic of basics. Train hard.",
+    "language": "de",
+    "translation": "Als nächstes kommt 'Die wichtigsten Tasten meistern - fortgeschrittene Version'. Die Tasten auf dem Bildschirm sind die einfachsten der Grundlagen. Trainiere hart.",
+    "description": "Lesson 2 (key positions): lecture part 1, line 7, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 9.66
+  },
+  {
+    "id": "0x200000a6",
+    "file": "voice/org/tod_l2r_1_008.wav",
+    "english": "At last, the final test. This test will cover everything that you learned in, mastering the most important keys, basic and advanced versions. The zombies will drop down from above. Zap all of them without getting a single rank D or lower to pass. Stay calm and you'll be fine.",
+    "language": "de",
+    "translation": "Als letztes, die Abschlussprüfung. Diese Prüfung wird alles umfassen, was du in 'Die wichtigsten Tasten meistern', einfache und fortgeschrittene Version, gelernt hast. Die Zombies werden von der Decke fallen. Räum sie alle beiseite, ohne eine einzige D Bewertung zu bekommen, um zu bestehen. Bleib ruhig, dann wirst du es schaffen.",
+    "description": "Lesson 2 (key positions): lecture part 1, line 8, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 18.48
+  },
+  {
+    "id": "0x200000a7",
+    "file": "voice/org/tod_l2r_2_001.wav",
+    "english": "You should master the positions of all the frequently used keys in, mastering the normal keys basic version. There are more keys this time, so watch out.",
+    "language": "de",
+    "translation": "Du solltest die Positionen all der häufig gebrauchten Tasten in 'Normale Tasten meistern - einfache Version' beherrschen. Dieses Mal sind mehr Tasten dabei, also pass auf.",
+    "description": "Lesson 2 (key positions): lecture part 2, line 1, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 10.12
+  },
+  {
+    "id": "0x200000a8",
+    "file": "voice/org/tod_l2r_2_002.wav",
+    "english": "You should try to memorize the positions of the numbers as well as the letters in. Mastering the normal keys. Advanced version. You'll be tested on difficult-to-remember letters, so pay attention.",
+    "language": "de",
+    "translation": "In 'Normale Tasten meistern - fortgeschrittene Version' solltest du versuchen dir die Positionen der Zahlen und Buchstaben merken. Du wirst zu schwer-zu-merkenden Buchstaben geprüft, also gib Acht.",
+    "description": "Lesson 2 (key positions): lecture part 2, line 2, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 12.37
+  },
+  {
+    "id": "0x200000a9",
+    "file": "voice/org/tod_l2r_2_003.wav",
+    "english": "At last, the final test. This test will cover everything that you learned in Mastering the normal keys, basic and advanced versions Zap all the zombies without getting a single rank D or lower to pass",
+    "language": "de",
+    "translation": "Zu guter Letzt, die Abschlussprüfung. Diese Prüfung umfasst alles, was du in 'Normale Tasten meistern' in der einfachen und der fortgeschrittenen Version gelernt hast. Hau alle Zombies weg, ohne eine D Bewertung oder schlechter zu bekommen, um zu bestehen.",
+    "description": "Lesson 2 (key positions): lecture part 2, line 3, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 14.32
+  },
+  {
+    "id": "0x200000aa",
+    "file": "voice/org/tod_l2r_3_001.wav",
+    "english": "You will be trained how to type the comma, period, hyphen, slash, etc. All the special keys that you type without pressing the shift key in Mastering the Special Keys Basic Version.",
+    "language": "de",
+    "translation": "Du wirst nun trainiert, wie man das Komma, den Punkt, den Bindestrich, das ß etc. tippt. All die Sonderzeichen, die getippt werden ohne die Umschalttaste zu drücken, finden sich in 'Sonderzeichen meistern - einfache Version'.",
+    "description": "Lesson 2 (key positions): lecture part 3, line 1, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 12.06
+  },
+  {
+    "id": "0x200000ab",
+    "file": "voice/org/tod_l2r_3_002.wav",
+    "english": "You must now memorize the location of all the shift special keys in. Mastering the special keys, advanced version. Don't forget the difference between the right and left shift keys.",
+    "language": "de",
+    "translation": "Nun musst du dir die Positionen aller Sonderzeichen mit Umschalttaste in 'Sonderzeichen meistern - fortgeschrittene Version' merken. Vergiss nicht den Unterschied zwischen linker und rechter Umschalttaste.",
+    "description": "Lesson 2 (key positions): lecture part 3, line 2, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 11.2
+  },
+  {
+    "id": "0x200000ac",
+    "file": "voice/org/tod_l2r_3_003.wav",
+    "english": "At last you face a real obstacle, the Mastering the Special Keys final test. Just like the other final tests, you must zap all the zombies without getting a single rank D or lower.",
+    "language": "de",
+    "translation": "Zum Schluss wirst du eine echte Herausforderung meistern müssen: die Abschlussprüfung von 'Sonderzeichen meistern'. Genau wie bei den anderen Abschlussprüfungen, musst du alle Zombies vernichten, ohne eine einzige D Bewertung oder schlechter zu bekommen.",
+    "description": "Lesson 2 (key positions): lecture part 3, line 3, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 12.23
+  },
+  {
+    "id": "0x200000ad",
+    "file": "voice/org/tod_l2r_4_001.wav",
+    "english": "All of the keys that you learn in Lesson 2, Mastering the Key Position, will be covered in this general key test. Type keys drawn from everything that you have learned until now, accurately and quickly. There will be a lot more keys in this test than in any other. You must concentrate, okay? Take a deep breath, and press Enter to start.",
+    "language": "de",
+    "translation": "Alle Tasten die du in Lektion zwei - 'Tastenpositionen meistern' - gelernt hast, werden in dieser allgemeinen Tastenprüfung abgefragt. Tippe Tasten aus allen Bereichen, die du bisher gelernt hast, akkurat und schnell. In dieser Prüfung kommen mehr Tasten vor als in allen vorherigen Prüfungen. Du musst dich konzentrieren, verstanden? Hole tief Luft und drücke die Eingabetaste um anzufangen.",
+    "description": "Lesson 2 (key positions): lecture part 4, line 1, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 21.03
+  },
+  {
+    "id": "0x200000ae",
+    "file": "voice/org/tod_l2r_m_001.wav",
+    "english": "This is a training session for you to get a perfect grasp of where all the keys are located. Select one of the green items.",
+    "language": "de",
+    "translation": "Dies ist eine Übungseinheit in der du ein perfektes Verständnis dafür entwickeln kannst, wo sich alle Tasten befinden. Wähle einen der grünen Menüpunkte aus.",
+    "description": "Lesson 2 (key positions): instructor comment on the lesson's menu / entry screen, line 1 (spoken when the lesson menu or an item is entered)",
+    "seconds": 7.22
+  },
+  {
+    "id": "0x200000af",
+    "file": "voice/org/tod_l2r_m_002.wav",
+    "english": "Good! Mastering the most important keys!",
+    "language": "de",
+    "translation": "Gut! Die wichtigsten Tasten meistern!",
+    "description": "Lesson 2 (key positions): instructor comment on the lesson's menu / entry screen, line 2 (spoken when the lesson menu or an item is entered)",
+    "seconds": 2.78
+  },
+  {
+    "id": "0x200000b0",
+    "file": "voice/org/tod_l2r_m_003.wav",
+    "english": "Okay, mastering the normal keys.",
+    "language": "de",
+    "translation": "Okay, die normalen Tasten meistern.",
+    "description": "Lesson 2 (key positions): instructor comment on the lesson's menu / entry screen, line 3 (spoken when the lesson menu or an item is entered)",
+    "seconds": 2.46
+  },
+  {
+    "id": "0x200000b1",
+    "file": "voice/org/tod_l2r_m_004.wav",
+    "english": "I see. Mastering the special keys.",
+    "language": "de",
+    "translation": "Verstehe, Sonderzeichen meistern.",
+    "description": "Lesson 2 (key positions): instructor comment on the lesson's menu / entry screen, line 4 (spoken when the lesson menu or an item is entered)",
+    "seconds": 3.1
+  },
+  {
+    "id": "0x200000b2",
+    "file": "voice/org/tod_l2r_m_005.wav",
+    "english": "Roger, the general key test.",
+    "language": "de",
+    "translation": "Alles klar, die allgemeine Tastenprüfung.",
+    "description": "Lesson 2 (key positions): instructor comment on the lesson's menu / entry screen, line 5 (spoken when the lesson menu or an item is entered)",
+    "seconds": 2.75
+  },
+  {
+    "id": "0x200000b3",
+    "file": "voice/org/tod_l3r_m_001.wav",
+    "english": "In this chapter, you'll be instructed in three techniques to help you to master touch typing. There's nothing unusual about this training, so relax and listen.",
+    "language": "de",
+    "translation": "In diesem Kapitel wirst du in drei Techniken unterrichtet, die dir helfen das Zehnfingersystem zu meistern. Dieses Training ist nichts ungewöhnliches, also lehn dich zurück und höre zu.",
+    "description": "Lesson 3: instructor comment on the lesson's menu / entry screen, line 1 (spoken when the lesson menu or an item is entered)",
+    "seconds": 9.09
+  },
+  {
+    "id": "0x200000b4",
+    "file": "voice/org/tod_l3r_m_002.wav",
+    "english": "The essential element to mastering touch typing even more important than touch typing quickly is to keep the home position. You must always be touching the raised marks above the F and J keys with your index fingers. You should return to the home position after every word that you type. If you remember to do this throughout the training, you ought to naturally begin to master touch typing. It will be a hassle until you get used to it, but by just keeping the home position, it will become a lot easier than you can imagine.",
+    "language": "de",
+    "translation": "Das ausschlaggebende Element, das Zehnfingersystem zu meistern, sogar wichtiger als schnelles Tippen, ist die Grundstellung einzuhalten. Du musst mit deinen Zeigefingern zu jeder Zeit die Erhebung auf den F und J Tasten berühren. Du solltest nach jedem Wort, das du getippt hast, in die Grundstellung zurückkehren. Erinnerst du dich während des Trainings durchweg an diese einfache Regel, solltest du ganz natürlich anfangen, das Zehnfingersystem zu meistern. Es wird dir einige Mühe machen, bis du dich daran gewöhnst, aber wenn du einfach die Grundstellung einhältst, wird es sehr viel einfacher als du es dir vorstellen kannst.",
+    "description": "Lesson 3: instructor comment on the lesson's menu / entry screen, line 2 (spoken when the lesson menu or an item is entered)",
+    "seconds": 30.73
+  },
+  {
+    "id": "0x200000b5",
+    "file": "voice/org/tod_l3r_m_003.wav",
+    "english": "Now for the next technique. To touch type quickly, you should try to move the palms of your hands as little as possible. Keep your palms in the position they are in when you assume the home position and only move your fingers. You will be able to type all of the keys. If you move your palms while you are typing, you will lose the home position and will start to make typing errors. Always be aware of where your palms are and keep them fixed to the home position. Let's continue.",
+    "language": "de",
+    "translation": "Nun zur nächsten Technik. Um schnell blind zu tippen, solltest du versuchen, deine Handinnenflächen so wenig wie möglich zu bewegen. Behalte deine Handflächen in der Position, in der sie sich befinden, wenn du die Grundstellung einnimmst und ausschließlich deine Finger bewegst. Du wirst in der Lage sein, alle Tasten zu tippen. Bewegt du deine Handflächen während du tippst, wirst du die Grundstellung verlieren und wirst anfangen, Fehler zu machen. Mach dir immer bewusst, wo deine Handflächen sich befinden und behalte sie in der Grundstellung. Lass uns weitermachen.",
+    "description": "Lesson 3: instructor comment on the lesson's menu / entry screen, line 3 (spoken when the lesson menu or an item is entered)",
+    "seconds": 28.99
+  },
+  {
+    "id": "0x200000b6",
+    "file": "voice/org/tod_l3r_m_004.wav",
+    "english": "Finally, we come to the last technique. This technique is to single-mindedly and fervently practice. You should practice while bearing in mind everything that you have covered until now in these lectures. Also, if you're training and look down at the keys, this shows that you haven't yet remembered where all the keys are. I suggest that you cover your hands with a towel or something like that and practice without looking at the keyboard. Practice keeping all of these points at the forefront of your mind.",
+    "language": "de",
+    "translation": "Schließlich kommen wir zur letzten Technik. Diese Technik ist, zielstrebig und leidenschaftlich zu üben. Du solltest versuchen mit all den Dingen im Hinterkopf zu üben, die du bis hierher in diesen Lektionen gelernt hast. Wenn du trainierst und auf die Tasten schaust, zeigt das, dass du dir nicht eingeprägt hast, wo sich alle Tasten befinden. Ich schlage vor, dass du deine Hände mit einem Handtuch oder etwas ähnlichem abdeckst und übst, ohne auf die Tastatur zu gucken. Behalte all diese Punkte beim Üben gedanklich im Vordergrund.",
+    "description": "Lesson 3: instructor comment on the lesson's menu / entry screen, line 4 (spoken when the lesson menu or an item is entered)",
+    "seconds": 29.49
+  },
+  {
+    "id": "0x200000b7",
+    "file": "voice/org/tod_l3r_m_005.wav",
+    "english": "Have you fully understood the instructions until now?",
+    "language": "de",
+    "translation": "Hast du diese Anweisungen bis hierher vollumfänglich verstanden?",
+    "description": "Lesson 3: instructor comment on the lesson's menu / entry screen, line 5 (spoken when the lesson menu or an item is entered)",
+    "seconds": 2.91
+  },
+  {
+    "id": "0x200000b8",
+    "file": "voice/org/tod_l3r_m_006.wav",
+    "english": "Good, I'm gonna give you two presents. The first is this key blaster. This is our main weapon. The batteries are a little bit heavy. Take great care of it.",
+    "language": "de",
+    "translation": "Gut, ich werde dir zwei Geschenke geben. Das erste ist dieser Tasten Blaster. Das ist unsere Hauptwaffe. Die Batterien sind ein wenig schwer. Gib gut darauf acht.",
+    "description": "Lesson 3: instructor comment on the lesson's menu / entry screen, line 6 (spoken when the lesson menu or an item is entered)",
+    "seconds": 9.68
+  },
+  {
+    "id": "0x200000b9",
+    "file": "voice/org/tod_l3r_m_007.wav",
+    "english": "And now, the free words training lesson. If you return to the tutorial mode select screen, you can select the free words training lesson. This is lesson five. You can select the length of words, the keys that you have to type, and train exactly how you please. Use this training area along with the drill mode.",
+    "language": "de",
+    "translation": "Und jetzt, die freie Wort Übungslektion. Wenn du zum Tutorial Modus Auswahlbildschirm zurückkehrst, kannst du die freie Wort Übungslektion auswählen. Dies ist die Lektion fünf. Du kannst die Länge der Worte festlegen, die Tasten, die du tippen musst und genau so trainieren, wie du es magst. Benutze diesen Übungsbereich zusammen mit dem Drill Modus.",
+    "description": "Lesson 3: instructor comment on the lesson's menu / entry screen, line 7 (spoken when the lesson menu or an item is entered)",
+    "seconds": 19.35
+  },
+  {
+    "id": "0x200000ba",
+    "file": "voice/org/tod_l3r_m_008.wav",
+    "english": "Continue to practice. You should no longer feel afraid when you face the final zombie. I have high hopes for you.",
+    "language": "de",
+    "translation": "Mach weiter mit deinen Übungen. Du solltest keine Angst mehr vor dem Endboss haben. Ich habe hochgeschraubte Erwartungen an dich.",
+    "description": "Lesson 3: instructor comment on the lesson's menu / entry screen, line 8 (spoken when the lesson menu or an item is entered)",
+    "seconds": 6.42
+  },
+  {
+    "id": "0x200000bb",
+    "file": "voice/org/tod_res1_bad_001.wav",
+    "english": "No way.",
+    "language": "de",
+    "translation": "Keine Chance.",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a poor result, variant 1",
+    "seconds": 1.25
+  },
+  {
+    "id": "0x200000bc",
+    "file": "voice/org/tod_res1_bad_002.wav",
+    "english": "WRONG!",
+    "language": "de",
+    "translation": "FALSCH!",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a poor result, variant 2",
+    "seconds": 0.98
+  },
+  {
+    "id": "0x200000bd",
+    "file": "voice/org/tod_res1_bad_003.wav",
+    "english": "You suck.",
+    "language": "de",
+    "translation": "Zu schlecht.",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a poor result, variant 3",
+    "seconds": 1.44
+  },
+  {
+    "id": "0x200000be",
+    "file": "voice/org/tod_res1_bad_004.wav",
+    "english": "This is the best you can do!",
+    "language": "de",
+    "translation": "Ist das alles was du kannst?",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a poor result, variant 4",
+    "seconds": 2.37
+  },
+  {
+    "id": "0x200000bf",
+    "file": "voice/org/tod_res1_bad_005.wav",
+    "english": "This isn't a game, you know.",
+    "language": "de",
+    "translation": "Das ist kein Spiel, weißt du.",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a poor result, variant 5",
+    "seconds": 1.9
+  },
+  {
+    "id": "0x200000c0",
+    "file": "voice/org/tod_res1_bad_006.wav",
+    "english": "What's the matter?",
+    "language": "de",
+    "translation": "Was los?",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a poor result, variant 6",
+    "seconds": 1.07
+  },
+  {
+    "id": "0x200000c1",
+    "file": "voice/org/tod_res1_bad_007.wav",
+    "english": "Stop being so clumsy!",
+    "language": "de",
+    "translation": "Hör auf so ungeschickt zu sein!",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a poor result, variant 7",
+    "seconds": 1.96
+  },
+  {
+    "id": "0x200000c2",
+    "file": "voice/org/tod_res1_bad_008.wav",
+    "english": "You're slow.",
+    "language": "de",
+    "translation": "Du bist langsam.",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a poor result, variant 8",
+    "seconds": 1.65
+  },
+  {
+    "id": "0x200000c3",
+    "file": "voice/org/tod_res1_bad_009.wav",
+    "english": "Hey, are you okay?",
+    "language": "de",
+    "translation": "Hey, geht's dir gut?",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a poor result, variant 9",
+    "seconds": 2.22
+  },
+  {
+    "id": "0x200000c4",
+    "file": "voice/org/tod_res1_bad_010.wav",
+    "english": "Hey!",
+    "language": "de",
+    "translation": "Hey!",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a poor result, variant 10",
+    "seconds": 1.34
+  },
+  {
+    "id": "0x200000c5",
+    "file": "voice/org/tod_res1_bad_011.wav",
+    "english": "What sort of typing do you call that?",
+    "language": "de",
+    "translation": "Wie nennst du diese Art des Schreibens?",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a poor result, variant 11",
+    "seconds": 1.92
+  },
+  {
+    "id": "0x200000c6",
+    "file": "voice/org/tod_res1_good_001.wav",
+    "english": "Cool!",
+    "language": "de",
+    "translation": "Cool!",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a good result, variant 1",
+    "seconds": 1.09
+  },
+  {
+    "id": "0x200000c7",
+    "file": "voice/org/tod_res1_good_002.wav",
+    "english": "Good stuff!",
+    "language": "de",
+    "translation": "Prima!",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a good result, variant 2",
+    "seconds": 1.32
+  },
+  {
+    "id": "0x200000c8",
+    "file": "voice/org/tod_res1_good_003.wav",
+    "english": "That's the spirit!",
+    "language": "de",
+    "translation": "So ist's recht!",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a good result, variant 3",
+    "seconds": 1.36
+  },
+  {
+    "id": "0x200000c9",
+    "file": "voice/org/tod_res1_good_004.wav",
+    "english": "That's right!",
+    "language": "de",
+    "translation": "Korrekt!",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a good result, variant 4",
+    "seconds": 1.17
+  },
+  {
+    "id": "0x200000ca",
+    "file": "voice/org/tod_res1_good_005.wav",
+    "english": "AMAZING!",
+    "language": "de",
+    "translation": "Krass!",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a good result, variant 5",
+    "seconds": 1.14
+  },
+  {
+    "id": "0x200000cb",
+    "file": "voice/org/tod_res1_good_006.wav",
+    "english": "You got it.",
+    "language": "de",
+    "translation": "Du kannst es.",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a good result, variant 6",
+    "seconds": 1.05
+  },
+  {
+    "id": "0x200000cc",
+    "file": "voice/org/tod_res1_good_007.wav",
+    "english": "You're doing well!",
+    "language": "de",
+    "translation": "Du machst dich gut.",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a good result, variant 7",
+    "seconds": 1.34
+  },
+  {
+    "id": "0x200000cd",
+    "file": "voice/org/tod_res1_good_008.wav",
+    "english": "Great!",
+    "language": "de",
+    "translation": "Großartig!",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a good result, variant 8",
+    "seconds": 0.98
+  },
+  {
+    "id": "0x200000ce",
+    "file": "voice/org/tod_res1_good_009.wav",
+    "english": "Carry on like this.",
+    "language": "de",
+    "translation": "Mach weiter so.",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a good result, variant 9",
+    "seconds": 1.7
+  },
+  {
+    "id": "0x200000cf",
+    "file": "voice/org/tod_res1_good_010.wav",
+    "english": "Fantastic!",
+    "language": "de",
+    "translation": "Fantastisch!",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a good result, variant 10",
+    "seconds": 1.37
+  },
+  {
+    "id": "0x200000d0",
+    "file": "voice/org/tod_res1_normal_001.wav",
+    "english": "Don't give up!",
+    "language": "de",
+    "translation": "Gib nicht auf!",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a average result, variant 1",
+    "seconds": 1.36
+  },
+  {
+    "id": "0x200000d1",
+    "file": "voice/org/tod_res1_normal_002.wav",
+    "english": "Concentrate!",
+    "language": "de",
+    "translation": "Konzentrier dich!",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a average result, variant 2",
+    "seconds": 1.04
+  },
+  {
+    "id": "0x200000d2",
+    "file": "voice/org/tod_res1_normal_003.wav",
+    "english": "You're doing okay.",
+    "language": "de",
+    "translation": "Du schlägst dich wacker.",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a average result, variant 3",
+    "seconds": 1.3
+  },
+  {
+    "id": "0x200000d3",
+    "file": "voice/org/tod_res1_normal_004.wav",
+    "english": "Not so good.",
+    "language": "de",
+    "translation": "Nicht so gut.",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a average result, variant 4",
+    "seconds": 1.18
+  },
+  {
+    "id": "0x200000d4",
+    "file": "voice/org/tod_res1_normal_005.wav",
+    "english": "Just a little bit more.",
+    "language": "de",
+    "translation": "Nur ein wenig mehr.",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a average result, variant 5",
+    "seconds": 1.34
+  },
+  {
+    "id": "0x200000d5",
+    "file": "voice/org/tod_res1_normal_006.wav",
+    "english": "HMMMMMMMMM",
+    "language": "de",
+    "translation": "HMMMMMMMMM",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a average result, variant 6",
+    "seconds": 1.66
+  },
+  {
+    "id": "0x200000d6",
+    "file": "voice/org/tod_res1_normal_007.wav",
+    "english": "You're so close!",
+    "language": "de",
+    "translation": "Du bist so nah dran!",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a average result, variant 7",
+    "seconds": 1.6
+  },
+  {
+    "id": "0x200000d7",
+    "file": "voice/org/tod_res1_normal_008.wav",
+    "english": "Too bad.",
+    "language": "de",
+    "translation": "Schade!",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a average result, variant 8",
+    "seconds": 1.48
+  },
+  {
+    "id": "0x200000d8",
+    "file": "voice/org/tod_res1_other_001.wav",
+    "english": "So close!",
+    "language": "de",
+    "translation": "Fast!",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a result, variant 1",
+    "seconds": 1.73
+  },
+  {
+    "id": "0x200000d9",
+    "file": "voice/org/tod_res1_other_002.wav",
+    "english": "Don't give up!",
+    "language": "de",
+    "translation": "Gib nicht auf!",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a result, variant 2",
+    "seconds": 1.09
+  },
+  {
+    "id": "0x200000da",
+    "file": "voice/org/tod_res1_other_003.wav",
+    "english": "Just a bit more, don't quit!",
+    "language": "de",
+    "translation": "Nur ein wenig mehr, hör nicht auf!",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a result, variant 3",
+    "seconds": 2.12
+  },
+  {
+    "id": "0x200000db",
+    "file": "voice/org/tod_res1_other_004.wav",
+    "english": "There's a lot more left!",
+    "language": "de",
+    "translation": "Es gibt noch viel zu tun.",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a result, variant 4",
+    "seconds": 1.98
+  },
+  {
+    "id": "0x200000dc",
+    "file": "voice/org/tod_res1_other_005.wav",
+    "english": "NEXT!",
+    "language": "de",
+    "translation": "WEITER!",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a result, variant 5",
+    "seconds": 0.92
+  },
+  {
+    "id": "0x200000dd",
+    "file": "voice/org/tod_res1_other_006.wav",
+    "english": "Come on!",
+    "language": "de",
+    "translation": "Los jetzt!",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a result, variant 6",
+    "seconds": 1.21
+  },
+  {
+    "id": "0x200000de",
+    "file": "voice/org/tod_res1_other_007.wav",
+    "english": "Calm down!",
+    "language": "de",
+    "translation": "Beruhige dich!",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a result, variant 7",
+    "seconds": 1.12
+  },
+  {
+    "id": "0x200000df",
+    "file": "voice/org/tod_res1_other_008.wav",
+    "english": "Don't look down!",
+    "language": "de",
+    "translation": "Guck nicht runter!",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a result, variant 8",
+    "seconds": 1.2
+  },
+  {
+    "id": "0x200000e0",
+    "file": "voice/org/tod_res1_other_009.wav",
+    "english": "Don't panic!",
+    "language": "de",
+    "translation": "Keine Panik!",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a result, variant 9",
+    "seconds": 1.07
+  },
+  {
+    "id": "0x200000e1",
+    "file": "voice/org/tod_res1_other_010.wav",
+    "english": "Hey! Calm down! There's no point in panicking!",
+    "language": "de",
+    "translation": "Hey! Beruhige dich! Es gibt keinen Grund, Panik zu schieben.",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a result, variant 10",
+    "seconds": 3.33
+  },
+  {
+    "id": "0x200000e2",
+    "file": "voice/org/tod_res1_other_011.wav",
+    "english": "You must not look down at the keyboard.",
+    "language": "de",
+    "translation": "Du darfst nicht runter auf die Tastatur sehen.",
+    "description": "Result screen after a lesson (praise for the typed answers): comment for a result, variant 11",
+    "seconds": 2.13
+  },
+  {
+    "id": "0x200000e3",
+    "file": "voice/org/tod_res2_001.wav",
+    "english": "What a fantastic result! You've reached the level of a top-ranked agent!",
+    "language": "de",
+    "translation": "Was für ein fantastisches Ergebnis! Du hast das Level eines hochrangigen Agenten erreicht!",
+    "description": "Result / report screen comment (variant 1), spoken when the grade is shown",
+    "seconds": 4.6
+  },
+  {
+    "id": "0x200000e4",
+    "file": "voice/org/tod_res2_002.wav",
+    "english": "Great stuff. You're about ready for your first mission.",
+    "language": "de",
+    "translation": "Dickes Ding. Du bist fast bereit für deine erste Mission.",
+    "description": "Result / report screen comment (variant 2), spoken when the grade is shown",
+    "seconds": 3.05
+  },
+  {
+    "id": "0x200000e5",
+    "file": "voice/org/tod_res2_003.wav",
+    "english": "You've got the right stuff, you're a good AMS candidate.",
+    "language": "de",
+    "translation": "Du hast es in dir, du bist ein guter AMS Kandidat.",
+    "description": "Result / report screen comment (variant 3), spoken when the grade is shown",
+    "seconds": 3.69
+  },
+  {
+    "id": "0x200000e6",
+    "file": "voice/org/tod_res2_004.wav",
+    "english": "Good! Very satisfactory results. I'm proud of you.",
+    "language": "de",
+    "translation": "Gut! Sehr zufriedenstellende Ergebnisse. Ich bin stolz auf dich.",
+    "description": "Result / report screen comment (variant 4), spoken when the grade is shown",
+    "seconds": 3.54
+  },
+  {
+    "id": "0x200000e7",
+    "file": "voice/org/tod_res2_005.wav",
+    "english": "That's a spirit. I can see no problems at the moment.",
+    "language": "de",
+    "translation": "So geht's. Ich sehe momentan keine Probleme.",
+    "description": "Result / report screen comment (variant 5), spoken when the grade is shown",
+    "seconds": 3.49
+  },
+  {
+    "id": "0x200000e8",
+    "file": "voice/org/tod_res2_006.wav",
+    "english": "Great! I think that you're getting the hang of this.",
+    "language": "de",
+    "translation": "Toll! Ich glaube du hast den Dreh raus.",
+    "description": "Result / report screen comment (variant 6), spoken when the grade is shown",
+    "seconds": 2.94
+  },
+  {
+    "id": "0x200000e9",
+    "file": "voice/org/tod_res2_007.wav",
+    "english": "Well, that was okay. You took your time, but you got a good result.",
+    "language": "de",
+    "translation": "Naja, das war Okay. Du hast dir Zeit gelassen, aber es ist ein gutes Ergebnis.",
+    "description": "Result / report screen comment (variant 7), spoken when the grade is shown",
+    "seconds": 3.81
+  },
+  {
+    "id": "0x200000ea",
+    "file": "voice/org/tod_res2_008.wav",
+    "english": "You're doing well. Don't lose your touch.",
+    "language": "de",
+    "translation": "Du machst es gut. Verlier jetzt nicht die Geduld.",
+    "description": "Result / report screen comment (variant 8), spoken when the grade is shown",
+    "seconds": 2.73
+  },
+  {
+    "id": "0x200000eb",
+    "file": "voice/org/tod_res2_009.wav",
+    "english": "average neither good nor bad",
+    "language": "de",
+    "translation": "Durchschnitt - weder gut noch schlecht.",
+    "description": "Result / report screen comment (variant 9), spoken when the grade is shown",
+    "seconds": 2.84
+  },
+  {
+    "id": "0x200000ec",
+    "file": "voice/org/tod_res2_010.wav",
+    "english": "It took you a lot of time, but you managed to clear the stage.",
+    "language": "de",
+    "translation": "Du hast lange gebraucht, aber du hast es geschafft, ins nächste Level zu kommen.",
+    "description": "Result / report screen comment (variant 10), spoken when the grade is shown",
+    "seconds": 3.12
+  },
+  {
+    "id": "0x200000ed",
+    "file": "voice/org/tod_res2_011.wav",
+    "english": "You almost messed up. You may have cleared, but you can't relax yet.",
+    "language": "de",
+    "translation": "Du hast es fast vermasselt. Du hast zwar bestanden, aber du kannst dich noch nicht zurücklehnen.",
+    "description": "Result / report screen comment (variant 11), spoken when the grade is shown",
+    "seconds": 3.94
+  },
+  {
+    "id": "0x200000ee",
+    "file": "voice/org/tod_res2_012.wav",
+    "english": "Try and keep your cool next time. Once you can keep cool, you can start to speed up.",
+    "language": "de",
+    "translation": "Versuch das nächste Mal die Ruhe zu bewahren. Wenn du das schaffst, kannst du anfangen schneller zu werden.",
+    "description": "Result / report screen comment (variant 12), spoken when the grade is shown",
+    "seconds": 5.46
+  },
+  {
+    "id": "0x200000ef",
+    "file": "voice/org/tod_res2_013.wav",
+    "english": "You're giving me a hard time. I'm worried about you.",
+    "language": "de",
+    "translation": "Du machst es mir echt schwierig. Ich mache mir Sorgen über dich.",
+    "description": "Result / report screen comment (variant 13), spoken when the grade is shown",
+    "seconds": 2.87
+  },
+  {
+    "id": "0x200000f0",
+    "file": "voice/org/tod_res2_014.wav",
+    "english": "Things won't be pretty if you get any worse. Show some spirit!",
+    "language": "de",
+    "translation": "Es wird nicht hübsch, solltest du noch schlechter werden. Zeig etwas Tatkraft!",
+    "description": "Result / report screen comment (variant 14), spoken when the grade is shown",
+    "seconds": 3.86
+  },
+  {
+    "id": "0x200000f1",
+    "file": "voice/org/tod_res2_015.wav",
+    "english": "This isn't the time to lose your grip.",
+    "language": "de",
+    "translation": "Jetzt ist nicht die Zeit, den Halt zu verlieren.",
+    "description": "Result / report screen comment (variant 15), spoken when the grade is shown",
+    "seconds": 2.17
+  },
+  {
+    "id": "0x200000f2",
+    "file": "voice/org/tod_res2_016.wav",
+    "english": "Why are you being so clumsy? You'll be in real trouble if you don't concentrate.",
+    "language": "de",
+    "translation": "Warum bist du so unbeholfen? Du kommst in ernsthafte Schwierigkeiten, wenn du dich nicht konzentrierst.",
+    "description": "Result / report screen comment (variant 16), spoken when the grade is shown",
+    "seconds": 4.26
+  },
+  {
+    "id": "0x200000f3",
+    "file": "voice/org/tod_res2_017.wav",
+    "english": "There's no way that you can quit playing at this rate!",
+    "language": "de",
+    "translation": "Bei diesem Ergebnis kannst du es dir nicht leisten aufzuhören!",
+    "description": "Result / report screen comment (variant 17), spoken when the grade is shown",
+    "seconds": 2.6
+  },
+  {
+    "id": "0x200000f4",
+    "file": "voice/org/tod_res2_018.wav",
+    "english": "What? You can't be serious! This isn't a game! Act serious!",
+    "language": "de",
+    "translation": "Was? Das kann nicht dein Ernst sein! Das ist kein Spiel! Reiß dich zusammen!",
+    "description": "Result / report screen comment (variant 18), spoken when the grade is shown",
+    "seconds": 5.69
+  },
+  {
+    "id": "0x200000f5",
+    "file": "voice/org/tod_w_001.wav",
+    "english": "A",
+    "language": "de",
+    "translation": "A",
+    "description": "Key name 1: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.9
+  },
+  {
+    "id": "0x200000f6",
+    "file": "voice/org/tod_w_002.wav",
+    "english": "B",
+    "language": "de",
+    "translation": "B",
+    "description": "Key name 2: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.99
+  },
+  {
+    "id": "0x200000f7",
+    "file": "voice/org/tod_w_003.wav",
+    "english": "C",
+    "language": "de",
+    "translation": "C",
+    "description": "Key name 3: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.03
+  },
+  {
+    "id": "0x200000f8",
+    "file": "voice/org/tod_w_004.wav",
+    "english": "D",
+    "language": "de",
+    "translation": "D",
+    "description": "Key name 4: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.93
+  },
+  {
+    "id": "0x200000f9",
+    "file": "voice/org/tod_w_005.wav",
+    "english": "E",
+    "language": "de",
+    "translation": "E",
+    "description": "Key name 5: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.89
+  },
+  {
+    "id": "0x200000fa",
+    "file": "voice/org/tod_w_006.wav",
+    "english": "F",
+    "language": "de",
+    "translation": "F",
+    "description": "Key name 6: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.75
+  },
+  {
+    "id": "0x200000fb",
+    "file": "voice/org/tod_w_007.wav",
+    "english": "G",
+    "language": "de",
+    "translation": "G",
+    "description": "Key name 7: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.09
+  },
+  {
+    "id": "0x200000fc",
+    "file": "voice/org/tod_w_008.wav",
+    "english": "H",
+    "language": "de",
+    "translation": "H",
+    "description": "Key name 8: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.2
+  },
+  {
+    "id": "0x200000fd",
+    "file": "voice/org/tod_w_009.wav",
+    "english": "I",
+    "language": "de",
+    "translation": "I",
+    "description": "Key name 9: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.77
+  },
+  {
+    "id": "0x200000fe",
+    "file": "voice/org/tod_w_010.wav",
+    "english": "J",
+    "language": "de",
+    "translation": "J",
+    "description": "Key name 10: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.92
+  },
+  {
+    "id": "0x200000ff",
+    "file": "voice/org/tod_w_011.wav",
+    "english": "K",
+    "language": "de",
+    "translation": "K",
+    "description": "Key name 11: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.93
+  },
+  {
+    "id": "0x20000100",
+    "file": "voice/org/tod_w_012.wav",
+    "english": "L",
+    "language": "de",
+    "translation": "L",
+    "description": "Key name 12: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.78
+  },
+  {
+    "id": "0x20000101",
+    "file": "voice/org/tod_w_013.wav",
+    "english": "M",
+    "language": "de",
+    "translation": "M",
+    "description": "Key name 13: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.03
+  },
+  {
+    "id": "0x20000102",
+    "file": "voice/org/tod_w_014.wav",
+    "english": "N",
+    "language": "de",
+    "translation": "N",
+    "description": "Key name 14: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.86
+  },
+  {
+    "id": "0x20000103",
+    "file": "voice/org/tod_w_015.wav",
+    "english": "O",
+    "language": "de",
+    "translation": "O",
+    "description": "Key name 15: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.8
+  },
+  {
+    "id": "0x20000104",
+    "file": "voice/org/tod_w_016.wav",
+    "english": "P",
+    "language": "de",
+    "translation": "P",
+    "description": "Key name 16: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.78
+  },
+  {
+    "id": "0x20000105",
+    "file": "voice/org/tod_w_017.wav",
+    "english": "Q",
+    "language": "de",
+    "translation": "Q",
+    "description": "Key name 17: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.98
+  },
+  {
+    "id": "0x20000106",
+    "file": "voice/org/tod_w_018.wav",
+    "english": "R",
+    "language": "de",
+    "translation": "R",
+    "description": "Key name 18: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.02
+  },
+  {
+    "id": "0x20000107",
+    "file": "voice/org/tod_w_019.wav",
+    "english": "S",
+    "language": "de",
+    "translation": "S",
+    "description": "Key name 19: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.89
+  },
+  {
+    "id": "0x20000108",
+    "file": "voice/org/tod_w_020.wav",
+    "english": "T",
+    "language": "de",
+    "translation": "T",
+    "description": "Key name 20: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.8
+  },
+  {
+    "id": "0x20000109",
+    "file": "voice/org/tod_w_021.wav",
+    "english": "U",
+    "language": "de",
+    "translation": "U",
+    "description": "Key name 21: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.87
+  },
+  {
+    "id": "0x2000010a",
+    "file": "voice/org/tod_w_022.wav",
+    "english": "V",
+    "language": "de",
+    "translation": "V",
+    "description": "Key name 22: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.12
+  },
+  {
+    "id": "0x2000010b",
+    "file": "voice/org/tod_w_023.wav",
+    "english": "W",
+    "language": "de",
+    "translation": "W",
+    "description": "Key name 23: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.96
+  },
+  {
+    "id": "0x2000010c",
+    "file": "voice/org/tod_w_024.wav",
+    "english": "X",
+    "language": "de",
+    "translation": "X",
+    "description": "Key name 24: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.2
+  },
+  {
+    "id": "0x2000010d",
+    "file": "voice/org/tod_w_025.wav",
+    "english": "Y",
+    "language": "de",
+    "translation": "Z",
+    "description": "Key name 25: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.94
+  },
+  {
+    "id": "0x2000010e",
+    "file": "voice/org/tod_w_026.wav",
+    "english": "Z",
+    "language": "de",
+    "translation": "Y",
+    "description": "Key name 26: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.84
+  },
+  {
+    "id": "0x2000010f",
+    "file": "voice/org/tod_w_027.wav",
+    "english": "Exclamation mark.",
+    "language": "de",
+    "translation": "Ausrufezeichen.",
+    "description": "Key name 27: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.59
+  },
+  {
+    "id": "0x20000110",
+    "file": "voice/org/tod_w_028.wav",
+    "english": "Double quotation mark.",
+    "language": "de",
+    "translation": "Anführungsstriche.",
+    "description": "Key name 28: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.36
+  },
+  {
+    "id": "0x20000111",
+    "file": "voice/org/tod_w_029.wav",
+    "english": "SHARP SIGN",
+    "language": "de",
+    "translation": "Paragrafenzeichen",
+    "description": "Key name 29: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.05
+  },
+  {
+    "id": "0x20000112",
+    "file": "voice/org/tod_w_030.wav",
+    "english": "Dollar sign.",
+    "language": "de",
+    "translation": "Dollarzeichen",
+    "description": "Key name 30: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.2
+  },
+  {
+    "id": "0x20000113",
+    "file": "voice/org/tod_w_031.wav",
+    "english": "Percent sign.",
+    "language": "de",
+    "translation": "Prozentzeichen.",
+    "description": "Key name 31: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.27
+  },
+  {
+    "id": "0x20000114",
+    "file": "voice/org/tod_w_032.wav",
+    "english": "and sign.",
+    "language": "de",
+    "translation": "Kaufmännisches Und.",
+    "description": "Key name 32: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.19
+  },
+  {
+    "id": "0x20000115",
+    "file": "voice/org/tod_w_033.wav",
+    "english": "OPENING PARENTHESIS",
+    "language": "de",
+    "translation": "Öffnende Klammer.",
+    "description": "Key name 33: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.53
+  },
+  {
+    "id": "0x20000116",
+    "file": "voice/org/tod_w_034.wav",
+    "english": "Closing parenthesis.",
+    "language": "de",
+    "translation": "Schließende Klammer.",
+    "description": "Key name 34: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.51
+  },
+  {
+    "id": "0x20000117",
+    "file": "voice/org/tod_w_035.wav",
+    "english": "Equals sign.",
+    "language": "de",
+    "translation": "Gleichheitszeichen.",
+    "description": "Key name 35: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.25
+  },
+  {
+    "id": "0x20000118",
+    "file": "voice/org/tod_w_036.wav",
+    "english": "Single quotation mark.",
+    "language": "de",
+    "translation": "Apostroph.",
+    "description": "Key name 36: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.59
+  },
+  {
+    "id": "0x20000119",
+    "file": "voice/org/tod_w_038.wav",
+    "english": "At Mark.",
+    "language": "de",
+    "translation": "Ät Zeichen.",
+    "description": "Key name 38: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.18
+  },
+  {
+    "id": "0x2000011a",
+    "file": "voice/org/tod_w_039.wav",
+    "english": "Opening Bracket",
+    "language": "de",
+    "translation": "Öffnende eckige Klammer.",
+    "description": "Key name 39: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.29
+  },
+  {
+    "id": "0x2000011b",
+    "file": "voice/org/tod_w_040.wav",
+    "english": "Closing Bracket",
+    "language": "de",
+    "translation": "Schließende eckige Klammer.",
+    "description": "Key name 40: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.33
+  },
+  {
+    "id": "0x2000011c",
+    "file": "voice/org/tod_w_041.wav",
+    "english": "Colon",
+    "language": "de",
+    "translation": "Doppelpunkt.",
+    "description": "Key name 41: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.88
+  },
+  {
+    "id": "0x2000011d",
+    "file": "voice/org/tod_w_042.wav",
+    "english": "Semi-colon!",
+    "language": "de",
+    "translation": "Semikolon.",
+    "description": "Key name 42: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.26
+  },
+  {
+    "id": "0x2000011e",
+    "file": "voice/org/tod_w_043.wav",
+    "english": "Comma!",
+    "language": "de",
+    "translation": "Komma.",
+    "description": "Key name 43: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.89
+  },
+  {
+    "id": "0x2000011f",
+    "file": "voice/org/tod_w_044.wav",
+    "english": "PERIOD",
+    "language": "de",
+    "translation": "Punkt",
+    "description": "Key name 44: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.07
+  },
+  {
+    "id": "0x20000120",
+    "file": "voice/org/tod_w_045.wav",
+    "english": "Question mark.",
+    "language": "de",
+    "translation": "Fragezeichen.",
+    "description": "Key name 45: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.31
+  },
+  {
+    "id": "0x20000121",
+    "file": "voice/org/tod_w_046.wav",
+    "english": "Slash.",
+    "language": "de",
+    "translation": "Schrägstrich.",
+    "description": "Key name 46: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.27
+  },
+  {
+    "id": "0x20000122",
+    "file": "voice/org/tod_w_047.wav",
+    "english": "Tilde",
+    "language": "de",
+    "translation": "Tilde",
+    "description": "Key name 47: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.93
+  },
+  {
+    "id": "0x20000123",
+    "file": "voice/org/tod_w_048.wav",
+    "english": "Underscore",
+    "language": "de",
+    "translation": "Unterstrich",
+    "description": "Key name 48: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.19
+  },
+  {
+    "id": "0x20000124",
+    "file": "voice/org/tod_w_050.wav",
+    "english": "One.",
+    "language": "de",
+    "translation": "Eins.",
+    "description": "Key name 50: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.0
+  },
+  {
+    "id": "0x20000125",
+    "file": "voice/org/tod_w_051.wav",
+    "english": "Two.",
+    "language": "de",
+    "translation": "Zwei.",
+    "description": "Key name 51: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.95
+  },
+  {
+    "id": "0x20000126",
+    "file": "voice/org/tod_w_052.wav",
+    "english": "3",
+    "language": "de",
+    "translation": "Drei.",
+    "description": "Key name 52: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.88
+  },
+  {
+    "id": "0x20000127",
+    "file": "voice/org/tod_w_053.wav",
+    "english": "Four.",
+    "language": "de",
+    "translation": "Vier.",
+    "description": "Key name 53: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.99
+  },
+  {
+    "id": "0x20000128",
+    "file": "voice/org/tod_w_055.wav",
+    "english": "FIVE!",
+    "language": "de",
+    "translation": "Fünf.",
+    "description": "Key name 55: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.07
+  },
+  {
+    "id": "0x20000129",
+    "file": "voice/org/tod_w_056.wav",
+    "english": "Six",
+    "language": "de",
+    "translation": "Sechs.",
+    "description": "Key name 56: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.17
+  },
+  {
+    "id": "0x2000012a",
+    "file": "voice/org/tod_w_057.wav",
+    "english": "SEVEN",
+    "language": "de",
+    "translation": "Sieben.",
+    "description": "Key name 57: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.15
+  },
+  {
+    "id": "0x2000012b",
+    "file": "voice/org/tod_w_059.wav",
+    "english": "EIGHT",
+    "language": "de",
+    "translation": "Acht.",
+    "description": "Key name 59: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.72
+  },
+  {
+    "id": "0x2000012c",
+    "file": "voice/org/tod_w_060.wav",
+    "english": "Nine.",
+    "language": "de",
+    "translation": "Neun.",
+    "description": "Key name 60: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.88
+  },
+  {
+    "id": "0x2000012d",
+    "file": "voice/org/tod_w_062.wav",
+    "english": "Zero.",
+    "language": "de",
+    "translation": "Null.",
+    "description": "Key name 62: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.73
+  },
+  {
+    "id": "0x2000012e",
+    "file": "voice/org/tod_w_120.wav",
+    "english": "hyphen",
+    "language": "de",
+    "translation": "Minus.",
+    "description": "Key name 120: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.83
+  },
+  {
+    "id": "0x2000012f",
+    "file": "voice/org/tod_w_121.wav",
+    "english": "Caret mark.",
+    "language": "de",
+    "translation": "Zirkumflex",
+    "description": "Key name 121: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.92
+  },
+  {
+    "id": "0x20000130",
+    "file": "voice/org/tod_w_122.wav",
+    "english": "pound sign.",
+    "language": "de",
+    "translation": "Raute.",
+    "description": "Key name 122: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 1.18
+  },
+  {
+    "id": "0x2000014a",
+    "file": "voice/org/tod_gd_001.wav",
+    "english": "Hello, I'm James from the typing of the dead. This disc is for use only on Sega Dreamcast. You won't get very far by putting it into your CD player.",
+    "language": "de",
+    "translation": "Hallo, ich bin James von Typing of the dead. Diese Disk ist nur für den Gebrauch in Sega Dreamcast gedacht. Du wirst nicht weit kommen, wenn du sie in deinen CD Spieler schiebst.",
+    "description": "Disc warning ('this disc is for the Dreamcast only'): only spoken if the intro plays it, normally unused",
+    "seconds": 9.25
+  },
+  {
+    "id": "0x2000014b",
+    "file": "voice/org/tod_h_037.wav",
+    "english": "Press enter when you're ready.",
+    "language": "de",
+    "translation": "Drücke die Eingabetaste, sobald du bereit bist.",
+    "description": "Instructor comment 37 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
+    "seconds": 1.9
+  },
+  {
+    "id": "0x2000014c",
+    "file": "voice/org/tod_l1k_3_011.wav",
+    "english": "Let's practice the nine important keys.",
+    "language": "de",
+    "translation": "Lass uns die neun wichtigen Tasten lernen.",
+    "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): key-practice instruction, part 3, line 11",
+    "seconds": 2.57
+  },
+  {
+    "id": "0x2000014d",
+    "file": "voice/org/tod_l2r_1_005_1.wav",
+    "english": "The highlighted letters will reduce as the gauge changes color. At first, when the gauge is green, none of the keys are highlighted. Then half of them are. Then less and less until the gauge is black. And only the key that you have to type is highlighted. Think! That's the end of Lesson 2.",
+    "language": "de",
+    "translation": "Die Anzahl der hervorgehobenen Tasten wird reduziert sobald der Balken die Farbe ändert. Anfangs, solange der Balken grün ist, wird keine Taste hervorgehoben. Danach wird die Hälfte der Tasten hervorgehoben. Danach werden die hervorgehobenen Tasten weniger und weniger, bis der Balken schwarz ist und nur noch eine einzige Taste hervorgehoben ist, die du tippen musst. Dies ist das Ende der zweiten Lektion.",
+    "description": "Lesson 2 (key positions): lecture part 1, line 5, spoken during the laptop demonstration while the text sprites appear",
+    "seconds": 19.14
+  },
+  {
+    "id": "0x2000014e",
+    "file": "voice/org/tod_l4r_m_001.wav",
+    "english": "This is a place where you can choose certain keys that you would like to practice repeatedly. You have to first register the keys that you want to practice. You can register up to eight keys. Press Backspace to delete one letter, and press Escape to delete all the letters and start again. Press Enter to start your training.",
+    "language": "de",
+    "translation": "Hier kannst du festlegen, nur bestimmte Tasten wiederholt zu üben. Bevor du mit der Übung anfängst, müssen die Tasten, die du üben möchtest, registriert werden. Du kannst bis zu acht Tasten registrieren. Drücke die Rücktaste um einen Buchstaben zu entfernen und drücke Escape um alle Buchstaben zu löschen und von vorn anzufangen. Drücke die Eingabetaste, um dein Training zu starten. ",
+    "description": "Lesson 4: instructor comment on the lesson's menu / entry screen, line 1 (spoken when the lesson menu or an item is entered)",
+    "seconds": 22.63
+  },
+  {
+    "id": "0x2000014f",
+    "file": "voice/org/tod_l4r_m_002.wav",
+    "english": "Register the keys that you would like to practice.",
+    "language": "de",
+    "translation": "Registriere die Tasten, die du üben möchtest.",
+    "description": "Lesson 4: instructor comment on the lesson's menu / entry screen, line 2 (spoken when the lesson menu or an item is entered)",
+    "seconds": 3.26
+  },
+  {
+    "id": "0x20000150",
+    "file": "voice/org/tod_l4r_m_003.wav",
+    "english": "That key has already been registered.",
+    "language": "de",
+    "translation": "Diese Taste wurde bereits registriert.",
+    "description": "Lesson 4: instructor comment on the lesson's menu / entry screen, line 3 (spoken when the lesson menu or an item is entered)",
+    "seconds": 2.77
+  },
+  {
+    "id": "0x20000151",
+    "file": "voice/org/tod_l4r_m_004.wav",
+    "english": "Unfortunately, you can't practice that key in this tutorial.",
+    "language": "de",
+    "translation": "Unglücklicherweise, kann diese Taste nicht in dieser Übung verwendet werden.",
+    "description": "Lesson 4: instructor comment on the lesson's menu / entry screen, line 4 (spoken when the lesson menu or an item is entered)",
+    "seconds": 4.01
+  },
+  {
+    "id": "0x20000152",
+    "file": "voice/org/tod_l4r_m_005.wav",
+    "english": "You can register up to 8 keys.",
+    "language": "de",
+    "translation": "Du kannst bis zu acht Tasten registrieren.",
+    "description": "Lesson 4: instructor comment on the lesson's menu / entry screen, line 5 (spoken when the lesson menu or an item is entered)",
+    "seconds": 2.8
+  },
+  {
+    "id": "0x20000153",
+    "file": "voice/org/tod_w_123.wav",
+    "english": "Asterisk",
+    "language": "de",
+    "translation": "Sternchen.",
+    "description": "Key name 123: the instructor speaks the name of a key (letters A-Z are w_001-w_026, then symbols and digits) while key practice highlights it on the on-screen keyboard. Translate to how the key is called in the target language (letters: spoken letter name)",
+    "seconds": 0.94
+  }
+]

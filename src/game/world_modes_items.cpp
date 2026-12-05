@@ -356,7 +356,7 @@ void TaskItem72(Task& t) {
         return;
     }
     if (k.state == 0) {
-        if (w.runner->camera.camId == 0x4E && w.runner->camera.tick == 0x276) {  // 0x009A2D78 / 0x009A6110[ctx]
+        if (w.runner->camera.camId == Cam(w.typingReferenceActive, 0x4E, 0x5E) && w.runner->camera.tick == 0x276) {  // 0x009A2D78 / 0x009A6110[ctx]
             if (w.runner->flags[0x12] == 0) {
                 Destroy(w, k);
                 return;

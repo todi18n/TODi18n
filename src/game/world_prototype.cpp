@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 
 namespace game {
 namespace {
@@ -51,8 +52,12 @@ void Box(World::Impl& w,int texture,float x,float y,float z,float sx,float sy,fl
     w.Draw(kPrototypeMaterialBase+texture,m,7);
 }
 void Floor(World::Impl& w,Point c,float width,float depth,int tex) {
-    for(float x=-width/2+10;x<width/2;x+=20) for(float z=-depth/2+10;z<depth/2;z+=20)
-        Box(w,tex,c.x+x,c.y-1,c.z+z,20,2,20);
+    constexpr float kTile=20;   // square floor tiles, centred in steps of kTile from half a tile inside the far corner
+    const int columns=static_cast<int>(std::ceil((width-kTile/2)/kTile)), rows=static_cast<int>(std::ceil((depth-kTile/2)/kTile));
+    for(int column=0;column<columns;++column) for(int row=0;row<rows;++row) {
+        const float x=-width/2+kTile/2+static_cast<float>(column)*kTile, z=-depth/2+kTile/2+static_cast<float>(row)*kTile;
+        Box(w,tex,c.x+x,c.y-1,c.z+z,kTile,2,kTile);
+    }
 }
 void Room(World::Impl& w,State& h,int e) {
     const Point c=Centre(e); const bool arena=e==9; const float width=arena?180:110, height=arena?80:38;

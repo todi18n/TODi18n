@@ -26,7 +26,7 @@ struct TypingRunMetrics {
 struct TypingFinalEvaluation {
     uint8_t originalMode = 0, player = 0, proficiency = 0;
     std::array<uint8_t,5> grades = {4,4,4,4,4};
-    std::array<char,8> name{};
+    std::array<char,21> name{};   // UTF-8, at most 5 code points (typing_names.h), NUL padded
     uint32_t skillPoints = 100;
     std::array<TypingChapterRecord,6> chapters;
 };
@@ -68,6 +68,7 @@ public:
     const auto& scoreRecords(bool original = false) const { return scores_[original?1:0]; }
     const TypingOriginalProgress& originalProgress() const { return original_; }
     uint8_t storeOriginalCoins(int chapter, uint8_t earned);
+    void clearOriginalCoins() { original_ = {}; }
     bool load(const std::string& path);
     bool save(const std::string& path) const;
 private:

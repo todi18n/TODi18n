@@ -83,6 +83,7 @@ bool WiiMenu::Update(const MenuInput& in,input::WiiRemotes& remotes,std::vector<
         case 3:case 4: if(choose){player_=cursor_-3;cursor_=0;pointer_={};}break;
         case 5: if(choose){remotes.SwapPlayers();return true;}break;
         case 6: if(choose)Close();break;
+            default: break;
         }
     }else{
         auto& profile=remotes.settings.player[player_];
@@ -96,6 +97,7 @@ bool WiiMenu::Update(const MenuInput& in,input::WiiRemotes& remotes,std::vector<
         case 6:if(choose)remotes.Disconnect(player_);break;
         case 7:if(choose){profile={};notice_="Default buttons and aim restored";return true;}break;
         case 8:if(choose){player_=-1;cursor_=0;pointer_={};}break;
+            default: break;
         }
     }
     return false;

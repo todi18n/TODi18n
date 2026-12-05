@@ -1,0 +1,7 @@
+{"ev": "first-prompt", "t": 23.87, "frame": 2434, "stage": 0, "section": 2, "tick": 0, "stats": {"correct": 0, "errors": 0, "words": 0, "points": 0}}
+{"ev": "prompt", "t": 24.3, "frame": 2434, "stage": 0, "section": 2, "tick": 0, "stats": {"correct": 0, "errors": 0, "words": 0, "points": 0}, "text": "Be", "x": 127, "y": 233, "boss": 0, "waiting": 0, "nprompts": 4}
+{"ev": "prompt", "t": 24.3, "frame": 2434, "stage": 0, "section": 2, "tick": 0, "stats": {"correct": 0, "errors": 0, "words": 0, "points": 0}, "text": "LA", "x": 328, "y": 216, "boss": 0, "waiting": 0, "nprompts": 4}
+{"ev": "prompt", "t": 24.3, "frame": 2434, "stage": 0, "section": 2, "tick": 0, "stats": {"correct": 0, "errors": 0, "words": 0, "points": 0}, "text": "RB", "x": 548, "y": 199, "boss": 0, "waiting": 0, "nprompts": 4}
+{"ev": "prompt", "t": 24.3, "frame": 2434, "stage": 0, "section": 2, "tick": 0, "stats": {"correct": 0, "errors": 0, "words": 0, "points": 0}, "text": "Me", "x": 505, "y": 236, "boss": 0, "waiting": 0, "nprompts": 4}
+{"ev": "section-change", "t": 29.95, "frame": 2783, "stage": 0, "section": 3, "tick": 0, "stats": {"correct": 8, "errors": 0, "words": 4, "points": 180}, "frm": [0, 2], "to": [0, 3]}
+{"ev": "stop", "t": 31.41, "frame": 2879, "stage": 0, "section": 3, "tick": 0, "stats": {"correct": 8, "errors": 0, "words": 4, "points": 180}}

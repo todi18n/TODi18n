@@ -13,6 +13,7 @@
 #include "game/mstack.h"
 #include "game/world_internal.h"
 #include "game/world_modes.h"
+#include "game/world_typing_original.h"
 
 namespace game {
 
@@ -384,6 +385,7 @@ void World::Impl::CivUpdate(CivTask& c) {
     // lifetime
     const PropWorld w = PropState();
     auto destroy = [&] {
+        if (getenv("HOTD2_CIVLOG")) fprintf(stderr, "CIV f=%d destroy civ kind %d life %d children %d flags %X onscreen %d mode %d\n", int(frame), int(c.anim.kind), int(k.lifeTimer), int(k.children), k.flags, int(CivOnScreen(c)), int(modeCur));
         if (!(k.flags2 & 1)) --countA0E8;
         ReleasePartModels(c.parts);  // 0x004124B0
         if (!k.childList.empty() && ts.Current() && ts.Current()->data.get() == &c)
@@ -403,7 +405,7 @@ void World::Impl::CivUpdate(CivTask& c) {
         return;
     }
     if (k.lifeTimer == 0) {
-        if (w.camPath == k.trigPath && w.camTime == k.trigTime) {
+        if (CameraIs(w.camPath, k.trigPath) && w.camTime == k.trigTime) {
             k.lifeTimer = c.lifeDelay;
             childFlags();
             return;
@@ -523,7 +525,7 @@ bool World::Impl::CivRunScript(CivTask& c, uint32_t addr) {
             for (int i = 0; i < 3; ++i) c.pos[i] = CivFloat(A(1) + 4 * i);
             for (int i = 0; i < 3; ++i) c.rot[i] = static_cast<int32_t>(CivWord(A(1) + 0xC + 4 * i));
             break;
-        case 0x19: runner->camera.routeBranch = static_cast<int16_t>(A(1)); break;  // 0x009C88A4 (look table entry)
+        case 0x19: if (getenv("HOTD2_CIVLOG")) fprintf(stderr, "CIV f=%d op 0x19 routeBranch=%d civ kind %d scene %d\n", int(frame), int(static_cast<int16_t>(A(1))), int(c.anim.kind), runner->scene); runner->camera.routeBranch = static_cast<int16_t>(A(1)); break;  // 0x009C88A4 (look table entry)
         case 0x1A:
             if (k.children != 0) {
                 k.c2C = static_cast<int16_t>(A(1));
@@ -533,7 +535,7 @@ bool World::Impl::CivRunScript(CivTask& c, uint32_t addr) {
         case 0x1B:
             if (cfg.gameMode != 10) letterbox = static_cast<int8_t>(A(1));
             break;
-        case 0x1C: runner->flags[A(1) & 0xFF] = 1; break;
+        case 0x1C: if (getenv("HOTD2_CIVLOG")) fprintf(stderr, "CIV f=%d op 0x1C flag %d civ kind %d scene %d\n", int(frame), int(A(1) & 0xFF), int(c.anim.kind), runner->scene); runner->flags[A(1) & 0xFF] = 1; break;
         case 0x1D:
             if ((skip2230 != 0 && (k.flags & 0x20000000)) || k.lifeTimer == 0)
                 TypingVoice(static_cast<int16_t>(A(1)));  // source/native dialogue selector follows the active bank
@@ -604,6 +606,7 @@ bool World::Impl::CivRunScript(CivTask& c, uint32_t addr) {
                 // rescue bonus: 0x009CA0EC += 1, per-stage list 0x009C89C0 / 0x009C8EC0 (skeleton kinds), +400 for
                 // the rescuer +0x6C (-1: both)
                 ++rescueTotal;
+                if (getenv("HOTD2_RESCUELOG")) fprintf(stderr, "RESCUE total %d kind %d tick %d\n", rescueTotal, int(c.anim.kind), int(runner ? runner->camera.tick : -1));  // debug
                 const int st = cfg.eventMode >= 0 && cfg.eventMode < 10 ? cfg.eventMode : 0;
                 const int n = rescueCount[st]++;
                 ResultRescue(k.scorePlayer);
@@ -816,7 +819,13 @@ bool World::Impl::CivWait(CivTask& c) {
                     }
                 }
                 if (!done) {
-                    if (((f & 0x80) && w.camPath == k.waitPath && w.camTime == k.waitTime) ||
+                    // The block waits for one exact camera tick. When the block is only reached after that tick (the players
+                    // killed the civilian's attackers late, chapter 3's boat rescue) and the rail has ended, the tick can never
+                    // come back: the civilian would stay a lock-on target for ever and the camera would never settle, which
+                    // stalls the whole scene. Run the block when the rail has ended instead.
+                    const bool tickMissed = (f & 0x80) && CameraIs(w.camPath, k.waitPath) && w.camTime > k.waitTime &&
+                                            runner->camera.ticksRemaining < 1 && modeCur == 2;
+                    if (((f & 0x80) && CameraIs(w.camPath, k.waitPath) && w.camTime == k.waitTime) || tickMissed ||
                         ((f & 0x40000000) && players >= 1)) {
                         done = true;
                     } else {
@@ -1245,9 +1254,17 @@ void World::Impl::DrawParts(EnemyTask& e) {
         // with item 0xC (0x009C88AC): parts of node 2 scaled (1.5, 1, 1.5), of nodes 5 / 8 / 12 / 15 (2, 1, 2)
         Mat4 q = e.anim.nodes[node].mv;
         const int pn = static_cast<int>(exe.U32(def));
+        constexpr bool kHandOrFoot[16] = {0,0,0,0,0,1,0,0,1,0,0,0,1,0,0,1};   // nodes 5, 8, 12, 15
         if (runner->cfg.gameType == 1 && modes && modes->itemFlags[4] != 0) {
-            if (pn == 2) mx::Scale(q, 1.5f, 1.0f, 1.5f);
-            else if (pn == 5 || pn == 8 || pn == 12 || pn == 15) mx::Scale(q, 2.0f, 1.0f, 2.0f);
+            if (pn == TypingMeatScale::HeadNode) mx::Scale(q, 1.5f, 1.0f, 1.5f);
+            else if (pn >= 0 && pn < 16 && kHandOrFoot[pn]) mx::Scale(q, 2.0f, 1.0f, 2.0f);
+        } else if (pn == TypingMeatScale::HeadNode) {
+            // With Balloon Head Meat the parts of node 2 (hair, caps) are drawn with the scale of the head they sit on, so
+            // they stay on the enlarged face: civilians (1.5, 1, 1.5), every other character like AnimNode scales its head
+            // (2.0, kind 14: 1.8, 1.8, 1.0). Actor 0x24 characters (the old man falling from the window in chapter 2) are not
+            // civilians, so their hair used to stay at the civilian scale while the head took 2.0.
+            const auto s = TypingOriginalNodeScale(TypingOriginalSharedFlags(*this), e.anim.kind, e.civilian, pn);
+            mx::Scale(q, s[0], s[1], s[2]);
         }
         Draw(static_cast<int>(exe.U32(def + 4)), q, 8, -1.0f, (e.flags38 & 8) != 0, node, true);
     }

@@ -1,0 +1,119 @@
+name বাংলা
+menu Bengali
+glyphcell 65 0
+glyphcell 66 1
+glyphcell 67 2
+glyphcell 68 3
+glyphcell 69 4
+glyphcell 70 5
+glyphcell 71 6
+glyphcell 72 7
+glyphcell 73 8
+glyphcell 74 9
+glyphcell 75 10
+glyphcell 76 11
+glyphcell 77 12
+glyphcell 78 13
+glyphcell 79 14
+glyphcell 80 15
+glyphcell 81 16
+glyphcell 82 17
+glyphcell 83 18
+glyphcell 84 19
+glyphcell 85 20
+glyphcell 86 21
+glyphcell 87 22
+glyphcell 88 23
+glyphcell 89 24
+glyphcell 90 25
+glyphcell 48 26
+glyphcell 49 27
+glyphcell 50 28
+glyphcell 51 29
+glyphcell 52 30
+glyphcell 53 31
+glyphcell 54 32
+glyphcell 55 33
+glyphcell 56 34
+glyphcell 57 35
+glyphcell 63 36
+glyphcell 33 37
+glyphcell 37 38
+glyphcell 36 39
+glyphcell 35 40
+glyphcell 64 41
+glyphcell 44 42
+glyphcell 45 43
+glyphcell 34 44
+glyphcell 38 45
+glyphcell 47 46
+glyphcell 40 47
+glyphcell 41 48
+glyphcell 58 49
+glyphcell 42 50
+glyphcell 39 51
+glyphs 64 96 56 4
+letter 2453 65 0 0 0 glyph
+letter 2454 66 0 0 0 glyph
+letter 2455 67 0 0 0 glyph
+letter 2456 68 0 0 0 glyph
+letter 2457 69 0 0 0 glyph
+letter 2458 70 0 0 0 glyph
+letter 2459 71 0 0 0 glyph
+letter 2460 72 0 0 0 glyph
+letter 2461 73 0 0 0 glyph
+letter 2463 74 0 0 0 glyph
+letter 2464 75 0 0 0 glyph
+letter 2465 76 0 0 0 glyph
+letter 2466 77 0 0 0 glyph
+letter 2467 78 0 0 0 glyph
+letter 2468 79 0 0 0 glyph
+letter 2469 80 0 0 0 glyph
+letter 2470 81 0 0 0 glyph
+letter 2471 82 0 0 0 glyph
+letter 2472 83 0 0 0 glyph
+letter 2474 84 0 0 0 glyph
+letter 2475 85 0 0 0 glyph
+letter 2476 86 0 0 0 glyph
+letter 2477 87 0 0 0 glyph
+letter 2478 88 0 0 0 glyph
+letter 2479 89 0 0 0 glyph
+letter 2480 90 0 0 0 glyph
+letter 2482 48 0 0 0 glyph
+letter 2486 49 0 0 0 glyph
+letter 2487 50 0 0 0 glyph
+letter 2488 51 0 0 0 glyph
+letter 2489 52 0 0 0 glyph
+letter 2492 53 0 0 0 glyph
+letter 2462 54 0 0 0 glyph
+letter 2527 55 0 0 0 glyph
+letter 2437 56 0 0 0 glyph
+letter 2438 57 0 0 0 glyph
+letter 2439 63 0 0 0 glyph
+letter 2441 33 0 0 0 glyph
+letter 2447 37 0 0 0 glyph
+letter 2451 36 0 0 0 glyph
+letter 2494 35 0 0 0 glyph
+letter 2495 64 0 0 0 glyph
+letter 2496 44 0 0 0 glyph
+letter 2497 45 0 0 0 glyph
+letter 2498 34 0 0 0 glyph
+letter 2503 38 0 0 0 glyph
+letter 2504 47 0 0 0 glyph
+letter 2507 40 0 0 0 glyph
+letter 2508 41 0 0 0 glyph
+letter 2509 58 0 0 0 glyph
+letter 2434 42 0 0 0 glyph
+letter 2433 39 0 0 0 glyph
+shape_font fonts/FreeSans.ttf
+shape_lang bn
+shape_style default
+shape_class cons 0995-09B9 09DC-09DF
+shape_class nukta 09BC
+shape_class virama 09CD
+shape_class signs 09BE-09CC 09D7 09E2-09E3
+shape_class marks 0981-0983
+shape_class vowels 0985-0994 09CE 09E0-09E1
+# Configuration Mode hot keys: the first letters of the language's words, on the language's keyboard (proposals, need a native-speaker check)
+editor_delete 9ae মুছুন
+editor_reset 9b0 রিসেট

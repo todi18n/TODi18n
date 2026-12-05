@@ -1,11 +1,48 @@
 #include "game/typing_mode.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include "game/typing_language.h"
 
 namespace game {
 namespace {
-char Fold(char c) { return c >= 'A' && c <= 'Z' ? char(c + ('a' - 'A')) : c; }
+char Fold(char c) { return TypingLanguageFold(c); }
+// Key `step` of the ASCII spelling of a language letter (typed on a keyboard without it).
+bool SpelledWith(char cell, size_t step, char typed) {
+    const auto spelling = TypingLanguageAscii(cell);
+    return step < spelling.size() && spelling[step] == typed;
+}
 bool Typable(unsigned char c) { return c >= 33 && c <= 126; }
+
+// Test hook (tools/check_edited_arcade.py): HOTD2_WORDLOG=<file> appends one JSON line per assigned word with the bank the record lives
+// in ("" if none: a record outside every bank), found by the address of the record's text. Off (one getenv) in normal runs.
+std::string BankOfRecord(const char* text) {
+    const auto in = [&](std::span<const TypingWordRecord> words) {
+        for (const auto& w : words) if (w.text.data() == text) return true;
+        return false;
+    };
+    for (const auto& b : TypingWordBanks()) if (in(TypingWords(b))) return std::string(b.name);
+    for (const auto& b : TypingBuiltinBanks()) if (in(TypingWords(b))) return std::string(b.name);
+    return {};
+}
+void LogAssignedWord(int chapter, uint32_t frame, const TypingWordRecord& word, bool forced) {
+    static const char* path = std::getenv("HOTD2_WORDLOG");
+    if (!path) return;
+    if (FILE* f = std::fopen(path, "a")) {
+        std::string escaped;
+        for (unsigned char c : word.text) {
+            if (c == '"' || c == '\\') { escaped += '\\'; escaped += char(c); }
+            else if (c < 32) { char b[8]; std::snprintf(b, sizeof b, "\\u%04x", c); escaped += b; }
+            else escaped += char(c);
+        }
+        std::string glyphs;   // the shaped glyph ids of this very record (tells two records of the same letters apart)
+        for (const auto& a : TypingLanguageAksharas(word.text, TypingRecordKey(word.text))) glyphs += (glyphs.empty() ? "" : ",") + std::to_string(a.glyph);
+        std::fprintf(f, "{\"chapter\":%d,\"frame\":%u,\"text\":\"%s\",\"bank\":\"%s\",\"forced\":%s,\"glyphs\":\"%s\"}\n", chapter, frame,
+                     escaped.c_str(), BankOfRecord(TypingRecordKey(word.text)).c_str(), forced ? "true" : "false", glyphs.c_str());
+        std::fclose(f);
+    }
+}
 }
 
 double TypingStats::accuracy() const {
@@ -52,19 +89,31 @@ void TypingModeController::reset(uint32_t seed) {
     drillSpecialKeyWeights_ = false;
     recentWords_.fill(-1);
     recentIndex_ = 0;
-    original_.reset(profile_.originalProgress().unlocks());
+    original_.reset(profile_.originalProgress().unlocks()|passwordUnlocks_);
     originalGenreBank_=nullptr;originalGenreIndex_=0;
 }
-void TypingModeController::setOriginalMode(bool enabled) {
-    originalMode_=enabled;
-    original_.reset(enabled?profile_.originalProgress().unlocks():0);
+void TypingModeController::setOriginalMode(bool enabled,bool inventory,int sharedUnlocks) {
+    originalMode_=enabled;inventory_=inventory;coinsShared_=sharedUnlocks>=0;
+    const unsigned unlocks=coinsShared_?unsigned(sharedUnlocks):unsigned(profile_.originalProgress().unlocks());
+    original_.reset(enabled&&inventory?uint8_t(unlocks|passwordUnlocks_):0);
     originalGenreBank_=nullptr;originalGenreIndex_=0;
 }
 bool TypingModeController::collectOriginalItem(int item) {
     if (!originalMode_) return false;
-    if (original_.collect(item)) return true;
+    if (inventory_ && original_.collect(item)) return true;
     if (item==6) { originalGenreBank_=nullptr;originalGenreIndex_=0; }
     return original_.immediate(item);
+}
+void TypingModeController::resetOriginalCoins() {
+    profile_.clearOriginalCoins();
+    if (!profilePath_.empty()) profile_.save(profilePath_);
+}
+void TypingModeController::grantAllOriginalCoins() {
+    for (int chapter=1;chapter<=6;++chapter) profile_.storeOriginalCoins(chapter,31);
+    if (!profilePath_.empty()) profile_.save(profilePath_);
+}
+void TypingModeController::awardOriginalCoins(int chapter,uint8_t earned) {
+    original_.setNewlyEarnedCoins(profile_.storeOriginalCoins(chapter,earned));
 }
 uint32_t TypingModeController::nextRandom() {
     if (randomSource_) return randomSource_();
@@ -184,11 +233,11 @@ const TypingChapterScore& TypingModeController::finishChapter(TypingDifficulty d
     else stats_.points -= std::min(stats_.points, provisional - chapterStats_.points);
     chapterFinished_ = true;
     difficulty_ = difficulty;
-    if (originalMode_) {
+    if (originalMode_ && inventory_ && !coinsShared_) {
         const uint8_t earned=TypingOriginalChapterCoins(chapter_,chapterScore_.total(),
             TypingAccuracyPercent(chapterStats_.correctCharacters,chapterStats_.correctCharacters+chapterStats_.errors),
             score_.rankCounts[0],original_.usedContinue());
-        original_.setNewlyEarnedCoins(profile_.storeOriginalCoins(chapter_,earned));
+        awardOriginalCoins(chapter_,earned);
     }
     if (chapter_ >= 1 && chapter_ <= 6) {
         chapterMean_[chapter_-1] = profile_.chapterMean(chapter_,chapterStats_.points);
@@ -298,6 +347,13 @@ const TypingWordRecord& TypingModeController::assignWord(const TypingTarget& tar
             return !e.complete && !e.text.empty() && Fold(e.text.front()) == Fold(candidate.text.front());
         });
     };
+    // Test aid (Special Keys drills): HOTD2_DRILL_FORCE_KEY="@" picks only words that contain that character, when the bank has any.
+    if (const char* forced = drillSpecialKeyWeights_ ? std::getenv("HOTD2_DRILL_FORCE_KEY") : nullptr; forced && forced[0]) {
+        std::vector<const TypingWordRecord*> matches;
+        for (int index = first; index < end; ++index)
+            if (words[index].text.find(forced[0]) != std::string_view::npos && available(words[index])) matches.push_back(&words[index]);
+        if (!matches.empty()) return *matches[nextRandom() % matches.size()];
+    }
     if (oneKey && drillSpecialKeyWeights_) {
         // Source4B0CCA..D4A: Drill scenes7/23 use the original 75-way
         // alphabet/number/punctuation mixture. The symbol ranges overlap.
@@ -386,6 +442,7 @@ size_t TypingModeController::syncTargets(const std::vector<TypingTarget>& target
             entry.text = shared->text;
             entry.measure = shared->measure;
             entry.flags = shared->flags;
+            entry.source = shared->source;
             noteAssignment(entry);
         }
     }
@@ -396,11 +453,14 @@ size_t TypingModeController::syncTargets(const std::vector<TypingTarget>& target
         entry.text = word.text;
         entry.measure = word.measure;
         entry.flags = word.flags;
+        entry.source = word.text.data();
+        LogAssignedWord(chapter_, frameCounter_, word, entry.target.forcedWord != nullptr);
+        TypingDebugLog("WORD", word.text);
         ++assigned;
         noteAssignment(entry);
     }
     if (std::none_of(next.begin(), next.end(), [&](const Entry& e) {
-        return e.target.serial == selectedSerial_ && !e.complete && e.progress > 0;
+        return e.target.serial == selectedSerial_ && !e.complete && (e.progress > 0 || e.target.serial == pinnedSerial_);
     })) selectedSerial_ = 0;
     entries_ = std::move(next);
     return assigned;
@@ -414,6 +474,16 @@ bool TypingModeController::retireTarget(uint32_t serial, uint32_t token) {
         return true;
     }
     return false;
+}
+
+void TypingModeController::discardWord(uint32_t serial) {
+    for (auto& entry : entries_) if (entry.target.serial == serial && !entry.complete) entry = Entry{entry.target};
+    if (selectedSerial_ == serial) selectedSerial_ = pinnedSerial_ = 0;
+}
+
+void TypingModeController::retireWord(uint32_t serial) {
+    for (auto& entry : entries_) if (entry.target.serial == serial) entry.complete = true;
+    if (selectedSerial_ == serial) selectedSerial_ = pinnedSerial_ = 0;
 }
 
 void TypingModeController::discardActiveWords() {
@@ -431,6 +501,9 @@ void TypingModeController::update(double seconds, bool ready) {
     }
     for (auto& entry : entries_) {
         if (entry.complete || !entry.target.enabled || entry.target.serial != selectedSerial_) continue;
+        // Original word-post update (Todus 0x4B2C80): with the owner's flag 0x10000 set (chest closed) the key loop that calls the
+        // per-frame word timer (0x4B3440 -> 0x4B3540) is skipped, so the word's grade clock stands still while the box is greyed out.
+        if (entry.target.flags & 0x10000u) continue;
         entry.frameRemainder += seconds * kTypingFramesPerSecond;
         const auto frames = uint32_t(std::min(entry.frameRemainder, double(kTypingMaximumSelectedFrames)));
         entry.frameRemainder -= frames;
@@ -457,11 +530,12 @@ std::vector<TypingCompletion> TypingModeController::typeCharacters(std::string_v
             return e.target.enabled && !(e.target.flags & 0x10000u) && e.target.serial == selectedSerial_ && !e.complete;
         });
         if (selected == entries_.end()) {
-            const auto available = [](const Entry& e) {
-                return e.target.enabled && !(e.target.flags & 0x10000u) && !e.complete && !e.text.empty();
+            const auto available = [this](const Entry& e) {
+                return e.target.enabled && !(e.target.flags & 0x10000u) && !e.complete && !e.text.empty() &&
+                       (foreignSelectedSerial_ == 0 || e.target.serial != foreignSelectedSerial_);
             };
             selected = std::find_if(entries_.begin(), entries_.end(), [&](const Entry& e) {
-                return available(e) && (hand || Fold(e.text.front()) == typed);
+                return available(e) && (hand || Fold(e.text.front()) == typed || SpelledWith(e.text.front(), 0, typed));
             });
             if (selected == entries_.end()) {
                 if (keyObserver_ && std::any_of(entries_.begin(), entries_.end(), available)) keyObserver_(0, true);
@@ -479,7 +553,16 @@ std::vector<TypingCompletion> TypingModeController::typeCharacters(std::string_v
                 reactionArmed_ = false;
             }
         }
-        const bool mistake=!hand&&Fold(selected->text[selected->progress])!=typed;
+        bool mistake=!hand&&Fold(selected->text[selected->progress])!=typed;
+        if (mistake && SpelledWith(selected->text[selected->progress], selected->asciiStep, typed)) {
+            // ASCII spelling of a language letter: the last key completes the letter, the earlier ones are only noted.
+            if (++selected->asciiStep < TypingLanguageAscii(selected->text[selected->progress]).size()) {
+                if (keyObserver_) keyObserver_(static_cast<unsigned char>(selected->text[selected->progress]), false);
+                continue;
+            }
+            mistake = false;
+        }
+        selected->asciiStep = 0;
         if (keyObserver_) keyObserver_(static_cast<unsigned char>(selected->text[selected->progress]), mistake);
         if (mistake) {
             lastMistypeSerial_ = selected->target.serial;
@@ -558,6 +641,32 @@ void TypingModeController::cancelSelection() {
         e.frameRemainder = 0;
     }
     selectedSerial_ = 0;
+    pinnedSerial_ = 0;
+}
+// VS CPU: lock a word directly (the CPU has no first-letter key). Returns false if it cannot be locked.
+bool TypingModeController::hasWord() const {
+    for (const auto& e : entries_) if (!e.complete && !e.text.empty()) return true;
+    return false;
+}
+bool TypingModeController::canLock(uint32_t serial) const {
+    for (const auto& e : entries_)
+        if (e.target.serial == serial)
+            return e.target.enabled && !(e.target.flags & 0x10000u) && !(e.target.flags & 0x800000u) && !e.complete && !e.text.empty();
+    return false;
+}
+bool TypingModeController::selectSerial(uint32_t serial) {
+    if (!canLock(serial)) return false;
+    for (auto& e : entries_) {
+        if (e.target.serial != serial) continue;
+        if (foreignSelectedSerial_ == serial) return false;
+        if (selectedSerial_ != serial) cancelSelection();
+        selectedSerial_ = pinnedSerial_ = serial;   // pinned: a target sync keeps a word locked even before its first character
+        e.hadMistake = false;
+        e.selectedFrames = 1;
+        e.frameRemainder = 0;
+        return true;
+    }
+    return false;
 }
 std::vector<TypingPrompt> TypingModeController::prompts() const {
     std::vector<TypingPrompt> result;
@@ -565,7 +674,7 @@ std::vector<TypingPrompt> TypingModeController::prompts() const {
     for (const auto& e : entries_) if (e.target.enabled && !e.complete && !e.text.empty())
         result.push_back({e.target.serial, e.target.token, e.text, e.progress,
                           e.target.serial == selectedSerial_, e.target.boss, e.target.projectile,
-                          e.measure, e.flags});
+                          e.measure, e.flags, e.source, e.target.flags});
     return result;
 }
 } // namespace game

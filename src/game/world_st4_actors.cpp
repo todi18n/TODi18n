@@ -200,6 +200,7 @@ bool World::Impl::SpawnStage4(Task& t, SpawnTask& s) {
     case 0x26:  // 0x0048E290 case 3 (the state function runs at once)
         if (r.state != 3) return false;
         {
+            if (std::getenv("HOTD2_RUNLOG")) std::fprintf(stderr, "ACTOR26ST3 spawn stage=%d section=%d\n", int(cfg.eventMode), section);
             auto d = st5::FromRecord<Actor26St3Task>(r, 0x0048F050);
             t.data = std::move(d);
             t.fn = TaskActor26St3;

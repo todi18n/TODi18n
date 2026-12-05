@@ -3,6 +3,7 @@
 #include "game/world_modes.h"
 #include "game/mstack.h"
 #include "net/netplay.h"
+#include <bit>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -39,17 +40,20 @@ void Start(game::World& w,const char* dir,int seed) {
 // state, so equal transport input cannot conceal a later boss/render divergence.
 uint32_t Hash(const game::World& w) {
     uint32_t hash=2166136261u;
-    auto mix=[&](const void* data,size_t size) {
-        for(const auto* b=static_cast<const unsigned char*>(data);size--;++b) { hash^=*b;hash*=16777619u; }
+    // FNV-1a over the little-endian bytes of each 32-bit value.
+    auto mix=[&](uint32_t value) {
+        for(int shift=0;shift<32;shift+=8) { hash^=(value>>shift)&0xFFu;hash*=16777619u; }
     };
+    auto mixFloat=[&](float value) { mix(std::bit_cast<uint32_t>(value)); };
     const auto& hud=w.Hud();
     const unsigned state[]={unsigned(w.Frame()),unsigned(w.GameMode()),w.RandState(),hud.randomizerSeed,hud.randomizerHash,
         unsigned(hud.player[0].state),unsigned(hud.player[0].lives),unsigned(hud.player[0].score),unsigned(hud.player[0].ammo),
         unsigned(hud.player[1].state),unsigned(hud.player[1].lives),unsigned(hud.player[1].score),unsigned(hud.player[1].ammo)};
-    mix(state,sizeof(state));
+    for(const unsigned value:state) mix(value);
     for(const auto& draw:w.Draws()) {
-        mix(&draw.model,sizeof(draw.model));mix(draw.world.m,sizeof(draw.world.m));
-        mix(&draw.node,sizeof(draw.node));mix(&draw.alpha,sizeof(draw.alpha));
+        mix(static_cast<uint32_t>(draw.model));
+        for(const float element:draw.world.m) mixFloat(element);
+        mix(static_cast<uint32_t>(draw.node));mixFloat(draw.alpha);
     }
     return hash;
 }

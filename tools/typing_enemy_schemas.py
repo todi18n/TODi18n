@@ -76,13 +76,16 @@ def convert_enemy(mem, record, location, remap, maps, motions, issue):
             entries(address+16)
         elif b == 43:
             pass  # loops/tick only; all motion choices are native constants
+        elif b == 48:
+            # Jump off a vehicle (world_st3_vehicle.cpp Beh48): float x, z, vy, gravity, then s16 motion, jump tick, flag tick.
+            motion(address+0x10, 2)
 
     motion_fields = {17: (4,), 18: (4,), 19: (4,), 20: (4,), 21: (4,),
                      23: (8,), 24: (20, 24), 27: (8,), 31: (8, 16)}
     no_motion = set(range(16)) | {25, 26, 29, 30, 32, 33, 43, 45, 49}
     for field in motion_fields.get(behavior, ()):
         motion(p+field)
-    list_behaviors = {34, 35, 36, 37, 38, 40, 41, 43}
+    list_behaviors = {34, 35, 36, 37, 38, 40, 41, 43, 48}
     if behavior in list_behaviors:
         scripted(behavior, mem.u32(p + (8 if behavior == following else 4)))
     if following in list_behaviors and following != behavior:

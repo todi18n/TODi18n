@@ -2,14 +2,20 @@
 #include <array>
 #include <bit>
 #include <cmath>
+#include <cstring>
 
 #include "game/mstack.h"
 #include "game/shoot_camera.h"
+#include "game/typing_names.h"
 #include "game/typing_profile.h"
+#include "game/typing_book_leaves.h"
 #include "game/typing_report.h"
+#include "game/credits_roll.h"
 #include "game/typing_score_ui.h"
 #include "game/world_nightshift.h"
 #include "game/world_internal.h"
+#include "game/world_modes.h"
+#include "game/world_typing_drill_name.h"
 
 namespace game {
 namespace {
@@ -22,6 +28,10 @@ struct ReportTask : WTask {
     int entry=0, nameState=0, entryFrames=0;
     std::string name, text;
     std::unique_ptr<TypingScoreUi> scoreUi;
+    // Boss mode result page (Typing of the Dead): the boss, the rank of this run in its time table (-1: not in the top ten)
+    bool boss=false;
+    int bossIndex=0, bossRank=-1, bossTime=0, bossState=0;   // state: 0 page opens, 1 waits for Enter / name, 2 page closes
+    std::array<int,10> bossTimes{};
 };
 void IdleReport(Task&) {}
 void BookLight(World::Impl& world,WorldDraw& draw,float brightness) {
@@ -166,46 +176,172 @@ void Contents(World::Impl& world,const TypingFinalEvaluation& evaluation,float a
     if (world.hudSprites.size()!=label) world.hudSprites.back().sx=world.hudSprites.back().sy=.3f;
     Graph(world,evaluation,alpha);
 }
-void Draw(World::Impl& world,const ReportTask& report,float turn) {
-    const float brightness=turn<.5f ? turn*2 : turn>2.5f ? (3-turn)*2 : 1;
-    Page(world,0x2A5,turn<.5f ? int(turn*-65536.f) : -0x8000,std::max(0.f,brightness));
-    Page(world,0x2A6,turn>2.5f ? int((3-turn)*65536.f) : 0x8000,std::max(0.f,brightness));
-    if (turn<1) {
-        for (int i=1;i<=5;++i) {
-            const float t=turn-float(i)*.1f-.02f;
-            if (t>=0 && t<=.5f) Page(world,t<.25f ? 0x156B : 0x156F,int(t*-65536.f),brightness);
-        }
-        Page(world,0x156B,0x8000,brightness);
-    } else if (turn<2.5f) {
-        Page(world,0x156F,0x8000,brightness);
-        Page(world,0x156B,0x8000,brightness);
+
+// ---- Boss mode result page: "BOSS MODE RESULT" book page of the original (2026-11-05, measured against its screenshot).
+// Glyphs come from the book atlas (sprite 0xE29, 512x512): boxes are {x0, y0, x1, y1} in atlas pixels (top-down).
+struct AtlasBox { int x0,y0,x1,y1; int w() const { return x1-x0+1; } int h() const { return y1-y0+1; } };
+constexpr AtlasBox kMidDigit[10]={{379,321,388,333},{396,321,403,333},{411,321,419,333},{427,321,435,333},{443,321,451,333},
+    {459,321,466,333},{475,321,483,333},{492,321,500,333},{380,341,388,353},{395,341,403,353}};
+constexpr AtlasBox kBigDigit[10]={{4,481,22,507},{33,481,47,507},{56,481,74,507},{82,481,100,507},{108,481,126,507},
+    {135,481,152,507},{160,481,178,507},{186,481,204,507},{212,481,230,507},{239,481,256,507}};
+constexpr AtlasBox kMidSuffix[4]={{379,386,394,398},{409,384,431,398},{439,384,457,398},{469,384,488,398}};    // st nd rd th
+constexpr AtlasBox kBigSuffix[4]={{264,483,291,507},{313,480,354,507},{362,480,399,507},{411,480,444,507}};
+constexpr AtlasBox kSmallM={60,434,74,443}, kSmallS={80,434,91,443};                                       // "m," "s,"
+constexpr AtlasBox kBossModeResult={298,178,490,190}, kNameEntry={298,210,424,226}, kPressEnter={12,217,192,238};
+constexpr int kBossTitleSprite[10]={0xAD2,0xAD0,0xAD1,0xAE1,0xAE2,0xADF,0xAE0,0xAD3,0xACD,0xACE};
+constexpr int kBossPortraitSprite[10]={0xA9C,0xA9D,0xA9D,0xA9E,0xA9E,0xA9F,0xA9F,0xAA0,0xAA1,0xAA2};
+void AtlasAt(World::Impl& world,const AtlasBox& b,int x,int y,float alpha,int index) {
+    Piece piece={uint32_t(x),uint32_t(y),std::bit_cast<uint32_t>(float(b.x0)/512),std::bit_cast<uint32_t>(float(b.y0)/512),
+                 std::bit_cast<uint32_t>(float(b.x1+1)/512),std::bit_cast<uint32_t>(float(b.y1+1)/512),
+                 std::bit_cast<uint32_t>(float(b.w())/512),std::bit_cast<uint32_t>(float(b.h())/512),0x10000};
+    Submit(world,piece,index,alpha);
+}
+// a digit centred on cx (the original centres the glyphs of a column)
+void AtlasCentred(World::Impl& world,const AtlasBox& b,float cx,int y,float alpha,int index) {
+    AtlasAt(world,b,int(std::lround(cx-float(b.w())/2)),y,alpha,index);
+}
+void BossTime(World::Impl& world,int frames,float alpha,int& index,bool big,float rowTop) {
+    const int f=std::max(0,frames);
+    const int mins=std::min(9,f/3600), secs=(f%3600)/60, cs=((f%60)*100)/60;
+    const auto& D=big ? kBigDigit : kMidDigit;
+    if (big) {
+        AtlasCentred(world,D[mins],155.5f,226,alpha,index++);
+        AtlasAt(world,kSmallM,168,244,alpha,index++);
+        AtlasCentred(world,D[secs/10],197.0f,226,alpha,index++);
+        AtlasCentred(world,D[secs%10],218.5f,226,alpha,index++);
+        AtlasAt(world,kSmallS,233,244,alpha,index++);
+        AtlasCentred(world,D[cs/10],260.5f,226,alpha,index++);
+        AtlasCentred(world,D[cs%10],281.5f,226,alpha,index++);
     } else {
-        Page(world,0x156F,0x8000,brightness);
-        for (int i=0;i<5;++i) {
-            const float t=turn-2-float(i)*.1f;
-            if (t>=0 && t<=.5f) Page(world,t<.25f ? 0x156B : 0x156F,int(t*-65536.f),brightness);
+        const int y=int(rowTop);
+        AtlasCentred(world,D[mins],416.5f,y,alpha,index++);
+        AtlasAt(world,kSmallM,422,y+5,alpha,index++);
+        AtlasCentred(world,D[secs/10],443.5f,y,alpha,index++);
+        AtlasCentred(world,D[secs%10],455.8f,y,alpha,index++);
+        AtlasAt(world,kSmallS,462,y+5,alpha,index++);
+        AtlasCentred(world,D[cs/10],483.0f,y,alpha,index++);
+        AtlasCentred(world,D[cs%10],495.0f,y,alpha,index++);
+    }
+}
+// ordinal "3rd" / "10th": digits in front of the suffix; big: right-aligned at x 286 on the left page, mid: the table rows
+void BossOrdinal(World::Impl& world,int number,float alpha,int& index,bool big,float rowTop) {
+    const int suffix=(number%10==1 && number!=11) ? 0 : (number%10==2 && number!=12) ? 1 : (number%10==3 && number!=13) ? 2 : 3;
+    const int ds[2]={number>=10 ? number/10 : -1,number%10};
+    if (big) {
+        const AtlasBox& s=kBigSuffix[suffix];
+        int x=287-s.w();
+        AtlasAt(world,s,x,199-s.h(),alpha,index++);
+        for (int i=1;i>=0;--i) {
+            if (ds[i]<0) continue;
+            const AtlasBox& d=kBigDigit[ds[i]];
+            x-=3+d.w();
+            AtlasAt(world,d,x,172,alpha,index++);
         }
+    } else {
+        const int y=int(rowTop);
+        const bool two=ds[0]>=0;
+        if (two) AtlasCentred(world,kMidDigit[ds[0]],346.0f,y+3,alpha,index++);
+        AtlasCentred(world,kMidDigit[ds[1]],two ? 355.5f : 346.7f,y+3,alpha,index++);
+        const AtlasBox& s=kMidSuffix[suffix];
+        AtlasAt(world,s,two ? 361 : 352,y+14-s.h(),alpha,index++);
+    }
+}
+// one character of the typed name (cells of the atlas' letter grid, pitch 19)
+bool AtlasLetter(unsigned char c,AtlasBox& out) {
+    int col=0,row=0,x0=200,y0=2;
+    if (c>='A' && c<='Z') { col=(c-'A')%5; row=(c-'A')/5; }
+    else if (c>='a' && c<='z') { col=(c-'a')%5; row=(c-'a')/5; y0=116; }
+    else if (c>='0' && c<='9') { col=(c-'0')%5; row=(c-'0')/5; x0=298; y0=40; }
+    else return false;
+    out={x0+19*col,y0+19*row,x0+19*col+18,y0+19*row+17};
+    return true;
+}
+void BossContents(World::Impl& world,const ReportTask& report,float alpha) {
+    if (alpha<=0) return;
+    constexpr Piece dcMode={0x27,0x50,0x3f440000,0x3b7ffbce,0x3f697ffa,0x3d07ffde,0x3e160419,0x3cf0068e,0x10000};
+    Submit(world,dcMode,0,alpha);
+    int index=1;
+    world.TypingSprite(0xAC3,106,35,alpha,.2f,5,0x00497D3B);                   // AGENT RANKING REPORT
+    const int b=std::clamp(report.bossIndex,0,9);
+    world.TypingSprite(kBossTitleSprite[b],361,35,alpha,.2f,5,0x004A25E0);     // <BOSS> RESULT RANKING
+    {
+        const size_t before=world.hudSprites.size();
+        world.TypingSprite(kBossPortraitSprite[b],512,31,alpha,.2f,5,0x004A25E0);
+        if (world.hudSprites.size()!=before) world.hudSprites.back().sx=world.hudSprites.back().sy=.75f;
+    }
+    AtlasAt(world,kBossModeResult,42,135,alpha,index++);
+    world.TypingSprite(0xE2E,49,158,alpha,.2f,5,0x004A25E0);                   // RANKING
+    world.TypingSprite(0xE30,49,209,alpha,.2f,5,0x004A25E0);                   // RESULT
+    world.TypingSprite(0xE2F,49,262,alpha,.2f,5,0x004A25E0);                   // SEGA TYPING PROFICIENCY
+    AtlasAt(world,kPressEnter,124,416,alpha,index++);
+    if (report.bossRank>=0) {
+        BossOrdinal(world,report.bossRank+1,alpha,index,true,0);
+        AtlasAt(world,kNameEntry,41,332,alpha,index++);
+        const size_t before=world.hudSprites.size();
+        world.TypingSprite(0xE2D,40,352,alpha,.2f,5,0x004A25E0);               // the name field
+        if (world.hudSprites.size()!=before) { world.hudSprites.back().sx=.658f; world.hudSprites.back().sy=1.3f; }
+        const auto cells=NameCodepoints(report.name);
+        for (size_t i=0;i<cells.size();++i) {
+            AtlasBox g;
+            if (cells[i]<128) { if (AtlasLetter(static_cast<unsigned char>(cells[i]),g)) AtlasAt(world,g,48+int(i)*19,358,alpha,index++); }
+            else NameAtlasGlyph(world,cells[i],48.f+float(i)*19.f,358.f,17.f,
+                                (uint32_t(std::clamp(alpha,0.f,1.f)*255.f+.5f)<<24)|0x00334455u,18.f);
+        }
+    } else {
+        // not among the best ten: the time alone, without a rank
+    }
+    BossTime(world,report.bossTime,alpha,index,true,0);
+    for (int r=0;r<10;++r) {
+        const float top=151.f+30.f*float(r);
+        BossOrdinal(world,r+1,alpha,index,false,top);
+        BossTime(world,report.bossTimes[r],alpha,index,false,top);
+    }
+}
+void Draw(World::Impl& world,const ReportTask& report,float turn) {
+    const int pageL=report.boss ? 0x156E : 0x156F, pageR=report.boss ? 0x1569 : 0x156B;
+    const float brightness=turn<.5f ? turn*2 : turn>2.5f ? (3-turn)*2 : 1;
+    auto page=[&](int model,int angle) { Page(world,model,angle,brightness); };
+    Page(world,0x2A5,turn<.5f ? int(turn*-65536.f) : -0x8000,std::max(0.f,brightness));
+    const int rightAngle=turn>2.5f ? int((3-turn)*65536.f) : 0x8000;
+    // Closing (turn > 2.5): the back cover swings over from the right and, drawn last, lies on top of the left page.
+    if (turn<=2.5f) Page(world,0x2A6,rightAngle,std::max(0.f,brightness));
+    if (turn<1) {
+        // Opening: the leaves turn from the right pile onto the left one and stay there once landed.
+        BookOpeningLeaves(page,turn,pageR,pageL);
+        Page(world,pageR,0x8000,brightness);
+    } else if (turn<2) {
+        Page(world,pageL,0x8000,brightness);
+        Page(world,pageR,0x8000,brightness);
+    } else {
+        // Closing: the leaves riffle from the right pile onto the left one; the right page stays until the last has left.
+        BookClosingLeaves(page,turn-2,pageR,pageL);
+        if (turn-2<.4f) Page(world,pageR,0x8000,brightness);
+        Page(world,pageL,0x8000,brightness);
+        if (turn>2.5f) Page(world,0x2A6,rightAngle,std::max(0.f,brightness));
     }
     const float alpha=turn<1 ? std::clamp((turn-.85f)*6.666666507720947f,0.f,1.f) :
                       turn>=2 ? std::clamp(1-(turn-2)*6.666666507720947f,0.f,1.f) : 1;
-    Contents(world,report.evaluation,alpha);
+    if (report.boss) BossContents(world,report,alpha);
+    else Contents(world,report.evaluation,alpha);
 }
 
-bool NameCharacter(unsigned char c) {
-    return (c>='a' && c<='z') || (c>='A' && c<='Z') || (c>='0' && c<='9') ||
-           std::string_view("\\.,?!_[]-% '$#@\"&/():*").find(char(c))!=std::string_view::npos;
-}
 void PopupSprite(World::Impl& world,int id,float x,float y,float depth,float sx=1,float sy=1,
                  float alpha=1,uint32_t flags=5) {
     const size_t before=world.hudSprites.size();
     world.TypingSprite(id,x,y,alpha,depth,flags,0x00498250);
     if (world.hudSprites.size()!=before) { world.hudSprites.back().sx=sx; world.hudSprites.back().sy=sy; }
 }
-void NameGlyph(World::Impl& world,unsigned char character,int index,float alpha) {
-    if (character<32 || character>127) return;
-    const int slot=character-32;
+void NameGlyph(World::Impl& world,char32_t character,int index,float alpha) {
     const float x=320+world.focal*(float(index)*.11599999666213989f-.2200000137090683f)/3;
     const float y=240-world.focal*.04399999976158142f/3;
+    if (character>=128) {   // beyond ASCII: the name atlas, in the ink colour of the name font
+        const float pixels=world.focal*.15f/3;
+        NameAtlasGlyph(world,character,x-pixels*.5f,y-pixels*.5f,pixels,
+                       (uint32_t(std::clamp(alpha,0.f,1.f)*255.f+.5f)<<24)|0x00343459u);
+        return;
+    }
+    if (character<32 || character>127) return;
+    const int slot=character-32;
     const size_t before=world.hudSprites.size();
     const float a=8000.f/(8000.f-.5f),z=a-.5f*a/3;
     world.TypingSprite(0xF74+slot,x,y,alpha,.9f/(1-z),0x200Au,0x00498578);
@@ -214,7 +350,7 @@ void NameGlyph(World::Impl& world,unsigned char character,int index,float alpha)
     const float pixels=world.focal*.15f/3;
     draw.sx=pixels/512; draw.sy=pixels/256;
     draw.atlas=true; draw.tinted=true;
-    draw.tint[0]=.20392157137393951f; draw.tint[1]=.19607843458652496f; draw.tint[2]=.35294118523597717f;
+    draw.tint[0]=.667f; draw.tint[1]=.804f; draw.tint[2]=.992f;   // fill sampled from the original's dialog (170,205,253); the outline stays black
     draw.uv[0]=float((slot%16)*32)/512;
     draw.uv[1]=float((slot/16+1)*32)/256;
     draw.uv[2]=draw.uv[0]+32.f/512;
@@ -236,10 +372,11 @@ void DrawName(World::Impl& world,const ReportTask& report) {
         PopupSprite(world,0xBBC,256,254,10.183f);
         PopupSprite(world,0xBBD,357,261,10.183f);
     }
-    for (size_t i=0;i<report.name.size();++i) NameGlyph(world,static_cast<unsigned char>(report.name[i]),int(i),1);
-    if (!report.nameState && report.name.size()<5) {
+    const auto cells=NameCodepoints(report.name);
+    for (size_t i=0;i<cells.size();++i) NameGlyph(world,cells[i],int(i),1);
+    if (!report.nameState && cells.size()<5) {
         const int pulse=std::abs(20-int(world.frameCounter2BAC%40));
-        NameGlyph(world,'_',int(report.name.size()),.1899999976158142f+float(pulse)*.04f);
+        NameGlyph(world,'_',int(cells.size()),.1899999976158142f+float(pulse)*.04f);
     }
 }
 void NameFrame(World::Impl& world,ReportTask& report) {
@@ -259,29 +396,68 @@ void NameFrame(World::Impl& world,ReportTask& report) {
             world.TypingSound(0x003016A9u);
         }
     } else {
-        for (unsigned char c:report.text) {
-            if (c=='\b') {
-                if (!report.name.empty()) report.name.pop_back();
-                world.TypingSound(0x000936A9u);
-            } else if (NameCharacter(c) && report.name.size()<5) {
-                report.name.push_back(char(c));
-                world.TypingSound(0x000836A9u);
-            }
-        }
+        NameEdit(report.name,report.text,5,[&] { world.TypingSound(0x000836A9u); },[&] { world.TypingSound(0x000936A9u); });
         if (enter) { report.nameState=2; world.TypingSound(0x003E16A9u); }
     }
     report.text.clear();
     DrawName(world,report);
 }
+// Boss mode result page: opens like the report book, waits for Enter (a name first when the time made the top ten), closes
+// and returns to the boss select.
+void BossFrame(World::Impl& world,ReportTask& report) {
+    float turn=1;
+    const bool enter=(world.pressed&0x80008u)!=0 || report.text.find('\r')!=std::string::npos;
+    if (report.bossState==0) {
+        if (report.age==0) world.TypingSound(0x000036A9u);
+        turn=float(report.age)*.01666666753590107f;
+        if (++report.age>=60) {
+            report.bossState=1; report.age=0;
+            if (report.bossRank>=0) { report.entry=1; report.name.clear(); report.text.clear(); }
+        }
+    } else if (report.bossState==1) {
+        ++report.age;
+        bool finish=false;
+        if (report.entry==1) {
+            NameEdit(report.name,report.text,3,[&] { world.TypingSound(0x000836A9u); },[&] { world.TypingSound(0x000936A9u); });
+            finish=enter;
+        } else finish=report.age>30 && (world.pressed&0xE000Eu)!=0;
+        report.text.clear();
+        if (finish) {
+            if (report.bossRank>=0 && world.modes) {
+                RankEntry& e=world.modes->tables[report.bossIndex+2][report.bossRank];
+                std::memset(e.name,0,sizeof(e.name));
+                std::memset(e.text,0,sizeof(e.text));
+                std::memcpy(e.text,report.name.data(),std::min<size_t>(sizeof(e.text)-1,report.name.size()));
+            }
+            if (world.modes) world.modes->Store(world);
+            report.entry=0; report.bossState=2; report.age=0;
+            world.TypingSound(0x000336A9u);
+        }
+    } else {
+        turn=2+float(report.age)*.01666666753590107f;
+        if (++report.age>60) {
+            world.typingResultsActive=false;
+            // The select starts the players afresh like the first one did (state 0 -> init counts them in: players 1, lives from the options). A
+            // player left in state 5 by the fight kept the count at 0 (SetGameMode / StartStage clear it), so the select's pad masks were indexed
+            // with playersInGame -1 and no key moved the selection (reported on refbox after Strength A).
+            for (auto& P:world.player) if (P.state==8||P.state==5) P.state=0;
+            if (world.frontEnd) world.front.modeRequest=6;
+            else world.SetGameMode(6);   // the boss select again
+            return;
+        }
+    }
+    Draw(world,report,turn);
+}
 }
 
-bool TypingReportActive(World::Impl& world) { return Report(world)!=nullptr; }
+bool TypingReportActive(World::Impl& world) { return Report(world)!=nullptr || CreditsRollActive(world); }
 bool TypingReportNameActive(World::Impl& world) {
     const auto* report=Report(world);
     return report && (report->entry==1 ||
         (report->scoreUi && report->scoreUi->phase==TypingScoreUi::Profile));
 }
 bool QueueTypingReportText(World::Impl& world,std::string_view text) {
+    if (CreditsRollActive(world)) return QueueCreditsRollText(world,text);
     auto* report=Report(world);
     if (!report) return false;
     if (report->scoreUi) return QueueTypingScoreUiText(*report->scoreUi,text);
@@ -310,9 +486,48 @@ void StartTypingReport(World::Impl& world,bool cleared) {
     TypingReportFrame(world); // Source47DFB0 enters the first presentation tick immediately.
 }
 
+void StartTypingBossResult(World::Impl& world) {
+    ModesState& m=*world.modes;
+    const int b=std::clamp(m.bossIndex,0,9);
+    RankEntry* table=m.tables[b+2];
+    // the time into the boss's table (0 = empty slot, a lower time ranks higher, equal times go behind)
+    int rank=-1;
+    for (int i=0;i<10;++i)
+        if (table[i].score==0 || m.bossTime<table[i].score) { rank=i; break; }
+    if (rank>=0) {
+        for (int i=9;i>rank;--i) table[i]=table[i-1];
+        table[rank]=RankEntry{};
+        table[rank].score=m.bossTime;
+        table[rank].b4=-1;
+        std::memcpy(table[rank].name,"---",4);
+        m.Store(world);
+    }
+    world.ts.Reset(); world.resQueue.clear();
+    world.targets.clear(); world.targetCopy.clear();
+    world.draws.clear(); world.hudSprites.clear();
+    world.hud.menuText.clear(); world.hud.menuPanels.clear();
+    world.typing.syncTargets({}); world.typingCharacters.clear();
+    world.typingResultsActive=true;
+    world.letterbox=world.letterboxCounter=0;
+    world.projCenter[0]=320; world.projCenter[1]=240;
+    world.SoundStopAll();
+    // the finished arena's fog would black out the paper at depth 17 (as in the drill result book)
+    world.env.ResetBlocks();
+    world.env.InitInterp();
+    auto* report=world.NewTask<ReportTask>(IdleReport,0x0047DFC0);
+    report->boss=true;
+    report->bossIndex=b;
+    report->bossRank=rank;
+    report->bossTime=m.bossTime;
+    for (int i=0;i<10;++i) report->bossTimes[i]=table[i].score;
+    world.subState=10;
+    TypingReportFrame(world);
+}
+
 void TypingReportFrame(World::Impl& world) {
     auto* report=Report(world);
     if (!report) return;
+    if (report->boss) { BossFrame(world,*report); return; }
     if (report->scoreUi) {
         TypingScoreUiFrame(world,*report->scoreUi);
         report->fn=report->scoreUi->phase==TypingScoreUi::Profile ? 0x004888F0 : 0x004A14C0;

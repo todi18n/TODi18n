@@ -1402,7 +1402,7 @@ namespace {
 
 // 0x00449B20: hit effects of player p's shot
 void HitEffects(World::Impl& w, Actor31Task& a, int p) {
-    if (a.flags34 & 0x100) w.hitType[p] = 5;
+    if ((a.flags34 & 0x100) && !a.typedFlightHit) w.hitType[p] = 5;
     const int type = w.hitType[p], slot = std::clamp(w.hitSlot[p], 0, 31);
     float at[3] = {};
     if (type == 1 || type == 5) mx::Transform(w.cam.inverse, a.anim.nodes[slot].hit, at);
@@ -1442,7 +1442,9 @@ void Hits(World::Impl& w, Actor31Task& a) {
         a.lastSlot = w.hitSlot[p];
         if (getenv("A31_TRACE")) fprintf(stderr, "%d A31 hit p %d slot %d type %d f34 %X f136C %X\n", w.frame, p, w.hitSlot[p], w.hitType[p], a.flags34, a.flags136C);
         HitEffects(w, a, p);
-        if ((a.flags34 & 0x100) || w.hitType[p] == 5 || (a.flags136C & 0x200000)) continue;
+        const bool flightWord = a.typedFlightHit;  // a word finished in flight counts as a real hit (TOD-DIFFERENCES #17)
+        a.typedFlightHit = false;
+        if (((a.flags34 & 0x100) && !flightWord) || w.hitType[p] == 5 || (a.flags136C & 0x200000)) continue;
         a.flags136C &= 0xFFFDDDFFu;
         a.flags34 &= 0xCFFFFFFFu;
         ReleaseTarget(w, a);
@@ -1458,6 +1460,7 @@ void Hits(World::Impl& w, Actor31Task& a) {
             }
         } else {
             a.flags136C |= 0x200000;
+            w.StartNativeDeathBlood(w.hitSlot[p]);
             a.sub = 0;
             a.behaviour = 2;
             w.EnemyVoice(a, w.hitSlot[p] == 2 ? 2 : 1);
@@ -1581,11 +1584,15 @@ void Actor31Node(World::Impl& w, EnemyTask& e, int idx, const Mat4& world) {
             plain(0x1FB9);
             return;
         }
-        if (model == 0x2016) {
+        // The two hands (nodes 8 and 5) cycle through 50 morph models. The Typing of the Dead bank has one static model
+        // per hand (binding kind 25 / node 5, 8) and none of the 0x2017.. / 0x204B.. frames, which would draw nothing:
+        // the monkey would have stumps. Fall through to the bound hand model instead.
+        const bool todHand = w.typingReferenceActive && w.typingReference.NativeEnemyModel(a.anim.kind, idx, model) != model;
+        if (model == 0x2016 && !todHand) {
             plain(w.frameCounter5C50 % 0x32 + 0x2017);
             return;
         }
-        if (model == 0x204A) {
+        if (model == 0x204A && !todHand) {
             plain(w.frameCounter5C50 % 0x32 + 0x204B);
             return;
         }
@@ -1856,7 +1863,13 @@ void Beh18(World::Impl& w, Actor31Task& a) {
         memcpy(a.f13D8, a.pos, 12);
         a.flags136C &= ~0x1000u;
         a.flags34 &= 0xFFFFDEFFu;
-        a.behaviour = 7;
+        // As for the zombies (EnemyBeh15, TOD 0x446460): in the typing drill's Accuracy1 scene (scene 11) the walk ends in
+        // the record's own behaviour (P byte 3) instead of 7, so a monkey whose word was discarded by a mistype keeps
+        // going out of the frame rather than approaching and attacking.
+        if (w.cfg.portTyping && w.cfg.eventMode == 7 && w.cfg.gameType == 2 && w.runner && w.runner->scene == 11)
+            a.behaviour = static_cast<int16_t>(a.record.ParamS8(3));
+        else
+            a.behaviour = 7;
         a.sub = 0;
     }
 }

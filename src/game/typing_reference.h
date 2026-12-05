@@ -34,10 +34,13 @@ class TypingReference {
 public:
     bool Load(const std::string& path, std::string* error, bool loadAudioData = true);
     bool Available() const { return available_; }
+    bool HasStage(int mode) const { return stages_.count(mode) != 0; }
     bool Complete() const { return available_ && issues_.empty(); }
     const std::vector<std::string>& Issues() const { return issues_; }
     bool ApplyStage(int mode, EventMemory& memory, CameraBank& cameras, std::string* error) const;
     const Motion* ExtraMotion(int id) const;
+    // A source (PC typing) motion id as the native engine knows it: a HOD2 id or a prepared 0x4000 + id clip.
+    int MappedMotion(int source) const { const auto found = motionMap_.find(source); return found == motionMap_.end() ? source : found->second; }
     const std::vector<TypingReferenceResource>& Resources() const { return resources_; }
     const std::vector<std::array<uint16_t,16>>& Palettes() const { return palettes_; }
     const TypingReferenceResource* Resource(uint32_t file, uint32_t kind) const;
@@ -60,6 +63,7 @@ public:
     const std::vector<uint32_t>& SoundTestMusic() const { return soundTestMusic_; }
     bool NativeSound(uint32_t id, uint32_t* source) const;
     const std::vector<uint8_t>* SoundData(const std::string& path) const;
+    int SoundFrames(const std::string& path) const;  // playing time in 60 Hz frames (also without the payloads loaded)
     const std::map<std::string,std::vector<uint8_t>>& SoundFiles() const { return soundData_; }
     const TypingReferenceDialogue* Dialogue(int voice, int player) const;
     const TypingReferenceSubtitle* Subtitle(int record) const;
@@ -73,6 +77,7 @@ private:
     std::map<int, std::vector<uint8_t>> stageCommon_, routes_;
     std::vector<CameraData> cameras_;
     std::map<int, int> motionMap_;
+    std::map<std::string, int> soundFrames_;
     std::map<int, Motion> motions_;
     std::vector<std::string> issues_;
     std::vector<TypingReferenceResource> resources_;

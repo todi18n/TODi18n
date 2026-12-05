@@ -1,0 +1,36 @@
+bank Z000L010 7
+8 0 qa
+14 0 2asa
+15 0 ga1a
+16 0 0era
+16 0 1aki
+16 0 2ofa
+16 0 2wai
+bank Z000L020 6
+20 0 0aure
+20 0 ka1an
+25 0 qar uwa
+26 0 Qan uwa
+29 0 1an 2asa
+29 0 qan mata
+bank Z000L030 4
+34 0 Ina 2auna
+35 0 Lafiya lau
+36 0 /asar Hausa
+39 0 @an /arami
+bank Z000L040 7
+42 0 ruwa ya 2are
+42 0 @$/Q 102q
+43 0 Allah ya 2ara
+45 0 Ina kwana?
+45 0 Na gode sosai
+46 0 /wallon 2afa
+47 0 Sannu da zuwa
+bank Z000L050 5
+50 0 $arawo ya gudu
+55 0 Yaro 1an 2warai
+56 0 sarki da talakawa
+56 0 2aramar yarinya
+57 0 abinci mai da1i
+bank Z000L060 1
+65 0 1alibai da malamai

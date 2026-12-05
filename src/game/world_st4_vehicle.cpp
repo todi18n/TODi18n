@@ -40,7 +40,7 @@ float AsFloat(int i) {
 void PathPose(World::Impl& w, EnemyTask& v, int path, int tick) {
     float p[3] = {}, tg[3] = {};
     int roll = 0;
-    if (!w.cameraBank.Evaluate(path, static_cast<float>(tick), p, tg, &roll, false)) {
+    if (!w.cameraBank.Evaluate(PathKey(w.typingReferenceActive, path), static_cast<float>(tick), p, tg, &roll, false)) {  // (TOD: path + 0x22, Todus.exe 0x0042E170 / 0x0042E3A0)
         w.Note("camera path " + std::to_string(path) + " not evaluated (0x004042D0)");
         return;
     }
@@ -66,7 +66,7 @@ void Motion2(World::Impl& w, EnemyTask& v, int mode, int16_t& state, int* d) {
             PathPose(w, v, 0x175, 0x168);
             d[0] = w.exe.S16(0x00592744) + 0xC000;
             d[1] = 0xC000 - w.exe.S16(0x00592744);
-            if (cd.camId == 0xBD) v.rot[1] += 0x8000;
+            if (cd.camId == Cam(w.typingReferenceActive, 0xBD, 0xCD)) v.rot[1] += 0x8000;
             state = 4;
             break;
         }
@@ -85,10 +85,10 @@ void Motion2(World::Impl& w, EnemyTask& v, int mode, int16_t& state, int* d) {
             PathPose(w, v, 0x175, 0x168);
             ++state;
         }
-        if (cd.camId == 0xBB) v.rot[1] += 0x8000;
+        if (cd.camId == Cam(w.typingReferenceActive, 0xBB, 0xCB)) v.rot[1] += 0x8000;
         break;
     case 2:
-        if ((cd.camId == 0xB4 || cd.camId == 0xBC) && 0xFA <= cd.tick) {
+        if ((cd.camId == Cam(w.typingReferenceActive, 0xB4, 0xC4) || cd.camId == Cam(w.typingReferenceActive, 0xBC, 0xCC)) && 0xFA <= cd.tick) {
             w.Sound(0x2316A9);
             ++state;
         }
@@ -212,6 +212,13 @@ void Motion4(World::Impl& w, EnemyTask& v, int mode, int16_t& state, int16_t& mo
         d[3] = 0;
         ++state;
     };
+    // Todus.exe 0x0042E4F0 (mode 4): the same path run and fire (state 0 / 1; 0x198 = path 0x176 + 0x22), then nothing: the camera wait of state 2 and the
+    // prop animations of states 3..6 (the truck's crash, 0x1CC / 0x1CD) are gone; the state just counts up to 7 (jump table 0x0042E740).
+    if (w.typingReferenceActive && state >= 2) {
+        if (state < 7) ++state;
+        if (tick == 0x38E) model = 0x954;
+        return;
+    }
     switch (state) {
     case 0:
         d[0] = 0x15;
@@ -313,6 +320,11 @@ void Motion5(World::Impl& w, EnemyTask& v, int mode, int16_t& state, int* d) {
         d[2] = a.frame;
         d[3] = a.prevFrame;
     };
+    // Todus.exe 0x0042E760 (mode 5): as mode 4, nothing after the path run (0x199 = path 0x177 + 0x22; table 0x0042E980).
+    if (w.typingReferenceActive && state >= 2) {
+        if (state < 7) ++state;
+        return;
+    }
     switch (state) {
     case 0:
         d[0] = 0x18;
@@ -396,6 +408,12 @@ int World::Impl::VehicleMotionSt4(EnemyTask& v, int mode, int16_t& state, float&
                                   int* data) {
     (void)AsInt;
     (void)AsFloat;
+    if (static const bool runLog = getenv("HOTD2_RUNLOG") != nullptr; runLog) {  // debug: first call per vehicle mode / state
+        static std::set<std::pair<int, int>> seen;
+        if (seen.insert({ mode, state }).second)
+            fprintf(stderr, "VEHMODE mode %d state %d frame %d stage %d scene %d cam %X tick %d\n", mode, state, frame, cfg.eventMode, runner->scene,
+                    runner->camera.camId, runner->camera.tick);
+    }
     switch (mode) {
     case 2:
     case 9:

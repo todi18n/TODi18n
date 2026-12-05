@@ -154,6 +154,7 @@ int main(int argc, char** argv) {
     po.title = "hotd2-re model viewer";
     po.width = po.height = opt.size;
     po.window = !headless;
+    po.gles = opt.common.renderer == platform::Renderer::Gles2;
     if (!plat.Init(po, &err)) {
         fprintf(stderr, "platform: %s\n", err.c_str());
         return 1;
