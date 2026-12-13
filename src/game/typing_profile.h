@@ -54,6 +54,10 @@ struct TypingChapterChoice {
     void complete(int chapter);
 };
 
+// The AC Chapter Result ranking (Tod_e 0x00A38CE8 + chapter*0xA0): ten {score, name} per chapter, best first (insert 0x004A0FF0).
+struct TypingChapterRank { int32_t score = 0; std::string name; };
+using TypingChapterRankTable = std::array<TypingChapterRank,10>;
+
 class TypingProfile {
 public:
     TypingProfile();
@@ -66,6 +70,10 @@ public:
     int scoreRank(const TypingScoreRecord& record, bool original = false) const;
     int storeScore(const TypingScoreRecord& record, bool original = false);
     const auto& scoreRecords(bool original = false) const { return scores_[original?1:0]; }
+    // Rank (0..9) a score would take in a chapter's table, -1 when it does not make it (0x004A0F80); ties go below.
+    int chapterRankOf(int chapter, int score) const;
+    int storeChapterRank(int chapter, int score, std::string_view name);
+    const auto& chapterRanks() const { return chapterRanks_; }
     const TypingOriginalProgress& originalProgress() const { return original_; }
     uint8_t storeOriginalCoins(int chapter, uint8_t earned);
     void clearOriginalCoins() { original_ = {}; }
@@ -80,6 +88,7 @@ private:
     std::array<TypingFinalEvaluation,8> final_;
     std::array<std::array<TypingScoreRecord,8>,2> scores_;
     TypingOriginalProgress original_;
+    std::array<TypingChapterRankTable,5> chapterRanks_;
 };
 
 } // namespace game

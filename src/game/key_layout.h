@@ -1,6 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <string_view>
+#include <vector>
 
 namespace game {
 
@@ -12,7 +13,7 @@ enum class KeyLayout { US = 0, DE = 1, FR = 2, IT = 3, ES = 4, LATAM = 5, NG_YOR
 
 // KO: Korean 2-set (dubeolsik), Hangul compatibility jamo (U+3131..) on the letter keys, everything else as US.
 // The keyboard layout that goes with an in-game language code ("" / "en": US, "de": DE, "fr": FR, "it": IT, "es": ES, "es-MX": LATAM, "ru": RU, "ro": RO, "ko": KO, "te": TE_INSCRIPT, "ta": TAMIL). Languages without a drawn
-// layout yet give US. Used when the layout is tied to the language (HOTD2_KEY_LAYOUT=language) instead of the attached keyboard.
+// layout yet give US. Used when the layout is tied to the language (TOD_KEY_LAYOUT=language) instead of the attached keyboard.
 KeyLayout KeyLayoutForLanguage(std::string_view languageCode);
 // True for the layouts whose caps carry another script (Cyrillic, Hangul, Arabic, Indic, Georgian ...): the tutorial's laptop shows these when the in-game
 // language is written that way, whatever the system's keyboard layout is. The Latin-script layouts follow the system layout instead.
@@ -20,8 +21,20 @@ bool KeyLayoutIsScript(KeyLayout layout);
 
 // Languages written in their own script whose usual input method is a script layout on the US QWERTY keyboard (jv: X `id javanese`):
 // the code point the key at the position of the US character `usChar` types in that layout, 0 if the language has none or the key
-// types the Latin character. The caps stay US (KeyLayoutForLanguage gives US); only the Drill input (HOTD2_KEY_LAYOUT=language) uses this.
+// types the Latin character. The caps stay US (KeyLayoutForLanguage gives US); only the Drill input (TOD_KEY_LAYOUT=language) uses this.
 uint32_t KeyScriptCodepointFor(std::string_view languageCode, unsigned char usChar);
+
+// The layouts a user can pick in Options > Keyboard setup (every layout the tutorial laptop can draw), with their short code (xkb style: "de",
+// "latam", "in-tel") and spelled-out name. KeyLayoutFromCode: false for an unknown code (the setting then counts as automatic).
+struct KeyLayoutInfo { KeyLayout layout; const char* code; const char* name; };
+const std::vector<KeyLayoutInfo>& KeyLayoutInfos();
+const char* KeyLayoutCode(KeyLayout layout);
+bool KeyLayoutFromCode(std::string_view code, KeyLayout* layout);
+// The physical form of keyboard a layout is printed for: ANSI (no extra key left of Z), ISO (the extra key) or JIS. A layout chosen on a keyboard
+// of another form has keys that do not exist or move: the setup screen warns about it. KeyLayoutFormName: "ANSI" / "ISO" / "JIS".
+enum class KeyForm { ANSI, ISO, JIS };
+KeyForm KeyLayoutForm(KeyLayout layout);
+const char* KeyFormName(KeyForm form);
 
 // The label (a code point) that the key at the position of the US character `usChar` carries in `layout`, for the unshifted
 // and the shifted level; US characters are what the lesson tables hold, so a shifted US character gives the shifted label.
@@ -33,6 +46,9 @@ uint32_t KeyLabelFor(KeyLayout layout, unsigned char usChar);
 uint32_t KeyTypedFor(KeyLayout layout, unsigned char usPlain, unsigned char usShifted, bool shift);
 // Characters typed with AltGr (right Alt) in the language's tutorial/Drill keyboard, on the position of the US character `usPlain`
 // (letter): Hausa hook letters ɓ ɗ ƙ ƴ on b d k y (their capitals with Shift). 0 when AltGr does nothing there.
+// The ASCII character the key with USB scancode `scan` types on `layout` with AltGr held (with Shift too when `shift`): @ # \\ { } [ ] | ~ ^ ` where
+// the layout keeps them on that level (src/game/key_altgr.inc, tools/make_key_altgr.py); 0 when there is none.
+char KeyAltGrAsciiFor(KeyLayout layout, uint16_t scan, bool shift);
 uint32_t KeyAltGrTypedFor(std::string_view languageCode, unsigned char usPlain, bool shift);
 // The shifted level of the key at the position of the US character `usPlain` (a code point), to be printed small next to the main
 // label of the cap; 0 when the key has no second label worth drawing: nothing typed, or just the capital of the main letter.

@@ -11,12 +11,12 @@ Nothing is compiled on the Pi. The toolchain and sysroot live outside the repo (
 3. Configure and build:
 
 ```
-cmake -S . -B ~/build/hotd2-pi1 -DCMAKE_TOOLCHAIN_FILE=$PWD/tools/pi/armv6-pi.cmake -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_CXX_FLAGS_RELEASE="-DNDEBUG -ffp-contract=off" -DHOTD2_SDL_GPU=OFF \
+cmake -S . -B ~/build/todi18n-pi1 -DCMAKE_TOOLCHAIN_FILE=$PWD/tools/pi/armv6-pi.cmake -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_CXX_FLAGS_RELEASE="-DNDEBUG -ffp-contract=off" -DTOD_SDL_GPU=OFF \
   -DFETCHCONTENT_SOURCE_DIR_SDL3=<SDL3-3.4.18 source> -DSDL_UNIX_CONSOLE_BUILD=ON \
   -DSDL_X11=OFF -DSDL_WAYLAND=OFF -DSDL_KMSDRM=ON -DSDL_OPENGL=OFF -DSDL_OPENGLES=ON -DSDL_VULKAN=OFF \
   -DSDL_PULSEAUDIO=OFF -DSDL_PIPEWIRE=OFF -DSDL_JACK=OFF -DSDL_SNDIO=OFF -DSDL_ALSA=ON -DSDL_DBUS=OFF -DSDL_IBUS=OFF
-cmake --build ~/build/hotd2-pi1 --target play -j20
+cmake --build ~/build/todi18n-pi1 --target play -j20
 ```
 
 The result is a dynamic ARMv6 executable that needs `libgbm.so.1` on the Pi and loads libEGL / libGLESv2 at run time:

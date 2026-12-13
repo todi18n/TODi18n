@@ -16,5 +16,7 @@ struct TypingScoreUi {
 };
 void StartTypingScoreUi(World::Impl& world,TypingScoreUi& ui,const TypingFinalEvaluation& evaluation);
 void TypingScoreUiFrame(World::Impl& world,TypingScoreUi& ui);
+// The Rankings screen's Arcade / Original page (Todus 0x4A14C0 pages 2 / 3): the stored records, no registration.
+void StartTypingScoreBook(TypingScoreUi& ui,bool original);
 bool QueueTypingScoreUiText(TypingScoreUi& ui,std::string_view text);
 }

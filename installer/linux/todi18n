@@ -1,0 +1,63 @@
+#!/bin/sh
+# /usr/bin/todi18n: starts the port; on the first start (no ~/.config/todi18n/todi18n.ini) it asks for the folder with an unmodified US
+# install of The Typing of the Dead (Tod_e.exe), checks its files and prepares the per-user data (todi18n-setup setup).
+#   todi18n [options]            play (first run: setup first)
+#   todi18n --setup [GAMEDIR]    (re)run the setup, e.g. after moving the game folder
+LIB=/usr/lib/todi18n
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/todi18n/todi18n.ini"
+
+have() { command -v "$1" >/dev/null 2>&1; }
+interactive() { [ -t 0 ] && [ -t 2 ]; }
+
+ask_folder() {
+    if [ -n "$DISPLAY$WAYLAND_DISPLAY" ] && have zenity; then
+        zenity --info --no-wrap --title=todi18n --text='todi18n needs your own copy of The Typing of the Dead (US version).\nNext: choose the folder that contains Tod_e.exe.' 2>/dev/null
+        zenity --file-selection --directory --title='The Typing of the Dead folder (contains Tod_e.exe)' 2>/dev/null
+    elif [ -n "$DISPLAY$WAYLAND_DISPLAY" ] && have kdialog; then
+        kdialog --getexistingdirectory "$HOME" --title 'The Typing of the Dead folder (contains Tod_e.exe)' 2>/dev/null
+    elif interactive; then
+        prompt='Folder with Tod_e.exe (an unmodified US install of The Typing of the Dead; Tab completes): '
+        if have bash; then   # readline: Tab completes folder names, arrows and history work
+            bash -c 'IFS= read -e -r -i "$HOME/" -p "$1" reply && printf "%s\n" "${reply/#\~/$HOME}"' bash "$prompt"
+        else
+            printf '%s' "$prompt" >&2
+            read -r reply && printf '%s\n' "$reply"
+        fi
+    fi
+}
+
+setup() {
+    dir=$1
+    [ -n "$dir" ] || dir=$(ask_folder)
+    dir=${dir%/}
+    if [ -z "$dir" ]; then
+        echo "todi18n: no game folder chosen. Run: todi18n --setup /path/to/The-Typing-of-the-Dead" >&2
+        return 1
+    fi
+    log=$(mktemp "${TMPDIR:-/tmp}/todi18n-setup.XXXXXX") || return 1
+    status=$log.status
+    if ! interactive && [ -n "$DISPLAY$WAYLAND_DISPLAY" ] && have zenity; then
+        # a progress window: the tool's own lines become its status text
+        { "$LIB/todi18n-setup" setup "$dir" 2>&1; echo $? > "$status"; } | tee "$log" | sed -u 's/^/# /' \
+            | zenity --progress --pulsate --auto-close --no-cancel --title=todi18n --text='Preparing todi18n...' 2>/dev/null
+    else
+        { "$LIB/todi18n-setup" setup "$dir" 2>&1; echo $? > "$status"; } | tee "$log" >&2
+    fi
+    rc=$(cat "$status" 2>/dev/null); rm -f "$status"
+    if [ "${rc:-1}" != 0 ]; then
+        if ! interactive && [ -n "$DISPLAY$WAYLAND_DISPLAY" ] && have zenity; then
+            zenity --error --no-wrap --title=todi18n --text="The setup failed:\n\n$(tail -n 12 "$log")" 2>/dev/null
+        fi
+        rm -f "$log"
+        return 1
+    fi
+    rm -f "$log"
+}
+
+if [ "$1" = "--setup" ]; then
+    shift
+    setup "$1" || exit 1
+    exit 0
+fi
+[ -f "$CONF" ] || setup "" || exit 1
+exec "$LIB/todi18n" "$@"

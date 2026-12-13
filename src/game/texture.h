@@ -1,7 +1,7 @@
 #pragma once
 
 // HOTD2 texture decoding (Dreamcast PVR texel layouts), from Tex_CreateSurface 0x004AC270.
-// Descriptors live in Hod2.exe tables (see notes/formats.md); texel data is the decoded tex\*.bin.
+// Descriptors live in the Tod_e.exe tables (see notes/formats.md); texel data is the decoded tex\*.bin.
 
 #include <cstddef>
 #include <cstdint>

@@ -18,7 +18,7 @@ Menu carousel (centre bottom, serif font): current entry large and bright, previ
 below. Order, wrapping both ways: **Network, Arcade mode, Original mode, Tutorial mode, Drill mode, Boss mode, Rankings,
 Options, Password Entry**. Opens on Arcade mode when coming from the title.
 
-Port today (`--typing-home`): night-shift menu = list ORIGINAL / DRILL / LEADERBOARD / OPTIONS / EXIT, small logo top
+Port today (`--typing-home`): former panel menu = list ORIGINAL / DRILL / LEADERBOARD / OPTIONS / EXIT, small logo top
 left, HOTD2 logo, ONLINE LOBBIES panel, live demo behind (`port-home-menu.png`). None of it matches.
 
 Files in the original install that belong to this: `tex/scr_title.bin`, `tex/scr_tod_les_title.bin`, `tex/komono_title.bin`,
@@ -28,7 +28,7 @@ Files in the original install that belong to this: `tex/scr_title.bin`, `tex/scr
 
 - The install has **no video files** (no avi/bik/mpg/sfd): the intro is engine-rendered, like HOTD2's story modes 10/11
   (`evt/advevtbl.bin` 11.7 KB, `evt/adv2evtbl.bin` 3.5 KB, file-name table entries in Todus.exe at 0x4F2B74 / 0x4F2B70).
-  The port already has modes 10/11 ("partly", notes/agents/frontend.md).
+  The port already has modes 10/11.
 - The attract mode: Todus.exe names `cam/cp_demo.bin`, `cp_demo2.bin`, `op_demo.bin` (table entries 0x4F2AD0 / AD4 / B08).
   HOTD2's attract replays recorded inputs (`etc\key_N.bin`, absent from the install). TOD ships **no** `key_*.bin`, so the
   tutorial-bubble demo is not an input replay; it is driven by event/lesson data (`lesevtbl`, `traevtbl`, `cp_tuto`,
@@ -47,7 +47,7 @@ are destroyed." / "The less mistakes made the more points will be added." / "Whe
 mark.") -> **demo** (mode 5): Venice alley, card "MISSION  Defeat 10 zombies in 30 seconds", then the bot types the words
 (countdown 30 .. 0, "Rest 10 x <icon>"), ranks shown -> back to the Sega logo -> intro -> ...
 
-This is the HOTD2 engine's `Mode_Next` cycle 3 -> 9 -> 5 -> 11 -> 10 (see notes/agents/frontend.md), so the port's
+This is the HOTD2 engine's `Mode_Next` cycle 3 -> 9 -> 5 -> 11 -> 10, so the port's
 existing mode machine (world_front.cpp) is the frame: what changes is the TOD data and TOD-specific content per mode.
 Todus.exe: demo table at 0x597c78 (12-byte records, same entries as HOTD2: (event 0, scene 4), (1, 28), (3, 5), then -1),
 the cycle function is at 0x411850 (HOTD2: 0x00426800); event-name table 0x4F2B70.., event mode -> name index table 0x5B7F38
@@ -60,7 +60,7 @@ unattended loop shows ~34 s: the unattended timing is the reference.
 A. Title (mode 3): TOD title scene (cp_title, komono_title, scr_title), logo at the original size, blinking "PRESS ENTER KEY",
    "PRESENTED BY SEGA", copyright line.  B. Menu: night-street backdrop + carousel (Network ... Password Entry).
 C. How-to-play (mode 9) with the TOD bubbles.  D. Demo (mode 5): the "Defeat 10 zombies in 30 seconds" run with a typing bot.
-E. Intro (modes 10/11 data adv/adv2).  F. Replace the night-shift menu in the `tod` target.
+E. Intro (modes 10/11 data adv/adv2).  F. Replace the former panel menu in the `tod` target.
 
 ## Implemented in the port (2026-11-05, packages A + B; `src/game/world_tod_front.cpp`, flag `--tod-front`, default in the `tod` target)
 
@@ -139,7 +139,7 @@ Differences left: the point gauge fills about 25 frames later than in the record
 
 The idle loop's demo is the arcade engine on the English PC demo table 0x59390C: stage 1 scene 4, stage 2 scene 28, stage 4 scene 5, 1536 frames
 each (the table the menu preview `World::StartTypingAttract` already used; the recording shows scene 4: "MISSION - Defeat 10 zombies in 30 seconds",
-the countdown 30..0, "Rest 10 x", hammer zombies, RANK popups, "MISSION COMPLETED" with the reward). `TodDemoStart` (world_nightshift.cpp) starts it inside
+the countdown 30..0, "Rest 10 x", hammer zombies, RANK popups, "MISSION COMPLETED" with the reward). `TodDemoStart` (world_tod_menu.cpp) starts it inside
 the front-end world exactly like StartTypingAttract (rank 7, 5 lives, free play, demo index, music 0x10000001 / 0 / 0x10000010), the HUD of the
 typing game (PERFECT, life icons) is hidden, "PRESS ENTER KEY" blinks at (160, 335), any start key ends it (`World::TodDemoAbort`), the host types for the player
 (`play.cpp`, 15 characters per second, the selected word first) and the next idle loop takes the next demo. Compared with the recording the opening

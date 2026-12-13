@@ -1,0 +1,109 @@
+# Korean language profile; see lang/de.toml for the field descriptions and
+# lang/hi.toml for how the syllables are drawn (the same way, as aksharas).
+# Korean is typed on the 2-set layout (dubeolsik, X layout `kr`): one key, one
+# jamo, in the order of the sounds, a compound vowel (ㅘ = ㅗ ㅏ) or a final
+# cluster (ㄳ = ㄱ ㅅ) as two keys. A word is drawn twice (`akshara`, see
+# tools/todakshara.py, script `korean`): jamo by jamo on the letter cells
+# below, and above them as syllable blocks, one glyph per syllable. The 33
+# jamo of the keyboard (the double consonants on Shift) take A-Z and 0-6.
+# X has no Hangul layout (Hangul comes from an input method) and a Korean
+# keyboard on Windows types Latin letters outside of an IME, so the Latin
+# letters of a layout also type the jamo of the 2-set layout (`[keys]` below:
+# Q is ㅂ, Shift+Q ㅃ). A layout that types jamo itself (wine/xkb/symbols/kor2)
+# works as well.
+
+name = "한국어"
+menu = "Korean"
+weight = 5
+akshara = true
+script = "korean"
+advance = 1.0
+
+[letters]
+"ㄱ" = { cell = "A", render = "ㄱ" }
+"ㄲ" = { cell = "B", render = "ㄲ" }
+"ㄴ" = { cell = "C", render = "ㄴ" }
+"ㄷ" = { cell = "D", render = "ㄷ" }
+"ㄸ" = { cell = "E", render = "ㄸ" }
+"ㄹ" = { cell = "F", render = "ㄹ" }
+"ㅁ" = { cell = "G", render = "ㅁ" }
+"ㅂ" = { cell = "H", render = "ㅂ" }
+"ㅃ" = { cell = "I", render = "ㅃ" }
+"ㅅ" = { cell = "J", render = "ㅅ" }
+"ㅆ" = { cell = "K", render = "ㅆ" }
+"ㅇ" = { cell = "L", render = "ㅇ" }
+"ㅈ" = { cell = "M", render = "ㅈ" }
+"ㅉ" = { cell = "N", render = "ㅉ" }
+"ㅊ" = { cell = "O", render = "ㅊ" }
+"ㅋ" = { cell = "P", render = "ㅋ" }
+"ㅌ" = { cell = "Q", render = "ㅌ" }
+"ㅍ" = { cell = "R", render = "ㅍ" }
+"ㅎ" = { cell = "S", render = "ㅎ" }
+"ㅏ" = { cell = "T", render = "ㅏ" }
+"ㅐ" = { cell = "U", render = "ㅐ" }
+"ㅑ" = { cell = "V", render = "ㅑ" }
+"ㅒ" = { cell = "W", render = "ㅒ" }
+"ㅓ" = { cell = "X", render = "ㅓ" }
+"ㅔ" = { cell = "Y", render = "ㅔ" }
+"ㅕ" = { cell = "Z", render = "ㅕ" }
+"ㅖ" = { cell = "0", render = "ㅖ" }
+"ㅗ" = { cell = "1", render = "ㅗ" }
+"ㅛ" = { cell = "2", render = "ㅛ" }
+"ㅜ" = { cell = "3", render = "ㅜ" }
+"ㅠ" = { cell = "4", render = "ㅠ" }
+"ㅡ" = { cell = "5", render = "ㅡ" }
+"ㅣ" = { cell = "6", render = "ㅣ" }
+
+[keys]
+"q" = "ㅂ"
+"w" = "ㅈ"
+"e" = "ㄷ"
+"r" = "ㄱ"
+"t" = "ㅅ"
+"y" = "ㅛ"
+"u" = "ㅕ"
+"i" = "ㅑ"
+"o" = "ㅐ"
+"p" = "ㅔ"
+"a" = "ㅁ"
+"s" = "ㄴ"
+"d" = "ㅇ"
+"f" = "ㄹ"
+"g" = "ㅎ"
+"h" = "ㅗ"
+"j" = "ㅓ"
+"k" = "ㅏ"
+"l" = "ㅣ"
+"z" = "ㅋ"
+"x" = "ㅌ"
+"c" = "ㅊ"
+"v" = "ㅍ"
+"b" = "ㅠ"
+"n" = "ㅜ"
+"m" = "ㅡ"
+"Q" = "ㅃ"
+"W" = "ㅉ"
+"E" = "ㄸ"
+"R" = "ㄲ"
+"T" = "ㅆ"
+"Y" = "ㅛ"
+"U" = "ㅕ"
+"I" = "ㅑ"
+"O" = "ㅒ"
+"P" = "ㅖ"
+"A" = "ㅁ"
+"S" = "ㄴ"
+"D" = "ㅇ"
+"F" = "ㄹ"
+"G" = "ㅎ"
+"H" = "ㅗ"
+"J" = "ㅓ"
+"K" = "ㅏ"
+"L" = "ㅣ"
+"Z" = "ㅋ"
+"X" = "ㅌ"
+"C" = "ㅊ"
+"V" = "ㅍ"
+"B" = "ㅠ"
+"N" = "ㅜ"
+"M" = "ㅡ"

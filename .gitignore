@@ -1,5 +1,4 @@
 # Game material - never commit
-/original/*
 /game/*
 *.iso
 *.bin
@@ -26,7 +25,6 @@ out/
 .vs/
 __pycache__/
 *.pyc
-!/original/.gitkeep
 !/game/.gitkeep
 !/ghidra/.gitkeep
 
@@ -41,9 +39,9 @@ custom_maps/
 
 
 # Local settings, credentials and generated packages
-hotd2re_settings.ini
-hotd2re_wii.ini
-hotd2re_*.bin
+todi18n_settings.ini
+todi18n_wii.ini
+todi18n_*.bin
 *.log
 *.dmp
 *.zip
@@ -56,13 +54,13 @@ hotd2re_*.bin
 .mcp.json
 .claude/
 
-hotd2re_lightguns.ini
-hotd2re_feedback.ini
+todi18n_lightguns.ini
+todi18n_feedback.ini
 
 # Private offline leaderboard queue and atomic-write scratch file
-hotd2re_scores_pending.txt
-hotd2re_scores_pending.txt.tmp
-hotd2re_scores_pending.txt.lock
+todi18n_scores_pending.txt
+todi18n_scores_pending.txt.tmp
+todi18n_scores_pending.txt.lock
 
 # Typing drill runtime save
 lang.typing.drill
@@ -74,3 +72,9 @@ tools/pi/local/session/env.local.sh
 # editor swap files
 *.swp
 *.swo
+
+# private notes about the local network / test machines (never commit)
+.private/
+
+# local save / profile files the game writes into its working directory
+todi18n_save.bin*

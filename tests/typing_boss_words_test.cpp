@@ -1,14 +1,15 @@
 // Edited words in the banks Boss mode reads (session s38): pools (Judgment, Hierophant, Magician, Emperor), the Tower quiz (ZE01*),
 // Strength's stories (ZE04*), the Emperor's survey (ZE06*) and the built-in lists. The game reads every one of them through
-// TypingWords(), so after DictionaryApply the records of those banks must be the edited ones for each language that owns the bank
+// TypingWords(), so after the edits are applied the records of those banks must be the edited ones for each language that owns the bank
 // (and the built-in English for a bank the language lacks). Also: same letters under other symbols in a quiz / story / survey bank
 // keep their own symbols through the record identity (the pointer the boss fights hand on as TypingPrompt::source), and the
-// HOTD2_BOSS_BANKS test hook picks the named banks.
+// TOD_BOSS_BANKS test hook picks the named banks.
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
 #include <vector>
+#include "dictionary_support.h"
 #include "game/typing_dictionary.h"
 #include "game/typing_language.h"
 #include "game/typing_words.h"
@@ -21,7 +22,7 @@ static std::string Cells(const std::string& utf8) { std::string c, p; CHECK(Dict
 
 int main(int argc, char** argv) {
     const std::string dir = argc > 1 ? argv[1] : "lang";
-    setenv("HOTD2_BOSS_BANKS", "ZE01L128,ZE04L188", 1);   // read once, so before the first use
+    setenv("TOD_BOSS_BANKS", "ZE01L128,ZE04L188", 1);   // read once, so before the first use
     CHECK(TypingBossBankOverride(3) && TypingBossBankOverride(3)->name == "ZE01L128");
     CHECK(TypingBossBankOverride(6) && TypingBossBankOverride(6)->name == "ZE04L188");
     CHECK(!TypingBossBankOverride(8) && !TypingBossBankOverride(0));
@@ -29,14 +30,8 @@ int main(int argc, char** argv) {
     for (const char* code : {"", "de", "hi", "zh", "ja", "ar"}) {
         CHECK(TypingLanguageSet(code, dir));
         DictionaryResetAll();
-        Dictionary d = DictionaryExport(false);
-        // an entry that still is the English text is exported as that English source (s45); the markers are made from the language's letters
-        for (auto& [name, recs] : d.banks)
-            if (std::find(d.fallback.begin(), d.fallback.end(), name) != d.fallback.end())
-                for (auto& r : recs) r.text = DictionaryCellsToText(r.text);
-        d.fallback.clear();
-        Dictionary part;
-        part.language = d.language; part.languageName = d.languageName;
+        const TestBanks d = ExportAll();
+        TestBanks part;
         size_t editedBanks = 0, ownBossBanks = 0;
         for (const auto& [name, recs] : d.banks) {
             const auto* bank = FindTypingWordBank(name);
@@ -61,7 +56,7 @@ int main(int argc, char** argv) {
         }
         CHECK(editedBanks >= 20);
         std::vector<std::string> problems;
-        CHECK(DictionaryApply(part, false, problems));
+        CHECK(ApplyBanks(part, problems));
         size_t checked = 0;
         for (const auto& bank : TypingWordBanks()) {
             if (!BossBank(bank)) continue;
@@ -108,7 +103,7 @@ int main(int argc, char** argv) {
         }
         CHECK(ditu.size() == 2 && liwu.size() == 2 && ditu[0].cp != liwu[0].cp);
     }
-    Dictionary d = DictionaryExport(false);
+    TestBanks d = ExportAll();
     for (const char* bank : {"ZE04L101", "ZE01L101", "ZE06L101"}) {
         auto& recs = d.banks.at(bank);
         recs[0].text = "ditu"; recs[0].symbols = ditu;     // story line 1 / the question
@@ -116,7 +111,7 @@ int main(int argc, char** argv) {
         if (std::string(bank) == "ZE01L101") recs[1].text = recs[1].text, recs[1].symbols = liwu;
     }
     std::vector<std::string> problems;
-    if (!DictionaryApply(d, false, problems)) { for (const auto& p : problems) std::fprintf(stderr, "%s\n", p.c_str()); CHECK(false); }
+    if (!ApplyBanks(d, problems)) { for (const auto& p : problems) std::fprintf(stderr, "%s\n", p.c_str()); CHECK(false); }
     for (const char* bank : {"ZE04L101", "ZE01L101", "ZE06L101"}) {
         const auto words = TypingWords(*FindTypingWordBank(bank));
         CHECK(words.size() >= 4 && words[0].text == "ditu" && words[1].text == "ditu");

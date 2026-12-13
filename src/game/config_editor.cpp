@@ -81,6 +81,7 @@ void ConfigEditor::LoadEntries() {
 
 void ConfigEditor::Key(EditorKey key) {
     message_.clear();
+    jump_.clear();
     ScrollList* list = state_ == EditorState::Categories ? &categories_ : state_ == EditorState::Groups ? &groups_ : state_ == EditorState::Entries ? &entries_ : nullptr;
     if (state_ == EditorState::Symbols && !picker_.empty() && key != EditorKey::Enter && key != EditorKey::Escape && key != EditorKey::Backspace) { PickerKey(key); return; }
     switch (key) {
@@ -139,6 +140,17 @@ void ConfigEditor::Pick() {
 }
 
 void ConfigEditor::Text(char32_t cp) {
+    if (cp >= '0' && cp <= '9') {   // a list: the digits typed are the number of the row to go to (rows are numbered from 1 as listed)
+        ScrollList* list = state_ == EditorState::Categories ? &categories_ : state_ == EditorState::Groups ? &groups_ : state_ == EditorState::Entries ? &entries_ : nullptr;
+        if (list) {
+            std::string next = jump_ + char(cp);
+            if (std::stoul(next) > size_t(list->count)) next = std::string(1, char(cp));   // too large: start again with this digit
+            const unsigned long row = std::stoul(next);
+            if (row >= 1 && row <= size_t(list->count)) { jump_ = next; list->cursor = int(row) - 1; list->Reveal(); message_ = "Go to " + jump_; }
+            else rejected_ = true;
+            return;
+        }
+    }
     char32_t deleteKey, resetKey;
     TypingLanguageEditorKeys(deleteKey, resetKey);   // d / r, or the language's own letters (lang editor_delete / editor_reset)
     const bool isDelete = EditorHotKeyFold(cp) == EditorHotKeyFold(deleteKey), isReset = EditorHotKeyFold(cp) == EditorHotKeyFold(resetKey);
@@ -156,6 +168,16 @@ void ConfigEditor::Text(char32_t cp) {
         return;
     }
     if (state_ == EditorState::Symbols) {
+        if (TypingLanguageTelex()) {   // Vietnamese: a combining mark joins the letter before it, and words are apart by spaces
+            const std::u32string have = DecodeAll(typed_);
+            if (const char32_t composed = have.empty() ? 0 : DictionaryComposeSymbol(have.back(), cp); composed && DictionarySymbolAvailable(composed)) {
+                PopLastCodepoint(typed_);
+                Append(typed_, composed);
+                message_.clear();
+                return;
+            }
+            if (cp == ' ' && !have.empty() && have.back() != U' ' && have.size() < 16) { Append(typed_, cp); message_.clear(); return; }
+        }
         if (cp < 32 || cp == 127 || !DictionarySymbolAvailable(cp) || DecodeAll(typed_).size() >= 16) { rejected_ = true; return; }
         Append(typed_, cp);
         message_.clear();
@@ -207,6 +229,11 @@ void ConfigEditor::Enter() {
         if (typed_.empty()) { message_ = "Type the new symbols first"; return; }
         symbols_ = DecodeAll(typed_);
         typed_.clear();
+        if (TypingLanguageTelex()) {   // the Telex follows from the letters: it is offered as the text
+            std::string problem;
+            std::vector<DictSymbol> spans;
+            if (!DictionaryTelex(symbols_, typed_, spans, problem)) { typed_ = Utf8Of(symbols_); symbols_.clear(); message_ = problem; return; }
+        }
         state_ = EditorState::Editing;
         return;
     case EditorState::Editing:
@@ -269,6 +296,12 @@ void ConfigEditor::Finish() {
     if (!symbols_.empty()) {
         std::string cells, problem;
         if (!DictionaryTextToCells(typed_, cells, problem)) { message_ = problem; return; }
+        if (TypingLanguageTelex()) {   // one way to type it: the Telex of the symbols, as the game's own words are typed
+            std::string want;
+            std::vector<DictSymbol> spans;
+            DictionaryTelex(symbols_, want, spans, problem);
+            if (cells != want) { message_ = Utf8Of(symbols_) + " is typed " + want; return; }
+        }
         if (symbols_.size() > cells.size()) { message_ = "There are more symbols than letters"; return; }
         split_ = DictionarySplitSymbols(symbols_, cells, splitSure_);
         if (!splitSure_ && split_.size() > 1) { boundary_ = 0; state_ = EditorState::Split; return; }

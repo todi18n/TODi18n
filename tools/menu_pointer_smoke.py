@@ -14,7 +14,7 @@ from netplay_relay_smoke import REPO, lobby
 
 
 def run():
-    output = Path(tempfile.mkdtemp(prefix='hotd2_menu_pointer_'))
+    output = Path(tempfile.mkdtemp(prefix='tod_menu_pointer_'))
     server = lobby.Server('127.0.0.1', 0)
     stop = threading.Event()
     def service():
@@ -25,8 +25,8 @@ def run():
             except (TimeoutError, ConnectionResetError):
                 server.expire()
     worker = threading.Thread(target=service, daemon=True); worker.start()
-    env = {k:v for k,v in os.environ.items() if not k.startswith('HOTD2_')}
-    env.update(HOTD2_PLAY_MENU='1', HOTD2_NET_NODIRECT='1', HOTD2_NET_LOG='1')
+    env = {k:v for k,v in os.environ.items() if not k.startswith('TOD_')}
+    env.update(TOD_PLAY_MENU='1', TOD_NET_NODIRECT='1', TOD_NET_LOG='1')
     processes, logs = [], []
     def event(frame, x, y, buttons=1, player=0):
         return f'{frame} {player} {x/640} {y/480} {buttons}\n{frame+4} {player} {x/640} {y/480} 0\n'
@@ -38,7 +38,7 @@ def run():
         args=[str(REPO/'build/src/port/Release/play.exe'),str(REPO/'game'),'--scene',str(REPO/'scenes/st1_play.scene'),
               '--script',str(folder/'input.txt'),'--pace','--trace','--screenshot',str(folder/'game.png'),
               '--frame','2200','--port','0','--lobby',f'127.0.0.1:{server.sock.getsockname()[1]}','--width','640','--height','480']
-        client_env=dict(env, HOTD2_PLAY_ZLOG=str(folder/'world.zlog'))
+        client_env=dict(env, TOD_PLAY_ZLOG=str(folder/'world.zlog'))
         processes.append(subprocess.Popen(args,cwd=folder,env=client_env,stdout=log,stderr=subprocess.STDOUT,
                                           creationflags=subprocess.CREATE_NO_WINDOW))
     try:

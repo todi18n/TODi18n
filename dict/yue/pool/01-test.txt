@@ -1,0 +1,12 @@
+# Cantonese test words: HANZI JYUTPING (one syllable per character,
+# punctuation of the hanzi pairs with ASCII punctuation in the Jyutping).
+你好嗎？ nei hou maa?
+唔該 m goi
+五 ng
+我哋 ngo dei
+廣東話 gwong dung waa
+嘢 je
+咗 zo
+食咗飯未 sik zo faan mei
+冇問題 mou man tai
+靚仔，早晨 leng zai, zou san

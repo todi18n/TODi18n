@@ -1,4 +1,4 @@
-// game::World - enemy pieces first reached in stage 4 (st4evtbl.bin). Verification: notes/agents/stage4.md
+// game::World - enemy pieces first reached in stage 4 (st4evtbl.bin). Verification: the old stage4 note (removed)
 // (world_test --stage-start 44107 on build\scene_capture_auto_st4.txt).
 
 #include <cmath>
@@ -67,10 +67,10 @@ bool JumpStep(World::Impl& w, EnemyTask& e, int step) {
     const float* b = e.jumpTarget;
     e.pos[0] = ((b[0] - a[0]) / static_cast<float>(n)) * t + a[0];
     const float dy = b[1] - a[1];
-    const float g = static_cast<float>(n * n) * F32(w.exe, 0x00565E1C);
+    const float g = static_cast<float>(n * n) * F32(w.exe, 0x004EDFE8);
     e.counter1330 = i + step;
     e.pos[1] = (((g + dy + dy) * t) / static_cast<float>(n * 2) -
-                static_cast<float>(i * i) * F32(w.exe, 0x00565E1C) * F32(w.exe, 0x004C43AC)) + a[1];
+                static_cast<float>(i * i) * F32(w.exe, 0x004EDFE8) * F32(w.exe, 0x004DA508)) + a[1];
     e.pos[2] = ((b[2] - a[2]) / static_cast<float>(n)) * t + a[2];
     return true;
 }
@@ -115,13 +115,13 @@ int JumpMotion(World::Impl& w, EnemyTask& e, int step) {
 // reached by the Chapter 2 civilian's crawlers after their rescue has failed.
 void Beh52(World::Impl& w, EnemyTask& e) {
     auto entry = [&] {
-        return w.exe.U32(w.exe.U32(0x00592F18 + 4 * e.anim.kind) + 4 * e.variant) + e.attack131A * 0x10;
+        return w.exe.U32(w.exe.U32(0x0059D238 + 4 * e.anim.kind) + 4 * e.variant) + e.attack131A * 0x10;
     };
     switch (e.sub) {
     case 0: {
         e.flags34 |= 0x10020000;
         const int r = w.Rand(0x0045E393);
-        const uint32_t table = w.exe.U32(w.exe.U32(0x00592DC0 + 4 * e.anim.kind) + 4 * e.variant);
+        const uint32_t table = w.exe.U32(w.exe.U32(0x0059D0E0 + 4 * e.anim.kind) + 4 * e.variant);
         e.attack131A = static_cast<int8_t>(w.exe.S16(table + (((r >> 4) % 10) + (e.lostParts & 7) * 10) * 4) & 0xFF);
         if (!(e.flags136C & 0x40000)) {
             memcpy(e.savedPos, e.pos, 12);
@@ -153,7 +153,7 @@ void Beh52(World::Impl& w, EnemyTask& e) {
         const int frames = static_cast<int>(std::sqrt(dx * dx + dz * dz) * 2.0f);
         e.counter1334 = frames - frames % 2;  // 0x0044DC70, multiplier 2
         e.counter1330 = e.jump1360 = 0;
-        SetJumpTable(w, e, 0x00593180);
+        SetJumpTable(w, e, 0x0059D4A0);
         w.EnemyVoice(e, 3);
         ++e.sub;
         [[fallthrough]];
@@ -215,8 +215,8 @@ void Beh52(World::Impl& w, EnemyTask& e) {
 }
 
 // 0x00458A70 (behaviour 30): wait (P s32 6 frames, or P byte 2 == 0x16: until the camera tick equals it), crouch
-// (motion 0x10C / 0x39F by skeleton 0 / other, until tick 0x21 / 0x2C), then jump from the position to P float 1..3
-// in P s32 4 frames with the motion table 0x00567898 / 0x00567958 (step P s32 5); landing: dust hook 0x00592BC8 +
+// (motion 0x129 / 0x3CA by skeleton 0 / other, until tick 0x21 / 0x2C), then jump from the position to P float 1..3
+// in P s32 4 frames with the motion table 0x004EFA54 / 0x004EFB14 (step P s32 5); landing: dust hook 0x00592BC8 +
 // sound 0x2A16A9, or (variant 5) sound 0x1C16A9 and the shake timer 0x20. Then behaviour 3 (attack the player +0x121,
 // whose 0x009A2BA0 flag is taken) or 1.
 void Beh30(World::Impl& w, EnemyTask& e) {
@@ -233,10 +233,10 @@ void Beh30(World::Impl& w, EnemyTask& e) {
             if (--e.counter1330 > 0) return;
         }
         if (e.anim.kind == 0) {
-            w.AnimBlendTo(e, 0x10C, 0, 5);
+            w.AnimBlendTo(e, 0x129, 0, 5);
             e.counter1330 = 0x21;
         } else {
-            w.AnimBlendTo(e, 0x39F, 0, 5);
+            w.AnimBlendTo(e, 0x3CA, 0, 5);
             e.counter1330 = 0x2C;
         }
         ++e.sub;
@@ -254,7 +254,7 @@ void Beh30(World::Impl& w, EnemyTask& e) {
         e.jumpTarget[2] = ParamF(e, 0xC);
         e.counter1330 = 0;
         e.counter1334 = e.record.ParamS32(0x10);
-        SetJumpTable(w, e, e.anim.kind == 0 ? 0x00567898 : 0x00567958);
+        SetJumpTable(w, e, e.anim.kind == 0 ? 0x004EFA54 : 0x004EFB14);
         ++e.sub;
         e.jump1360 = 0;
         e.flags136C &= ~0x10000u;
@@ -335,8 +335,8 @@ namespace {
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Behaviour 43 (0x0045C080): an attacker attached to its civilian (+0x1394, the parent): it follows the civilian's
-// position / angles in motion 0x1A4; after the list's loop count and tick it kills the civilian (motion 0x1A8, the
-// civilian's +0x34 |= 0x4000000); if the civilian dies first it lets go (0x1AA). Sub 2: at tick 0x2D the motion 0x1B0
+// position / angles in motion 0x1CB; after the list's loop count and tick it kills the civilian (motion 0x1CF, the
+// civilian's +0x34 |= 0x4000000); if the civilian dies first it lets go (0x1D1). Sub 2: at tick 0x2D the motion 0x1D7
 // is placed so node 1 stays (0x0045CE70) with root motion; sub 3 turns to yaw 0x2000; event flag 0x1D (with players)
 // takes it out of the game (sub 4: actor slot freed, destroyed).
 
@@ -369,7 +369,7 @@ uint32_t ApproachAngleSt4(uint32_t a, uint32_t b, int step) {
 
 // 0x0045CE70: the new motion's root (frame tick / 2) placed so node 1 stays where it is
 void KeepNode1Enemy(World::Impl& w, EnemyTask& e) {
-    const int nodes = w.exe.S16(0x004E0724 + e.anim.kind * 2);
+    const int nodes = w.exe.S16(0x004FE590 + e.anim.kind * 2);
     const Motion* m = w.EnemyMotion(e.anim.motion[0], nodes);
     float root[3] = {};
     int16_t r0[3] = {};
@@ -385,7 +385,7 @@ void KeepNode1Enemy(World::Impl& w, EnemyTask& e) {
         mx::MulLeft(q, e.anim.nodes[1].mv);
         mx::GetTranslation(q, cur);
     }
-    const uint32_t sk = w.exe.U32(w.exe.U32(0x004E0430 + 4 * static_cast<uint32_t>(e.anim.kind)) + 0x18);
+    const uint32_t sk = w.exe.U32(w.exe.U32(0x004FE298 + 4 * static_cast<uint32_t>(e.anim.kind)) + 0x18);
     Mat4 a = Mat4::Identity();
     mx::Translate(a, e.pos[0], e.pos[1], e.pos[2]);
     mx::RotX(a, e.rot[0]);
@@ -416,7 +416,7 @@ void Beh43(World::Impl& w, EnemyTask& e) {
     case 0: {
         const uint32_t l = static_cast<uint32_t>(e.behaviour == e.record.ParamS8(3) ? e.P(2) : e.P(1));  // 0x0045CA10
         e.flags34 |= 0x2400;
-        w.AnimBlendTo(e, 0x1A4, 0, 0);
+        w.AnimBlendTo(e, 0x1CB, 0, 0);
         e.anim.drawFlags &= ~2u;
         e.facing1350 = EvS16St4(w.mem, l);  // +0x1350 loops
         e.f1354 = EvS16St4(w.mem, l + 2);   // +0x1354 tick
@@ -430,12 +430,12 @@ void Beh43(World::Impl& w, EnemyTask& e) {
         if (e.anim.tick[0] == w.MotionTicks(e.anim.motion[0]) - 1) --e.facing1350;
         if (e.facing1350 == 0 && e.anim.tick[0] == e.f1354) {
             if (c && (c->flags34 & 0x4000000)) break;
-            w.AnimBlendTo(e, 0x1A8, 0, 2);
+            w.AnimBlendTo(e, 0x1CF, 0, 2);
             e.flags34 |= 0x10100;
             if (c) c->flags34 |= 0x4000000;
         } else {
             if (!c || !(c->flags34 & 0x4000000)) break;
-            w.AnimBlendTo(e, 0x1AA, 0, 2);
+            w.AnimBlendTo(e, 0x1D1, 0, 2);
             e.flags34 |= 0x10100;
         }
         ++e.sub;
@@ -443,7 +443,7 @@ void Beh43(World::Impl& w, EnemyTask& e) {
     case 2:
         follow();
         if (e.anim.tick[0] != 0x2D) break;
-        e.anim.motion[0] = 0x1B0;
+        e.anim.motion[0] = 0x1D7;
         e.anim.tick[0] = 0;
         KeepNode1Enemy(w, e);
         w.AnimBlendTo(e, e.anim.motion[0], 0, 10);

@@ -1,0 +1,60 @@
+# Western Punjabi (Shahmukhi, the Arabic-script Punjabi of Pakistan) profile;
+# see lang/ar.toml for how joined letters, the connector and right to left
+# work, and lang/de.toml for the field descriptions.
+# The 26 upper-case letter cells take the joining letters (two shapes each);
+# the digits and $ # @ % take the letters that never join the next one.
+# Not in the profile: ث and ظ (only Arabic loan words, and the joining
+# letters can only have the 26 letter pairs) and the vowel marks.
+# Typed on the Urdu layout (X `pk`, which has all of them). Without it the
+# words cannot be typed (no ASCII spellings: the Latin letters are all cells).
+
+name = "پنجابی"
+menu = "Punjabi"
+weight = 5
+rtl = true
+# FreeSerif: the only installed font with ہ ے ھ ٹ ڈ ڑ ں (DejaVu has no ہ ے)
+font = "/usr/share/fonts/truetype/freefont/FreeSerif.ttf"
+advance = 1.0
+connector = ":"
+
+[letters]
+"ب" = { cell = "A", render = "ب", joins = true }
+"پ" = { cell = "B", render = "پ", joins = true }
+"ت" = { cell = "C", render = "ت", joins = true }
+"ٹ" = { cell = "D", render = "ٹ", joins = true }
+"ج" = { cell = "E", render = "ج", joins = true }
+"چ" = { cell = "F", render = "چ", joins = true }
+"ح" = { cell = "G", render = "ح", joins = true }
+"خ" = { cell = "H", render = "خ", joins = true }
+"س" = { cell = "I", render = "س", joins = true }
+"ش" = { cell = "J", render = "ش", joins = true }
+"ص" = { cell = "K", render = "ص", joins = true }
+"ض" = { cell = "L", render = "ض", joins = true }
+"ط" = { cell = "M", render = "ط", joins = true }
+"ع" = { cell = "N", render = "ع", joins = true }
+"غ" = { cell = "O", render = "غ", joins = true }
+"ف" = { cell = "P", render = "ف", joins = true }
+"ق" = { cell = "Q", render = "ق", joins = true }
+"ک" = { cell = "R", render = "ک", joins = true }
+"گ" = { cell = "S", render = "گ", joins = true }
+"ل" = { cell = "T", render = "ل", joins = true }
+"م" = { cell = "U", render = "م", joins = true }
+"ن" = { cell = "V", render = "ن", joins = true }
+"ہ" = { cell = "W", render = "ہ", joins = true }
+"ھ" = { cell = "X", render = "ھ", joins = true }
+"ی" = { cell = "Y", render = "ی", joins = true }
+"ئ" = { cell = "Z", render = "ئ", joins = true }
+"ا" = { cell = "1", render = "ا" }
+"آ" = { cell = "2", render = "آ" }
+"د" = { cell = "3", render = "د" }
+"ڈ" = { cell = "4", render = "ڈ" }
+"ذ" = { cell = "5", render = "ذ" }
+"ر" = { cell = "6", render = "ر" }
+"ڑ" = { cell = "7", render = "ڑ" }
+"ز" = { cell = "8", render = "ز" }
+"ژ" = { cell = "9", render = "ژ" }
+"و" = { cell = "0", render = "و" }
+"ے" = { cell = "#", render = "ے" }
+"ں" = { cell = "@", render = "ں" }
+"ء" = { cell = "%", render = "ء" }
+"ؤ" = { cell = "$", render = "ؤ" }

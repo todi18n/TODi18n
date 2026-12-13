@@ -2,7 +2,7 @@
 // 2: 6 / 8 (10 / 15) fish (task 0x0042FCA0, block 0x230) circling or waiting under the water, then jumping out
 // (squash and stretch tables 0x0055D358 / 0x0055D530), one at a time (0x007DCA48) leaping at the players' camera
 // (path table 0x0055D440); shot: blood, +80, splash, then the dead task 0x00430C80 (halves of motions 0xBF / 0xC0 or a
-// fall into the water). Variant 1: one fish falling (0x00431000). notes/agents/routes.md.
+// fall into the water). Variant 1: one fish falling (0x00431000). the old routes note (removed).
 
 #include <cmath>
 #include <cstring>
@@ -14,12 +14,6 @@
 namespace game {
 
 namespace {
-
-float F32(const ExeImage& exe, uint32_t va) {
-    float f = 0;
-    exe.Read(va, &f, 4);
-    return f;
-}
 
 float F64f(const ExeImage& exe, uint32_t va) {  // (float) of a double constant
     double d = 0;
@@ -129,17 +123,17 @@ void TaskFishDead(Task& t) {
     if (!(f.flags34 & 0x1000000)) {
         if (f.pos[1] <= f.water) {
             f.rot[0] = 0;
-            f.pos[1] = f.pos[1] - F32(exe, 0x004C4CB0);
+            f.pos[1] = f.pos[1] - 0.025f;
         } else {
             f.pos[1] = f.pos[1] + f.vel[1];
-            f.vel[1] = f.vel[1] - F32(exe, 0x0055CB10);
+            f.vel[1] = f.vel[1] - 0.02722f;
         }
         Mat4 m = Mat4::Identity();
         mx::Translate(m, f.pos[0], f.pos[1] + 1.0f, f.pos[2]);
         mx::RotY(m, f.rot[1]);
         mx::RotX(m, f.rot[0]);
         mx::Scale(m, s6, s6, s6);
-        w.Draw(f.cnt + 0x87A, m);
+        w.Draw(f.cnt + 0x8AB, m);
         if (f.cnt < 0x15) ++f.cnt;
     } else {
         for (int h = 0; h < 2; ++h) {
@@ -157,19 +151,19 @@ void TaskFishDead(Task& t) {
             mx::RotY(m, e.ry);
             mx::RotX(m, e.rx);
             mx::Scale(m, s6, s6, s6);
-            w.Draw(h + 0x875, m);
-            w.Draw(0x877, m);
+            w.Draw(h + 0x8A6, m);
+            w.Draw(0x8A8, m);
             if (f.halfIn[h] == 0 && f.half[h] < 0x3B) {
                 ++f.half[h];
             } else if (h == 0 && f.half[0] == 0x3B) {
                 if (f.sink == 0.0f) {
                     f.sink = Bits(0xBFA9F8A1);
                 } else {
-                    f.sink = f.sink - F32(exe, 0x0055D7D8);
+                    f.sink = f.sink - 0.0103f;
                     f.pos[1] = f.sink + f.pos[1];
                 }
             }
-            const float lim = f.water + F64f(exe, 0x0055D7D0);
+            const float lim = f.water + F64f(exe, 0x004DB990);
             if (e.p[1] + f.pos[1] < lim) {
                 if (f.halfIn[h] == 0) {
                     Mat4 r = Mat4::Identity();
@@ -178,12 +172,12 @@ void TaskFishDead(Task& t) {
                     float o[3];
                     mx::Transform(r, in, o);
                     f.halfY[h] = lim;
-                    const float y = ((static_cast<float>(h) * F32(exe, 0x004E30E0) + static_cast<float>(f.idx) * F32(exe, 0x004C4CC0)) +
+                    const float y = ((static_cast<float>(h) * 0.005f + static_cast<float>(f.idx) * 0.01f) +
                                      w.ground) + 1.0f;
                     w.SpawnSplash43E4C0(f.rot[1], o[0] + f.pos[0], y, o[2] + f.pos[2], 1.0f);
                     f.halfIn[h] = 1;
                 }
-                f.halfY[h] = f.halfY[h] - F32(exe, 0x004C4CB0);
+                f.halfY[h] = f.halfY[h] - 0.025f;
             }
         }
     }
@@ -239,7 +233,7 @@ void TaskFish(Task& t) {
             f.halfY[1] = MotionFrame(w, 0xC0, 0).p[1] + f.pos[1];
         } else {
             if (f.state == 5) f.flags34 |= 0x10000000;
-            w.SpawnSplash43E4C0(f.rot[1], f.pos[0], (static_cast<float>(f.idx) * F32(exe, 0x004C4CC0) + f.water) + 1.0f, f.pos[2], 1.0f);
+            w.SpawnSplash43E4C0(f.rot[1], f.pos[0], (static_cast<float>(f.idx) * 0.01f + f.water) + 1.0f, f.pos[2], 1.0f);
         }
         f.state = 7;
         f.timer = 0;
@@ -264,21 +258,21 @@ void TaskFish(Task& t) {
         if (w.runner->scene == 0x15) {
             const double a = Rad(f.circle);
             f.circle -= 0x80;
-            const float r = static_cast<float>(f.idx) + F32(exe, 0x0055D2B4);
-            f.pos[0] = static_cast<float>(r * std::sin(a)) - F32(exe, 0x0055D7C8);
-            f.pos[2] = static_cast<float>(r * std::cos(a)) - F32(exe, 0x0055D7C4);
+            const float r = static_cast<float>(f.idx) + 5.0f;
+            f.pos[0] = static_cast<float>(r * std::sin(a)) - 924.0f;
+            f.pos[2] = static_cast<float>(r * std::cos(a)) - 1336.0f;
         }
-        if (static_cast<int>(U8(exe, 0x0055D6E8 + static_cast<uint32_t>(f.idx))) < ++f.timer) {
+        if (static_cast<int>(U8(exe, 0x004DB890 + static_cast<uint32_t>(f.idx))) < ++f.timer) {
             f.timer = 0;
             f.state = 1;
         }
         break;
     case 1: {
-        const float vy = f.v198[1] - F32(exe, 0x0055D7C0);
+        const float vy = f.v198[1] - 0.01633f;
         f.v198[1] = vy;
         f.pos[1] = vy + f.pos[1];
-        if (f.pos[1] < f.water + F64f(exe, 0x0055D7B8)) {
-            f.pos[1] = f.water + F32(exe, 0x004C43A8);
+        if (f.pos[1] < f.water + F64f(exe, 0x004DB978)) {
+            f.pos[1] = f.water + 0.8f;
             f.rot[0] = 0;
             f.timer = 0;
             f.state = 2;
@@ -298,18 +292,18 @@ void TaskFish(Task& t) {
         int16_t c = f.cnt;
         const float k = w.runner->scene == 0x15 ? Bits(0x3F4CCCCD) : Bits(0x3E99999A);
         if (c < 0x3B) {
-            const float a = static_cast<float>(S16(exe, 0x0055D2E2 + 2 * static_cast<uint32_t>(c))) * F32(exe, 0x004D5464);
-            const float b = static_cast<float>(S16(exe, 0x0055D2E0 + 2 * static_cast<uint32_t>(c))) * F32(exe, 0x004D5464);
+            const float a = static_cast<float>(S16(exe, 0x004DB48A + 2 * static_cast<uint32_t>(c))) * 0.01f;
+            const float b = static_cast<float>(S16(exe, 0x004DB488 + 2 * static_cast<uint32_t>(c))) * 0.01f;
             Mat4 m = Mat4::Identity();
             mx::RotY(m, f.rot[1]);
-            const float in[3] = { 0.0f, 0.0f, (a - b) * F64f(exe, 0x004E3108) };
+            const float in[3] = { 0.0f, 0.0f, (a - b) * F64f(exe, 0x004DB970) };
             float o[3];
             mx::Transform(m, in, o);
             f.pos[0] = o[0] * k + f.pos[0];
             f.pos[2] = o[2] * k + f.pos[2];
             c = f.cnt;
-            const uint32_t e = 0x0055D358 + 6 * static_cast<uint32_t>(c);
-            const float u = F32(exe, 0x0055D7B4), one = 1.0f;
+            const uint32_t e = 0x004DB500 + 6 * static_cast<uint32_t>(c);
+            const float u = 0.0001f, one = 1.0f;
             f.scl[0] = (static_cast<float>(S16(exe, e)) * u - one) * k + one;
             f.scl[1] = (static_cast<float>(S16(exe, e + 2)) * u - one) * k + one;
             f.scl[2] = (static_cast<float>(S16(exe, e + 4)) * u - one) * k + one;
@@ -330,8 +324,8 @@ void TaskFish(Task& t) {
     case 4: {
         f.f1F0 += 0x800;
         const double x = Rad(f.f1F0);
-        const float s = static_cast<float>(std::sin(x) * 0.5) + F32(exe, 0x0055D7B0);
-        const float q = F32(exe, 0x004C4C58);
+        const float s = static_cast<float>(std::sin(x) * 0.5) + 1.25f;
+        const float q = 0.25f;
         f.scl[0] = (s - f.saved[0]) * q + f.saved[0];
         const float c = static_cast<float>(std::cos(x) * 0.5) + 1.0f;
         f.scl[1] = (c - f.saved[1]) * q + f.saved[1];
@@ -345,11 +339,11 @@ void TaskFish(Task& t) {
         }
         if (sc.cur == f.idx && w.runner->camera.modeCur == 2 && 0 < w.players) {
             const float tf = static_cast<float>(f.timer);
-            const float u = F32(exe, 0x0055D7B4), z1 = F32(exe, 0x0055D230);
-            f.scl[0] = (static_cast<float>(S16(exe, 0x0055D530)) * u - f.saved[0]) * tf * z1 + f.saved[0];
-            f.scl[1] = (static_cast<float>(S16(exe, 0x0055D532)) * u - f.saved[1]) * tf * z1 + f.saved[1];
+            const float u = 0.0001f, z1 = 0.1f;
+            f.scl[0] = (static_cast<float>(S16(exe, 0x004DB6D8)) * u - f.saved[0]) * tf * z1 + f.saved[0];
+            f.scl[1] = (static_cast<float>(S16(exe, 0x004DB6DA)) * u - f.saved[1]) * tf * z1 + f.saved[1];
             ++f.timer;
-            f.scl[2] = (static_cast<float>(S16(exe, 0x0055D534)) * u - f.saved[2]) * tf * z1 + f.saved[2];
+            f.scl[2] = (static_cast<float>(S16(exe, 0x004DB6DC)) * u - f.saved[2]) * tf * z1 + f.saved[2];
             if (9 < f.timer) {
                 LeapStart(w, f);  // 0x0042FC00
                 f.timer = 0;
@@ -365,15 +359,15 @@ void TaskFish(Task& t) {
     }
     case 5: {
         const int i = f.cnt;
-        const float c01 = F32(exe, 0x004D5464);
-        auto tab = [&](int k, int s) { return static_cast<float>(S16(exe, 0x0055D440 + 4 * static_cast<uint32_t>(k) + 2 * static_cast<uint32_t>(s))) * c01; };
+        const float c01 = 0.01f;
+        auto tab = [&](int k, int s) { return static_cast<float>(S16(exe, 0x004DB5E8 + 4 * static_cast<uint32_t>(k) + 2 * static_cast<uint32_t>(s))) * c01; };
         if (0x1F < i) {
             const double yr = Rad(f.rot[1]);
-            const float kd = F32(exe, 0x0055D7A8);
+            const float kd = 0.00010657459f;
             f.pos[0] = static_cast<float>(static_cast<float>(static_cast<float>(tab(i, 1) * std::sin(yr)) * f.dist) * kd) + f.start[0];
-            float h = (w.cam.pos[1] + F32(exe, 0x004C4CA0)) - f.start[1];
+            float h = (w.cam.pos[1] + 4.0f) - f.start[1];
             if (h < 0.0f) h = h * -1.0f;
-            f.pos[1] = tab(i, 0) * h * F32(exe, 0x0055D7A0) * F64f(exe, 0x004E3108) + f.start[1];
+            f.pos[1] = tab(i, 0) * h * 0.06867991f * F64f(exe, 0x004DB970) + f.start[1];
             f.pos[2] = static_cast<float>(static_cast<float>(static_cast<float>(tab(i, 1) * std::cos(yr)) * f.dist) * kd) + f.start[2];
             if (f.cnt < 0x3A) {
                 const int old = f.rot[0];
@@ -383,8 +377,8 @@ void TaskFish(Task& t) {
             }
             f.water = w.ground;
         }
-        const uint32_t e = 0x0055D530 + 6 * static_cast<uint32_t>(f.cnt);
-        const float u = F32(exe, 0x0055D7B4);
+        const uint32_t e = 0x004DB6D8 + 6 * static_cast<uint32_t>(f.cnt);
+        const float u = 0.0001f;
         f.scl[0] = static_cast<float>(S16(exe, e)) * u;
         f.scl[1] = static_cast<float>(S16(exe, e + 2)) * u;
         const int16_t sz = S16(exe, e + 4);
@@ -393,10 +387,10 @@ void TaskFish(Task& t) {
         if (0x3B < f.cnt) {
             const int tp = f.target;
             if (tp >= 0 && tp < 2 && w.player[tp].state == 5) w.PlayerTakeHit(tp, 1, 9);  // 0x00415300
-            f.v198[0] = (f.pos[0] - f.prevPos[0]) * F32(exe, 0x0055D79C);
-            f.v198[1] = (f.pos[1] - f.prevPos[1]) * F32(exe, 0x004C43A4);
+            f.v198[0] = (f.pos[0] - f.prevPos[0]) * -5.0f;
+            f.v198[1] = (f.pos[1] - f.prevPos[1]) * 1e+01f;
             f.state = 6;
-            f.v198[2] = (f.pos[2] - f.prevPos[2]) * F32(exe, 0x0055D79C);
+            f.v198[2] = (f.pos[2] - f.prevPos[2]) * -5.0f;
             f.flags34 |= 0x10000;
             ReleaseSlot(w, f);
             if (0 < sc.alive) NextLeaper(sc, f.idx + 1, n);
@@ -404,7 +398,7 @@ void TaskFish(Task& t) {
         break;
     }
     case 6: {
-        const float vy = f.v198[1] - F32(exe, 0x0055CB10);
+        const float vy = f.v198[1] - 0.02722f;
         f.rot[0] += 0x600;
         f.v198[1] = vy;
         f.pos[0] = f.v198[0] + f.pos[0];
@@ -426,7 +420,7 @@ void TaskFish(Task& t) {
         break;
     }
     if (!(f.state == 7 && (f.timer & 1))) {
-        const float k6 = F64f(exe, 0x004E3108);
+        const float k6 = F64f(exe, 0x004DB970);
         Mat4 m = Mat4::Identity();
         if (f.state == 2) mx::Translate(m, 0.0f, 0.0f, static_cast<float>(-f.f1E0));
         mx::RotY(m, f.rot[1]);
@@ -438,18 +432,18 @@ void TaskFish(Task& t) {
         mx::Translate(d, f.pos[0], f.pos[1] + 1.0f, f.pos[2]);
         mx::MulLeft(d, m);
         w.LightChar();  // 0x00430135: body and shadow use actor lighting
-        w.Draw(f.state == 2 ? f.timer + 0x85C : 0x85A, d);
+        w.Draw(f.state == 2 ? f.timer + 0x88D : 0x88B, d);
         Mat4 sh = Mat4::Identity();
-        mx::Translate(sh, f.pos[0], f.water + F32(exe, 0x004E30F0), f.pos[2]);
+        mx::Translate(sh, f.pos[0], f.water + 2.0f, f.pos[2]);
         mx::Scale(sh, 1.0f, Bits(0x3DCCCCCD), 1.0f);
         mx::MulLeft(sh, m);
         if (w.runner->scene == 0x1A) w.Note("actor 0x42 fish shadow in scene 0x1A (0x00418620) drawn as 0x004185A0");
-        w.Draw(0x85B, sh, 8, 0.5f);  // 0x00430BA0 -> 0x004185A0(model, 0.5)
+        w.Draw(0x88C, sh, 8, 0.5f);  // 0x00430BA0 -> 0x004185A0(model, 0.5)
         w.LightScene();  // 0x00430A66
     }
     if (sc.cur == f.idx) f.flags34 &= ~0x10000u;
     else f.flags34 |= 0x10000;
-    const float p[3] = { f.pos[0], f.pos[1] + F32(exe, 0x0055D7B0), f.pos[2] };
+    const float p[3] = { f.pos[0], f.pos[1] + 1.25f, f.pos[2] };
     memcpy(f.prevPos, f.pos, 12);
     memcpy(f.body, f.pos, 12);
     mx::Transform(w.cam.view, p, f.viewPos);
@@ -463,7 +457,6 @@ void TaskFish(Task& t) {
 void TaskFish1(Task& t) {
     World::Impl& w = *CurrentWorld();
     FishTask& f = t.As<FishTask>();
-    const ExeImage& exe = w.exe;
     bool halves = f.state == 7;
     if (!halves) {
         if (f.flags34 & 8) {
@@ -472,14 +465,14 @@ void TaskFish1(Task& t) {
             f.halfY[1] = MotionFrame(w, 0xC0, 0).p[1] + f.pos[1];
             halves = true;
         } else {
-            const float vy = f.v198[1] - F32(exe, 0x0055CB10);
+            const float vy = f.v198[1] - 0.02722f;
             f.v198[1] = vy;
             f.pos[1] = vy + f.pos[1];
-            if (f.pos[1] < F32(exe, 0x0055CCD4)) w.EnemyDestroy(f);
+            if (f.pos[1] < 3e+01f) w.EnemyDestroy(f);
             Mat4 m = Mat4::Identity();
             mx::Translate(m, f.pos[0], f.pos[1], f.pos[2]);
             mx::RotY(m, f.rot[1]);
-            w.Draw(0x85C, m);
+            w.Draw(0x88D, m);
         }
     }
     if (halves) {
@@ -494,8 +487,8 @@ void TaskFish1(Task& t) {
             mx::RotY(m, e.ry);
             mx::RotX(m, e.rx);
             mx::Scale(m, s6, s6, s6);
-            w.Draw(h + 0x875, m);
-            w.Draw(0x877, m);
+            w.Draw(h + 0x8A6, m);
+            w.Draw(0x8A8, m);
             if (0x3A < f.half[h]) w.EnemyDestroy(f);
             ++f.half[h];
         }
@@ -537,13 +530,13 @@ bool World::Impl::SpawnFishSchool(Task& t, SpawnTask& s) {
         f->hp = 1;
         f->idx = static_cast<int8_t>(i);
         f->count = static_cast<int8_t>(n);
-        const uint32_t tab = variant == 0 ? 0x0055D698 : 0x0055D6C0;
-        const float k = F32(exe, 0x0055D230);
+        const uint32_t tab = variant == 0 ? 0x004DB840 : 0x004DB868;
+        const float k = 0.1f;
         f->pos[0] = static_cast<float>(static_cast<int8_t>(U8(exe, tab + 2 * static_cast<uint32_t>(i)))) * k + r.pos[0];
         f->pos[2] = static_cast<float>(static_cast<int8_t>(U8(exe, tab + 1 + 2 * static_cast<uint32_t>(i)))) * k + r.pos[2];
         f->rot[0] = 0x4000;
         f->pos[1] = r.pos[1];
-        f->rot[1] = static_cast<int>(exe.U32(0x0055D6FC + 4 * static_cast<uint32_t>(i))) + r.rot[1];
+        f->rot[1] = static_cast<int>(exe.U32(0x004DB8A8 + 4 * static_cast<uint32_t>(i))) + r.rot[1];
         f->scl[0] = f->scl[1] = f->scl[2] = 1.0f;
         f->radius = Bits(0x400CCCCD);
         f->state = 0;
@@ -552,7 +545,7 @@ bool World::Impl::SpawnFishSchool(Task& t, SpawnTask& s) {
         f->water = ground;
         f->slot120 = -1;
         f->target = 0;  // (+0x121: the zeroed block)
-        f->circle = static_cast<int>(exe.U32(0x0055D74C + 4 * static_cast<uint32_t>(i))) + 0x7800;
+        f->circle = static_cast<int>(exe.U32(0x004DB8F8 + 4 * static_cast<uint32_t>(i))) + 0x7800;
         f->lock = &lockTargets[nextLockTarget++];  // 0x00408E80
         memcpy(f->lock->pos, f->pos, 12);
         f->lock->targetPlayer = 0;

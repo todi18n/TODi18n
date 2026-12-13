@@ -1,0 +1,72 @@
+# Telugu language profile; see lang/de.toml for the field descriptions and
+# lang/hi.toml for how the aksharas are drawn (the same way).
+# Telugu is typed on the Telugu InScript layout (X layout `in`, variant `tel`):
+# one key, one code point, in the order of the text. A word is drawn twice
+# (`akshara`, see tools/todakshara.py): code point by code point on the letter
+# cells below, and above them shaped, one glyph per akshara.
+# The game compares the Latin letter cells without case, so only one cell of
+# each pair can hold a letter: 52 letters take A-Z, 0-9 and every symbol cell
+# but the full stop. Telugu has more letters than that, so the words avoid the
+# rare ones: the consonants ఙ ఝ ఠ ఢ ఱ ఴ, the independent ఊ ఐ ఔ (their signs ూ ై ౌ
+# stay), ఋ ృ, the chandrabindu and visarga, and the digits. There is no nukta.
+
+name = "తెలుగు"
+menu = "Telugu"
+weight = 5
+akshara = true
+script = "telugu"
+advance = 1.0
+
+[letters]
+"క" = { cell = "A", render = "క" }
+"ఖ" = { cell = "B", render = "ఖ" }
+"గ" = { cell = "C", render = "గ" }
+"ఘ" = { cell = "D", render = "ఘ" }
+"చ" = { cell = "E", render = "చ" }
+"ఛ" = { cell = "F", render = "ఛ" }
+"జ" = { cell = "G", render = "జ" }
+"ఞ" = { cell = "H", render = "ఞ" }
+"ట" = { cell = "I", render = "ట" }
+"డ" = { cell = "J", render = "డ" }
+"ణ" = { cell = "K", render = "ణ" }
+"త" = { cell = "L", render = "త" }
+"థ" = { cell = "M", render = "థ" }
+"ద" = { cell = "N", render = "ద" }
+"ధ" = { cell = "O", render = "ధ" }
+"న" = { cell = "P", render = "న" }
+"ప" = { cell = "Q", render = "ప" }
+"ఫ" = { cell = "R", render = "ఫ" }
+"బ" = { cell = "S", render = "బ" }
+"భ" = { cell = "T", render = "భ" }
+"మ" = { cell = "U", render = "మ" }
+"య" = { cell = "V", render = "య" }
+"ర" = { cell = "W", render = "ర" }
+"ల" = { cell = "X", render = "ల" }
+"ళ" = { cell = "Y", render = "ళ" }
+"వ" = { cell = "Z", render = "వ" }
+"శ" = { cell = "0", render = "శ" }
+"ష" = { cell = "1", render = "ష" }
+"స" = { cell = "2", render = "స" }
+"హ" = { cell = "3", render = "హ" }
+"అ" = { cell = "4", render = "అ" }
+"ఆ" = { cell = "5", render = "ఆ" }
+"ఇ" = { cell = "6", render = "ఇ" }
+"ఈ" = { cell = "7", render = "ఈ" }
+"ఉ" = { cell = "8", render = "ఉ" }
+"ఎ" = { cell = "9", render = "ఎ" }
+"ఏ" = { cell = "?", render = "ఏ" }
+"ఒ" = { cell = "!", render = "ఒ" }
+"ఓ" = { cell = "%", render = "ఓ" }
+"ా" = { cell = "$", render = "ా" }
+"ి" = { cell = "#", render = "ి" }
+"ీ" = { cell = "@", render = "ీ" }
+"ు" = { cell = ",", render = "ు" }
+"ూ" = { cell = "-", render = "ూ" }
+"ె" = { cell = "\"", render = "ె" }
+"ే" = { cell = "&", render = "ే" }
+"ై" = { cell = "/", render = "ై" }
+"ొ" = { cell = "(", render = "ొ" }
+"ో" = { cell = ")", render = "ో" }
+"ౌ" = { cell = ":", render = "ౌ" }
+"్" = { cell = "*", render = "్" }
+"ం" = { cell = "'", render = "ం" }

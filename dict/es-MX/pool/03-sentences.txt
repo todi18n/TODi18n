@@ -1,0 +1,273 @@
+# Mexican Spanish sentences, proverbs and phrases, 41 characters at most.
+
+# --- short sentences
+¡Hola!
+¿Qué tal?
+¿Cómo estás?
+Estoy bien, gracias.
+Me llamo Lucía.
+Soy estudiante.
+Él es médico.
+Ella es ingeniera.
+Esta es mi casa.
+Mi libro es nuevo.
+Mi bolígrafo es azul.
+Bebo té.
+Quiero café.
+Tengo sed.
+Tengo hambre.
+Tengo pan.
+Abre la puerta.
+Cierra la ventana.
+Ven aquí.
+Vuelvo a casa.
+Vamos a la escuela.
+Leo un libro.
+Él escribe una carta.
+Ella canta una canción.
+Los niños juegan.
+El gato duerme.
+El perro ladra.
+Los pájaros vuelan.
+El pez nada.
+El sol sale.
+Llueve.
+Nieva.
+Hoy hace buen tiempo.
+Mañana va a llover.
+En invierno hace frío.
+En verano hace calor.
+En primavera se abren las flores.
+En otoño caen las hojas.
+Mamá prepara la cena.
+Papá lee el periódico.
+Mi hermana hace la tarea.
+Mi abuelo pesca en el río.
+Mi abuela hace un pastel.
+# --- medium sentences
+Me levanto temprano por la mañana.
+Almorzamos en casa.
+Por la noche vemos una película.
+El domingo iremos al parque.
+En verano vamos a la playa.
+Hay pan fresco en la mesa.
+Hay manzanas en el jardín.
+Pasan grandes nubes blancas.
+El chico corre por el prado.
+La chica lee un libro interesante.
+La maestra explica la lección.
+Los alumnos escuchan con atención.
+El tren llega a la estación a las diez.
+El camión pasa por la calle principal.
+Compramos pan y leche.
+En el mercado venden frutas y verduras.
+El río corre entre las montañas.
+En invierno el lago se hiela.
+En el bosque hay muchos hongos.
+Por la noche brillan las estrellas.
+# --- proverbs
+Más vale tarde que nunca.
+Al que madruga, Dios le ayuda.
+En boca cerrada no entran moscas.
+Quien bien te quiere te hará llorar.
+No hay mal que por bien no venga.
+El que la sigue la consigue.
+Ojos que no ven, corazón que no siente.
+Cría cuervos y te sacarán los ojos.
+Perro ladrador, poco mordedor.
+A buen entendedor, pocas palabras.
+Cada oveja con su pareja.
+Del dicho al hecho hay mucho trecho.
+La práctica hace al maestro.
+Zapatero, a tus zapatos.
+Poco a poco se va lejos.
+# --- replacements and phrases for the middle and upper levels
+Dime con quién andas.
+Más vale pájaro en mano.
+No dejes para mañana lo de hoy.
+¡Buenos días!
+¡Feliz año nuevo!
+¡Buen provecho!
+¡Buen viaje!
+¡Buena suerte!
+¡Feliz Navidad!
+¿Cómo te llamas?
+¿Cuántos años tienes?
+¿Qué hora es?
+¿Cuánto cuesta?
+¿Dónde vives?
+¿Qué quieres?
+No lo sé.
+Lo entiendo.
+¿Puede ayudarme?
+Hable más despacio.
+Estoy aprendiendo español.
+Vivo en México.
+Te quiero mucho.
+Este libro es muy bonito.
+Esta casa es muy vieja.
+Ese carro es rápido.
+La mesa es demasiado grande.
+El té está muy caliente.
+La sopa está riquísima.
+Hace mucho frío.
+El camino es largo.
+La lección es fácil.
+El examen es difícil.
+Un vaso de agua, por favor.
+Dos bolillos y un queso.
+Tres manzanas y cuatro peras.
+Quisiera un kilo de jitomates.
+Tráeme un café.
+Los niños juegan en el jardín.
+Los pájaros cantan en el árbol.
+Los peces nadan en el mar.
+El gato bebió la leche.
+El perro encontró un hueso.
+Pablo tiró la pelota.
+María agarró el libro.
+Mamá abrió la ventana.
+Papá cerró la puerta.
+Mi hermano se acostó temprano.
+El maestro escribió en la pizarra.
+Los alumnos entraron en clase.
+El tren salió de la estación.
+El avión despega mañana por la mañana.
+El camión llegó tarde.
+Paseamos por el parque.
+¿Adónde van de vacaciones?
+Fueron al cine.
+Vuelvo a casa caminando.
+¿Cuándo vienes a vernos?
+¡A la mesa, la comida está lista!
+Nos sentamos a cenar.
+En el desayuno comimos pan con aceite.
+A mediodía tomamos una sopa.
+Por la noche hubo pollo con arroz.
+De postre comimos un pastel.
+Tomo el té sin azúcar.
+Me encanta el café de la mañana.
+El domingo vamos de picnic.
+El sábado por la noche tenemos invitados.
+El lunes empieza la escuela.
+El martes iré al médico.
+El jueves hay una reunión.
+El viernes vamos a la alberca.
+Enero es un mes muy frío.
+En mayo empieza a hacer calor.
+En agosto el mar está caliente.
+En septiembre empieza el colegio.
+En noviembre llega la lluvia.
+El año tiene cuatro estaciones.
+La semana tiene siete días.
+Un día tiene veinticuatro horas.
+Una hora tiene sesenta minutos.
+La Tierra gira alrededor del Sol.
+La luna brilla de noche.
+Las estrellas están muy lejos.
+El mar es azul y el bosque es verde.
+La cima está cubierta de nieve.
+El río desemboca en el mar.
+La llanura está cubierta de trigo.
+La vida en el pueblo es tranquila.
+El tráfico en la ciudad es intenso.
+En el mercado todo es fresco y barato.
+Los médicos trabajan en el hospital.
+Compré una medicina.
+Pedimos dos libros prestados.
+La visita al museo fue interesante.
+Vimos una película muy bonita.
+La obra empieza a las ocho.
+El concierto duró hasta medianoche.
+Anoche cenamos en un restaurante.
+Los domingos toda la familia se reúne.
+Mi primo trabaja en un hotel de Oaxaca.
+Llovía cuando salimos de casa.
+La anciana cruza la calle despacio.
+Mi vecino me trajo un pastel.
+Ella perdió las llaves esta mañana.
+# --- for L140 and up
+¿Qué quieres comer esta noche?
+¿Habla usted español, señora?
+¿Por qué no duermen los niños?
+¡Nunca he visto una casa tan bonita!
+¿Cuánto tiempo se tarda a Puebla?
+¿Podría decirme dónde está la estación?
+¡Qué buen día para pasear!
+¡Cuidado, la carretera está resbaladiza!
+¡Gracias por tu ayuda, eres muy amable!
+Mis abuelos viven en un pueblo pequeño.
+Cada mañana tomo un café con leche.
+Las campanas suenan a mediodía.
+Los estudiantes preparan el examen.
+¿Quieres venir con nosotros al cine?
+¿Dónde dejaste mis lentes nuevos?
+¡Qué sorpresa tan agradable verte aquí!
+¿A qué hora sale el próximo camión?
+¿Cuántos hermanos tienes, Ángel?
+¡Por fin llegó el fin de semana!
+¿Sabes qué hora es en este momento?
+¿Te gustaría tomar algo caliente, Paula?
+¡Qué rica está la comida de la abuela!
+¿Han visto mi paraguas azul, niños?
+¿Cuántas veces te he dicho que no corras?
+¡Cuánto me alegro de verte, amigo mío!
+
+# --- Mexican sentences
+¡Qué padre!
+¡Órale!
+¡Ándale!
+¿Mande?
+¿Qué onda?
+Ahorita vengo.
+Ya mero llego.
+Nos vemos al rato.
+Con permiso.
+No hay de qué.
+¡Viva México!
+¡Qué chido está!
+Vamos por unos tacos.
+Me gustan los tacos al pastor.
+Dos tacos de pastor, por favor.
+Quiero una quesadilla con queso.
+Las tortillas están calientes.
+El mole es de Puebla.
+Mi abuelita hace tamales.
+Comemos pozole en septiembre.
+El aguacate es verde y suave.
+Me encanta el chile con limón.
+Un elote con mayonesa, por favor.
+Tomo agua de horchata.
+Quiero un jugo de naranja.
+La salsa está muy picosa.
+El guacamole lleva aguacate.
+Cenamos tamales y atole.
+En el Día de Muertos ponemos un altar.
+Las calaveras son de azúcar.
+Ponemos una ofrenda para los abuelos.
+La piñata se rompe con un palo.
+El mariachi canta en la plaza.
+Vivo en la Ciudad de México.
+Visitamos las pirámides de Teotihuacán.
+Cancún tiene playas muy bonitas.
+El Zócalo es una plaza enorme.
+El metro de la ciudad va lleno.
+Tomamos el camión a Puebla.
+Mi güero juega fútbol en el parque.
+El colibrí vuela entre las flores.
+El ajolote vive en Xochimilco.
+Mi tío tiene una chamba nueva.
+Platicamos toda la tarde.
+Los chavos juegan en la alberca.
+Cuesta cien pesos.
+Son veinte pesos, joven.
+¿Cuántos pesos cuesta el boleto?
+Mi mamá hace frijoles de la olla.
+Mañana vamos a Oaxaca en camión.
+Guadalajara es la tierra del mariachi.
+El tequila viene de Jalisco.
+¡Feliz Día de Muertos!
+Al mal tiempo, buena cara.
+El que nada debe, nada teme.
+Árbol que nace torcido, nunca endereza.
+No hay mal que dure cien años.

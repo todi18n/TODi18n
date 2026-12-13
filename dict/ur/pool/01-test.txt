@@ -1,0 +1,52 @@
+# Urdu test words: every letter of lang/ur.toml, joined and final shapes, and
+# one entry of two words. No lam-alef (ل before ا), as for Arabic. Not a full
+# dictionary: for Drill mode, encode it as one list and copy that to every
+# word/Z000L*.bin:
+#   grep -v -e "^#" -e "^$" dict/ur/pool/01-test.txt | sed "s/^/auto\t/" > ur.txt
+#   tools/todwords.py build --lang ur ur.txt Z.bin
+
+پاکستان
+اردو
+کتاب
+گھر
+پانی
+ٹھنڈا
+چائے
+لڑکی
+بھائی
+ماں
+بہن
+رات
+سورج
+ثبوت
+ثقافت
+ظاہر
+نظر
+لفظ
+حفاظت
+ضرورت
+صبر
+طاقت
+غریب
+فصل
+قلم
+زمین
+شہر
+دوست
+ژالہ
+ڈاکٹر
+روٹی
+دودھ
+خوشی
+عزت
+جزء
+مؤذن
+کئی
+گئی
+آئینہ
+آدمی
+ذہن
+کھانا
+اچھا
+میرا نام
+اردو زبان

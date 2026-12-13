@@ -1,0 +1,188 @@
+# Brazilian Portuguese sentences, proverbs and phrases, 41 characters at most.
+
+# --- short sentences
+Olá!
+Tudo bem?
+Como vai você?
+Eu estou bem, obrigado.
+Meu nome é João.
+Eu sou estudante.
+Ele é médico.
+Ela é engenheira.
+Esta é a minha casa.
+Onde fica o banheiro?
+Quanto custa isto?
+Não entendo.
+Fale mais devagar, por favor.
+Eu falo um pouco de português.
+Eu moro em São Paulo.
+Eu moro no Rio de Janeiro.
+Que horas são?
+São três horas da tarde.
+Hoje é sábado.
+Amanhã vai chover.
+Faz muito calor hoje.
+Está frio lá fora.
+Eu tenho fome.
+Eu tenho sede.
+Eu estou com sono.
+Vamos à praia!
+Vamos ao cinema?
+Eu gosto de música.
+Eu amo o meu cachorro.
+O gato dorme no sofá.
+A porta está aberta.
+A janela está fechada.
+O café está quente.
+A água está fria.
+O pão está fresco.
+Eu quero um copo de água.
+Eu quero um café com leite.
+A conta, por favor.
+Boa viagem!
+Feliz aniversário!
+Feliz Natal!
+Bom apetite!
+Saúde!
+Parabéns!
+Até logo!
+# --- medium sentences
+A menina lê um livro na varanda.
+O menino joga bola com os amigos.
+A minha vó faz um bolo de laranja.
+O meu vô conta histórias de pescador.
+Os pássaros cantam de manhã cedo.
+A lua brilha sobre o mar escuro.
+O trem chega às oito e meia.
+O ônibus está atrasado hoje.
+Eu vou à escola de bicicleta.
+Ela trabalha num hospital grande.
+Nós comemos feijão com arroz.
+Eles moram numa casa perto da praia.
+Você já viu um fantasma de verdade?
+Os zumbis andam devagar pela rua.
+A bruxa mora na floresta escura.
+O vampiro dorme dentro do caixão.
+Há um esqueleto no armário.
+Ouvi um grito vindo do cemitério.
+A noite estava escura e fria.
+Não tenha medo da sombra.
+O monstro fugiu pela janela.
+Corra, que os zumbis estão chegando!
+Preciso de uma arma e de coragem.
+Salve a todos antes que seja tarde!
+Quem bate à porta a esta hora?
+A casa velha guarda um segredo.
+O tesouro está debaixo da árvore.
+O mapa mostra o caminho da ilha.
+O capitão olha para o horizonte.
+O barco navega com o vento a favor.
+# --- proverbs
+Água mole em pedra dura, tanto bate...
+Deus ajuda quem cedo madruga.
+Mais vale um pássaro na mão.
+Quem ri por último ri melhor.
+De grão em grão, a galinha enche o papo.
+Em casa de ferreiro, espeto de pau.
+Quem não arrisca, não petisca.
+Cão que ladra não morde.
+A pressa é inimiga da perfeição.
+Uma andorinha só não faz verão.
+Mais vale tarde do que nunca.
+Casa de ferreiro, espeto de pau.
+Quem tem boca vai a Roma.
+Cada macaco no seu galho.
+Gato escaldado tem medo de água fria.
+Não deixe para amanhã o que faz hoje.
+A união faz a força.
+Pimenta nos olhos dos outros é refresco.
+Para bom entendedor, meia palavra basta.
+Quem espera sempre alcança.
+O seguro morreu de velho.
+Os últimos serão os primeiros.
+A ocasião faz o ladrão.
+Tal pai, tal filho.
+Devagar se vai ao longe.
+# --- replacements and phrases for the middle and upper levels
+Não creio em fantasmas, mas tenho medo.
+A mãe chamou os filhos para o almoço.
+O avião pousou no aeroporto de Guarulhos.
+Ela cantou uma canção de amor.
+Os limões estão maduros no pomar.
+Tire as mãos do meu cérebro!
+A lição de hoje é muito difícil.
+Quantas maçãs cabem num cesto?
+Meu coração bate forte de medo.
+Você viu o pôr do sol na praia?
+A Amazônia é a maior floresta do mundo.
+O Brasil é o país do futebol e do samba.
+Os ônibus param na praça da cidade.
+A Águia voa sobre as montanhas.
+Éramos seis amigos naquela noite.
+Às vezes eu penso em voltar para casa.
+Ao amanhecer, os zumbis desapareceram.
+À noite, os mortos saem das sepulturas.
+Ainda há esperança, meu amigo.
+O último que chegar paga o café.
+Úrsula guardou a chave debaixo do tapete.
+Ângelo tocou o violão a noite inteira.
+Índia, China e Brasil são países enormes.
+Ótimo! Agora é a nossa vez de jogar.
+O professor corrigiu as provas ontem.
+Quando eu era criança, morava no campo.
+Se chover amanhã, ficaremos em casa.
+Eu gostaria de aprender a tocar piano.
+A biblioteca fica ao lado da igreja.
+Preciso comprar pão, leite e queijo.
+O médico disse que preciso descansar.
+Nunca é tarde para aprender algo novo.
+A vida é bela quando se tem amigos.
+O tempo voa quando nos divertimos.
+Não há mal que sempre dure.
+A subida até o topo do monte foi longa.
+A criança desenhou um dragão no caderno.
+O cachorro correu atrás do carteiro.
+Eles esperam o trem na estação da cidade.
+A chuva parou e o sol apareceu de novo.
+As estrelas brilham no céu da noite.
+O pescador voltou com o barco cheio.
+Aquele homem estranho olhou para nós.
+Fique calmo e só atire se for preciso.
+Digite mais rápido do que eles!
+Cada palavra certa derruba um zumbi.
+Um erro e a horda ganha terreno.
+Olhe para a tela, não para o teclado.
+Quanto mais treina, mais rápido digita.
+Dedos ágeis salvam vidas neste jogo.
+# --- for L140 and up
+A fábrica velha esconde um laboratório.
+O cientista criou uma fórmula misteriosa.
+Depois da tempestade, houve silêncio.
+O mordomo jura que não viu nada.
+Atrás da cortina havia uma porta secreta.
+Os sobreviventes foram à torre do sino.
+Só a pontaria nos salvará desta noite.
+O detetive examinou cada pista.
+No castelo, os livros sussurram à noite.
+Passos ecoavam pelos corredores vazios.
+O chefe da horda surgiu das sombras.
+Cada letra errada custa um pouco de vida.
+Chegamos ao fim da linha. Lute até o fim!
+# --- Brazilian additions
+Vamos tomar um açaí na praia?
+A feijoada de sábado estava ótima.
+Me dá um pão de queijo, por favor.
+O Brasil jogou futebol ontem à noite.
+O carnaval começa em fevereiro.
+Eu moro em São Paulo, perto do metrô.
+Pegue o ônibus na rodoviária.
+Cadê o meu celular?
+Pode deixar, eu resolvo isso.
+Valeu, pessoal! Até a próxima!
+Vem cá, me ajuda aqui!
+Tô com fome, vamos almoçar?
+A gente se vê amanhã, beleza?
+O sertão é seco, mas o povo é forte.
+O zumbi saiu da geladeira!
+Quem quer caipirinha, levanta a mão.
+Foge, que lá vem a horda de zumbis!

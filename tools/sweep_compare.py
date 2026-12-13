@@ -1,6 +1,6 @@
 """Whole-game screenshot sweep: the ORIGINAL's shots vs play.exe renders of the same scripted run, frame by frame.
 
-Original shots: a lightly instrumented run with HOTD2_SCENECAP_SHOT_EVERY=N (game\\shot_<frame>.bmp, copied to a
+Original shots: a lightly instrumented run with TOD_SCENECAP_SHOT_EVERY=N (game\\shot_<frame>.bmp, copied to a
 folder of your own). Port renders: play.exe game --script <same script> --screenshot <dir>\\o_%d.png --every N --frame F.
 Per frame (16x16 block means, top 12 rows ignored):
   colour  mean absolute block difference (0..255)

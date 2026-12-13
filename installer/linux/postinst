@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+# apply the Keychron rule to a keyboard that is already plugged in (no replug needed)
+if command -v udevadm >/dev/null 2>&1 && [ -d /run/udev ]; then
+    udevadm control --reload 2>/dev/null || true
+    udevadm trigger --subsystem-match=hidraw 2>/dev/null || true
+fi
+exit 0

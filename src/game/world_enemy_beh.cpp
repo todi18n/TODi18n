@@ -26,11 +26,11 @@ void TaskSplashRing(Task& t) {
     Mat4 m = Mat4::Identity();
     mx::Translate(m, s.pos[0], s.pos[1], s.pos[2]);
     mx::Scale(m, s.scale, 0.2f, s.scale);  // 0x3E4CCCCD
-    w.Draw(0xE23, m, 8, s.alpha);           // 0x004185A0(model, alpha)
+    w.Draw(0xE60, m, 8, s.alpha);           // 0x004185A0(model, alpha)
     s.scale = s.grow + s.scale;
     ++s.counter;
     float k = 0;
-    w.exe.Read(0x0055DCF4, &k, 4);
+    w.exe.Read(0x004DA598, &k, 4);
     s.alpha = s.alpha - k;
     if (s.counter >= 0x3C) w.ts.KillCurrent();
 }
@@ -61,7 +61,7 @@ void TaskHead(Task& t) {
     if (h.state == 0) {
         const uint32_t g = 0xBCA740DA;
         memcpy(&h.gravity, &g, 4);
-        h.vel[1] = static_cast<float>(w.Rand(0x0040A266) % 20 + 1) * F(0x004C4CC0) + F(0x004C4D10);
+        h.vel[1] = static_cast<float>(w.Rand(0x0040A266) % 20 + 1) * F(0x004DA500) + F(0x004DA4A8);
         Mat4 m = Mat4::Identity();
         mx::RotY(m, w.cam.yaw);  // 0x009A60D0[active context]
         const float l[3] = { 0.0f, 0.0f, -0.2f };
@@ -78,9 +78,9 @@ void TaskHead(Task& t) {
         int mat = 0;
         const float floor = w.FloorHeight(h.pos[0], h.pos[1], h.pos[2], &mat);  // 0x00409D40
         if (h.pos[1] + h.vel[1] <= floor) {
-            h.vel[1] = h.vel[1] * F(0x004C4D0C);  // -0.25
+            h.vel[1] = h.vel[1] * F(0x004DBE80);  // -0.25
             h.pos[1] = floor;
-            if (h.model != 0x2015 && h.model != 0x1DC1) {
+            if (h.model != 0x23A2 && h.model != 0x210E) {
                 const float bp[3] = { h.pos[0], floor, h.pos[2] };
                 w.SpawnBloodPoolAt(bp, h.ry, 0.25f);  // 0x00408370
                 w.Sound((w.cac40 == 0x37 || w.cac40 == 5) ? 0x4416A9u : 0x2616A9u);
@@ -89,7 +89,7 @@ void TaskHead(Task& t) {
             }
             float v = h.vel[1];
             if (v < 0.0f) v = v * -1.0f;
-            if (v <= F(0x004C4D08)) {  // 0.15: settle
+            if (v <= F(0x004DA4EC)) {  // 0.15: settle
                 h.pos[1] = floor;
                 const float bp[3] = { h.pos[0], floor, h.pos[2] };
                 h.gravity = 0;
@@ -101,7 +101,7 @@ void TaskHead(Task& t) {
         }
     }
     if (h.state == 2 && move) {
-        h.pos[1] = h.pos[1] - F(0x004C4D04);  // 0.04
+        h.pos[1] = h.pos[1] - F(0x004DBE4C);  // 0.04
         h.spinX -= h.spinX / 10;
         h.spinY -= h.spinY / 10;
         if (--h.timer <= 0) w.ts.KillCurrent();
@@ -118,23 +118,12 @@ void TaskHead(Task& t) {
     mx::RotY(m, h.ry);
     mx::RotX(m, h.rx);
     mx::Scale(m, h.scale, h.scale, h.scale);
-    World::Impl::NativeModelDrawScope modelScope(w,h.kind,2);
     w.Draw(h.model, m);
 }
 
 }  // namespace
 
 // 0x0040A130(enemy, model of node 2): the head flies from node 2's view-space point (through the camera matrix)
-// +0x118: 1, or with item 0x15 in game type 1 (0x009C88A8 == 1) 2 (kind 0xE: 1.8)
-static float FlyingHeadScale(World::Impl& w, const EnemyTask& e) {
-    if (w.runner->cfg.gameType != 1 || !ItemFlag(w, 0)) return 1.0f;
-    if (e.anim.kind != 0xE) return 2.0f;
-    const uint32_t u = 0x3FE66666;
-    float f;
-    memcpy(&f, &u, 4);
-    return f;
-}
-
 void World::Impl::SpawnFlyingHead(EnemyTask& e) {
     HeadTask* h = NewTask<HeadTask>(TaskHead, 0x0040A230);
     const EnemyNode& n = e.anim.nodes[2];
@@ -143,7 +132,7 @@ void World::Impl::SpawnFlyingHead(EnemyTask& e) {
     h->ry = n.cur[1];
     h->model = n.model;
     h->kind = e.anim.kind;
-    h->scale = FlyingHeadScale(*this, e);
+    h->scale = 1.0f;
 }
 
 // 0x0040A130(enemy, model): as SpawnFlyingHead with the given model
@@ -155,7 +144,7 @@ void World::Impl::SpawnFlyingHeadModel(EnemyTask& e, int model) {
     h->ry = n.cur[1];
     h->model = model;
     h->kind = e.anim.kind;
-    h->scale = FlyingHeadScale(*this, e);
+    h->scale = 1.0f;
 }
 
 // 0x004567C0(pos, base scale)
@@ -321,19 +310,21 @@ void World::Impl::EnemyBeh35(EnemyTask& e) {
     EnemyTask* civ = e.parent;
     auto motionSetup = [&](int m) {
         switch (m) {
-        case 0xB2: case 0xB7: {  // a jump 25 units ahead (yaw +0x68) onto the floor there (CODE)
+        // Tod ids (event data of the lists carries Tod motion ids; Hod2 0xB2 / 0xB7 / 0x1A3 / 0x1A7 / 0x1AB): Tod_e 0x449DC9..0x449E70
+        // (first motion) and 0x449F09..0x449F35 (next ones) compare 0xB4 / 0xB9 (the jump), 0x1CA / 0x1CE (flag 0x10), 0x1D2 (flag 8)
+        case 0xB4: case 0xB9: {  // a jump 25 units ahead (yaw +0x68) onto the floor there
             e.flags136C |= 0x100002;
             // x87 at 24-bit precision: the angle product and the mul / add round to float; fsin / fcos do not
             const double a = static_cast<float>(static_cast<double>(e.rot[1]) * 9.587379924285257e-05);
-            const float d = F32(exe, 0x004E30E8);
+            const float d = F32(exe, 0x004DBE44);
             e.jumpTarget[0] = static_cast<float>(std::sin(a) * d) + e.pos[0];
             int mat = 0;
-            e.jumpTarget[1] = FloorHeight(e.pos[0], e.pos[1] + F32(exe, 0x004C43B0), e.pos[2], &mat);  // 0x00409D40
+            e.jumpTarget[1] = FloorHeight(e.pos[0], e.pos[1] + F32(exe, 0x004DA898), e.pos[2], &mat);  // 0x00409D40
             e.jumpTarget[2] = static_cast<float>(std::cos(a) * d) + e.pos[2];
             break;
         }
-        case 0x1A3: case 0x1A7: e.flags1368 |= 0x10; break;
-        case 0x1AB: e.flags1368 |= 8; break;
+        case 0x1CA: case 0x1CE: e.flags1368 |= 0x10; break;
+        case 0x1D2: e.flags1368 |= 8; break;
         default: break;
         }
     };
@@ -349,9 +340,7 @@ void World::Impl::EnemyBeh35(EnemyTask& e) {
         e.f1354 = tick;      // +0x1354
         e.list1398 = l + 8;
         if (first) {
-            motionSetup(e.anim.motion[0]);
-            if (e.anim.motion[0] == 0x234) e.flags1368 |= 0x80;
-            if (e.anim.motion[0] == 0x277) e.flags1368 |= 0x40;
+            motionSetup(e.anim.motion[0]);  // Tod_e 0x449DC9..0x449E78 sets no 0x80 / 0x40 flags (Hod2 did for motions 0x234 / 0x277)
         } else {
             motionSetup(e.anim.motion[0]);
         }
@@ -367,7 +356,7 @@ void World::Impl::EnemyBeh35(EnemyTask& e) {
             civ->flags34 |= 0x4000000;  // (+0x1CB = anim +0x37 bit 0: not blending)
             // 0x0045CBD0: kill sound by motion / kind
             const int m = e.anim.motion[0];
-            if (m == 0xFE || m == 0xFF || m == 0x3CB) Sound(0x1D16A9);
+            if (m == 0x11B || m == 0x11C || m == 0x404) Sound(0x1D16A9);
             else if (m != 0x1A3 && m != 0x1A7 && m != 0x1A9 && m != 0x1AB) {
                 const int k = e.anim.kind;
                 Sound(k == 2 ? 0x516A9u : k == 0xD ? 0x1B16A9u : (k == 0xE || k == 0x13 || k == 0x14) ? 0x316A9u : 0x1A16A9u);
@@ -487,7 +476,7 @@ void World::Impl::EnemyBeh44(EnemyTask& e) {
     switch (e.sub) {
     case 0:
         if (civ.c.child64) {
-            if (e.anim.motion[0] != 0x41F) AnimBlendTo(e, 0x41F, 0, 10);
+            if (e.anim.motion[0] != 0x458) AnimBlendTo(e, 0x458, 0, 10);
             e.headPitch = 0x41F;
             if (EnemyParentDead(e) && e.behaviour != 0x28) {
                 e.f1354 = e.behaviour;
@@ -506,7 +495,7 @@ void World::Impl::EnemyBeh44(EnemyTask& e) {
         [[fallthrough]];
     case 1:
         e.flags34 |= 0x10000000;
-        AnimBlendTo(e, 0x41C, 0, 10);
+        AnimBlendTo(e, 0x455, 0, 10);
         e.acc[1] = 0.0f;
         ++e.sub;
         return;
@@ -517,10 +506,10 @@ void World::Impl::EnemyBeh44(EnemyTask& e) {
             e.flags34 |= 0x20000;
             e.flags136C |= 0x100000;
             e.acc[1] = gravity;
-            const float speed = F32(exe, 0x0055E1FC);  // 1 / 30
+            const float speed = F32(exe, 0x004DBC4C);  // 1 / 30
             e.vel[0] = (target[0] - head[0]) * speed;
             e.vel[2] = (target[2] - head[2]) * speed;
-            e.vel[1] = (target[1] - head[1]) * speed - F32(exe, 0x00567988);
+            e.vel[1] = (target[1] - head[1]) * speed - F32(exe, 0x004EFB44);
         } else if (e.anim.tick[0] == MotionTicks(e.anim.motion[0]) - 1) {
             e.flags34 |= 0x4000;
             ++e.sub;
@@ -537,7 +526,7 @@ void World::Impl::EnemyBeh44(EnemyTask& e) {
         float local[3];
         mx::Transform(m, delta, local);
         if (local[2] > 0.0f) {
-            AnimBlendTo(e, 0x41D, 0, 1);
+            AnimBlendTo(e, 0x456, 0, 1);
             e.flags34 &= ~0x4000u;
             stop();
             civ.flags34 |= 0x4000000;
@@ -560,7 +549,7 @@ void World::Impl::EnemyBeh44(EnemyTask& e) {
     }
     case 4:
         if (e.anim.tick[0] == 2) {
-            AnimBlendTo(e, 0x41A, 0, 1);
+            AnimBlendTo(e, 0x453, 0, 1);
             ++e.sub;
         }
         return;
@@ -620,7 +609,7 @@ void World::Impl::EnemyBeh13(EnemyTask& e) {
     if (e.sub == 0) {
         e.flags34 |= 0x4100;
         const int k = e.anim.kind;
-        AnimSetMotion(e, (k == 0xF || k == 0x10 || k == 0x11) ? 0xB8 : 0x3D8);
+        AnimSetMotion(e, (k == 0xF || k == 0x10 || k == 0x11) ? 0xBA : 0x411);
         ++e.sub;
     } else if (e.sub != 1 && e.sub != 2) {
         return;
@@ -630,7 +619,7 @@ void World::Impl::EnemyBeh13(EnemyTask& e) {
         ++e.sub;
         e.flags34 &= ~0x4100u;
     }
-    if (e.anim.motion[0] == 0xB8 && (e.anim.tick[0] == 0x15 || e.anim.tick[0] == 0x1B)) {
+    if (e.anim.motion[0] == 0xBA && (e.anim.tick[0] == 0x15 || e.anim.tick[0] == 0x1B)) {
         int mat = 0;
         float p[3] = { e.pos[0], 0.0f, e.pos[2] };
         p[1] = FloorHeight(e.pos[0], e.pos[1] + 20.0f, e.pos[2], &mat);  // 0x004C4C8C

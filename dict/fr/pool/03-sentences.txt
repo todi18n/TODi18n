@@ -1,0 +1,222 @@
+# French sentences, proverbs and phrases, 41 characters at most.
+
+# --- short sentences
+Salut !
+Ça va ?
+Ça va bien.
+Je m'appelle Léa.
+Je suis élève.
+Il est médecin.
+Elle est ingénieure.
+C'est ma maison.
+Mon livre est neuf.
+Mon stylo est bleu.
+Je bois du thé.
+Je veux du café.
+J'ai soif.
+J'ai faim.
+J'ai du pain.
+Ouvre la porte.
+Ferme la fenêtre.
+Viens ici.
+Je rentre à la maison.
+Nous allons à l'école.
+Je lis un livre.
+Il écrit une lettre.
+Elle chante une chanson.
+Les enfants jouent.
+Le chat dort.
+Le chien aboie.
+Les oiseaux volent.
+Le poisson nage.
+Le soleil se lève.
+Il pleut.
+Il neige.
+Il fait beau aujourd'hui.
+Demain, il va pleuvoir.
+L'hiver, il fait froid.
+L'été, il fait chaud.
+Au printemps, les fleurs s'ouvrent.
+En automne, les feuilles tombent.
+Maman prépare le dîner.
+Papa lit le journal.
+Ma sœur fait ses devoirs.
+Mon grand-père pêche le poisson.
+Ma grand-mère fait un gâteau.
+# --- medium sentences
+Je me lève tôt le matin.
+Nous déjeunons à la maison.
+Le soir, on regarde un film.
+Dimanche, nous irons au parc.
+En été, nous allons à la mer.
+Il y a du pain frais sur la table.
+Il y a des pommes dans le jardin.
+De gros nuages blancs passent.
+Le garçon court dans le pré.
+La fille lit un livre passionnant.
+La maîtresse explique la leçon.
+Les élèves écoutent avec attention.
+Le train arrive à la gare à dix heures.
+Le bus passe par la rue principale.
+Nous avons acheté du pain et du lait.
+La rivière coule entre les montagnes.
+En hiver, le lac est gelé.
+Dans la forêt, il y a des champignons.
+# --- proverbs
+Petit à petit, l'oiseau fait son nid.
+Qui sème le vent récolte la tempête.
+Pierre qui roule n'amasse pas mousse.
+L'habit ne fait pas le moine.
+Mieux vaut tard que jamais.
+Tout vient à point à qui sait attendre.
+Chacun son métier.
+La nuit porte conseil.
+Qui va à la chasse perd sa place.
+Après la pluie, le beau temps.
+L'union fait la force.
+C'est en forgeant qu'on devient forgeron.
+Les amis de mes amis sont mes amis.
+Il n'y a pas de fumée sans feu.
+Aide-toi, le ciel t'aidera.
+À chaque jour suffit sa peine.
+Autres temps, autres mœurs.
+Bien faire et laisser dire.
+Paris ne s'est pas fait en un jour.
+# --- longer sentences
+Hier soir, nous sommes allés au cinéma.
+En été, on passe les vacances chez mamie.
+Mon frère va chaque matin à l'université.
+La bibliothèque ouvre à neuf heures.
+Le médecin a examiné l'enfant malade.
+Le peintre a fait un beau tableau du lac.
+Nous prenons le train de Paris à Lyon.
+Plus on lit, plus on apprend.
+Un bon livre est le meilleur des amis.
+La science commence par la curiosité.
+# --- replacements and phrases for the middle levels
+Au marché, on vend des légumes.
+La nuit, les étoiles brillent.
+Rien ne sert de courir.
+Notre jardin est plein de fleurs.
+Les enfants font un bonhomme de neige.
+Les touristes visitent la vieille ville.
+L'écrivain travaille sur son livre.
+Nous avons vu le château.
+En automne, les oiseaux partent.
+La Loire est un long fleuve.
+Notre ville a un théâtre et un musée.
+Ma grand-mère racontait des contes.
+Le français est une belle langue.
+Bonjour !
+Bonne année !
+Bon appétit !
+Bon voyage !
+Bonne chance !
+Joyeux anniversaire !
+Comment vas-tu ?
+Comment t'appelles-tu ?
+Quel âge as-tu ?
+Quelle heure est-il ?
+Combien ça coûte ?
+Où habites-tu ?
+Que voulez-vous ?
+Je ne sais pas.
+Je comprends.
+Pouvez-vous m'aider ?
+Parlez plus lentement.
+J'apprends le français.
+J'habite à Paris.
+Je t'aime beaucoup.
+Ce livre est très beau.
+Cette maison est très vieille.
+Cette voiture est rapide.
+La table est trop grande.
+Le thé est trop chaud.
+La soupe est délicieuse.
+Il fait très froid.
+La route est longue.
+La leçon est facile.
+L'examen est difficile.
+Un verre d'eau, s'il vous plaît.
+Deux baguettes et un fromage.
+Trois pommes, quatre poires.
+Je voudrais un kilo de tomates.
+Apporte-moi un café.
+Les enfants jouent au jardin.
+Les oiseaux chantent dans l'arbre.
+Les poissons nagent dans la mer.
+Le chat a bu le lait.
+Le chien a trouvé un os.
+Paul a lancé le ballon.
+Marie a pris le livre.
+Maman a ouvert la fenêtre.
+Papa a fermé la porte.
+Mon frère s'est couché tôt.
+Le maître a écrit au tableau.
+Les élèves sont entrés en classe.
+Le train est parti de la gare.
+L'avion décolle demain matin.
+Le bus est arrivé en retard.
+Nous nous sommes promenés au parc.
+Où allez-vous en vacances ?
+Ils sont allés au cinéma.
+Je rentre à la maison à pied.
+Quand viens-tu nous voir ?
+À table, le repas est prêt !
+Nous nous asseyons pour dîner.
+Au petit déjeuner, on a mangé du pain.
+À midi, nous avons pris une soupe.
+Le soir, il y avait du poulet et du riz.
+Comme dessert, nous avons eu une tarte.
+Je bois mon thé sans sucre.
+J'aime beaucoup le café du matin.
+Dimanche, nous allons pique-niquer.
+Samedi soir, nous avons des invités.
+Lundi, l'école reprend.
+Mardi, j'irai chez le médecin.
+Jeudi, il y a une réunion.
+Vendredi, on va à la piscine.
+Janvier est un mois très froid.
+En mai, il commence à faire chaud.
+En août, la mer est chaude.
+En septembre, l'école recommence.
+En novembre, la pluie arrive.
+L'année a quatre saisons.
+La semaine a sept jours.
+Un jour a vingt-quatre heures.
+Une heure a soixante minutes.
+La Terre tourne autour du Soleil.
+La lune brille la nuit.
+Les étoiles sont très loin.
+La mer est bleue, la forêt est verte.
+Le sommet est couvert de neige.
+Le fleuve se jette dans la mer.
+La plaine est couverte de blé.
+La vie au village est calme.
+La circulation est dense en ville.
+Au marché, tout est frais et pas cher.
+Les médecins travaillent à l'hôpital.
+J'ai acheté un médicament.
+Nous avons emprunté deux livres.
+La visite du musée était intéressante.
+Nous avons vu un très beau film.
+La pièce commence à vingt heures.
+Le concert a duré jusqu'à minuit.
+Le dimanche, toute la famille se réunit.
+Il pleuvait quand nous sommes sortis.
+Les cloches de l'église sonnent à midi.
+Mon voisin m'a apporté un gâteau.
+Elle a perdu ses clés ce matin.
+Hier soir, nous avons mangé dehors.
+La vieille dame traverse la rue.
+# --- for L180 and up
+Qu'est-ce que tu veux manger ce soir ?
+Est-ce que vous parlez français, madame ?
+Pourquoi les enfants ne dorment-ils pas ?
+Ils habitent près d'ici, n'est-ce pas ?
+Pourriez-vous me dire où est la gare ?
+Quelle belle journée pour se promener !
+Attention, la route est très glissante !
+Je n'ai jamais vu une si belle maison !
+Combien de temps pour aller à Paris ?
+Merci pour votre aide, c'est gentil !

@@ -1,0 +1,455 @@
+{
+  "format": "todi18n-pack-keys",
+  "version": 1,
+  "language": "ko",
+  "banks": {
+    "KEYS": {
+      "kind": "pool",
+      "next": 27,
+      "keys": [
+        ["ko.KEYS.0001", "A"],
+        ["ko.KEYS.0002", "B"],
+        ["ko.KEYS.0003", "C"],
+        ["ko.KEYS.0004", "D"],
+        ["ko.KEYS.0005", "E"],
+        ["ko.KEYS.0006", "F"],
+        ["ko.KEYS.0007", "G"],
+        ["ko.KEYS.0008", "H"],
+        ["ko.KEYS.0009", "I"],
+        ["ko.KEYS.0010", "J"],
+        ["ko.KEYS.0011", "K"],
+        ["ko.KEYS.0012", "L"],
+        ["ko.KEYS.0013", "M"],
+        ["ko.KEYS.0014", "N"],
+        ["ko.KEYS.0015", "O"],
+        ["ko.KEYS.0016", "P"],
+        ["ko.KEYS.0017", "Q"],
+        ["ko.KEYS.0018", "R"],
+        ["ko.KEYS.0019", "S"],
+        ["ko.KEYS.0020", "T"],
+        ["ko.KEYS.0021", "U"],
+        ["ko.KEYS.0022", "V"],
+        ["ko.KEYS.0023", "W"],
+        ["ko.KEYS.0024", "X"],
+        ["ko.KEYS.0025", "Y"],
+        ["ko.KEYS.0026", "Z"]
+      ],
+      "retired": []
+    },
+    "SHORT": {
+      "kind": "pool",
+      "next": 31,
+      "keys": [
+        ["ko.SHORT.0001", "H6"],
+        ["ko.SHORT.0002", "OT"],
+        ["ko.SHORT.0003", "SU"],
+        ["ko.SHORT.0004", "A3A"],
+        ["ko.SHORT.0005", "A6F"],
+        ["ko.SHORT.0006", "ATL"],
+        ["ko.SHORT.0007", "B1O"],
+        ["ko.SHORT.0008", "B3G"],
+        ["ko.SHORT.0009", "C3C"],
+        ["ko.SHORT.0010", "CTM"],
+        ["ko.SHORT.0011", "D1C"],
+        ["ko.SHORT.0012", "DTF"],
+        ["ko.SHORT.0013", "G3F"],
+        ["ko.SHORT.0014", "G3X"],
+        ["ko.SHORT.0015", "H1G"],
+        ["ko.SHORT.0016", "H3F"],
+        ["ko.SHORT.0017", "HTF"],
+        ["ko.SHORT.0018", "HTG"],
+        ["ko.SHORT.0019", "HTH"],
+        ["ko.SHORT.0020", "HZF"],
+        ["ko.SHORT.0021", "HZL"],
+        ["ko.SHORT.0022", "ITL"],
+        ["ko.SHORT.0023", "J1C"],
+        ["ko.SHORT.0024", "J3F"],
+        ["ko.SHORT.0025", "JTC"],
+        ["ko.SHORT.0026", "KTF"],
+        ["ko.SHORT.0027", "L1U"],
+        ["ko.SHORT.0028", "LVA"],
+        ["ko.SHORT.0029", "M6H"],
+        ["ko.SHORT.0030", "OUA"]
+      ],
+      "retired": []
+    },
+    "Z000L010": {
+      "kind": "pool",
+      "next": 31,
+      "keys": [
+        ["ko.Z000L010.0001", "H6"],
+        ["ko.Z000L010.0002", "OT"],
+        ["ko.Z000L010.0003", "SU"],
+        ["ko.Z000L010.0004", "B1O"],
+        ["ko.Z000L010.0005", "ITL"],
+        ["ko.Z000L010.0006", "KTF"],
+        ["ko.Z000L010.0007", "L1U"],
+        ["ko.Z000L010.0008", "G3X"],
+        ["ko.Z000L010.0009", "G3F"],
+        ["ko.Z000L010.0010", "H3F"],
+        ["ko.Z000L010.0011", "JTC"],
+        ["ko.Z000L010.0012", "ATL"],
+        ["ko.Z000L010.0013", "C3C"],
+        ["ko.Z000L010.0014", "HTG"],
+        ["ko.Z000L010.0015", "CTM"],
+        ["ko.Z000L010.0016", "J1C"],
+        ["ko.Z000L010.0017", "HTF"],
+        ["ko.Z000L010.0018", "M6H"],
+        ["ko.Z000L010.0019", "A6F"],
+        ["ko.Z000L010.0020", "OUA"],
+        ["ko.Z000L010.0021", "HTH"],
+        ["ko.Z000L010.0022", "A3A"],
+        ["ko.Z000L010.0023", "J3F"],
+        ["ko.Z000L010.0024", "B3G"],
+        ["ko.Z000L010.0025", "DTF"],
+        ["ko.Z000L010.0026", "HZF"],
+        ["ko.Z000L010.0027", "H1G"],
+        ["ko.Z000L010.0028", "D1C"],
+        ["ko.Z000L010.0029", "HZL"],
+        ["ko.Z000L010.0030", "LVA"]
+      ],
+      "retired": []
+    },
+    "Z000L020": {
+      "kind": "pool",
+      "next": 63,
+      "keys": [
+        ["ko.Z000L020.0001", "ATHJ"],
+        ["ko.Z000L020.0002", "I3F6"],
+        ["ko.Z000L020.0003", "HTDT"],
+        ["ko.Z000L020.0004", "CTG3"],
+        ["ko.Z000L020.0005", "R1D1"],
+        ["ko.Z000L020.0006", "PXR6"],
+        ["ko.Z000L020.0007", "L3L4"],
+        ["ko.Z000L020.0008", "M3J5"],
+        ["ko.Z000L020.0009", "LXMY"],
+        ["ko.Z000L020.0010", "A6OT"],
+        ["ko.Z000L020.0011", "HXJ5"],
+        ["ko.Z000L020.0012", "C1FU"],
+        ["ko.Z000L020.0013", "LVA3"],
+        ["ko.Z000L020.0014", "L2F6"],
+        ["ko.Z000L020.0015", "G1MT"],
+        ["ko.Z000L020.0016", "J6A0"],
+        ["ko.Z000L020.0017", "S4AT"],
+        ["ko.Z000L020.0018", "LXH3"],
+        ["ko.Z000L020.0019", "ATJ3"],
+        ["ko.Z000L020.0020", "HUL3"],
+        ["ko.Z000L020.0021", "JTFTL"],
+        ["ko.Z000L020.0022", "STAA2"],
+        ["ko.Z000L020.0023", "L56JT"],
+        ["ko.Z000L020.0024", "A6GO6"],
+        ["ko.Z000L020.0025", "JXL3F"],
+        ["ko.Z000L020.0026", "STC5F"],
+        ["ko.Z000L020.0027", "O6CA3"],
+        ["ko.Z000L020.0028", "ATM1A"],
+        ["ko.Z000L020.0029", "J6ATC"],
+        ["ko.Z000L020.0030", "JTFTG"],
+        ["ko.Z000L020.0031", "J6MTL"],
+        ["ko.Z000L020.0032", "JTA1T"],
+        ["ko.Z000L020.0033", "J3HTA"],
+        ["ko.Z000L020.0034", "ETFA6"],
+        ["ko.Z000L020.0035", "FTGZC"],
+        ["ko.Z000L020.0036", "CTFK6"],
+        ["ko.Z000L020.0037", "LZF5G"],
+        ["ko.Z000L020.0038", "AZL3F"],
+        ["ko.Z000L020.0039", "ATL5F"],
+        ["ko.Z000L020.0040", "LTO6G"],
+        ["ko.Z000L020.0041", "MXCZA"],
+        ["ko.Z000L020.0042", "L1C5F"],
+        ["ko.Z000L020.0043", "CUL6F"],
+        ["ko.Z000L020.0044", "M3GTF"],
+        ["ko.Z000L020.0045", "LZSUL"],
+        ["ko.Z000L020.0046", "JTM6C"],
+        ["ko.Z000L020.0047", "O3AA3"],
+        ["ko.Z000L020.0048", "C1LA3"],
+        ["ko.Z000L020.0049", "J3LZL"],
+        ["ko.Z000L020.0050", "D1AJX"],
+        ["ko.Z000L020.0051", "OXLJ1"],
+        ["ko.Z000L020.0052", "ITFFU"],
+        ["ko.Z000L020.0053", "RZCM6"],
+        ["ko.Z000L020.0054", "L56MT"],
+        ["ko.Z000L020.0055", "AXL3F"],
+        ["ko.Z000L020.0056", "L3JTC"],
+        ["ko.Z000L020.0057", "ATHTL"],
+        ["ko.Z000L020.0058", "M6ATH"],
+        ["ko.Z000L020.0059", "S16JT"],
+        ["ko.Z000L020.0060", "C1LH3"],
+        ["ko.Z000L020.0061", "S1TAT"],
+        ["ko.Z000L020.0062", "MTAAT"]
+      ],
+      "retired": []
+    },
+    "Z000L030": {
+      "kind": "pool",
+      "next": 44,
+      "keys": [
+        ["ko.Z000L030.0001", "A1TL6F"],
+        ["ko.Z000L030.0002", "L6FADT"],
+        ["ko.Z000L030.0003", "LXHJDT"],
+        ["ko.Z000L030.0004", "OUAJTL"],
+        ["ko.Z000L030.0005", "SULH1A"],
+        ["ko.Z000L030.0006", "LXGXC6"],
+        ["ko.Z000L030.0007", "LTHXM6"],
+        ["ko.Z000L030.0008", "STAJUL"],
+        ["ko.Z000L030.0009", "J6ADTL"],
+        ["ko.Z000L030.0010", "HTCTCT"],
+        ["ko.Z000L030.0011", "A6GHTH"],
+        ["ko.Z000L030.0012", "CULGZC"],
+        ["ko.Z000L030.0013", "A1LSTL"],
+        ["ko.Z000L030.0014", "LZLS1T"],
+        ["ko.Z000L030.0015", "L5GLTA"],
+        ["ko.Z000L030.0016", "L3CD1L"],
+        ["ko.Z000L030.0017", "D5LJTC"],
+        ["ko.Z000L030.0018", "MXCS1T"],
+        ["ko.Z000L030.0019", "OTLG3C"],
+        ["ko.Z000L030.0020", "J6CHTF"],
+        ["ko.Z000L030.0021", "LTCAZL"],
+        ["ko.Z000L030.0022", "LZFJ16"],
+        ["ko.Z000L030.0023", "L5CSUL"],
+        ["ko.Z000L030.0024", "S16L56"],
+        ["ko.Z000L030.0025", "AZLOTF"],
+        ["ko.Z000L030.0026", "A3CL6C"],
+        ["ko.Z000L030.0027", "A1LVLL6"],
+        ["ko.Z000L030.0028", "ATLLTM6"],
+        ["ko.Z000L030.0029", "PXGR4QX"],
+        ["ko.Z000L030.0030", "STFGXC6"],
+        ["ko.Z000L030.0031", "HZLL3XC"],
+        ["ko.Z000L030.0032", "A1LL3XC"],
+        ["ko.Z000L030.0033", "L1FYCM6"],
+        ["ko.Z000L030.0034", "H3FA1A6"],
+        ["ko.Z000L030.0035", "J3L2L6F"],
+        ["ko.Z000L030.0036", "Q1L2L6F"],
+        ["ko.Z000L030.0037", "M6STOXF"],
+        ["ko.Z000L030.0038", "MTMXCAX"],
+        ["ko.Z000L030.0039", "H6SULA6"],
+        ["ko.Z000L030.0040", "S4DUR1C"],
+        ["ko.Z000L030.0041", "JTG3J6F"],
+        ["ko.Z000L030.0042", "L3XFA5H"],
+        ["ko.Z000L030.0043", "ATCS1JT"]
+      ],
+      "retired": []
+    },
+    "Z000L040": {
+      "kind": "pool",
+      "next": 18,
+      "keys": [
+        ["ko.Z000L040.0001", "STCA3ALX"],
+        ["ko.Z000L040.0002", "DTFAA1A6"],
+        ["ko.Z000L040.0003", "NTMTLGZC"],
+        ["ko.Z000L040.0004", "D1JXA1TC"],
+        ["ko.Z000L040.0005", "H6H6GHTH"],
+        ["ko.Z000L040.0006", "EXAH1BL6"],
+        ["ko.Z000L040.0007", "S1TL2L6F"],
+        ["ko.Z000L040.0008", "G1AL2L6F"],
+        ["ko.Z000L040.0009", "A5GL2L6F"],
+        ["ko.Z000L040.0010", "L6FL2L6F"],
+        ["ko.Z000L040.0011", "L6CQXCYJ"],
+        ["ko.Z000L040.0012", "CULMTLA1"],
+        ["ko.Z000L040.0013", "JXCJULC6G"],
+        ["ko.Z000L040.0014", "L3XFL2L6F"],
+        ["ko.Z000L040.0015", "J1HTLA1TC"],
+        ["ko.Z000L040.0016", "MTF M6CUL2"],
+        ["ko.Z000L040.0017", "G3F M3JYL2"]
+      ],
+      "retired": []
+    },
+    "Z000L050": {
+      "kind": "pool",
+      "next": 5,
+      "keys": [
+        ["ko.Z000L050.0001", "QYFFYH6MXC"],
+        ["ko.Z000L050.0002", "LXD6LY ATL2"],
+        ["ko.Z000L050.0003", "D16CMTLN6AU"],
+        ["ko.Z000L050.0004", "L6AY G3XL0L2"]
+      ],
+      "retired": []
+    },
+    "Z000L060": {
+      "kind": "pool",
+      "next": 12,
+      "keys": [
+        ["ko.Z000L060.0001", "LTCCZLSTJYL2"],
+        ["ko.Z000L060.0002", "ATGJTSTHC6DT"],
+        ["ko.Z000L060.0003", "A1GTHJ5HC6DT"],
+        ["ko.Z000L060.0004", "G6LTCSTHC6DT"],
+        ["ko.Z000L060.0005", "A1UCOTCSLTL2"],
+        ["ko.Z000L060.0006", "CUL6F GTCCTL2"],
+        ["ko.Z000L060.0007", "M6HLY ATHC6DT"],
+        ["ko.Z000L060.0008", "HTCATHJ5HC6DT"],
+        ["ko.Z000L060.0009", "HTH GXALXKLXL2"],
+        ["ko.Z000L060.0010", "A1LVLL6AT MTL2"],
+        ["ko.Z000L060.0011", "STC5FL6 RTFUL2"]
+      ],
+      "retired": []
+    },
+    "Z000L070": {
+      "kind": "pool",
+      "next": 6,
+      "keys": [
+        ["ko.Z000L070.0001", "OUAL5F L6FALXL2"],
+        ["ko.Z000L070.0002", "LZLS1TF5F H1TL2"],
+        ["ko.Z000L070.0003", "J6MTAL6 HTCL6DT"],
+        ["ko.Z000L070.0004", "Q6B5F G1LT QUJTC"],
+        ["ko.Z000L070.0005", "O6CA3F5F GTCCTL2"]
+      ],
+      "retired": []
+    },
+    "Z000L080": {
+      "kind": "pool",
+      "next": 6,
+      "keys": [
+        ["ko.Z000L080.0001", "L5GLTAL5F D5FLXL2"],
+        ["ko.Z000L080.0002", "ATLLTM6AT E36LXL2"],
+        ["ko.Z000L080.0003", "PXR6 STC MTC M3JYL2"],
+        ["ko.Z000L080.0004", "MXC5C STAJULL6LYL2"],
+        ["ko.Z000L080.0005", "JTA1TAT GTJL6KLXL2"]
+      ],
+      "retired": []
+    },
+    "Z000L090": {
+      "kind": "pool",
+      "next": 4,
+      "keys": [
+        ["ko.Z000L090.0001", "STCA3ALXF5F HUL3XL2"],
+        ["ko.Z000L090.0002", "L1C5F CTFK6AT M1SLTL2"],
+        ["ko.Z000L090.0003", "MXC5C JXL3FLY JTFLTL2"]
+      ],
+      "retired": []
+    },
+    "Z000L100": {
+      "kind": "pool",
+      "next": 2,
+      "keys": [
+        ["ko.Z000L100.0001", "CTMGTFL5C JUAT D5DC5CDT"]
+      ],
+      "retired": []
+    },
+    "Z000L110": {
+      "kind": "pool",
+      "next": 2,
+      "keys": [
+        ["ko.Z000L110.0001", "CTMGTFL5C JUAT D5DC5CDT"]
+      ],
+      "retired": []
+    },
+    "Z000L120": {
+      "kind": "pool",
+      "next": 11,
+      "keys": [
+        ["ko.Z000L120.0001", "OXC F6 A6FD1 STC AXFL5GH3QX"],
+        ["ko.Z000L120.0002", "A6GO6N6AUF5F GXAA1 J6RLXL2"],
+        ["ko.Z000L120.0003", "M6STOXFL6 HXJ5H1DT ITFFTL2"],
+        ["ko.Z000L120.0004", "HUAM6MTLD1 GTMD5FGZC CTJDT"],
+        ["ko.Z000L120.0005", "J6ATCL6 L6KL5GZC ATQL6 ATL2"],
+        ["ko.Z000L120.0006", "J1 L6FSA1 L16LVLATC A1O6CDT"],
+        ["ko.Z000L120.0007", "JY JTF HXF5J LZD5CBTM6 ATCDT"],
+        ["ko.Z000L120.0008", "S1FTLL6D1 MY GTF STGZC L1CDT"],
+        ["ko.Z000L120.0009", "STCA3ALXC5C HUL3A6 J36L3XL2"],
+        ["ko.Z000L120.0010", "CUL6FL5C H6AT L1F AXJ ATQLTL2"]
+      ],
+      "retired": []
+    },
+    "Z000L130": {
+      "kind": "pool",
+      "next": 11,
+      "keys": [
+        ["ko.Z000L130.0001", "OXC F6 A6FD1 STC AXFL5GH3QX"],
+        ["ko.Z000L130.0002", "A6GO6N6AUF5F GXAA1 J6RLXL2"],
+        ["ko.Z000L130.0003", "M6STOXFL6 HXJ5H1DT ITFFTL2"],
+        ["ko.Z000L130.0004", "HUAM6MTLD1 GTMD5FGZC CTJDT"],
+        ["ko.Z000L130.0005", "J6ATCL6 L6KL5GZC ATQL6 ATL2"],
+        ["ko.Z000L130.0006", "J1 L6FSA1 L16LVLATC A1O6CDT"],
+        ["ko.Z000L130.0007", "JY JTF HXF5J LZD5CBTM6 ATCDT"],
+        ["ko.Z000L130.0008", "S1FTLL6D1 MY GTF STGZC L1CDT"],
+        ["ko.Z000L130.0009", "STCA3ALXC5C HUL3A6 J36L3XL2"],
+        ["ko.Z000L130.0010", "CUL6FL5C H6AT L1F AXJ ATQLTL2"]
+      ],
+      "retired": []
+    },
+    "Z000L140": {
+      "kind": "pool",
+      "next": 8,
+      "keys": [
+        ["ko.Z000L140.0001", "AZL3FLYC5C C3CL6 GTCSL6 CUFZL2"],
+        ["ko.Z000L140.0002", "L3F6 ATM1AL5C G1D3 CY GZLL6LYL2"],
+        ["ko.Z000L140.0003", "D1JXA1TCLYJX OUAL5F H6FFZKLXL2"],
+        ["ko.Z000L140.0004", "L1C5FL5C CTFK6AT MXLGTF M1SLTL2"],
+        ["ko.Z000L140.0005", "MXC5C GUL6F LTO6G PXR6F5F GTJZL2"],
+        ["ko.Z000L140.0006", "L3XCJ3LL6D1 CTG3LYJX EXFLXM6CDT"],
+        ["ko.Z000L140.0007", "MXC5C STCA3A L5GJ6AL5F M1SLTSUL2"]
+      ],
+      "retired": []
+    },
+    "Z000L150": {
+      "kind": "pool",
+      "next": 8,
+      "keys": [
+        ["ko.Z000L150.0001", "AZL3FLYC5C C3CL6 GTCSL6 CUFZL2"],
+        ["ko.Z000L150.0002", "L3F6 ATM1AL5C G1D3 CY GZLL6LYL2"],
+        ["ko.Z000L150.0003", "D1JXA1TCLYJX OUAL5F H6FFZKLXL2"],
+        ["ko.Z000L150.0004", "L1C5FL5C CTFK6AT MXLGTF M1SLTL2"],
+        ["ko.Z000L150.0005", "MXC5C GUL6F LTO6G PXR6F5F GTJZL2"],
+        ["ko.Z000L150.0006", "L3XCJ3LL6D1 CTG3LYJX EXFLXM6CDT"],
+        ["ko.Z000L150.0007", "MXC5C STCA3A L5GJ6AL5F M1SLTSUL2"]
+      ],
+      "retired": []
+    },
+    "Z000L160": {
+      "kind": "pool",
+      "next": 6,
+      "keys": [
+        ["ko.Z000L160.0001", "MXC5C STCA3A L5GJ6AL5F M1SLTSUL2"],
+        ["ko.Z000L160.0002", "L6 A6FF1 N3A ATGZC L5CSULL6 L6KLXL2"],
+        ["ko.Z000L160.0003", "M3GTFLY O6CA3L1T LZLS1TF5F H1TKLXL2"],
+        ["ko.Z000L160.0004", "ATC5C GTFL6 A1L1TLV L1C5C GTFL6 A1HDT"],
+        ["ko.Z000L160.0005", "LXGXC6AT GTJL6KC5C HTHL5F GTCD5FLXL2"]
+      ],
+      "retired": []
+    },
+    "Z000L170": {
+      "kind": "pool",
+      "next": 6,
+      "keys": [
+        ["ko.Z000L170.0001", "MXC5C STCA3A L5GJ6AL5F M1SLTSUL2"],
+        ["ko.Z000L170.0002", "L6 A6FF1 N3A ATGZC L5CSULL6 L6KLXL2"],
+        ["ko.Z000L170.0003", "M3GTFLY O6CA3L1T LZLS1TF5F H1TKLXL2"],
+        ["ko.Z000L170.0004", "ATC5C GTFL6 A1L1TLV L1C5C GTFL6 A1HDT"],
+        ["ko.Z000L170.0005", "LXGXC6AT GTJL6KC5C HTHL5F GTCD5FLXL2"]
+      ],
+      "retired": []
+    },
+    "Z000L180": {
+      "kind": "pool",
+      "next": 5,
+      "keys": [
+        ["ko.Z000L180.0001", "L6 A6FF1 N3A ATGZC L5CSULL6 L6KLXL2"],
+        ["ko.Z000L180.0002", "M3GTFLY O6CA3L1T LZLS1TF5F H1TKLXL2"],
+        ["ko.Z000L180.0003", "ATC5C GTFL6 A1L1TLV L1C5C GTFL6 A1HDT"],
+        ["ko.Z000L180.0004", "LXGXC6AT GTJL6KC5C HTHL5F GTCD5FLXL2"]
+      ],
+      "retired": []
+    },
+    "Z000L190": {
+      "kind": "pool",
+      "next": 5,
+      "keys": [
+        ["ko.Z000L190.0001", "L6 A6FF1 N3A ATGZC L5CSULL6 L6KLXL2"],
+        ["ko.Z000L190.0002", "M3GTFLY O6CA3L1T LZLS1TF5F H1TKLXL2"],
+        ["ko.Z000L190.0003", "ATC5C GTFL6 A1L1TLV L1C5C GTFL6 A1HDT"],
+        ["ko.Z000L190.0004", "LXGXC6AT GTJL6KC5C HTHL5F GTCD5FLXL2"]
+      ],
+      "retired": []
+    },
+    "Z000L200": {
+      "kind": "pool",
+      "next": 5,
+      "keys": [
+        ["ko.Z000L200.0001", "L6 A6FF1 N3A ATGZC L5CSULL6 L6KLXL2"],
+        ["ko.Z000L200.0002", "M3GTFLY O6CA3L1T LZLS1TF5F H1TKLXL2"],
+        ["ko.Z000L200.0003", "ATC5C GTFL6 A1L1TLV L1C5C GTFL6 A1HDT"],
+        ["ko.Z000L200.0004", "LXGXC6AT GTJL6KC5C HTHL5F GTCD5FLXL2"]
+      ],
+      "retired": []
+    }
+  }
+}

@@ -1,7 +1,7 @@
 #pragma once
 
 // Shooting (gameplay) camera: engine math mirrors and the per-frame inputs from other subsystems
-// (see notes/agents/shoot_camera.md). The state machine itself lives in game::CameraDirector
+// (see the old shoot_camera note (removed)). The state machine itself lives in game::CameraDirector
 // (event_runner.h), which calls these.
 //
 // Precision: the original does all of this with the x87 matrix stack 0x007E7990 (float storage, extended
@@ -73,7 +73,7 @@ void BuildContextViews(CameraContext ctx[4], int active, int shakeY);
 
 // ---- inputs from other subsystems, read by the shooting camera every frame ----
 // One lock-on slot 0x009A5EC0 + 8k (k < 4): u8 active, object pointer at +4. The camera reads the object's
-// world body point +0x100 and its target player +0x121 (enemy layout, notes/agents/enemy.md).
+// world body point +0x100 and its target player +0x121 (enemy layout, the old enemy note (removed)).
 struct LockOnSlot {
     bool active = false;
     float point[3] = {};

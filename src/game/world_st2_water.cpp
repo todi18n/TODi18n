@@ -1,8 +1,8 @@
 // game::World - the water of stage 2 scene 39 (boss mode boss 2): the wave objects of actor type 0x17 (0x004422D0 ->
-// pool 0x005644E4: 0x004420C0 a plane wave, 0x004421B0 a ring wave moving on) summed into the water level by 0x00442390
-// over the water block 0x007DCC4C (actor type 0x16, 0x00442290), and the floating objects of actor type 0x15
+// pool 0x004E2164: 0x004420C0 a plane wave, 0x004421B0 a ring wave moving on) summed into the water level by 0x00442390
+// over the water block (actor type 0x16, 0x00442290), and the floating objects of actor type 0x15
 // (0x00441750 -> 0x004418C0): rafts that follow the water at their four corners, tilt towards the water's normal and
-// are pushed down by the stage-2 boss's foot points 0x009A3500. notes/agents/modes.md section 9.
+// are pushed down by the stage-2 boss's foot points 0x009A3500. the old modes note (removed) section 9.
 
 #include <cmath>
 #include <cstring>
@@ -20,7 +20,7 @@ float F32(const ExeImage& exe, uint32_t va) {
     return f;
 }
 
-// The water block 0x007DCC4C: count +0, slot mask +4, level +8, wave objects +0xC[8]. The wave objects' fields live
+// The water block: count +0, slot mask +4, level +8, wave objects +0xC[8]. The wave objects' fields live
 // here (the original's pooled blocks stay readable after their tasks end).
 struct Wave {
     int kind = 0;               // 0 plane (0x004420C0 / query 0x00442110), 1 ring (0x004421B0 / query 0x00442210)
@@ -60,11 +60,11 @@ float PlaneWave(const World::Impl& w, const Wave& o, const float p[3]) {
     const float a = Rad(o.rot[1]);
     const double c = std::cos(static_cast<double>(a));
     double t = c;
-    if (c < 0.0) t = static_cast<float>(c * F32(w.exe, 0x004C4C64));
+    if (c < 0.0) t = static_cast<float>(c * F32(w.exe, 0x004DA5B8));
     float d;
-    if (F32(w.exe, 0x004C43AC) < t) d = static_cast<float>(c) * p[2];
+    if (F32(w.exe, 0x004DA508) < t) d = static_cast<float>(c) * p[2];
     else d = static_cast<float>(std::sin(static_cast<double>(a)) * p[0]);
-    const float v = ((d + o.pos[0]) * F32(w.exe, 0x004E1FDC)) / o.len;
+    const float v = ((d + o.pos[0]) * F32(w.exe, 0x004DA518)) / o.len;
     return static_cast<float>(std::cos(static_cast<double>(Rad(static_cast<int>(v)))) * o.amp);  // __ftol
 }
 
@@ -72,9 +72,9 @@ float PlaneWave(const World::Impl& w, const Wave& o, const float p[3]) {
 float RingWave(const World::Impl& w, const Wave& o, const float p[3]) {
     const float dz = p[2] - o.pos[2], dx = p[0] - o.pos[0];
     const float d = std::sqrt(dx * dx + dz * dz);
-    float f = 1.0f - d * F32(w.exe, 0x004D5464);
+    float f = 1.0f - d * F32(w.exe, 0x004DA500);
     if (f < 0.0f) f = 0.0f;
-    const float v = (d * F32(w.exe, 0x004E1FDC)) / o.len;
+    const float v = (d * F32(w.exe, 0x004DA518)) / o.len;
     const float c = static_cast<float>(std::cos(static_cast<double>(Rad(static_cast<int>(v)))) * o.amp);
     return c * f;
 }
@@ -162,14 +162,14 @@ void TaskRaft(Task& t) {
             return;
         }
     }
-    if (b.fn != 0x0041EBB0) w.Note("actor 0x15 motion function " + std::to_string(b.fn) + " (0x005926A8) not ported");
+    if (b.fn != 0x004BD820) w.Note("actor 0x15 motion function " + std::to_string(b.fn) + " (0x0059C980) not ported");
     // the water at the four corners (+2.5), the centre at their mean
     const float x = k.pos[0], y = k.pos[1], z = k.pos[2];
-    const float k20 = F32(exe, 0x004C4C8C), k5 = F32(exe, 0x0055D2B4);
+    const float k20 = F32(exe, 0x004DB124), k5 = F32(exe, 0x004DA6BC);
     float c[4][3] = { { x + k20, y, z + k5 }, { x + k20, y, z - k5 }, { x - k20, y, z - k5 }, { x - k20, y, z + k5 } };
-    const float lift = F32(exe, 0x004C4CBC);
+    const float lift = F32(exe, 0x004DB150);
     for (auto& q : c) q[1] = WaterLevelAt(w, q) + lift;
-    const float cy = (((c[0][1] + c[1][1]) + c[2][1]) + c[3][1]) * F32(exe, 0x004C4C58);
+    const float cy = (((c[0][1] + c[1][1]) + c[2][1]) + c[3][1]) * F32(exe, 0x004DA55C);
     int hi = 3;
     for (int i = 0; i < 3; ++i)
         if (c[hi][1] < c[i][1]) hi = i;
@@ -214,8 +214,8 @@ void TaskRaft(Task& t) {
         const float axis[3] = { f[3] - z, 0.0f, x - f[1] };
         const float dz = f[3] - z, dx = f[1] - x, dy = f[2] - cy;
         const float d = std::sqrt((dy * dy + dx * dx) + dz * dz);
-        mx::RotAxis(top, axis, static_cast<int>((d * f[0]) * F32(exe, 0x0056451C)));
-        acc = f[0] * F32(exe, 0x00564518) + acc;
+        mx::RotAxis(top, axis, static_cast<int>((d * f[0]) * F32(exe, 0x004E2194)));
+        acc = f[0] * F32(exe, 0x004DA4E8) + acc;
     }
     if (acc == 0.0f) {
         if (b.feet != 0) {
@@ -242,7 +242,7 @@ void TaskRaft(Task& t) {
         if (b.tilt != 0) {
             mx::RotAxis(r, b.axis, b.tilt);
             if (s != 0) {
-                const float axis2[3] = { u[2] * F32(exe, 0x004C43B0), 0.0f, u[0] * F32(exe, 0x00564514) };
+                const float axis2[3] = { u[2] * F32(exe, 0x004DA898), 0.0f, u[0] * F32(exe, 0x004E2190) };
                 mx::RotAxis(r, axis2, s);
             }
             const int s2 = upTilt(r, u);
@@ -258,13 +258,13 @@ void TaskRaft(Task& t) {
                 b.axis[2] = -u[0];
             }
         }
-        b.sink = (acc - b.sink) * F32(exe, 0x004C4C58) + b.sink;
+        b.sink = (acc - b.sink) * F32(exe, 0x004DA55C) + b.sink;
     } else {
         b.phase += 0x400;
         const double cph = std::cos(static_cast<double>(Rad(b.phase)));
         if (cph == 0.0) {
             b.tiltFrom = (b.tiltFrom * 2) / 3;
-            b.sinkFrom = b.sinkFrom * F32(exe, 0x005644F4);
+            b.sinkFrom = b.sinkFrom * F32(exe, 0x004E2174);
         }
         if (b.tiltFrom != 0) b.tilt = static_cast<int>(static_cast<float>(static_cast<double>(b.tiltFrom) * cph));
         if (b.sinkFrom != 0.0f) b.sink = static_cast<float>(cph * b.sinkFrom);
@@ -314,7 +314,7 @@ bool SpawnWater(World::Impl& w, Task& t, SpawnTask& s) {
         for (int i = 0; i < 8; ++i) {
             if (st.mask & (1u << i)) continue;
             const int kind = static_cast<int16_t>(r.state);
-            if (kind != 0 && kind != 1) w.Note("actor 0x17 wave kind " + std::to_string(kind) + " (0x005644E4) not ported");
+            if (kind != 0 && kind != 1) w.Note("actor 0x17 wave kind " + std::to_string(kind) + " not ported");
             WaveTask* k = w.NewTask<WaveTask>(TaskWave, kind == 1 ? 0x004421B0 : 0x004420C0);
             k->slot = i;
             Wave& o = st.waves[i];
@@ -350,13 +350,9 @@ bool SpawnWater(World::Impl& w, Task& t, SpawnTask& s) {
         k->params = p;
         const uint32_t w0 = Word(w, p), w2 = Word(w, p + 8), w3 = Word(w, p + 0xC), w4 = Word(w, p + 0x10);
         k->model = static_cast<int16_t>(w0 & 0xFFFF);
-        // TOD's script carries its own model id here (the chapter 2 boss bridge's planks: 6036 -> komono_boss2's 0x16E0); the
-        // importer leaves actor 0x15's parameters alone, so the native id is looked up at spawn.
-        if (w.typingReferenceActive)
-            if (const int native = w.typingReference.SourceModel(k->model); native > 0) k->model = static_cast<int16_t>(native);
         k->objMesh = static_cast<int32_t>(Word(w, p + 4));
         RaftBlock& b = k->blk;
-        b.fn = w.exe.U32(0x005926A8 + 4 * static_cast<uint32_t>(static_cast<int16_t>(w2 & 0xFFFF)));
+        b.fn = w.exe.U32(0x0059C980 + 4 * static_cast<uint32_t>(static_cast<int16_t>(w2 & 0xFFFF)));
         b.camId = static_cast<int16_t>(w2 >> 16);
         b.tick = static_cast<int16_t>(w3 & 0xFFFF);
         b.a = static_cast<int16_t>(w3 >> 16);

@@ -1,0 +1,33 @@
+# Arabic test words: every letter, in joined and final shapes, the hamza
+# forms, and one entry of two words. No lam-alef (لا) yet: the font has no
+# ligature for it. Not a full dictionary yet: for Drill mode, encode it as
+# one list and copy that to every word/Z000L*.bin:
+#   grep -v -e "^#" -e "^$" dict/ar/pool/01-test.txt | sed "s/^/auto\t/" > ar.txt
+#   tools/todwords.py build --lang ar ar.txt Z.bin
+
+كتاب
+مدرسة
+شمس
+قمر
+بيت
+عين
+قلم
+سيارة
+طفل
+أسد
+ثلج
+خبز
+ذهب
+ظهر
+غرفة
+ضوء
+صديق
+حديقة
+زيت
+شجرة
+سؤال
+إنسان
+آخر
+شاطئ
+مستشفى
+صباح الخير

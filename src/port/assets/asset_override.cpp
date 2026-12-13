@@ -19,7 +19,7 @@ std::string& Dir() {
     static bool init = false;
     if (!init) {
         init = true;
-        if (const char* e = getenv("HOTD2_ASSET_DIR"); e && *e) dir = e;
+        if (const char* e = getenv("TOD_ASSET_DIR"); e && *e) dir = e;
     }
     return dir;
 }
@@ -76,7 +76,7 @@ const std::string& AssetDir() { return Dir(); }
 std::string AssetDirSnapshot() { return Dir(); }
 
 void SetAssetDir(const std::string& dir) {
-    if (const char* e = getenv("HOTD2_ASSET_DIR"); e && *e) return;
+    if (const char* e = getenv("TOD_ASSET_DIR"); e && *e) return;
     Dir() = dir;
 }
 

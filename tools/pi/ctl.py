@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Client of the play test control socket (HOTD2_CTL=/path/sock, src/port/tools/ctl_server.h). Runs on the machine
+"""Client of the play test control socket (TOD_CTL=/path/sock, src/port/tools/ctl_server.h). Runs on the machine
 that runs the game (stdlib only).
 
   ctl.py [--sock PATH] state                  JSON line: frame, mode, typing prompts, stats, last screenshot result
@@ -38,7 +38,7 @@ def next_char(s):
     """The character the game wants next: the selected prompt, else the first one that is not waiting."""
     civ = {p['text'] for p in s['prompts'] if p.get('civilian')}   # Reflex 2: a citizen's word must never be completed
     ok = [p for p in s['prompts'] if not p.get('civilian') and p['text'] not in civ]   # (the drill's own 'current word' entry has no flag: match by text)
-    if any(p.get('quiz') for p in ok):   # a boss quiz: only the right answer may be typed (the wrong heads cost life), like HOTD2_AUTOTYPE
+    if any(p.get('quiz') for p in ok):   # a boss quiz: only the right answer may be typed (the wrong heads cost life), like TOD_AUTOTYPE
         ok = [p for p in ok if p.get('right')]
     cand = [p for p in ok if p['selected']] or [p for p in ok if not p['waiting']]
     for p in cand:
@@ -100,7 +100,7 @@ def neighbour(ch):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--sock', default=os.environ.get('HOTD2_CTL', os.path.expanduser('~/h2bench/hotd2.ctl')))
+    ap.add_argument('--sock', default=os.environ.get('TOD_CTL', os.path.expanduser('~/h2bench/tod.ctl')))
     ap.add_argument('cmd')
     ap.add_argument('args', nargs='*')
     ap.add_argument('--cps', type=float, default=8.0)

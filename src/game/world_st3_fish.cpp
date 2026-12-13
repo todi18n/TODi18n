@@ -1,5 +1,5 @@
 // game::World - actor type 0x51 (0x00438540 -> task 0x00438730): the fish that leap out of the water at the players
-// (stage 3; also seen in stage 2). Verification: notes/agents/stage3.md.
+// (stage 3; also seen in stage 2). Verification: the old stage3 note (removed).
 //
 // Control block (0x84 bytes, obj +0x1310): +0x00 spawn point, +0x0C float base y (states 4 / 5), +0x10 jump start,
 // +0x1C / +0x20 / +0x24 velocity, +0x28 / +0x2C / +0x30 jump delta (or scales), +0x3C / +0x40 spin step / phase,
@@ -68,7 +68,7 @@ struct FishCtl {
     int16_t bobPhase = 0;  // +0x68
     uint16_t flags = 0;    // +0x6A
     int16_t kind = 0;      // +0x6C
-    int16_t model = 0x1156, modelLast = 0x1169, modelLoop = 0x1156;  // +0x6E / +0x70 / +0x72
+    int16_t model = 0x119F, modelLast = 0x11B2, modelLoop = 0x119F;  // +0x6E / +0x70 / +0x72
     int16_t jumpTick = 0;  // +0x74
     int16_t slot = -1;     // +0x76
     int16_t laps = 1;      // +0x78
@@ -94,7 +94,7 @@ void ReleaseSlot(World::Impl& w, FishCtl& c) {
     }
 }
 
-// 0x00439F10 (created by 0x00439EA0): splash models 0x1339..0x1356 on the water, facing the camera's yaw
+// 0x00439F10 (created by 0x00439EA0): splash models 0x1384..0x13A1 on the water, facing the camera's yaw
 struct FishFxTask : WTask {
     float pos[3] = {};  // +0x38
     int model = 0;      // +0x54
@@ -113,22 +113,22 @@ void TaskSplash(Task& t) {
     mx::Scale(m, s.scale, s.scale, s.scale);
     mx::RotY(m, w.cam.yaw);  // 0x009A60D0[ctx]
     w.Draw(s.model++, m);
-    if (0x1356 < s.model) w.ts.KillCurrent();
+    if (0x13A1 < s.model) w.ts.KillCurrent();
 }
 
 // 0x00439EA0(fish, scale, kind)
 void Splash(World::Impl& w, FishTask& f, float scale, int kind) {
     FishFxTask* s = w.NewTask<FishFxTask>(TaskSplash, 0x00439F10);
     s->pos[0] = f.pos[0];
-    s->pos[1] = w.waterLevel - F32(w.exe, 0x0055D1A0);
+    s->pos[1] = w.waterLevel - F32(w.exe, 0x004DB108);
     s->pos[2] = f.pos[2];
-    s->model = 0x1339;
+    s->model = 0x1384;
     s->scale = scale;
     s->kind = static_cast<int16_t>(kind);
     w.Sound(kind == 0 ? 0x4216A9u : 0x4116A9u);
 }
 
-// 0x0043A000 (created by 0x00439FA0): ring model 0xB71 growing (+0x5C) and fading (0x0055DCF4) for 60 frames
+// 0x0043A000 (created by 0x00439FA0): ring model 0xBA8 growing (+0x5C) and fading (0x0055DCF4) for 60 frames
 void TaskRing(Task& t) {
     World::Impl& w = *CurrentWorld();
     FishFxTask& s = t.As<FishFxTask>();
@@ -138,16 +138,16 @@ void TaskRing(Task& t) {
     w.Draw(s.model, m, 8, s.alpha);
     ++s.counter;
     s.scale = s.grow + s.scale;
-    s.alpha = s.alpha - F32(w.exe, 0x0055DCF4);
+    s.alpha = s.alpha - F32(w.exe, 0x004DA598);
     if (s.counter == 0x3C) w.ts.KillCurrent();
 }
 
 void Ring(World::Impl& w, FishTask& f, float scale) {  // 0x00439FA0
     FishFxTask* s = w.NewTask<FishFxTask>(TaskRing, 0x0043A000);
     s->pos[0] = f.pos[0];
-    s->pos[1] = w.waterLevel - F32(w.exe, 0x004D1D24);
+    s->pos[1] = w.waterLevel - F32(w.exe, 0x004DB32C);
     s->pos[2] = f.pos[2];
-    s->model = 0xB71;
+    s->model = 0xBA8;
     s->scale = scale;
     s->grow = Bits(0x3CA3D70A);
     s->alpha = 1.0f;
@@ -159,7 +159,7 @@ void TaskFlash(Task& t) {
     FishFxTask& s = t.As<FishFxTask>();
     Mat4 m = Mat4::Identity();
     mx::Translate(m, s.pos[0], s.pos[1], s.pos[2]);
-    const float k = w.GlobalInt(0x009C911E, 0) == 1 ? Bits(0x3D4CCCCD) : Bits(0x3DCCCCCD);
+    const float k = w.GlobalInt(tod::g::kLanguage, 0) == 1 ? Bits(0x3D4CCCCD) : Bits(0x3DCCCCCD);
     mx::Scale(m, k, k, k);
     w.Draw(s.model++, m, 8, -1.0f, false, -1, true);
     if (0x52 < s.model) w.ts.KillCurrent();
@@ -188,8 +188,8 @@ int StartJump(World::Impl& w, FishTask& f) {
         return -1;
     }
     c.slot = static_cast<int16_t>(u);
-    const float up = c.kind == 2 ? F32(w.exe, 0x004C4380) : 0.0f;
-    float local[3] = { u < 2 ? -1.5f : 1.5f, (u & 1) ? up - F32(w.exe, 0x004E30F0) : up, -6.0f };
+    const float up = c.kind == 2 ? F32(w.exe, 0x004DA4F0) : 0.0f;
+    float local[3] = { u < 2 ? -1.5f : 1.5f, (u & 1) ? up - F32(w.exe, 0x004DA6C0) : up, -6.0f };
     float tg[3];
     mx::Transform(w.cam.inverse, local, tg);  // 0x004A9230(camera matrix 0x009A6040)
     float dx = tg[0] - f.pos[0];
@@ -206,8 +206,8 @@ int StartJump(World::Impl& w, FishTask& f) {
     c.state = 2;
     c.counter = 0;
     c.jumpTick = 0;
-    c.model = c.modelLoop = 0x1156;
-    c.modelLast = 0x1169;
+    c.model = c.modelLoop = 0x119F;
+    c.modelLast = 0x11B2;
     c.vel[0] = dx / n;
     c.vel[1] = dy / n;
     c.vel[2] = dz / n;
@@ -228,7 +228,7 @@ void Dead(World::Impl& w, FishTask& f) {  // floating on the water (state 5 setu
     FishCtl& c = f.c;
     c.spinStep = 1024.0f;  // 0x44800000
     c.spin = 0;
-    c.baseY = w.waterLevel + F32(w.exe, 0x004C4CC8);
+    c.baseY = w.waterLevel + F32(w.exe, 0x004DB158);
     c.vel[0] = Bits(0x3C23D70A);
     c.vel[2] = Bits(0xBC23D70A);
 }
@@ -245,7 +245,7 @@ void Hits(World::Impl& w, Task& t, FishTask& f) {  // 0x00438C10
     w.Sound(0x716A9);
     if (!(c.flags & 1)) {  // in the air: spin and fall
         c.state = 4;
-        c.model = static_cast<int16_t>(w.gameMode == 6 ? 0xB6F : 0x1156);
+        c.model = static_cast<int16_t>(w.gameMode == 6 ? 0xBA6 : 0x119F);
         c.vel[1] = Bits(0x3ECCCCCD);
         const float fx = f.pos[0] - w.cam.pos[0], fz = f.pos[2] - w.cam.pos[2];
         float d = std::sqrt(fx * fx + fz * fz);
@@ -271,17 +271,17 @@ void Hits(World::Impl& w, Task& t, FishTask& f) {  // 0x00438C10
         c.counter = 0;
         c.baseY = f.pos[1];
     } else {  // under water: dead at once
-        f.pos[1] = w.waterLevel + F32(w.exe, 0x004C4D04);
+        f.pos[1] = w.waterLevel + F32(w.exe, 0x004DBE4C);
         Splash(w, f, Bits(0x3F4CCCCD), 1);
         --w.attackers;
         c.state = 5;
-        c.model = static_cast<int16_t>(w.gameMode == 6 ? 0xB70 : 0x1156);
+        c.model = static_cast<int16_t>(w.gameMode == 6 ? 0xBA7 : 0x119F);
         Dead(w, f);
         c.d[1] = Bits(0x3E4CCCCD);
         c.deadYawStep = 0x40;
         c.yaw = w.Rand(0x00438D5B) & 0xFFFF;
         c.counter = 0;
-        const float at[3] = { f.pos[0], w.waterLevel + F32(w.exe, 0x004E3100), f.pos[2] };
+        const float at[3] = { f.pos[0], w.waterLevel + F32(w.exe, 0x004DB484), f.pos[2] };
         w.SpawnBloodPoolAt(at, 0, Bits(0x3F4CCCCD));  // 0x00408370 (yaw: a stack word past the point)
     }
     f.flags34 &= ~8u;
@@ -309,7 +309,7 @@ void States(World::Impl& w, FishTask& f) {
         else c.flags |= 1;
         NextModel(c);
         ++c.counter;
-        if (c.alpha < F32(exe, 0x004C4380)) c.alpha = c.alpha + F32(exe, 0x004E3100);
+        if (c.alpha < F32(exe, 0x004DA4F0)) c.alpha = c.alpha + F32(exe, 0x004DB484);
         if (c.swimFrames <= c.counter) {
             c.state = 1;
             c.counter = 0;
@@ -360,7 +360,7 @@ void States(World::Impl& w, FishTask& f) {
             f.pos[0] = c.vel[0] + f.pos[0];
             f.pos[2] = c.vel[2] + f.pos[2];
             const double s1 = SinA(a14), s2 = SinA(a15);
-            const float y = static_cast<float>(s2 * F32(exe, 0x0055E1C8)) + static_cast<float>(s1 * c.d[1]);
+            const float y = static_cast<float>(s2 * F32(exe, 0x004DBE50)) + static_cast<float>(s1 * c.d[1]);
             f.pos[1] = y + c.start[1];
         } else if (c.kind == 2) {
             f.pos[2] = c.vel[2] + f.pos[2];
@@ -380,8 +380,8 @@ void States(World::Impl& w, FishTask& f) {
         if (c.counter < 0x10 && c.counter == 2) Splash(w, f, Bits(0x3F19999A), 0);
         const float dz = f.pos[2] - w.cam.pos[2], dy = f.pos[1] - w.cam.pos[1], dx = f.pos[0] - w.cam.pos[0];
         const float d = std::sqrt(dx * dx + dy * dy + dz * dz);
-        if (F32(exe, 0x004C43A0) <= d) {
-            if (d <= F32(exe, 0x0055E1D0)) return;
+        if (F32(exe, 0x004DA534) <= d) {
+            if (d <= F32(exe, 0x004DA6E0)) return;
         } else if (f.target != -1) {
             w.PlayerTakeHit(f.target, 1, 9);  // 0x00415300
         }
@@ -394,9 +394,9 @@ void States(World::Impl& w, FishTask& f) {
             ReleaseSlot(w, c);
         }
         if (0x1F < c.counter && c.counter < 0x40) {
-            f.pos[1] = f.pos[1] - F32(exe, 0x0055D1A0);
-            f.pos[0] = c.vel[0] * F32(exe, 0x004C43AC) + f.pos[0];
-            f.pos[2] = c.vel[2] * F32(exe, 0x004C43AC) + f.pos[2];
+            f.pos[1] = f.pos[1] - F32(exe, 0x004DB108);
+            f.pos[0] = c.vel[0] * F32(exe, 0x004DA508) + f.pos[0];
+            f.pos[2] = c.vel[2] * F32(exe, 0x004DA508) + f.pos[2];
         }
         if (0x3F < c.counter) {
             --w.liveEnemies;
@@ -411,7 +411,7 @@ void States(World::Impl& w, FishTask& f) {
         return;
     case 4: {  // 0x00439450
         const float fy = f.pos[1] + c.vel[1];
-        c.vel[1] = c.vel[1] - F32(exe, 0x0055E1CC);
+        c.vel[1] = c.vel[1] - F32(exe, 0x004DBE54);
         f.pos[0] = f.pos[0] + c.vel[0];
         f.pos[2] = c.vel[2] + f.pos[2];
         c.yaw = (c.yawStep + c.yaw) & 0xFFFF;
@@ -422,13 +422,13 @@ void States(World::Impl& w, FishTask& f) {
             --w.attackers;
             c.d[1] = Bits(0x3E4CCCCD);
             c.state = 5;
-            c.model = static_cast<int16_t>(w.gameMode == 6 ? 0xB6F : 0x1156);
+            c.model = static_cast<int16_t>(w.gameMode == 6 ? 0xBA6 : 0x119F);
             c.counter = 0;
             w.SpawnBloodPoolAt(at, 0, Bits(0x3F4CCCCD));  // 0x00408370
         };
         if (c.kind == 1) {
             int mat = 0;
-            const float fl = w.FloorHeight(f.pos[0], f.pos[1] + F32(exe, 0x004C43A4), f.pos[2], &mat);  // 0x00409D40
+            const float fl = w.FloorHeight(f.pos[0], f.pos[1] + F32(exe, 0x004DA5D4), f.pos[2], &mat);  // 0x00409D40
             if (fy <= fl) {
                 float at[3];
                 if (mat == 0) {
@@ -436,7 +436,7 @@ void States(World::Impl& w, FishTask& f) {
                     c.deadYawStep = 0x40;
                     c.yaw = w.Rand(0x00439657) & 0xFFFF;
                     at[0] = f.pos[0];
-                    at[1] = w.waterLevel + F32(exe, 0x004E3100);
+                    at[1] = w.waterLevel + F32(exe, 0x004DB484);
                     at[2] = f.pos[2];
                     f.pos[1] = fy;
                     Splash(w, f, Bits(0x3F4CCCCD), 1);
@@ -450,7 +450,7 @@ void States(World::Impl& w, FishTask& f) {
                     c.yaw = 0;
                     c.deadYawStep = 0;
                     at[0] = f.pos[0];
-                    at[1] = f.pos[1] + F32(exe, 0x004D1D24);
+                    at[1] = f.pos[1] + F32(exe, 0x004DB32C);
                     at[2] = f.pos[2];
                     w.Sound(0x2616A9);
                 }
@@ -465,13 +465,13 @@ void States(World::Impl& w, FishTask& f) {
         }
         f.pos[1] = fy;
         c.state = 5;
-        c.model = static_cast<int16_t>(w.gameMode == 6 ? 0xB6F : 0x1156);
+        c.model = static_cast<int16_t>(w.gameMode == 6 ? 0xBA6 : 0x119F);
         Dead(w, f);
         c.d[1] = Bits(0x3E4CCCCD);
         c.deadYawStep = 0x40;
         c.yaw = w.Rand(0x00439533) & 0xFFFF;
         c.counter = 0;
-        const float at[3] = { f.pos[0], w.waterLevel + F32(exe, 0x004E3100), f.pos[2] };
+        const float at[3] = { f.pos[0], w.waterLevel + F32(exe, 0x004DB484), f.pos[2] };
         w.SpawnBloodPoolAt(at, 0, Bits(0x3F4CCCCD));  // 0x00408370
         Splash(w, f, Bits(0x3F4CCCCD), 1);
         --w.attackers;
@@ -482,7 +482,7 @@ void States(World::Impl& w, FishTask& f) {
         f.pos[0] = c.vel[0] + f.pos[0];
         const int a = static_cast<int>(c.spin) & 0xFFFF;  // __ftol & 0xFFFF
         f.pos[1] = static_cast<float>(SinA(a) * c.d[1]) + c.baseY;
-        c.baseY = c.baseY - F32(exe, 0x004E30E0);
+        c.baseY = c.baseY - F32(exe, 0x004DA4E8);
         f.pos[2] = c.vel[2] + f.pos[2];
         if (c.counter == 1 && !(c.flags & 2)) {
             Ring(w, f, Bits(0x3F19999A));
@@ -506,7 +506,7 @@ void States(World::Impl& w, FishTask& f) {
 void Shadow(World::Impl& w, FishTask& f, float sx) {
     FishCtl& c = f.c;
     Mat4 m = Mat4::Identity();
-    mx::Translate(m, f.pos[0], w.waterLevel + F32(w.exe, 0x0055CC44), f.pos[2]);
+    mx::Translate(m, f.pos[0], w.waterLevel + F32(w.exe, 0x004DA690), f.pos[2]);
     mx::RotY(m, c.yaw);
     mx::Scale(m, sx, Bits(0x3C23D70A), sx);
     w.Draw(c.model, m);
@@ -541,7 +541,7 @@ void DrawFish(World::Impl& w, FishTask& f) {  // 0x00439860
             mx::RotX(m, c.yaw & 0xFFFF);
             break;
         default:
-            mx::Translate(m, f.pos[0], f.pos[1] - F32(w.exe, 0x0055D1A0), f.pos[2]);
+            mx::Translate(m, f.pos[0], f.pos[1] - F32(w.exe, 0x004DB108), f.pos[2]);
             mx::RotY(m, c.yaw);
             mx::RotX(m, c.pitch);
             break;
@@ -568,7 +568,7 @@ void TaskEscape(World::Impl& w, FishTask& f) {  // 0x00439C20: swims off and fad
     f.pos[2] = c.vel[2] + f.pos[2];
     Mat4 m = Mat4::Identity();
     if (c.flags & 4) {
-        mx::Translate(m, f.pos[0], w.waterLevel + F32(w.exe, 0x004C4C88), f.pos[2]);
+        mx::Translate(m, f.pos[0], w.waterLevel + F32(w.exe, 0x004DA4E0), f.pos[2]);
         mx::RotY(m, c.yaw);
         mx::Scale(m, c.d[0], Bits(0x3C23D70A), c.d[0]);
     } else {
@@ -583,7 +583,7 @@ void TaskEscape(World::Impl& w, FishTask& f) {  // 0x00439C20: swims off and fad
     w.LightScene();  // 0x0041DCC0
     NextModel(c);
     if (c.swimFrames <= ++c.counter) {
-        c.d[0] = c.d[0] - F32(w.exe, 0x004C4CC0);
+        c.d[0] = c.d[0] - F32(w.exe, 0x004DA500);
         if (c.d[0] <= 0.0f) w.EnemyDestroy(f);
     }
 }
@@ -671,8 +671,8 @@ void World::Impl::SpawnFish(Task& t, SpawnTask& s) {
     c.flags = 0;
     c.laps = 1;
     c.alpha = 1.0f;
-    c.model = c.modelLoop = 0x1156;
-    c.modelLast = 0x1169;
+    c.model = c.modelLoop = 0x119F;
+    c.modelLast = 0x11B2;
     // back in 0x00438540
     c.mode = r.ParamS16(0xC);
     if (c.mode == 0) c.flags |= 4;

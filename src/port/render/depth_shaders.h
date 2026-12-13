@@ -5,7 +5,7 @@
 // projection path and write reversed NDC depth to an R32_FLOAT color texture.
 // It deliberately avoids unsupported hardware resolves of an MSAA depth target.
 namespace port {
-inline const char kDepthShaderHlsl[] = HOTD2_MATERIAL_OPACITY_HLSL R"(
+inline const char kDepthShaderHlsl[] = TOD_MATERIAL_OPACITY_HLSL R"(
 #ifndef CB_REG
 #define CB_REG register(b0)
 #endif

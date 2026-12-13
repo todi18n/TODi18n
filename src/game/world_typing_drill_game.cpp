@@ -23,7 +23,7 @@ constexpr std::array<int,13> kScenes={25,9,21,5,17,19,11,15,13,1,7,23,3};
 constexpr std::array<int,13> kMenuIndex={0,1,2,6,7,8,3,4,5,9,10,11,12};
 constexpr std::array<int,13> kInstructionOffset={10,11,12,4,5,6,0,1,2,7,8,9,3};
 constexpr std::array<int,13> kIcons={0xEB2,0xEB3,0xEB4,0xEAA,0xEAB,0xEAC,0xEAF,0xEB0,0xEB1,0xEB6,0xEB7,0xEB8,0xEB5};
-constexpr uint32_t kResult=0x009A2234; // Source A0C910, translated by the authored event importer.
+constexpr uint32_t kResult=tod::g::kCoinDrillResult; // the lesson / drill result: 1 = failed, as the actors write it.
 constexpr std::string_view kSpeed3Characters="1234567890-^\\!\"#$%&'()=~|`{+*}<>?_,./;:]@[";
 
 struct DrillTask : WTask {
@@ -43,7 +43,7 @@ bool SourceModelIn(World::Impl& w,int model,int first,int last);
 
 void Sprite(World::Impl& w,int id,float x,float y,float depth=.1f,uint32_t flags=5,float sx=1,float sy=1,float alpha=1) {
     SpriteDef d;
-    d.id=0x4000+id;d.x=x;d.y=y;d.depth=depth;d.flags=flags;
+    d.id=id;d.x=x;d.y=y;d.depth=depth;d.flags=flags;
     d.sx=sx;d.sy=sy;d.alpha=alpha;d.source=0x004A6170;
     w.hudSprites.push_back(d);
 }
@@ -300,7 +300,7 @@ void Rank(World::Impl& w) {
 
 bool SourceModelIn(World::Impl& w,int model,int first,int last) {
     for(int source=first;source<=last;++source)
-        if(model==w.typingReference.SourceModel(source))return true;
+        if(model==source)return true;
     return false;
 }
 
@@ -314,8 +314,8 @@ int PendingAxes(World::Impl& w) {
             // Todus.exe 0x004AB958 compares obj+0x1310 with 7; for these throwers that is the variant (7 until the
             // last weapon is gone), the same field Beh33 tests, not the behaviour.
             if(e->variant==7&&(e->anim.kind==0x13||e->anim.kind==0x14)) {
-                const int m5=w.typingReference.NativeEnemyModel(e->anim.kind,5,e->anim.nodes[5].model);
-                const int m8=w.typingReference.NativeEnemyModel(e->anim.kind,8,e->anim.nodes[8].model);
+                const int m5=e->anim.nodes[5].model;
+                const int m8=e->anim.nodes[8].model;
                 if(e->anim.kind==0x13) {
                     count+=SourceModelIn(w,m5,0x221F,0x2223);
                     count+=SourceModelIn(w,m8,0x2217,0x221B);

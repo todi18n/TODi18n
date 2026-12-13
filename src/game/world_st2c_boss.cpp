@@ -1,8 +1,8 @@
 // game::World - the stage-2 boss: actor type 0x14 (0x00475E90 -> task 0x00476150, state table 0x00596218), its
 // helpers 0x00476270 (shots) / 0x004763E0 (the chest opening) / 0x00476AD0 (skeleton, draw, model cycles) /
 // 0x00477CD0 (arena walls) / 0x00477E60 (phases) / 0x00477FF0 (aggression), the water level actor type 0x16
-// (0x00442290 / query 0x00442390) and komono kind 18 (task 0x00468E50, the lightning light).
-// Verification: notes/agents/stage2c.md (CONFIRMED = frame-exact against scene_capture_auto_st2.txt).
+// (0x00442290 / query 0x00442390) and komono kind 18 (Tod_e task 0x0045AE30, the stone bridge middle section).
+// Verification: the old stage2c note (removed) (CONFIRMED = frame-exact against scene_capture_auto_st2.txt).
 
 #include <algorithm>
 #include <cmath>
@@ -72,20 +72,20 @@ struct Boss2Ctl {
     uint8_t state = 0;       // +0x04 (0x00596218 index)
     uint8_t sub = 0;         // +0x05
     uint8_t prevState = 0, prevSub = 0;  // +0x06 / +0x07 (state 0x10 / 0x11 return)
-    uint8_t phase = 0;       // +0x08 (hp thresholds 0x00596670)
+    uint8_t phase = 0;       // +0x08 (hp thresholds 0x005B32D0)
     float radius = 6.0f;     // +0x0C (0x00409B70 dy)
     float saved[3] = {};     // +0x10 position when the fight starts
     float dir[3] = {};       // +0x1C (P floats +4..+0xC: the arena's forward direction)
     float corner[4][3] = {}; // +0x28 / +0x34 / +0x40 / +0x4C (x, 0, z; P floats +0x10..+0x2C)
     int f58 = 0, f5C = 0;    // +0x58 / +0x5C bounce phase / step (death states)
     int16_t jumps = 0;       // +0x60
-    int16_t row = 0xB;       // +0x62 motion row (0x00596408)
+    int16_t row = 0xB;       // +0x62 motion row (0x005B2F88)
     int leg[6] = {};         // +0x64..+0x78 leg IK angles (draw)
-    int16_t m7C = 0x2CB, m7E = 0x2CB, m80 = 0x2ED, m82 = 0;  // +0x7C..+0x82 cycling model (drawn with node 1)
+    int16_t m7C = 0x2FC, m7E = 0x2FC, m80 = 0x31E, m82 = 0;  // +0x7C..+0x82 cycling model (drawn with node 1)
     float m84 = 1.0f;        // +0x84
-    int16_t m88 = 0x2EE, m8A = 0x2EE, m8C = 0x315, m8E = 0;  // +0x88..+0x8E chest model (opening frames)
+    int16_t m88 = 0x31F, m8A = 0x31F, m8C = 0x346, m8E = 0;  // +0x88..+0x8E chest model (opening frames)
     float m90 = 2.0f;        // +0x90
-    int16_t row94 = 0;       // +0x94 (0x005965C0 rows)
+    int16_t row94 = 0;       // +0x94 (typing chest rows)
     int8_t level = 0;        // +0x96 aggression 0..15 (starts at the rank)
     int8_t hits = 0;         // +0x97 hits since the last level change
     int8_t lives[2] = {};    // +0x98 / +0x99 players' lives last seen
@@ -126,17 +126,18 @@ void BossWords(World::Impl& w, Boss2Task& b, int selector = -1) {
 void NoNode(World::Impl&, EnemyTask&, int, const Mat4&) {}  // node callback 0x0041EBB0
 void NoPostRoot(World::Impl&, EnemyTask&) {}               // 0x00420810
 
-int MotionOfRow(const World::Impl& w, int row) {  // *(s16 *)0x00596408[row]
-    return w.exe.S16(w.exe.U32(0x00596408 + static_cast<uint32_t>(row) * 4));
+// Base damage per {players, rank level}: the port's typing damage scales this (TypingDamage); Tod has no such table (its hit 0x00467150 uses
+// the typing hp function), the values are the ones the port always used.
+constexpr int8_t kChestDamage[33] = {0, 30, 28, 28, 26, 27, 24, 26, 23, 25, 22, 25, 22, 24, 21, 24, 21,
+                                     23, 20, 23, 20, 22, 19, 22, 19, 21, 18, 20, 17, 18, 15, 16, 13};
+
+int MotionOfRow(const World::Impl& w, int row) {  // *(s16 *)0x005B2F88[row]
+    return w.exe.S16(w.exe.U32(0x005B2F88 + static_cast<uint32_t>(row) * 4));
 }
 
 int Ticks(const World::Impl& w, const EnemyTask& e) { return w.MotionTicks(e.anim.motion[0]); }
 
-float Thr(const World::Impl& w, int phase) {
-    if (w.typingReferenceActive && (phase == 0 || phase == 1)) return .45f; // Source5B32D0.
-    if (w.typingReferenceActive && phase == 3) return .5f;
-    return F32(w.exe, 0x00596670 + static_cast<uint32_t>(phase) * 4);
-}
+float Thr(const World::Impl& w, int phase) { return F32(w.exe, 0x005B32D0 + static_cast<uint32_t>(phase) * 4); }
 
 // (float)hp <= (float)hpMax * thr[phase]
 bool BelowPhase(const World::Impl& w, const Boss2Task& b) {
@@ -147,7 +148,7 @@ bool BelowPhase(const World::Impl& w, const Boss2Task& b) {
 
 float Floor(World::Impl& w, const float p[3]) {  // Coll_FloorHeight(x, y + 100, z)
     int mat = 0;
-    return w.FloorHeight(p[0], p[1] + F32(w.exe, 0x004C43B0), p[2], &mat);
+    return w.FloorHeight(p[0], p[1] + F32(w.exe, 0x004DA898), p[2], &mat);
 }
 
 // 0x00426120(obj, dx, dz, step): turn +0x68 towards (dx, 0, dz) in the actor's frame (0x00426090) by at most step
@@ -212,49 +213,6 @@ int Wall(float* p, const float* a, const float* b, float d) {
     return 0;
 }
 
-// 0x00445B10(center, p0, p1, &closest): closest point of the line p0 p1 to center; returns the distance
-float ClosestOnLine(const float* c, const float* p0, const float* p1, float* out) {
-    const float ex = p1[0] - p0[0], ey = p1[1] - p0[1], ez = p1[2] - p0[2];
-    const float dx = p0[0] - c[0], dy = p0[1] - c[1], dz = p0[2] - c[2];
-    const float t = -(((dx * ex + dy * ey) + dz * ez) / ((ex * ex + ey * ey) + ez * ez));
-    const float ox = t * ex + dx, oy = t * ey + dy, oz = t * ez + dz;
-    out[0] = ox + c[0];
-    out[1] = oy + c[1];
-    out[2] = oz + c[2];
-    return std::sqrt((oz * oz + oy * oy) + ox * ox);
-}
-
-// 0x00445C00(radius, center, p0, p1, &near, &far): the line's intersections with the sphere (2), touching (1), none (0)
-int LineSphere(float r, const float* c, const float* p0, const float* p1, float* a, float* b) {
-    float q[3];
-    const float d = ClosestOnLine(c, p0, p1, q);
-    if (d < r) {
-        const float* pf = (q[0] == p0[0] && q[1] == p0[1] && q[2] == p0[2]) ? p1 : p0;
-        const float dx = c[0] - pf[0], dy = c[1] - pf[1], dz = c[2] - pf[2];
-        float f2, f3, l;
-        if (d == 0.0f) {
-            l = std::sqrt((dx * dx + dy * dy) + dz * dz);
-            f2 = r / l;
-            f3 = l + r;
-        } else {
-            l = std::sqrt(((dx * dx + dy * dy) + dz * dz) - d * d);
-            const float s = std::sqrt(r * r - d * d);
-            f2 = s / l;
-            f3 = s + l;
-        }
-        f3 = f3 / l;
-        for (int i = 0; i < 3; ++i) a[i] = (pf[i] - q[i]) * f2 + q[i];
-        for (int i = 0; i < 3; ++i) b[i] = f3 * q[i] - f2 * pf[i];
-        return 2;
-    }
-    if (d == r) {
-        memcpy(a, q, 12);
-        memcpy(b, q, 12);
-        return 1;
-    }
-    return 0;
-}
-
 // node n's model-view matrix (the original keeps model-view; the native node matrix is world)
 Mat4 NodeMV(const World::Impl& w, const Boss2Task& e, int n) {
     (void)w;
@@ -273,73 +231,14 @@ void NodeHitWorld(const World::Impl& w, const EnemyTask& e, int n, float out[3])
     mx::Transform(w.cam.inverse, e.anim.nodes[n & 31].hit, out);
 }
 
-void Spark(World::Impl& w, const EnemyTask& e, int node, int p) {  // 0x00476A30
-    float pt[3];
-    NodeHitWorld(w, e, node, pt);
-    w.SpawnEffectAt(pt, 0, 0, 2, 1, p);  // 0x00407340(pt, 2, 1, p)
-}
-
-// shot ray of player p in world space (block 0x009A2CB8: origin +0, direction +0xC)
-void WorldRay(const World::Impl& w, int p, float origin[3], float dir[3]) {
-    Mat4 rot = w.cam.inverse;
-    rot.m[12] = rot.m[13] = rot.m[14] = 0.0f;
-    const float zero[3] = { 0, 0, 0 };
-    mx::Transform(w.cam.inverse, zero, origin);
-    mx::Transform(rot, w.player[p].ray.dir, dir);
-}
-
-// 0x004763E0(obj, node 1, player): a hit on the chest counts only through the opening of the chest model frame
-// (+0x88 - +0x8A -> 0x00596480 rows {max |yaw|, rotX, min pitch, max pitch}) on a sphere of 5.5 at node 1 + (0, 3, 0)
+// Tod 0x00467150(obj, node, player): a hit on the chest
 void ChestHit(World::Impl& w, Boss2Task& b, int node, int p) {
     Boss2Ctl& c = b.c;
-    {
-        Mat4 m = NodeMV(w, b, 1);
-        mx::Translate(m, 0.0f, 4.0f, 1.0f);
-        float v[3];
-        mx::GetTranslation(m, v);
-        if (!b.typingStrike && !ShotHitsSphere(w.player[p].ray, v, 3.5f)) {  // 0x004062A0
-            Spark(w, b, node, p);
-            return;
-        }
-    }
-    const uint32_t row = 0x00596480 + static_cast<uint32_t>(c.m88 - c.m8A) * 8;
-    const int maxYaw = w.exe.S16(row), rotX = w.exe.S16(row + 2), minP = w.exe.S16(row + 4), maxP = w.exe.S16(row + 6);
-    if (maxYaw == 0 && !b.typingStrike) {
-        Spark(w, b, node, p);
-        return;
-    }
-    if (!b.typingStrike) {
-        Mat4 m = NodeTimesCamera(w, b, 1);  // 0x004A9230(camera) * node 1
-        mx::Translate(m, 0.0f, 3.0f, 0.0f);
-        float ctr[3];
-        mx::GetTranslation(m, ctr);
-        float o[3], d[3];
-        WorldRay(w, p, o, d);
-        const float s[3] = { d[0] + o[0], d[1] + o[1], d[2] + o[2] };
-        float A[3] = {}, B[3] = {};
-        if (LineSphere(5.5f, ctr, o, s, A, B) == 0) w.Note("stage-2 boss chest: ray misses the 5.5 sphere (stack values used)");
-        const float a0 = o[2] - A[2], a1 = o[1] - A[1], a2 = o[0] - A[0];
-        const float b0 = o[2] - B[2], b1 = o[1] - B[1], b2 = o[0] - B[0];
-        mx::RotX(m, rotX);
-        const Mat4 inv = mx::Inverse(m);  // 0x004A8D20(0)
-        float l[3];
-        if (std::sqrt((b0 * b0 + b1 * b1) + b2 * b2) < std::sqrt((a0 * a0 + a1 * a1) + a2 * a2)) mx::Transform(inv, B, l);
-        else mx::Transform(inv, A, l);
-        const int pitch = AngleOf(-l[1], l[2]);
-        int yaw = AngleOf(l[0], l[2]);
-        if (yaw < 0) yaw = -yaw;
-        if (!(yaw <= maxYaw && minP <= pitch && pitch <= maxP)) {
-            Spark(w, b, node, p);
-            return;
-        }
-    }
+    // Gun hits (sphere test + chest-opening rows of the HOTD2 table) do not exist in TOD: Tod's chest hit (0x00467150) takes the typed word's
+    // hit directly, so the geometry gate is gone.
     if (!(b.flags34 & 0x4000000)) {
-        float dmg = static_cast<float>(static_cast<int8_t>(U8(w.exe, 0x00596697 + static_cast<uint32_t>(w.players) +
-                                                                      static_cast<uint32_t>(c.level) * 2)));
-        float factor = 1.0f, boost = 0.0f;
-        if (w.runner->cfg.gameType == 1 && ItemDamage(w, p, &factor, &boost))  // player +0xC: -1 doubles, else x factor
-            dmg = factor == -1.0f ? dmg + dmg : dmg * factor;
-        if (!(dmg <= F32(w.exe, 0x0055E1B4))) dmg = F32(w.exe, 0x0055E1B4);
+        float dmg = static_cast<float>(kChestDamage[std::clamp(w.players + c.level * 2, 0, 32)]);
+        if (!(dmg <= F32(w.exe, 0x004DBE40))) dmg = F32(w.exe, 0x004DBE40);
         if (b.typingStrike) {
             if (w.cfg.portTyping) {
                 b.typingStrike = false;
@@ -368,7 +267,7 @@ void ChestHit(World::Impl& w, Boss2Task& b, int node, int p) {
         const int st = c.state;
         bool fall = false;
         if (st == 12 || st == 14) fall = Floor(w, b.pos) < b.pos[1];
-        else if (st == 9) fall = Floor(w, b.pos) + F32(w.exe, 0x0055D2B4) < b.pos[1];
+        else if (st == 9) fall = Floor(w, b.pos) + F32(w.exe, 0x004DA6BC) < b.pos[1];
         b.flags34 = (b.flags34 & ~0x4000u) | 0x40000000u;
         c.prevState = c.state;
         c.prevSub = c.sub;
@@ -376,10 +275,6 @@ void ChestHit(World::Impl& w, Boss2Task& b, int node, int p) {
         c.sub = 0;
         if (!fall) c.radius = 6.0f;
         w.Sound(0x1117A9);
-    }
-    if (!w.typingReferenceActive) {
-        c.row94 = static_cast<int16_t>(c.row94 + 2);
-        if (8 <= c.row94) c.row94 = 7;
     }
 }
 
@@ -443,7 +338,7 @@ void DrawBoss(World::Impl& w, Boss2Task& b) {
             mx::GetTranslation(m, &w.st2Feet[k + 2][1]);  // 0x009A3524 / 0x009A3534
         }
         // radii by the motion row's tick list 0x00596408[row] + 2: {s16 tick, s16 mode}..., -1 ends
-        uint32_t p = w.exe.U32(0x00596408 + static_cast<uint32_t>(c.row) * 4) + 2;
+        uint32_t p = w.exe.U32(0x005B2F88 + static_cast<uint32_t>(c.row) * 4) + 2;
         for (int16_t t = w.exe.S16(p); t != -1 && t < b.anim.tick[0]; t = w.exe.S16(p)) p += 4;
         static const float kRadius[7][2] = { { 75, 75 }, { 150, 150 }, { 150, 0 }, { 0, 150 }, { 300, 0 }, { 0, 300 }, { 0, 0 } };
         const int mode = w.exe.S16(p + 2);
@@ -473,15 +368,15 @@ void DrawBoss(World::Impl& w, Boss2Task& b) {
         float floorA, floorB;
         {
             int mat = 0;
-            floorA = w.FloorHeight(b.footA[0], b.footA[1] + F32(w.exe, 0x004C43B0), b.footA[2], &mat);
-            floorB = w.FloorHeight(b.footB[0], b.footB[1] + F32(w.exe, 0x004C43B0), b.footB[2], &mat);
+            floorA = w.FloorHeight(b.footA[0], b.footA[1] + F32(w.exe, 0x004DA898), b.footA[2], &mat);
+            floorB = w.FloorHeight(b.footB[0], b.footB[1] + F32(w.exe, 0x004DA898), b.footB[2], &mat);
         }
         float d;
         if (w.st2Feet[0][0] != 0.0f) d = floorA - b.footA[1];
         else if (w.st2Feet[1][0] != 0.0f) d = floorB - b.footB[1];
         else d = Floor(w, b.pos) - b.pos[1];
-        if (!(d < F32(w.exe, 0x004C4D10))) d = Bits(0x3E99999A);
-        else if (d <= F32(w.exe, 0x0055D2C4)) d = Bits(0xBE99999A);
+        if (!(d < F32(w.exe, 0x004DA4A8))) d = Bits(0x3E99999A);
+        else if (d <= F32(w.exe, 0x004DB464)) d = Bits(0xBE99999A);
         b.pos[1] = d + b.pos[1];
         float fa[3] = { b.footA[0], b.footA[1], b.footA[2] }, fb[3] = { b.footB[0], b.footB[1], b.footB[2] };
         if (w.st2Feet[0][0] != 0.0f || d + fa[1] < floorA) fa[1] = floorA;
@@ -533,15 +428,15 @@ void DrawBoss(World::Impl& w, Boss2Task& b) {
         c.m7C = static_cast<int16_t>(static_cast<int>(static_cast<float>(c.m7C) + c.m84));
         if (c.m84 > 0.0f && c.m80 <= c.m7C) {
             c.m7C = c.m80;
-            c.m82 = static_cast<int16_t>(static_cast<int>(F32(w.exe, 0x0055CCD4) / c.m84));
+            c.m82 = static_cast<int16_t>(static_cast<int>(F32(w.exe, 0x004DB310) / c.m84));
             c.m84 = c.m84 * -1.0f;
         } else if (c.m84 < 0.0f && c.m7C <= c.m7E) {
             c.m7C = c.m7E;
             c.m84 = c.m84 * -1.0f;
-            c.m82 = static_cast<int16_t>(static_cast<int>(F32(w.exe, 0x0055CCD4) / c.m84));
+            c.m82 = static_cast<int16_t>(static_cast<int>(F32(w.exe, 0x004DB310) / c.m84));
         }
     }
-    // chest model +0x88 (opening frames 0x2EE..0x315)
+    // chest model +0x88 (opening models 0x31F..0x346)
     if (w.typingReferenceActive) {
         // Source467FE9..468139: the word stays visible while the chest is
         // closed (typing flag10000); the controller cannot accept its input.
@@ -563,38 +458,8 @@ void DrawBoss(World::Impl& w, Boss2Task& b) {
                 c.row94 = static_cast<int16_t>(std::min(2, column + 1));
             }
         }
-    } else if (c.m8E != 0) {
-        if (b.flags34 & 0x100) {
-            if (c.m88 != c.m8A) c.m8E = 0;
-        } else if (0 <= c.m8E && c.m8E <= 0x78) {
-            --c.m8E;
-        } else {
-            const int st = c.state;
-            if (st == 5 || (8 <= st && st <= 12)) c.m8E = 10;
-        }
-    } else if ((b.flags34 & 0x100) && c.m88 == c.m8A) {
-        c.m8E = -1;
-    } else {
-        c.m88 = static_cast<int16_t>(static_cast<int>(static_cast<float>(c.m88) + c.m90));
-        const uint32_t r = 0x005965C0 + static_cast<uint32_t>(c.row94) * 12;
-        if (c.m8C <= c.m88) {
-            c.m88 = c.m8C;
-            c.m8E = w.exe.S16(r);
-            c.m90 = F32(w.exe, r + 8);
-        } else if (c.m88 <= c.m8A) {
-            c.m88 = c.m8A;
-            c.m8E = w.exe.S16(r + 2);
-            c.m90 = F32(w.exe, r + 4);
-        }
-    }
-    if (!w.typingReferenceActive && c.m90 < 1.0f) {
-        if (!(c.m90 < 0.0f)) c.m90 = 1.0f;
-        else if (c.m90 < -1.0f) c.m90 = -1.0f;
-    } else if (!w.typingReferenceActive && c.m90 < -1.0f && c.m90 <= 0.0f) {
-        c.m90 = -1.0f;
     }
     if (b.anim.drawFlags & 1) {
-        World::Impl::NativeModelDrawScope modelScope(w,b.anim.kind);
         // model-view draws on top of T(0, lift, 0): nodes 1..9 (node 1 with +0x7C / +0x88), then each leg rebuilt from
         // its upper node: RotY(yaw) RotX(pitch) -> upper; T(0, -8.432, 0) RotX(bend + knee) -> lower; T(0, -9.514, 0)
         // gives the foot node's position (its rotation stays the animated one)
@@ -877,7 +742,7 @@ void St0(World::Impl& w, Boss2Task& b) {  // 0x00478160: intro (rises)
     Boss2Ctl& c = b.c;
     switch (c.sub) {
     case 0:
-        w.SpawnNameCard(0x005966B8);
+        w.SpawnNameCard(0x005B32F8);
         c.phase = 0;
         if (c.state == 3) {
             c.row = 0xE;
@@ -929,7 +794,7 @@ void St0(World::Impl& w, Boss2Task& b) {  // 0x00478160: intro (rises)
 void St1(World::Impl& w, Boss2Task& b, bool second) {  // 0x004783B0 / 0x00478640 (second: state 2)
     Boss2Ctl& c = b.c;
     auto hide = [&] {
-        w.AnimSetMotion(b, 0x20);
+        w.AnimSetMotion(b, 0x22);
         b.flags34 |= 0x8C000;
         b.anim.drawFlags &= ~1u;
         b.anim.attachHidden = true;  // attachment list +0x40 byte 1 = 0
@@ -942,10 +807,10 @@ void St1(World::Impl& w, Boss2Task& b, bool second) {  // 0x004783B0 / 0x0047864
             ++c.sub;
             goto sub1;
         }
-        w.SpawnNameCard(0x005966F8);
+        w.SpawnNameCard(0x005B3338);
         c.phase = 3;
         if (c.state == 4) {
-            w.AnimSetMotion(b, 0x26);
+            w.AnimSetMotion(b, 0x28);
             w.runner->flags[9] = 1;
             w.Sound(0x417A9);
             c.sub = 4;
@@ -974,7 +839,7 @@ void St1(World::Impl& w, Boss2Task& b, bool second) {  // 0x004783B0 / 0x0047864
     }
     case 3:
         if (b.anim.tick[0] == Ticks(w, b)) {
-            w.AnimBlendTo(b, 0x26, 0, 10);
+            w.AnimBlendTo(b, 0x28, 0, 10);
             b.flags34 &= ~0x80000u;
             if (!second) w.runner->flags[9] = 1;
             w.Sound(0x417A9);
@@ -985,7 +850,7 @@ void St1(World::Impl& w, Boss2Task& b, bool second) {  // 0x004783B0 / 0x0047864
         if (b.anim.tick[0] == 0x37) {
             w.Sound(0x417A9);
         } else if (b.anim.tick[0] == 0x5A) {
-            w.AnimBlendTo(b, 0x27, 0, 10);
+            w.AnimBlendTo(b, 0x29, 0, 10);
             ++c.sub;
         }
         [[fallthrough]];
@@ -1027,13 +892,13 @@ void St5(World::Impl& w, Boss2Task& b) {  // 0x00478870: walk at the players, pi
         bool pick = false;
         switch (c.phase) {
         case 0: case 3: case 8:
-            if (F32(w.exe, 0x005691A0) <= dist) break;
+            if (F32(w.exe, 0x004F45F0) <= dist) break;
             c.state = 8;
             c.sub = 0;
             PickTarget(w, b);
             goto tail;
         case 2: case 9: case 5: case 6: case 7: {
-            if (F32(w.exe, 0x0056919C) <= dist) break;
+            if (F32(w.exe, 0x004F45EC) <= dist) break;
             int a = LocalAngle(w, b, dx, dz);
             if (a < 0) a = -a;
             if (0x1FFF < a) break;
@@ -1050,7 +915,7 @@ void St5(World::Impl& w, Boss2Task& b) {  // 0x00478870: walk at the players, pi
         }
     }
 tail:
-    if (b.anim.motion[0] == 0x19 || b.anim.motion[0] == 0x1A) {
+    if (b.anim.motion[0] == 0x1B || b.anim.motion[0] == 0x1C) {
         if (c.state == 5) {
             if (c.m88 == c.m8A) c.m8E = 0;
             else if (c.m88 == c.m8C) c.m8E = -1;
@@ -1077,16 +942,16 @@ void St6(World::Impl& w, Boss2Task& b) {  // 0x00478C00: back to the start point
     if (c.c9C == 0) {
         float l[3];
         LocalSaved(b, l);
-        if (l[2] < F32(w.exe, 0x0055D2B4)) {
+        if (l[2] < F32(w.exe, 0x004DA6BC)) {
             c.state = 7;
             c.sub = 0;
             c.jumps = 2;
             return;
         }
-        TurnHome(w, b, F32(w.exe, 0x0055D2AC));
+        TurnHome(w, b, F32(w.exe, 0x004DB450));
     } else if (c.c9C == 1) {
         if (Wall(b.pos, c.corner[1], c.corner[2], 10.0f) != 0) {
-            TurnHome(w, b, F32(w.exe, 0x0055D2AC));
+            TurnHome(w, b, F32(w.exe, 0x004DB450));
             return;
         }
         c.state = 0xF;
@@ -1163,7 +1028,7 @@ void StJump(World::Impl& w, Boss2Task& b, bool twelve) {
             w.AnimBlendTo(b, MotionOfRow(w, 0x17), 0, 10);
             b.flags34 = (b.flags34 & 0xFFFFDEFFu) | 0x10000000u;
         } else {
-            w.AnimBlendTo(b, 0x33, 0, 10);
+            w.AnimBlendTo(b, 0x35, 0, 10);
             b.flags34 |= 0x10000000;
             b.flags34 &= ~0x100u;
         }
@@ -1177,8 +1042,8 @@ void StJump(World::Impl& w, Boss2Task& b, bool twelve) {
         TargetPoint(w, b, -off, off, &dx, &dz);
         TurnTo(w, b, dx, dz, 0x200);
         if (b.anim.tick[0] == 0x23) {
-            float k = F32(w.exe, 0x0055D2A4);
-            if (!twelve && c.phase == 9) k = F32(w.exe, 0x005691A8);
+            float k = F32(w.exe, 0x004DB448);
+            if (!twelve && c.phase == 9) k = F32(w.exe, 0x004F45F8);
             JumpAt(w, b, k);
             if (w.typingReferenceActive) {
                 static constexpr float speed[16] = {.4f,.4f,.41f,.42f,.43f,.43f,.44f,.44f,.45f,.46f,.48f,.52f,.54f,.56f,.58f,.58f};
@@ -1210,9 +1075,9 @@ void StJump(World::Impl& w, Boss2Task& b, bool twelve) {
         break;
     case 3:
         if (b.anim.tick[0] == 0x55) b.flags34 |= 0x4000;
-        if (b.pos[1] < Floor(w, b.pos) + F32(w.exe, 0x0055CAD8)) {
+        if (b.pos[1] < Floor(w, b.pos) + F32(w.exe, 0x004DA4A0)) {
             w.PlayerTakeHit(b.target, 1, 6);
-            const float k = F32(w.exe, 0x004C4CC8);
+            const float k = F32(w.exe, 0x004DB158);
             b.vel[0] = b.vel[0] * k;
             b.vel[1] = b.vel[1] * k;
             b.vel[2] = b.vel[2] * k;
@@ -1229,7 +1094,7 @@ void StJump(World::Impl& w, Boss2Task& b, bool twelve) {
         const int v = c.c9C--;
         if (v == 0) {
             b.flags34 &= ~0x4000u;
-            const float k = F32(w.exe, 0x005691A4);
+            const float k = F32(w.exe, 0x004F45F4);
             b.vel[0] = b.vel[0] * k;
             b.vel[1] = 0.1f;
             b.vel[2] = b.vel[2] * k;
@@ -1271,7 +1136,7 @@ void FishWave(World::Impl& w, Boss2Task& b, bool eleven) {
                     b.flags34 |= 0x2000;
                     c.sub = 2;
                 } else {
-                    w.AnimBlendTo(b, 0x30, 0, 10);
+                    w.AnimBlendTo(b, 0x32, 0, 10);
                     b.flags34 |= 0x2000;
                     w.Sound(0x1617A9);
                     c.sub = 3;
@@ -1285,21 +1150,21 @@ void FishWave(World::Impl& w, Boss2Task& b, bool eleven) {
                     float k;
                     if (c.cA8 < r % 3) {
                         c.cA8 = 1;
-                        x = (c.dir[2] * F32(w.exe, 0x0055CCD4) + b.pos[0]) - c.dir[0] * F32(w.exe, 0x004ECB7C);
-                        k = c.dir[0] * F32(w.exe, 0x0055CCD4);
+                        x = (c.dir[2] * F32(w.exe, 0x004DB310) + b.pos[0]) - c.dir[0] * F32(w.exe, 0x004DB454);
+                        k = c.dir[0] * F32(w.exe, 0x004DB310);
                     } else {
                         c.cA8 = 0;
-                        x = (b.pos[0] - c.dir[2] * F32(w.exe, 0x004ECB7C)) - c.dir[0] * F32(w.exe, 0x004ECB7C);
-                        k = c.dir[0] * F32(w.exe, 0x005691AC);
+                        x = (b.pos[0] - c.dir[2] * F32(w.exe, 0x004DB454)) - c.dir[0] * F32(w.exe, 0x004DB454);
+                        k = c.dir[0] * -40.0f /* Hod2 0x005691AC: no Tod pool entry */;
                     }
-                    z = (b.pos[2] - k) - c.dir[2] * F32(w.exe, 0x004ECB7C);
+                    z = (b.pos[2] - k) - c.dir[2] * F32(w.exe, 0x004DB454);
                     const float p[3] = { x, 0, z };
                     y = WaterLevelAt(w, p) - 1.0f;  // 0x00442390(p)
-                    if (std::getenv("HOTD2_HITLOG")) std::fprintf(stderr, "FISHJUMP f=%d kind 1 sub %d scene %d camId %X tick %d\n", int(w.frame), int(c.sub), w.runner->scene, unsigned(w.runner->camera.camId), int(w.runner->camera.tick));
+                    if (std::getenv("TOD_HITLOG")) std::fprintf(stderr, "FISHJUMP f=%d kind 1 sub %d scene %d camId %X tick %d\n", int(w.frame), int(c.sub), w.runner->scene, unsigned(w.runner->camera.camId), int(w.runner->camera.tick));
                     w.SpawnFishJump(x, y, z, 100, 1);  // 0x00438640
                 } else {
-                    const float f2 = static_cast<float>(w.Rand(0x00479EDA) % 0xB) + F32(w.exe, 0x004C4398);
-                    const float f3 = static_cast<float>(w.Rand(0x00479EF9) & 0xF) + F32(w.exe, 0x004C4398);
+                    const float f2 = static_cast<float>(w.Rand(0x00479EDA) % 0xB) + F32(w.exe, 0x004DA558);
+                    const float f3 = static_cast<float>(w.Rand(0x00479EF9) & 0xF) + F32(w.exe, 0x004DA558);
                     const int r = w.Rand(0x00479F28);
                     if (c.cA8 < r % 3) {
                         c.cA8 = 1;
@@ -1311,12 +1176,12 @@ void FishWave(World::Impl& w, Boss2Task& b, bool eleven) {
                         z = f3 * c.dir[2] + (b.pos[2] - -(f2 * c.dir[0]));
                     }
                     const float p[3] = { x, 0, z };
-                    y = WaterLevelAt(w, p) - F32(w.exe, 0x004C43A4);  // 0x00442390(p)
-                    if (std::getenv("HOTD2_HITLOG")) std::fprintf(stderr, "FISHJUMP f=%d kind 2 sub %d scene %d camId %X tick %d\n", int(w.frame), int(c.sub), w.runner->scene, unsigned(w.runner->camera.camId), int(w.runner->camera.tick));
+                    y = WaterLevelAt(w, p) - F32(w.exe, 0x004DA5D4);  // 0x00442390(p)
+                    if (std::getenv("TOD_HITLOG")) std::fprintf(stderr, "FISHJUMP f=%d kind 2 sub %d scene %d camId %X tick %d\n", int(w.frame), int(c.sub), w.runner->scene, unsigned(w.runner->camera.camId), int(w.runner->camera.tick));
                     w.SpawnFishJump(x, y, z, 0x50, 2);
                 }
                 --c.cA0;
-                c.cA4 = static_cast<int8_t>(U8(w.exe, (eleven ? 0x00596630 : 0x00596620) + static_cast<uint32_t>(c.level)));
+                c.cA4 = static_cast<int8_t>(U8(w.exe, (eleven ? 0x005B3290 : 0x005B3280) + static_cast<uint32_t>(c.level)));
             }
         } else {
             --c.cA4;
@@ -1338,11 +1203,11 @@ void NextCall(World::Impl& w, Boss2Task& b, bool eleven) {  // a call ended: the
         c.row = 0xC;
         w.AnimBlendTo(b, MotionOfRow(w, 0xC), 0, 10);
     } else {
-        w.AnimBlendTo(b, 0x23, 0, 10);
+        w.AnimBlendTo(b, 0x25, 0, 10);
     }
     b.flags34 &= ~0x2000u;
     --c.c9C;
-    c.cA0 = static_cast<int8_t>(U8(w.exe, 0x00596640 + static_cast<uint32_t>(c.c9C + c.level * 3)));
+    c.cA0 = static_cast<int8_t>(U8(w.exe, 0x005B32A0 + static_cast<uint32_t>(c.c9C + c.level * 3)));
     c.cA4 = 0;
     c.cAC = 1;
 }
@@ -1357,7 +1222,7 @@ void St10(World::Impl& w, Boss2Task& b) {  // 0x00479530: back to the start, thr
     if (c.sub == 0 || c.sub == 1) {
         float l[3];
         LocalSaved(b, l);
-        if ((c.sub == 0 && l[2] < F32(w.exe, 0x004C4398)) || (c.sub == 1 && l[2] < F32(w.exe, 0x0055D2B4))) {
+        if ((c.sub == 0 && l[2] < F32(w.exe, 0x004DA558)) || (c.sub == 1 && l[2] < F32(w.exe, 0x004DA6BC))) {
             c.row = 0x1B;
             w.AnimBlendTo(b, MotionOfRow(w, 0x1B), 0, 10);
             b.flags34 = (b.flags34 & ~0x100u) | 0x2000u;
@@ -1365,7 +1230,7 @@ void St10(World::Impl& w, Boss2Task& b) {  // 0x00479530: back to the start, thr
             c.c9C = 3;
             c.sub = 2;
         } else {
-            TurnHome(w, b, F32(w.exe, 0x0055D2AC));
+            TurnHome(w, b, F32(w.exe, 0x004DB450));
         }
     }
     switch (c.sub) {
@@ -1426,7 +1291,7 @@ void St11(World::Impl& w, Boss2Task& b) {  // 0x00479BE0: in the water: calls, c
     switch (c.sub) {
     case 0:
         if (w.typingReferenceActive) { b.typingFlags |= 0x400u; BossWords(w,b); }
-        w.AnimBlendTo(b, 0x23, 0, 10);
+        w.AnimBlendTo(b, 0x25, 0, 10);
         b.flags34 &= ~0x4000u;
         c.c9C = 3;
         for (int& v : w.fishSlots) v = 0;
@@ -1440,7 +1305,7 @@ void St11(World::Impl& w, Boss2Task& b) {  // 0x00479BE0: in the water: calls, c
         }
         return;
     case 2:
-        if (w.runner->camera.camId == (w.typingReferenceActive ? 0x407A : 0x6A) && w.runner->camera.tick == 0x5F) {
+        if (w.runner->camera.camId == 0x7A && w.runner->camera.tick == 0x5F) {
             b.flags34 &= 0xFFFEFEFFu;
             if (!w.typingReferenceActive) { c.m8E = 0; c.cA8 = 0x1E; }
             c.sub = w.typingReferenceActive ? 7 : 4; // Source46A4A6 skips the gun-only fish wave.
@@ -1460,20 +1325,20 @@ void St11(World::Impl& w, Boss2Task& b) {  // 0x00479BE0: in the water: calls, c
         [[fallthrough]];
     case 5:
         if (!BelowPhase(w, b) && 0 < c.c9C) {
-            w.AnimBlendTo(b, 0x30, 0, 10);
+            w.AnimBlendTo(b, 0x32, 0, 10);
             b.flags34 |= 0x2000;
             w.Sound(0x1617A9);
             c.sub = 3;
             return;
         }
-        w.AnimBlendTo(b, 0x23, 0, 10);
+        w.AnimBlendTo(b, 0x25, 0, 10);
         c.sub = 8;
         return;
     case 6:
         FishWave(w, b, true);
         return;
     case 7:
-        w.AnimBlendTo(b, 0x23, 0, 10);
+        w.AnimBlendTo(b, 0x25, 0, 10);
         c.sub = 8;
         [[fallthrough]];
     case 8:
@@ -1482,7 +1347,7 @@ void St11(World::Impl& w, Boss2Task& b) {  // 0x00479BE0: in the water: calls, c
             c.cAC = 0;
         }
         if (w.typingReferenceActive || (w.attackers == 1 && 0 < w.players)) {
-            w.AnimBlendTo(b, 0x2A, 0, 10);
+            w.AnimBlendTo(b, 0x2C, 0, 10);
             c.sub = 9;
             c.c9C = w.Rand(0x0047A19A) & 1;
             b.flags34 |= 0x100;
@@ -1505,7 +1370,7 @@ void St11(World::Impl& w, Boss2Task& b) {  // 0x00479BE0: in the water: calls, c
         }
         return;
     case 11:
-        if (w.runner->camera.camId == (w.typingReferenceActive ? 0x407B : 0x6B) && w.runner->camera.tick == 100) {
+        if (w.runner->camera.camId == 0x7B && w.runner->camera.tick == 100) {
             c.state = 0xD;
             c.sub = 0;
             c.phase = 5;
@@ -1521,13 +1386,13 @@ void St13(World::Impl& w, Boss2Task& b) {  // 0x0047A7C0: comes out of the water
     Boss2Ctl& c = b.c;
     if (c.sub == 0) {
         if (w.typingReferenceActive) b.typingFlags |= 0x400u;
-        const float mid = (c.corner[2][0] + c.corner[1][0]) * F32(w.exe, 0x004C43AC);
+        const float mid = (c.corner[2][0] + c.corner[1][0]) * F32(w.exe, 0x004DA508);
         if (c.c9C == 0) {
-            w.AnimSetMotion(b, 0x38);
-            b.pos[0] = mid - F32(w.exe, 0x00569130);
+            w.AnimSetMotion(b, 0x3A);
+            b.pos[0] = mid - F32(w.exe, 0x004F4578);
         } else {
-            w.AnimSetMotion(b, 0x39);
-            b.pos[0] = mid + F32(w.exe, 0x00569130);
+            w.AnimSetMotion(b, 0x3B);
+            b.pos[0] = mid + F32(w.exe, 0x004F4578);
         }
         b.rot[1] = AngleOf(-c.dir[0], -c.dir[2]);
         b.pos[2] = c.saved[2];
@@ -1555,9 +1420,9 @@ void St14(World::Impl& w, Boss2Task& b) {  // 0x0047A990: leaps out of the water
     Boss2Ctl& c = b.c;
     switch (c.sub) {
     case 0: {
-        const float mid = (c.corner[2][0] + c.corner[1][0]) * F32(w.exe, 0x004C43AC);
-        b.pos[0] = c.c9C == 0 ? mid - F32(w.exe, 0x00564420) : mid + F32(w.exe, 0x00564420);
-        w.AnimBlendTo(b, 0x33, 0x23, 0);
+        const float mid = (c.corner[2][0] + c.corner[1][0]) * F32(w.exe, 0x004DA508);
+        b.pos[0] = c.c9C == 0 ? mid - F32(w.exe, 0x004DA4FC) : mid + F32(w.exe, 0x004DA4FC);
+        w.AnimBlendTo(b, 0x35, 0x23, 0);
         b.pos[2] = c.saved[2];
         b.pos[1] = Floor(w, b.pos);
         if (w.route == 2) {
@@ -1571,7 +1436,7 @@ void St14(World::Impl& w, Boss2Task& b) {  // 0x0047A990: leaps out of the water
         } else {
             b.rot[1] = AngleOf(b.pos[0] - w.playerPos[0], b.pos[2] - w.playerPos[2]);
         }
-        JumpAt(w, b, F32(w.exe, 0x0055D2A4));
+        JumpAt(w, b, F32(w.exe, 0x004DB448));
         if (w.typingReferenceActive) {
             // PC46AF54..46AF84 / float4E2174: the water leap keeps its
             // vertical launch speed but scales horizontal speed and gravity.
@@ -1617,9 +1482,9 @@ void St14(World::Impl& w, Boss2Task& b) {  // 0x0047A990: leaps out of the water
         [[fallthrough]];
     case 3:
         if (b.anim.tick[0] == 0x55) b.flags34 |= 0x4000;
-        if (b.pos[1] < Floor(w, b.pos) + F32(w.exe, 0x0055CAD8)) {
+        if (b.pos[1] < Floor(w, b.pos) + F32(w.exe, 0x004DA4A0)) {
             w.PlayerTakeHit(b.target, 1, 6);
-            const float k = F32(w.exe, 0x004C4CC8);
+            const float k = F32(w.exe, 0x004DB158);
             b.vel[0] = b.vel[0] * k;
             b.vel[1] = b.vel[1] * k;
             b.vel[2] = b.vel[2] * k;
@@ -1640,7 +1505,7 @@ void St14(World::Impl& w, Boss2Task& b) {  // 0x0047A990: leaps out of the water
         const int v = c.c9C--;
         if (v == 0) {
             b.flags34 &= ~0x4000u;
-            const float k = F32(w.exe, 0x005691A4);
+            const float k = F32(w.exe, 0x004F45F4);
             b.vel[0] = b.vel[0] * k;
             b.vel[1] = 0.1f;
             b.vel[2] = b.vel[2] * k;
@@ -1667,11 +1532,11 @@ void St14(World::Impl& w, Boss2Task& b) {  // 0x0047A990: leaps out of the water
     if (!(c.flags & 4)) Integrate(b);
 }
 
-void St15(World::Impl& w, Boss2Task& b) {  // 0x0047AF60: dives into the water, camera paths 0x6C / 0x6D
+void St15(World::Impl& w, Boss2Task& b) {  // 0x0047AF60: dives into the water, cameras 0x7C / 0x7D
     Boss2Ctl& c = b.c;
     switch (c.sub) {
     case 0:
-        w.AnimBlendTo(b, 0x24, 0, 10);
+        w.AnimBlendTo(b, 0x26, 0, 10);
         w.Sound(0x2A16A9);
         ++c.sub;
         return;
@@ -1688,8 +1553,8 @@ void St15(World::Impl& w, Boss2Task& b) {  // 0x0047AF60: dives into the water, 
         const int v = c.cA4--;
         if (v != 0) return;
         b.pos[1] = WaterLevelAt(w, b.pos);
-        b.pos[0] = b.pos[0] - c.dir[0] * F32(w.exe, 0x004ECB7C);
-        b.pos[2] = b.pos[2] - c.dir[2] * F32(w.exe, 0x004ECB7C);
+        b.pos[0] = b.pos[0] - c.dir[0] * F32(w.exe, 0x004DB454);
+        b.pos[2] = b.pos[2] - c.dir[2] * F32(w.exe, 0x004DB454);
         const int yaw = w.cam.yaw;
         b.rot[1] = static_cast<int16_t>(-0x8000 - static_cast<int16_t>(yaw));
         const int rot[3] = { 0, yaw, 0 };
@@ -1714,8 +1579,7 @@ void St15(World::Impl& w, Boss2Task& b) {  // 0x0047AF60: dives into the water, 
             w.runner->camera.forceState6 = true;  // 0x009CA094
             if (c.phase == 6) w.runner->flags[0xD] = 1;
             else if (c.phase == 7) w.runner->flags[0xF] = 1;
-            c.c9C = (w.Rand(0x0047B15E) & 1) == 0 ? 0x6D : 0x6C;
-            if (w.typingReferenceActive) c.c9C += 0x4010;
+            c.c9C = (w.Rand(0x0047B15E) & 1) == 0 ? 0x7D : 0x7C;  // Tod camera ids
             c.cA0 = 0;
             ++c.sub;
         }
@@ -1755,7 +1619,7 @@ void St16(World::Impl& w, Boss2Task& b) {  // 0x0047B280: staggers after a chest
     if (c.sub == 0) {
         if (w.typingReferenceActive) b.typingFlags |= 0x400u;
         if (c.prevState == 0xB) {
-            w.AnimBlendTo(b, 0x29, 0, 10);
+            w.AnimBlendTo(b, 0x2B, 0, 10);
         } else {
             c.row = 10;
             w.AnimBlendTo(b, MotionOfRow(w, 10), 0, 10);
@@ -1767,8 +1631,8 @@ void St16(World::Impl& w, Boss2Task& b) {  // 0x0047B280: staggers after a chest
     } else if (c.sub != 1) {
         return;
     }
-    TurnTo(w, b, (c.saved[0] - c.dir[0] * F32(w.exe, 0x004C43B0)) - b.pos[0],
-           (c.saved[2] - c.dir[2] * F32(w.exe, 0x004C43B0)) - b.pos[2], 0x200);
+    TurnTo(w, b, (c.saved[0] - c.dir[0] * F32(w.exe, 0x004DA898)) - b.pos[0],
+           (c.saved[2] - c.dir[2] * F32(w.exe, 0x004DA898)) - b.pos[2], 0x200);
     if (b.anim.tick[0] == Ticks(w, b) - 1) {
         const uint8_t ps = c.prevState;
         switch (ps) {
@@ -1826,14 +1690,14 @@ void St17(World::Impl& w, Boss2Task& b) {  // 0x0047B4C0: knocked back in the ai
         const int yaw = AngleOf(dx, dz);
         if (c.phase == 2) {
             const float cp = CosA(pitch);
-            b.vel[0] = cp * c.dir[0] * F32(w.exe, 0x005691A4);
-            b.vel[2] = cp * c.dir[2] * F32(w.exe, 0x005691A4);
+            b.vel[0] = cp * c.dir[0] * F32(w.exe, 0x004F45F4);
+            b.vel[2] = cp * c.dir[2] * F32(w.exe, 0x004F45F4);
         } else {
             const float cp = CosA(pitch);
-            b.vel[0] = SinA(yaw) * cp * F32(w.exe, 0x004C4CBC);
-            b.vel[2] = CosA(yaw) * cp * F32(w.exe, 0x004C4CBC);
+            b.vel[0] = SinA(yaw) * cp * F32(w.exe, 0x004DB150);
+            b.vel[2] = CosA(yaw) * cp * F32(w.exe, 0x004DB150);
         }
-        b.vel[1] = SinA(pitch) * F32(w.exe, 0x004C4CBC);
+        b.vel[1] = SinA(pitch) * F32(w.exe, 0x004DB150);
         b.acc[1] = Bits(0xBDA740DA);  // -0.08166666
         c.m90 = -1.0f;
         c.m8E = 0;
@@ -1844,7 +1708,7 @@ void St17(World::Impl& w, Boss2Task& b) {  // 0x0047B4C0: knocked back in the ai
         if (c.c9C != 0) blendRow(0x14);
         if (c.m88 == c.m8A) c.m8E = -1;
         if (b.pos[1] < Floor(w, b.pos)) {
-            const float k = F32(w.exe, 0x004C4CC8);
+            const float k = F32(w.exe, 0x004DB158);
             b.vel[0] = b.vel[0] * k;
             b.vel[2] = b.vel[2] * k;
             b.acc[1] = 0;
@@ -1910,7 +1774,7 @@ void St17(World::Impl& w, Boss2Task& b) {  // 0x0047B4C0: knocked back in the ai
 
 // 0x0045CE70: the new motion's root (frame tick / 2) placed so node 1 stays where it is
 void KeepNode1(World::Impl& w, Boss2Task& b) {
-    const int nodes = w.exe.S16(0x004E0724 + b.anim.kind * 2);
+    const int nodes = w.exe.S16(0x004FE590 + b.anim.kind * 2);
     const Motion* m = w.EnemyMotion(b.anim.motion[0], nodes);
     float root[3] = {};
     int16_t r0[3] = {};
@@ -1925,7 +1789,7 @@ void KeepNode1(World::Impl& w, Boss2Task& b) {
         const Mat4 q = NodeTimesCamera(w, b, 1);  // 0x004A9230(camera), 0x004A92A0(node 1 +0x28)
         mx::GetTranslation(q, cur);
     }
-    const uint32_t sk = w.exe.U32(w.exe.U32(0x004E0430 + 4 * static_cast<uint32_t>(b.anim.kind)) + 0x18);
+    const uint32_t sk = w.exe.U32(w.exe.U32(0x004FE298 + 4 * static_cast<uint32_t>(b.anim.kind)) + 0x18);
     Mat4 a = Mat4::Identity();
     mx::Translate(a, b.pos[0], b.pos[1], b.pos[2]);
     mx::RotX(a, b.rot[0]);
@@ -1965,7 +1829,7 @@ void StDeath(World::Impl& w, Boss2Task& b, int which) {  // 0x0047BAD0 (18) / 0x
     };
     auto toFloat = [&] {  // motion 0x2C placed at node 1 (0x0045CE70), drifting
         c.row = 0x12;
-        b.anim.motion[0] = 0x2C;
+        b.anim.motion[0] = 0x2E;
         b.anim.tick[0] = 0;
         KeepNode1(w, b);
         w.AnimBlendTo(b, b.anim.motion[0], 0, 10);
@@ -1985,7 +1849,7 @@ void StDeath(World::Impl& w, Boss2Task& b, int which) {  // 0x0047BAD0 (18) / 0x
             b.pos[1] = -23.0f;
             b.pos[2] = -1931.1f;
         } else {
-            w.AnimBlendTo(b, 0x3A, 0, 0);
+            w.AnimBlendTo(b, 0x3C, 0, 0);
             if (which == 20) b.flags34 |= 0x10000;
             c.flags |= 1;
             if (which == 19) {
@@ -2014,13 +1878,13 @@ void StDeath(World::Impl& w, Boss2Task& b, int which) {  // 0x0047BAD0 (18) / 0x
                 c.row = 6;
                 w.AnimBlendTo(b, MotionOfRow(w, 6), 0, 10);
             } else {
-                w.AnimBlendTo(b, 0x1B, 0, 5);
+                w.AnimBlendTo(b, 0x1D, 0, 5);
             }
             w.Sound(0x1417A9);
             ++c.sub;
         } else {
-            TurnTo(w, b, (c.saved[0] - c.dir[0] * F32(w.exe, 0x0055D2AC)) - b.pos[0],
-                   (c.saved[2] - c.dir[2] * F32(w.exe, 0x0055D2AC)) - b.pos[2], 0x200);
+            TurnTo(w, b, (c.saved[0] - c.dir[0] * F32(w.exe, 0x004DB450)) - b.pos[0],
+                   (c.saved[2] - c.dir[2] * F32(w.exe, 0x004DB450)) - b.pos[2], 0x200);
         }
         if (which == 20) return;
         goto tail;
@@ -2066,9 +1930,9 @@ void StDeath(World::Impl& w, Boss2Task& b, int which) {  // 0x0047BAD0 (18) / 0x
         case 2:
             if (b.anim.tick[0] == 0x2D) {
                 b.flags34 |= 0x4000;
-                b.vel[0] = SinA(b.rot[1]) * F32(w.exe, 0x005644F4);
+                b.vel[0] = SinA(b.rot[1]) * F32(w.exe, 0x004E2174);
                 b.vel[1] = -1.0f;
-                b.vel[2] = CosA(b.rot[1]) * F32(w.exe, 0x005644F4);
+                b.vel[2] = CosA(b.rot[1]) * F32(w.exe, 0x004E2174);
                 b.acc[1] = Bits(0xBDA740DA);
                 ++c.sub;
             } else if (b.anim.tick[0] == 0xF) {
@@ -2118,9 +1982,9 @@ void StDeath(World::Impl& w, Boss2Task& b, int which) {  // 0x0047BAD0 (18) / 0x
     case 2:
         if (b.anim.tick[0] == 0x2D) {
             b.flags34 |= 0x4000;
-            b.vel[0] = SinA(b.rot[1]) * F32(w.exe, 0x005644F4);
+            b.vel[0] = SinA(b.rot[1]) * F32(w.exe, 0x004E2174);
             b.vel[1] = -1.0f;
-            b.vel[2] = CosA(b.rot[1]) * F32(w.exe, 0x005644F4);
+            b.vel[2] = CosA(b.rot[1]) * F32(w.exe, 0x004E2174);
             b.acc[1] = Bits(0xBDA740DA);
             c.c9C = 0x1E;
             ++c.sub;
@@ -2157,9 +2021,9 @@ bob : {
         const int old = c.f58;
         c.f58 = c.f5C + old;
         if (((c.f58 ^ old) & 0x8000) != 0) {
-            b.vel[1] = b.vel[1] * F32(w.exe, 0x004C43A8);
+            b.vel[1] = b.vel[1] * F32(w.exe, 0x004DA894);
             if (0x80 < c.f5C) c.f5C -= 0x40;
-            if (b.vel[1] < F32(w.exe, 0x004C4D10)) {
+            if (b.vel[1] < F32(w.exe, 0x004DA4A8)) {
                 c.f58 = 0;
                 ++c.sub;
             }
@@ -2181,7 +2045,7 @@ void TaskBoss2(Task& t) {
     Boss2Ctl& c = b.c;
     if (b.lock) b.slot120 = static_cast<int8_t>(b.lock->slot);
     Shots(w, b);  // 0x00476270
-    if (static const bool bl = getenv("HOTD2_BOSSLOG") != nullptr; bl && (w.frame % 30) == 0)
+    if (static const bool bl = getenv("TOD_BOSSLOG") != nullptr; bl && (w.frame % 30) == 0)
         fprintf(stderr, "BOSS f=%d state %d sub %d prev %d/%d hp %d pos %.1f %.1f %.1f flags %X level %d jumps %d row %d interlude %d selector %d\n", int(w.frame), int(c.state), int(c.sub), int(c.prevState), int(c.prevSub), int(b.hp),
                 b.pos[0], b.pos[1], b.pos[2], unsigned(c.flags), int(c.level), int(c.jumps), int(c.row), b.typingInterlude, b.typingSelector);
     switch (c.state) {
@@ -2220,26 +2084,28 @@ void TaskBoss2(Task& t) {
         return;
     }
     w.SyncLock(b);
-    static const bool dbg = getenv("HOTD2_BOSS2DBG") != nullptr;
+    static const bool dbg = getenv("TOD_BOSS2DBG") != nullptr;
     if (dbg)
         fprintf(stderr, "%d boss2 st %d pos %.9g %.9g %.9g rot %d %d %d\n", w.frame, c.state, b.pos[0], b.pos[1], b.pos[2], b.rot[0],
                 b.rot[1], b.rot[2]);
 }
 
-// 0x00468E50 (komono kind 18): a light (0x0040DD90, renderer) while event flag 0x5F (event mode 1) / 0x0B (mode 4)
-// is set; 0x6C frames later the task ends (and clears flag 0x5F outside scene 0x25)
+// Komono kind 18 (Tod_e ctor 0x004543E0 case 0x12 -> task 0x0045AE30): a prop skeleton posed by motion 0x1FF at the
+// record position (chapter 2: the stone bridge's middle section, intact until the Hierophant smashes it). Once event
+// flag 0x5F (event mode 1) / 0x0B (mode 4) is set, 0x6C frames later the task ends (and clears flag 0x5F outside
+// scene 0x25).
 struct Komono18Task : ActorTask {
     float pos[3] = {};
-    int light = 0;    // +0x324 (1 in event mode 1, else 0x19)
-    int range = 0;    // +0x328 (0x1D8)
-    int counter = 0;  // +0x32C
-    int prev = 0;     // +0x330
+    int light = 0;    // +0x32C: prop skeleton type (1 in event mode 1, else 0x19)
+    int range = 0;    // +0x330: motion 0x1FF
+    int counter = 0;  // +0x334
+    int prev = 0;     // +0x338
 };
 
 void TaskKomono18(Task& t) {
     World::Impl& w = *CurrentWorld();
     Komono18Task& k = t.As<Komono18Task>();
-    if (w.MotionResident(k.range)) {  // 0x009A46A4 == 2: prop skeleton +0x324 (motion +0x328, frame +0x32C) at the record
+    if (w.MotionResident(k.range)) {  // 0x00A0E53C (motion 0x1FF state) == 2: prop skeleton +0x32C (0x00453D00) at the record
         if (const Motion* mo = w.PropMotion(k.range)) {  // 0x0040DD90 -> 0x0040DDC0 (stage 5)
             Mat4 base = Mat4::Identity();
             mx::Translate(base, k.pos[0], k.pos[1], k.pos[2]);
@@ -2270,7 +2136,7 @@ void World::Impl::PlayerBonus() {
     for (int p = 0; p < 2; ++p) {
         const Player& P = player[p];
         if (P.state == 5 && 0x13 < P.shots)
-            AddScore(p, exe.S16(0x00567990 + static_cast<uint32_t>(((P.hits * 100) / P.shots) / 10) * 2));
+            AddScore(p, exe.S16(0x004EFB60 + static_cast<uint32_t>(((P.hits * 100) / P.shots) / 10) * 2));
     }
 }
 
@@ -2283,12 +2149,12 @@ bool World::Impl::SpawnStage2c(Task& t, SpawnTask& s) {
         ts.KillCurrent();
         return true;
     }
-    if (r.type == 0x41 && r.ParamS8(1) == 18) {  // generic ctor 0x00461CF0 case 0x12 -> task 0x00468E50
-        Komono18Task* k = NewTask<Komono18Task>(TaskKomono18, 0x00468E50);
+    if (r.type == 0x41 && r.ParamS8(1) == 18) {  // generic ctor 0x004543E0 case 0x12 -> task 0x0045AE30
+        Komono18Task* k = NewTask<Komono18Task>(TaskKomono18, 0x0045AE30);
         memcpy(k->pos, r.pos, 12);
         k->flags34 = 0x80000001u;
         k->light = cfg.eventMode == 1 ? 1 : 0x19;
-        k->range = 0x1D8;
+        k->range = 0x1FF;  // (HOTD2's 0x1D8 is not this prop's motion in Tod_e: the piece was never drawn)
         ts.KillCurrent();
         return true;
     }
@@ -2339,15 +2205,15 @@ bool World::Impl::SpawnStage2c(Task& t, SpawnTask& s) {
         c.corner[k][0] = pf(0x10 + 8 * k);
         c.corner[k][2] = pf(0x14 + 8 * k);
     }
-    c.m7C = c.m7E = 0x2CB;
-    c.m80 = 0x2ED;
+    c.m7C = c.m7E = 0x2FC;
+    c.m80 = 0x31E;
     c.m84 = 1.0f;
     c.m82 = 0;
-    c.m88 = c.m8A = 0x2EE;
-    c.m8C = 0x315;
+    c.m88 = c.m8A = 0x31F;
+    c.m8C = 0x346;
     c.m8E = 0;
     c.row94 = 0;
-    c.m90 = typingReferenceActive ? 1.0f : F32(exe, 0x005965C4);
+    c.m90 = 1.0f;
     c.level = static_cast<int8_t>(rank);  // 0x0040A8A0
     c.hits = 0;
     c.lives[0] = static_cast<int8_t>(player[0].lives);  // 0x009A5C66

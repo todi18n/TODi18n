@@ -1,0 +1,33 @@
+# Italian test words: every extra letter in both cases, and phrases with
+# spaces. Not a full dictionary yet: for Drill mode, encode it as one list
+# and copy that to every word/Z000L*.bin:
+#   grep -v -e "^#" -e "^$" dict/it/pool/01-test.txt | sed "s/^/auto\t/" > it.txt
+#   tools/todwords.py build --lang it it.txt Z.bin
+
+Perché?
+È vero!
+Così è la vita
+città
+università
+caffè
+più
+può
+già
+Ahimè!
+tutù
+ciò che è giusto
+Dov'è la stazione?
+È già tardi
+Però no
+perciò
+virtù
+lunedì
+venerdì
+cioè
+Che bella città
+Ì Ò À
+È Ù É
+buon appetito
+Grazie mille
+Mi piace la pizza
+Arrivederci

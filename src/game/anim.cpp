@@ -1,5 +1,9 @@
 #include "anim.h"
 
+#include <algorithm>
+
+#include "tod_tables.h"
+
 #include <cmath>
 #include <cstring>
 #include <functional>
@@ -7,12 +11,8 @@
 namespace game {
 
 namespace {
-constexpr uint32_t kSkeletonRoots = 0x004E0430;
-constexpr uint32_t kSkeletonNodeCounts = 0x004E0724;
-constexpr uint32_t kMotFileNames = 0x004D1B00;
-constexpr uint32_t kMotFileIds = 0x004E2B14;
-constexpr uint32_t kMotFileCounts = 0x004E2BDC;
-constexpr uint32_t kMotionTicks = 0x004E07D0;
+constexpr int kSkeletonTypes = 86;  // Tod_e: entries beyond 85 of the root / count tables are junk
+constexpr int kMotFileSlots = 50;   // mot file table: [0] null, [1..49] ans.bin .. zom.bin
 constexpr double kAngle = 6.283185307179586 / 65536.0;  // _DAT_004C4370
 
 // Shortest signed difference between two engine angles, as in Anim_NodeTransform's interpolation.
@@ -26,8 +26,9 @@ int AngleDelta(int16_t from, int16_t to) {
 bool LoadSkeleton(const ExeImage& exe, int type, Skeleton& out) {
     out = Skeleton{};
     out.type = type;
-    out.nodeCount = exe.S16(kSkeletonNodeCounts + type * 2);
-    const uint32_t root = exe.U32(kSkeletonRoots + type * 4);
+    if (type < 0 || type >= kSkeletonTypes) return false;
+    out.nodeCount = exe.S16(tod::kSkeletonNodeCounts + type * 2);
+    const uint32_t root = exe.U32(tod::kSkeletonRoots + type * 4);
     if (!exe.InData(root)) return false;
     std::function<bool(uint32_t, int, int)> visit = [&](uint32_t va, int parent, int depth) -> bool {
         if (!exe.InData(va) || depth > 64 || out.nodes.size() > 512) return false;
@@ -53,47 +54,56 @@ bool LoadSkeleton(const ExeImage& exe, int type, Skeleton& out) {
 
 std::vector<MotionFileEntry> ListMotionFiles(const ExeImage& exe) {
     std::vector<MotionFileEntry> out;
-    int misses = 0;
-    for (int n = 0; misses < 8; ++n) {
-        const std::string name = exe.CStr(exe.U32(kMotFileNames + n * 4));
-        if (name.size() > 4 && name.compare(name.size() - 4, 4, ".bin") == 0) {
-            misses = 0;
-            uint16_t count = 0;
-            exe.Read(kMotFileCounts + n * 2, &count, 2);
-            const uint32_t ids = exe.U32(kMotFileIds + n * 4);
-            MotionFileEntry e{ n, name, {} };
-            if (count > 0 && count < 4096 && exe.InData(ids)) {
-                e.motionIds.resize(count);
-                exe.Read(ids, e.motionIds.data(), count * 2);
-            }
-            out.push_back(std::move(e));
-        } else {
-            ++misses;
+    for (int n = 1; n < kMotFileSlots; ++n) {
+        const uint32_t nameVa = exe.U32(tod::kMotFileNames + n * 4);
+        if (nameVa == 0) continue;
+        const std::string name = exe.CStr(nameVa);
+        if (name.size() <= 4 || name.compare(name.size() - 4, 4, ".bin") != 0) continue;
+        uint16_t count = 0;
+        exe.Read(tod::kMotFileIdCounts + n * 2, &count, 2);
+        const uint32_t ids = exe.U32(tod::kMotFileIdListPtrs + n * 4);
+        MotionFileEntry e{ n, name, {} };
+        if (count > 0 && count < 4096 && exe.InData(ids)) {
+            e.motionIds.resize(count);
+            exe.Read(ids, e.motionIds.data(), count * 2);
         }
+        out.push_back(std::move(e));
     }
     return out;
 }
 
 int MotionTicks(const ExeImage& exe, int motionId) {
-    return exe.S16(kMotionTicks + motionId * 2);
+    return exe.S16(tod::kMotionTicks + motionId * 2);
 }
 
+// Tod mot files: u32 offsets[n + 1] then the blocks. The offsets are not monotone in 11 files (boss2, gold, hod1, player*,
+// playerend, trn) and many blocks are padded to 8 bytes, so a block is cut to its computed length
+// 4 + StoredFrames * stride (never past the next higher offset / the end of the file).
 std::vector<Motion> SplitMotionFile(const ExeImage& exe, const MotionFileEntry& f, const std::vector<uint8_t>& file,
                                     int nodes) {
     std::vector<Motion> out;
     const size_t n = f.motionIds.size();
-    if (file.size() < n * 4) return out;
+    if (file.size() < (n + 1) * 4) return out;
+    std::vector<uint32_t> offsets(n + 1);
+    memcpy(offsets.data(), file.data(), (n + 1) * 4);
+    std::vector<uint32_t> sorted(offsets);
+    sorted.push_back(static_cast<uint32_t>(file.size()));
+    std::sort(sorted.begin(), sorted.end());
     for (size_t k = 0; k < n; ++k) {
-        uint32_t start, end;
-        memcpy(&start, &file[k * 4], 4);
-        if (k + 1 < n) memcpy(&end, &file[(k + 1) * 4], 4);
-        else end = static_cast<uint32_t>(file.size());
-        if (start > end || end > file.size()) continue;
+        const uint32_t start = offsets[k];
+        if (start >= file.size()) continue;
+        const auto next = std::upper_bound(sorted.begin(), sorted.end(), start);
+        const uint32_t end = std::min<uint32_t>(*next, static_cast<uint32_t>(file.size()));
         Motion m;
         m.id = f.motionIds[k];
         m.ticks = MotionTicks(exe, m.id);
         m.nodes = nodes;
-        m.data.assign(file.begin() + start, file.begin() + end);
+        // nodes == 0: other frame layout (prop motions), the caller sizes the block itself, so no trim to the skeleton stride
+        const size_t want = nodes > 0 ? 4 + static_cast<size_t>(m.StoredFrames()) * m.FrameStride() : end - start;
+        // A skeleton motion has its computed length whatever other offsets point into it (boss2.bin motion 33 starts 296 bytes
+        // before another motion's offset and still owns 4 + 35 * 108 bytes); only prop motions (nodes == 0) end at the next offset.
+        const size_t len = nodes > 0 ? std::min<size_t>(want, file.size() - start) : std::min<size_t>(want, end - start);
+        m.data.assign(file.begin() + start, file.begin() + start + len);
         out.push_back(std::move(m));
     }
     return out;

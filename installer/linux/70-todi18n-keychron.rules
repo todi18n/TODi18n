@@ -1,0 +1,5 @@
+# Keychron C3 Pro 8K: the tutorial's key lights (keychron_leds.py, started by /usr/bin/todi18n) open only the Raw HID interface
+# (usage page 0xFF60, interface 1). The keyboard and mouse/consumer interfaces stay root-only, so keystrokes are not exposed.
+# A logged-in desktop user gets it through uaccess; a console session (no seat, e.g. a Raspberry Pi) through group plugdev.
+SUBSYSTEM=="hidraw", KERNELS=="0003:3434:0531.*", ENV{KEYCHRON_C3PRO8K}="1"
+SUBSYSTEM=="hidraw", ENV{KEYCHRON_C3PRO8K}=="1", ATTRS{bInterfaceNumber}=="01", TAG+="uaccess", GROUP="plugdev", MODE="0660"

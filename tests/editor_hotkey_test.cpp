@@ -69,6 +69,13 @@ int main(int argc, char** argv) {
     Require(game::EditorHotKeyPress("ko", 23, 0x3145, 0x314A) == 0x3145 && game::EditorHotKeyPress("ko", 6, 0x3145, 0x314A) == 0x314A, "ko: t key = ㅅ, c key = ㅊ");
     Require(game::EditorHotKeyPress("ru", 8, 0x443, 0x441) == 0x443 && game::EditorHotKeyPress("ru", 6, 0x443, 0x441) == 0x441, "ru: у and с");
     Require(game::EditorHotKeyPress("ru", D, 'd', 'r') == 0, "ru: the D key types в, not d");
+    // AltGr characters of the Latin layouts (src/game/key_altgr.inc), for English words typed on those keyboards
+    using game::KeyAltGrAsciiFor;
+    using game::KeyLayout;
+    Require(KeyAltGrAsciiFor(KeyLayout::DE, 20, false) == '@' && KeyAltGrAsciiFor(KeyLayout::DE, 36, false) == '{' && KeyAltGrAsciiFor(KeyLayout::DE, 45, false) == '\\', "de: AltGr Q @, 7 {, ß backslash");
+    Require(KeyAltGrAsciiFor(KeyLayout::FR, 39, false) == '@' && KeyAltGrAsciiFor(KeyLayout::FR, 32, false) == '#', "fr: AltGr 0 @, 3 #");
+    Require(KeyAltGrAsciiFor(KeyLayout::IT, 51, false) == '@' && KeyAltGrAsciiFor(KeyLayout::ES, 31, false) == '@', "it / es: AltGr");
+    Require(KeyAltGrAsciiFor(KeyLayout::DE, 4, false) == 0 && KeyAltGrAsciiFor(KeyLayout::US, 20, false) == 0, "no AltGr character: 0");
     if (g_failures) { std::fprintf(stderr, "%d failure(s)\n", g_failures); return 1; }
     std::puts("editor_hotkey_test ok");
     return 0;

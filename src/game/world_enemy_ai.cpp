@@ -59,16 +59,16 @@ bool InRange(uint32_t v, uint32_t centre, int range) {
 
 // Motion set entry i of the enemy's kind / variant (0x00592CBC[kind][variant][i]).
 int World::Impl::EnemyMotionSet(const EnemyTask& e, int i) {
-    const uint32_t t = exe.U32(0x00592CBC + 4 * e.anim.kind);
+    const uint32_t t = exe.U32(0x0059CFD8 + 4 * e.anim.kind);
     const uint32_t v = exe.U32(t + 4 * e.variant);
     return static_cast<int>(exe.U32(v + 4 * i));
 }
 
 // 0x009A2BE0 + c * 12 + k * 4 (approach distances; defaults 0x004C4CD0 written by op 0x4D)
 float World::Impl::ApproachDistance(int c, int k) {
-    const uint32_t a = 0x009A2BE0 + static_cast<uint32_t>(c * 12 + k * 4);
+    const uint32_t a = tod::g::kApproachTable + static_cast<uint32_t>(c * 12 + k * 4);
     auto it = runner->globals.find(a);
-    uint32_t bits = it != runner->globals.end() ? it->second : exe.U32(0x004C4CD0 + static_cast<uint32_t>(c * 12 + k * 4));
+    uint32_t bits = it != runner->globals.end() ? it->second : exe.U32(0x004DBC80 + static_cast<uint32_t>(c * 12 + k * 4));
     float f;
     memcpy(&f, &bits, 4);
     return f;
@@ -95,7 +95,7 @@ int World::Impl::EnemyApproachBand(EnemyTask& e) {
     const float dz = e.pos[2] - playerPos[2], dx = e.pos[0] - playerPos[0];
     const float d = static_cast<float>(std::sqrt(static_cast<double>(dz) * dz + static_cast<double>(dx) * dx));
     const int c = e.c131F;
-    const int n40 = GlobalInt(0x009C8E40, 2), n44 = GlobalInt(0x009C8E44, 3), n48 = GlobalInt(0x009C8E48, 4);
+    const int n40 = GlobalInt(tod::g::kEvtValues, 2), n44 = GlobalInt(tod::g::kEvtValues + 4, 3), n48 = GlobalInt(tod::g::kEvtValues + 8, 4);
     int r = 0;
     if (ApproachDistance(c, 2) < d) {
         r = 4;
@@ -142,15 +142,15 @@ void World::Impl::EnemyCheckParts(EnemyTask& e) {
     const int k = e.anim.kind;
     const int m5 = e.anim.nodes[5].model, m8 = e.anim.nodes[8].model;
     if (k == 1) {
-        int c = m5 == 0x1BA9;
-        if (m8 == 0x1BA5) ++c;
+        int c = m5 == 0x1EF4;
+        if (m8 == 0x1EEE) ++c;
         if (c == 0) e.variant = 0;
     } else if (k > 0x12 && k < 0x15 && e.variant != 7 && e.variant != 5) {
         int c = 0;
-        if (m5 == 0x1ECE || m5 == 0x1EF9) c = 1;
-        else e.lostParts = static_cast<uint8_t>(e.lostParts | (1u << (static_cast<int8_t>(exe.S16(0x004C4D1C) >> 8) & 0x1F)));
-        if (m8 == 0x1ECA || m5 == 0x1EF5) ++c;
-        else e.lostParts = static_cast<uint8_t>(e.lostParts | (1u << (static_cast<int8_t>(exe.S16(0x004C4D20)) & 0x1F)));
+        if (m5 == 0x221F || m5 == 0x2251) c = 1;
+        else e.lostParts = static_cast<uint8_t>(e.lostParts | (1u << (static_cast<int8_t>(exe.S16(0x004E242C) >> 8) & 0x1F)));
+        if (m8 == 0x2217 || m5 == 0x224A) ++c;
+        else e.lostParts = static_cast<uint8_t>(e.lostParts | (1u << (static_cast<int8_t>(exe.S16(0x004E2430)) & 0x1F)));
         e.variant = c;
         if ((e.flags136C & 0x40) && e.variant == 0) {
             e.variant = 5;
@@ -254,7 +254,7 @@ void World::Impl::EnemyBeh1(EnemyTask& e) {
     if (band < 2 || band > 4) return;
     if (e.attackLimit <= e.c131D) {
         const int r3 = Rand(0x004555BB);
-        const int bit = static_cast<int>(exe.U32(0x00566124 + ((r3 >> 4) % 10) * 4));
+        const int bit = static_cast<int>(exe.U32(0x004EE2E4 + ((r3 >> 4) % 10) * 4));
         e.behaviour = 5;
         e.sub = 0;
         e.flags136C |= static_cast<uint32_t>(bit) << 21;
@@ -306,12 +306,12 @@ void World::Impl::EnemyBeh2(EnemyTask& e) {
 
 // 0x00455A40: attack (entry 0x00592F18[kind][variant][+0x131A]: motion, approach motion, range, hit tick ...)
 void World::Impl::EnemyBeh3(EnemyTask& e) {
-    auto entry = [&](int idx) { return exe.U32(exe.U32(0x00592F18 + 4 * e.anim.kind) + 4 * e.variant) + idx * 0x10; };
+    auto entry = [&](int idx) { return exe.U32(exe.U32(0x0059D238 + 4 * e.anim.kind) + 4 * e.variant) + idx * 0x10; };
     uint32_t ent = entry(e.attack131A);
     if (e.sub == 0) {
         e.flags34 = (e.flags34 & ~0x100u) | 0x10000000;
         const int r = Rand(0x00455AAA);
-        const uint32_t tab = exe.U32(exe.U32(0x00592DC0 + 4 * e.anim.kind) + 4 * e.variant);
+        const uint32_t tab = exe.U32(exe.U32(0x0059D0E0 + 4 * e.anim.kind) + 4 * e.variant);
         int8_t pick = static_cast<int8_t>(exe.S16(tab + ((((r >> 4) % 10) + (e.lostParts & 7) * 10) * 4)) & 0xFF);
         if (cfg.portTyping && cfg.eventMode == 7 && cfg.gameType == 2) {
             // PC44435E..4387 consumes the lottery, then selects the authored
@@ -387,8 +387,8 @@ void World::Impl::EnemyBeh4(EnemyTask& e) {
     EnemyTurnTo(e, e.savedPos[0], e.savedPos[2], (e.flags136C & 0x400000) ? 0x40 : -0x40);
     ++e.counter1334;
     const float near = ApproachDistance(c, 0);
-    if ((e.counter1334 > 0xF0 || near < d || (e.variant == 4 && near * F32(exe, 0x005644F4) < d)) &&
-        (e.anim.motion[0] != 0x100 || exe.S16(0x004E09D0) - 1 <= e.anim.tick[0])) {
+    if ((e.counter1334 > 0xF0 || near < d || (e.variant == 4 && near * F32(exe, 0x004E2174) < d)) &&
+        (e.anim.motion[0] != 0x11D || exe.S16(0x004FE87A) - 1 <= e.anim.tick[0])) {
         if (!(e.flags1368 & 1)) e.cooldown133C = 0;
         e.flags34 &= ~0x20000000u;
         EnemyReleaseTarget(e);
@@ -448,46 +448,46 @@ void World::Impl::EnemyBeh6(EnemyTask& e) {
 // 0x00456220: death motion from the hit direction (camera yaw against the enemy's facing)
 void World::Impl::EnemyDeathMotionWalk(EnemyTask& e) {
     const uint32_t u = static_cast<uint32_t>(cam.yaw - e.rot[1]) & 0xFFFF;
-    if (InRange(u, 0x4000, 0x2000)) AnimBlendTo(e, 0x3E0, 0, 5);
-    if (InRange(u, 0xC000, 0x2000)) AnimBlendTo(e, 0x3DF, 0, 5);
+    if (InRange(u, 0x4000, 0x2000)) AnimBlendTo(e, 0x419, 0, 5);
+    if (InRange(u, 0xC000, 0x2000)) AnimBlendTo(e, 0x418, 0, 5);
     if (InRange(u, 0, 0x2000)) {
         const int r = Rand(0x004562C8);
-        AnimBlendTo(e, static_cast<int>(exe.U32(0x0059309C + (r & 3) * 4)), 0, 5);
+        AnimBlendTo(e, static_cast<int>(exe.U32(0x0059D3C0 + (r & 3) * 4)), 0, 5);
     }
     if (InRange(u, 0x8000, 0x2000)) {
         const int r = Rand(0x0045630B);
-        AnimBlendTo(e, static_cast<int>(exe.U32(0x00593084 + (r % 6) * 4)), 0, 5);
+        AnimBlendTo(e, static_cast<int>(exe.U32(0x0059D3A8 + (r % 6) * 4)), 0, 5);
     }
-    if ((e.flags136C & 4) && e.anim.motion[0] > 0x3DE && e.anim.motion[0] < 0x3E1) {
+    if ((e.flags136C & 4) && e.anim.motion[0] > 0x417 && e.anim.motion[0] < 0x41A) {
         const int r = Rand(0x0045634C);
-        e.anim.motion[0] = static_cast<int>(exe.U32(0x00593084 + (r % 6) * 4));
+        e.anim.motion[0] = static_cast<int>(exe.U32(0x0059D3A8 + (r % 6) * 4));
     }
     if (e.flags136C & 1) {
         int& m = e.anim.motion[0];
-        if (m == 0x3D9) m = 0x3DB;
-        else if (m == 0x3DA) m = 0x3DC;
-        else if (m == 0x3DE) m = 0x3DD;
+        if (m == 0x412) m = 0x414;
+        else if (m == 0x413) m = 0x415;
+        else if (m == 0x417) m = 0x416;
     }
     if (e.flags136C & 2) {
         int& m = e.anim.motion[0];
-        if (m == 0x3DB) m = 0x3D9;
-        else if (m == 0x3DC) m = 0x3DA;
-        else if (m == 0x3DD) m = 0x3DE;
+        if (m == 0x414) m = 0x412;
+        else if (m == 0x415) m = 0x413;
+        else if (m == 0x416) m = 0x417;
     }
 }
 
 // 0x004563F0: splash tick list of the death motion (+0x13A0)
 void World::Impl::EnemySplashList(EnemyTask& e) {
     switch (e.anim.motion[0]) {
-    case 0x3D9: e.splashList = 0x005930AC; break;
-    case 0x3DA: e.splashList = 0x005930B8; break;
-    case 0x3DB: e.splashList = 0x005930C4; break;
-    case 0x3DC: e.splashList = 0x005930D0; break;
-    case 0x3DD: e.splashList = 0x005930DC; break;
-    case 0x3DE: e.splashList = 0x005930E8; break;
-    case 0x3DF: e.splashList = 0x005930F4; break;
-    case 0x3E0: e.splashList = 0x00593100; break;
-    default: e.splashList = 0x00593124; break;
+    case 0x412: e.splashList = 0x0059D3D0; break;
+    case 0x413: e.splashList = 0x0059D3DC; break;
+    case 0x414: e.splashList = 0x0059D3E8; break;
+    case 0x415: e.splashList = 0x0059D3F4; break;
+    case 0x416: e.splashList = 0x0059D400; break;
+    case 0x417: e.splashList = 0x0059D40C; break;
+    case 0x418: e.splashList = 0x0059D418; break;
+    case 0x419: e.splashList = 0x0059D424; break;
+    default: e.splashList = 0x0059D448; break;
     }
 }
 

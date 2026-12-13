@@ -79,17 +79,11 @@ uint32_t SpriteTsp(const SpriteRecord& rec);
 // 0x0041C6D0 (alpha 1, blend -1).
 std::vector<SpriteDef> TitleLogoSprites();
 
-// "PRESS START BUTTON" (0x004067D0): the definition 0x005A4CE8 (filled by HUD_Init 0x004066D0: depth 0.9999,
-// flags 5, alpha 1, blend -1) with id 0x900 at (160, 334), scale 1, drawn while (counter & 0x20) == 0.
-// counter = 0x005A4D44: reset to 0 by HUD_Init, then accumulates the frame counter 0x009A5C40.
-// (Also requires 0x004C4B90[mode] != 0 and 0x009A5C44 > 3, true in the title and the attract demo.)
-SpriteDef PressStartSprite();
-inline bool PressStartVisible(uint32_t counter) { return (counter & 0x20) == 0; }
-
-// Static tables: sprite id -> texture file slot (0x0057A5BC, index into the tex name table 0x004D1410) and
-// global texture id (0x0057D448).
+// Static tables: sprite id -> texture file slot (Tod_e 0x005BC050, index into the tex name table 0x004F0108) and
+// global texture id (0x005BFE20); 3956 sprites.
 class SpriteTables {
 public:
+    static constexpr int kSpriteCount = 0xF74;
     bool Load(const ExeImage& exe);
     int TextureFile(int id) const;
     uint32_t TextureId(int id) const;

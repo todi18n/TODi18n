@@ -6,7 +6,7 @@ For every language (--lang en,de,hi,ar,zh,...; "en" = the built-in English) and 
      quizzes, story, genre, survey, names) by marker words (entry i + a partner entry of the same bank, still valid in the language);
      the map file lists the cell string of each marker (kind "marker") and each entry that could not be made longer (kind "shipped").
      The file is installed as `<save>.typing.lang-CODE.json` (the import path itself is covered by check_edited_drill.py).
-  2. `play --arcade N --seed 1` with HOTD2_AUTOTYPE=1 HOTD2_WARP=<n> HOTD2_WORDLOG=<file>: the game types for the player and logs every
+  2. `play --arcade N --seed 1` with TOD_AUTOTYPE=1 TOD_WARP=<n> TOD_WORDLOG=<file>: the game types for the player and logs every
      word it assigns to an enemy / item / boss with the bank the record comes from (src/game/typing_mode.cpp, LogAssignedWord). The
      chapter is run until its result screen (state results/resShown) or --timeout seconds; a vanished ctl socket = crash.
   3. Assertions: the result screen was reached (or the run is reported as "not reached" with how far it got); at least one word was
@@ -27,8 +27,8 @@ E = os.environ
 SB, SW, SR = E['SB'], E['SW'], E['SR']
 KNOWN_FALLBACK = set()   # since s45 no bank is left out of the editor: every word of an edited run must be a marker
 SESSION = os.path.join(SR, 'tools/pi/local/session')
-CTL = [sys.executable, '-I', os.path.join(SR, 'tools/pi/ctl.py'), '--sock', E['HOTD2_CTL']]
-PREFIX = os.path.join(SW, 'hotd2re_save.bin')
+CTL = [sys.executable, '-I', os.path.join(SR, 'tools/pi/ctl.py'), '--sock', E['TOD_CTL']]
+PREFIX = os.path.join(SW, 'todi18n_save.bin')
 INI = PREFIX + '.typing.ini'
 
 def sh(*a, env=None, check=True, timeout=120):
@@ -83,7 +83,7 @@ def run_chapter(chapter, tmp, warp, timeout, wordlog, shots, tag):
     """Plays one chapter with the auto typer. Returns (reached_results, crashed, how_far_note, seen_questions)."""
     if os.path.exists(wordlog): os.remove(wordlog)
     sh(os.path.join(SESSION, 'start_port.sh'), '--arcade', str(chapter), '--seed', '1',
-       env={'HOTD2_AUTOTYPE': '1', 'HOTD2_WARP': str(warp), 'HOTD2_WORDLOG': wordlog}, timeout=180)
+       env={'TOD_AUTOTYPE': '1', 'TOD_WARP': str(warp), 'TOD_WORDLOG': wordlog}, timeout=180)
     t0 = time.time()
     reached = crashed = False
     last = None
@@ -93,7 +93,7 @@ def run_chapter(chapter, tmp, warp, timeout, wordlog, shots, tag):
     while time.time() - t0 < timeout:
         s = state()
         if s is None:
-            if not os.path.exists(E['HOTD2_CTL']) or not ctl('state'):
+            if not os.path.exists(E['TOD_CTL']) or not ctl('state'):
                 crashed = True; break
             continue
         last = s

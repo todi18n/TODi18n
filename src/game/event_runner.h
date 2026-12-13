@@ -1,6 +1,6 @@
 #pragma once
 
-// Native event-script VM and camera command system (see notes/agents/events.md, notes/agents/shoot_camera.md).
+// Native event-script VM and camera command system (see the old events note (removed), the old shoot_camera note (removed)).
 //
 // Per-frame API for the world runtime, in the original order (task list of the stage task 0x00460710,
 // confirmed by the captured task order):
@@ -110,7 +110,6 @@ public:
     virtual bool EvaluateCamera(int camId, float t, float pos[3], float target[3], int* roll) { return false; }
     // 0x004033B0 / 0x00403510: training lesson 3 (0x009CA08C == 2, 0x009C8FB1 == 3) plays the difficulty's camera
     // 0x004C4384[0x009C9118] (single poses only for camera 0x1A2); default: the segment's own camera
-    virtual int SegmentCamera(int camId, bool singlePose) { return camId; }
     virtual void Error(const std::string& what) {}
 };
 

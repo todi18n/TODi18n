@@ -1,0 +1,315 @@
+# Portuguese pool: words and short phrases. Letters of lang/pt.toml, spaces and
+# . , ? ! - ' : ( ) " only; 41 characters at most. Accented capitals exist only
+# for Á À Â Ç É Ê Í Ó Ú (Ã Ô Õ are written in lower case).
+
+# --- short words
+sim
+não
+um
+uma
+os
+as
+meu
+teu
+seu
+pé
+mão
+dedo
+braço
+perna
+cabeça
+olho
+nariz
+boca
+dente
+língua
+rosto
+cabelo
+pão
+leite
+queijo
+arroz
+feijão
+carne
+peixe
+frango
+maçã
+banana
+laranja
+limão
+uva
+manga
+abacaxi
+morango
+tomate
+cebola
+batata
+cenoura
+alface
+sopa
+bolo
+doce
+sal
+açúcar
+café
+chá
+suco
+vinho
+cerveja
+água
+casa
+porta
+janela
+cozinha
+quarto
+sala
+banheiro
+jardim
+telhado
+parede
+chão
+mesa
+cadeira
+cama
+sofá
+livro
+caneta
+papel
+lápis
+relógio
+espelho
+chave
+carro
+ônibus
+trem
+avião
+barco
+bicicleta
+moto
+estrada
+ponte
+rua
+praça
+cidade
+campo
+praia
+mar
+rio
+lago
+monte
+floresta
+árvore
+flor
+folha
+sol
+lua
+estrela
+céu
+nuvem
+chuva
+vento
+neve
+fogo
+terra
+pedra
+areia
+gato
+cão
+cavalo
+vaca
+porco
+ovelha
+galinha
+pato
+coelho
+leão
+tigre
+macaco
+cobra
+sapo
+peixe
+pássaro
+abelha
+formiga
+mosca
+aranha
+pai
+mãe
+filho
+filha
+irmão
+irmã
+avô
+avó
+tio
+tia
+primo
+amigo
+amiga
+vizinho
+professor
+médico
+padeiro
+pescador
+soldado
+cantor
+rei
+rainha
+príncipe
+princesa
+bruxa
+fantasma
+monstro
+vampiro
+zumbi
+esqueleto
+cemitério
+caixão
+sangue
+medo
+susto
+grito
+sombra
+noite
+escuro
+lua cheia
+casa velha
+mão fria
+passo lento
+# --- other words and phrases
+alegria
+tristeza
+saudade
+esperança
+coragem
+vitória
+aventura
+mistério
+segredo
+tesouro
+caminho
+viagem
+bagagem
+passaporte
+aeroporto
+estação
+hotel
+restaurante
+mercado
+farmácia
+hospital
+escola
+biblioteca
+museu
+igreja
+teatro
+cinema
+música
+dança
+pintura
+escultura
+fotografia
+computador
+teclado
+telefone
+televisão
+internet
+mensagem
+palavra
+frase
+história
+verdade
+mentira
+pergunta
+resposta
+problema
+solução
+trabalho
+descanso
+domingo
+segunda-feira
+terça-feira
+quarta-feira
+quinta-feira
+sexta-feira
+sábado
+janeiro
+fevereiro
+março
+abril
+maio
+junho
+julho
+agosto
+setembro
+outubro
+novembro
+dezembro
+primavera
+verão
+outono
+inverno
+amanhã
+ontem
+hoje
+agora
+sempre
+nunca
+talvez
+depois
+antes
+já
+ainda
+também
+muito
+pouco
+mais
+menos
+grande
+pequeno
+novo
+velho
+bonito
+feio
+forte
+fraco
+rápido
+devagar
+quente
+frio
+feliz
+cansado
+com fome
+com sede
+bom dia
+boa tarde
+boa noite
+obrigado
+obrigada
+por favor
+de nada
+desculpe
+com licença
+até amanhã
+até breve
+à direita
+à esquerda
+em frente
+ao lado
+aqui e ali
+lá em cima
+cá em baixo
+a coração
+o avião
+as lições
+os limões
+as maçãs
+o pôr do sol
+a Amazônia
+o Atlântico
+o Ártico
+Ângela e Átila
+Éder e Érica
+Ícaro e Ísis
+Ônix
+Úrsula

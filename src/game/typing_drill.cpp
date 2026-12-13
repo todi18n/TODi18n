@@ -359,7 +359,7 @@ bool TypingDrillController::save() const {
     const std::filesystem::path temporary(profilePath_+".tmp");
     std::ofstream out(temporary,std::ios::trunc);
     if (!out) return false;
-    out<<"HOTD2RE_TYPING_DRILL_2\n"<<std::setprecision(std::numeric_limits<double>::max_digits10);
+    out<<"TODI18N_TYPING_DRILL_2\n"<<std::setprecision(std::numeric_limits<double>::max_digits10);
     for (int i=0;i<13;++i) {
         out<<i<<' '<<bestGrades_[i]<<' '<<attempts_[i]<<' '<<records_[i].size()<<' '<<history_[i].size()<<'\n';
         for (const auto& r:records_[i]) {
@@ -384,7 +384,7 @@ bool TypingDrillController::save() const {
     if (!out) return false;
     std::ifstream previous(destination);
     std::string magic;
-    const bool migrating=bool(std::getline(previous,magic)) && magic=="HOTD2RE_TYPING_DRILL_1";
+    const bool migrating=bool(std::getline(previous,magic)) && magic=="TODI18N_TYPING_DRILL_1";
     previous.close();
     std::error_code error;
     if (migrating) {
@@ -404,14 +404,14 @@ bool TypingDrillController::save() const {
 void TypingDrillController::load() {
     std::ifstream in(profilePath_);
     std::string magic;
-    if (!std::getline(in,magic) || (magic!="HOTD2RE_TYPING_DRILL_1" && magic!="HOTD2RE_TYPING_DRILL_2")) return;
+    if (!std::getline(in,magic) || (magic!="TODI18N_TYPING_DRILL_1" && magic!="TODI18N_TYPING_DRILL_2")) return;
     decltype(records_) originals,legacy;
     decltype(history_) originalHistory,legacyHistory;
     decltype(legacyClears_) legacyClears{};
     decltype(bestGrades_) best;
     best.fill(4);
     decltype(attempts_) attempts{};
-    if (magic=="HOTD2RE_TYPING_DRILL_2") {
+    if (magic=="TODI18N_TYPING_DRILL_2") {
         for (int i=0;i<13;++i) {
             int id=-1,grade=-1;
             unsigned count=0,ages=0,played=0;

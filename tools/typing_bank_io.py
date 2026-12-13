@@ -1,5 +1,7 @@
 """Read and write the prepared `typing_reference.bank` (format TOTDREF1, written by import_typing_reference.py).
 
+Version 6 (Phase 3) has the same section order as version 5 but Tod ids everywhere; see docs/tod-parity/phase3/BANK-FORMAT-CHANGES.md.
+
 `read_bank` returns every section as plain Python data and `write_bank` serialises it again byte for byte, so a bank can
 be extended (new event stages) without the original executable.  Keep the section order in sync with the writer at the end
 of import_typing_reference.py and with TypingReference::Load (src/game/typing_reference.cpp).
@@ -25,6 +27,8 @@ def read_bank(data: bytes) -> dict:
 
     r = {}
     version, complete, nissues, nstages, ncams, nmot, nextra, nres, npal = (word() for _ in range(9))
+    if version not in (5, 6):
+        raise ValueError(f"unsupported bank version {version}")
     r["version"], r["complete"] = version, complete
     r["issues"] = [blob() for _ in range(nissues)]
     r["common"] = blob()

@@ -1,4 +1,4 @@
-// game::World - small tasks first met in stage 2 that are not actors. Verification: notes/agents/stage2b.md.
+// game::World - small tasks first met in stage 2 that are not actors. Verification: the old stage2b note (removed).
 
 #include "game/world_internal.h"
 

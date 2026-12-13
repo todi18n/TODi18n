@@ -1,0 +1,24 @@
+# Layout test: every character of the word font once or more, for checking
+# that a keyboard layout can type them all. Encode it and copy it into
+# every word/Z000L*.bin of a test install (todinstall.py restores them):
+#   grep -v -e "^#" -e "^$" dict/en/layout-test.txt | sed "s/^/auto\t/" > t.txt
+#   tools/todwords.py build t.txt Z.bin
+Go-go
+I'm in
+Wait!
+Why?
+Mr. X
+A, B
+Ha: ha
+(boo)
+Tom & Jerry
+"Run"
+Either/or
+me@home
+Fan #1
+$5 bill
+50% off
+Star*
+Zombie 0123
+Jam 456789
+Quick Wolf

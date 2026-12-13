@@ -2,7 +2,7 @@
 
 Goal (user, 2026-11-05, TOD-PARITY-PLAN.md 6b): the cpp TOD build lets the player pick the language in
 Options -> Language, with the languages of the patched original (`~/projects/todi18n`, 31 of them). The Options row
-exists (`world_nightshift.cpp`, `todScreen == 3`, row 8, value text is the literal `"English"`) but does nothing.
+exists (`world_tod_menu.cpp`, `todScreen == 3`, row 8, value text is the literal `"English"`) but does nothing.
 
 ## How todi18n does German (the reference)
 
@@ -116,7 +116,11 @@ stays English). French exercises what German did not:
 - **Input now goes through SDL text input** while a language is active (`play.cpp`, Text events; key presses only feed the numpad): AltGr
   and dead keys work. Without an input method (Xephyr) SDL delivers `^` and `a` as two texts, so `typing_language.cpp` composes them
   (`TypingComposeDeadKey`, table `typing_dead_keys.inc`). Tested on the `fr` layout: é è ç à ù direct, ê â î ô û ë ï ü by dead key, œ as `oe`: 0 errors.
-- Cells are digits and punctuation in French, so those ASCII characters cannot be typed while it is active (TypingLanguageReserved).
+- Cells are digits and punctuation in French, so the language takes those ASCII characters' own cells (TypingLanguageReserved). They stay typable:
+  `TypingLanguageCell` returns the character with bit 7 set (French `1` = byte 0xB1) while an overlay language is active. The HUD draws such a cell
+  from the game's own ASCII model (no language letter), and `DictionaryCellsToText` / `DictionaryMeasure` mask the bit back, so the stored text is plain `1`.
+  The control socket's `state` JSON escapes these bytes as `\u00XX`. Verified in the editor (60+ French entries with digits and symbols); typing them in a
+  running game (keyboard to cell, e.g. the frog drill) is not verified.
 Not done: capitals typed with Shift+dead key were not tried (É À Ç are one cell each; the lower-case key is accepted).
 
 ## All Latin-script languages (s10)
@@ -187,6 +191,22 @@ Same open items as Hindi (Drill/quiz screens, result texts, the English built-in
   layouts (Latin keys for the four reading languages = the normal path); `typing_language_test` loads all 31 files.
 - Packaging: `lang/` is ~16 MB now; the loader reads only the language the player selected.
 
+## Vietnamese entries in Configuration Mode (2026-12-11)
+
+vi is a reference-line language like ja / zh, with one difference: in Telex the tone key ends the syllable and belongs to no letter
+(`mặt` is typed `mawtj`: m 0..1, ặ 1..3, t 3..4, the `j` in no span; spaces are in no span either). The pack has always been built
+that way (`todviet.layout` in todi18n), but the editor had no `vi.map`, so vi entries could not get letters.
+- **Data:** the importer appends every Vietnamese letter (`todviet.letters()`: ASCII letters, every vowel with every tone in both cases, đ Đ, digits, typed punctuation)
+  to `vi.atlas` without moving the shipped glyph ids, writes `vi.map` (208 symbols) and `telex 1` in `vi.lang`. `vi.bank` is unchanged.
+- **Rule:** `DictionaryTelex` (`typing_dictionary.cpp`) is the C++ copy of `todviet.layout`. Telex symbols must be exactly that layout,
+  checked on import (`SymbolsToSpans`) and in the editor, so the text is fully determined by the letters (no same-reading entries).
+  The game accepts one spelling only: an entry stored as `mawtj` is not typed `matwj`.
+- **Editor:** step 1 the letters (IME, picker or keyboard; a combining tone or letter mark joins the letter before it, a space separates
+  words), step 2 shows the derived Telex; another spelling is refused with "X is typed Y". No Split step.
+- **File:** `{ "text": "traf suwax", "symbols": ["t:0:1", "r:1:2", "à:2:3", "s:5:6", "ữ:6:8", "a:8:9"] }`. Decomposed letters
+  (`u` + U+031B + U+0303) are composed on import (NFC, see DICTIONARY-KEYS.md "Normal form").
+- Tested: `config_symbols_test` (layout, composition, editor flow, export / import of shipped and new words). Not checked in the running game yet.
+
 ## Record names in any script (done 2026-11-09, session s18)
 
 The three name entries (Drill record, final report, Boss mode time) take what the OS layout types, in any script, and store it as UTF-8;
@@ -233,7 +253,7 @@ ka and for the Delete / Reset letters of the editor (`lang/LANG.lang` `editor_de
 A glyph-script pack (apc ar arz bn fa hi jv ka ko mr pa ru ta te ur) used to leave the story and quiz banks to the built-in English text, which the
 game then drew through the language's cell table: "Fruit Fly Salad" showed as Cyrillic or Arabic noise in Arcade chapters 3/4/6 and the quiz bosses.
 `tools/make_placeholder_banks.py LANG...` appends the missing banks of the families the game draws at random (ZE01 quiz, ZE03, ZE04, ZE05, ZE06: 449
-banks; found with `HOTD2_BANKLOG=1`, Arcade 1-6 + Boss rush in warp mode) with the English record count / measures / flags and words of the pack's own
+banks; found with `TOD_BANKLOG=1`, Arcade 1-6 + Boss rush in warp mode) with the English record count / measures / flags and words of the pack's own
 Z000 pools of about the English length (their `&` / `@` glyph lines come along). Header: `bank NAME COUNT placeholder`.
 - The game plays them. The editor treats a placeholder bank like a bank the pack does not ship: listed "not translated", 0 %, English source shown and
   exported (`fallback`), `Reset` goes back to the placeholder. A real translation replaces the bank (delete the placeholder bank and its header).

@@ -1,48 +1,39 @@
 #pragma once
 
 // Enemy actors (type 0x30, "zombies"): the parts of the enemy lifecycle that are pure functions of exe tables,
-// object state and rand() results. See notes/agents/enemy.md for the object layout and the full lifecycle.
+// object state and rand() results. See the old enemy note (removed) for the object layout and the full lifecycle.
 //
-// Sources: Enemy_Create 0x00452DA0, Enemy_Update 0x004533F0, Enemy_ApplyShot 0x00409430, Enemy_InitHp 0x0040A8B0,
-// Enemy_RankDamageMod 0x00409870, Enemy_CorpseTwitch 0x00454E00, Enemy_DeathMotion 0x004560B0,
-// Enemy_JumpSetup 0x0044DB50, Enemy_JumpStep 0x0044DDE0, Enemy_BehDeathFall 0x004550E0, Enemy_BehCorpse 0x00454F20,
-// Enemy_PickTarget 0x00455DE0, Anim_TrackTick 0x004111A0 and the CRT rand 0x004ADED2.
+// Sources (Tod_e.exe): Enemy_Create 0x004415D0, Enemy_Update 0x00441CB0, Enemy_ApplyShot 0x00436300 (flat 35 hp per hit,
+// no hp bonus / damage / rank tables), Enemy_CorpseTwitch 0x00439370, Enemy_DeathMotion 0x00444970,
+// Enemy_PickTarget 0x004446A0 and the CRT rand. (Hod2 addresses in the other comments are the original reading aids.)
 
 #include <array>
 #include <cstdint>
 #include <vector>
 
 #include "exe_image.h"
+#include "tod_tables.h"
 #include "rng.h"  // CrtRand: VC6 CRT rand() 0x004ADED2
 
 namespace game {
 
-// Static enemy tables read from Hod2.exe.
+// Static enemy tables read from Tod_e.exe.
 struct EnemyTables {
-    static constexpr int kBehaviourCount = 54;          // 0x00592AE8[0..53]
+    static constexpr int kBehaviourCount = 54;          // tod::kEnemyBehaviour[0..53]
     std::array<uint32_t, kBehaviourCount> behaviour{};  // Enemy behaviour handlers, indexed by obj+0x1310
-    std::array<uint32_t, 5> hooks{};                    // 0x00592BC0..0x00592BD0 (per-frame / landing / spawn hooks)
-    std::array<int16_t, 5> hpBonus{};                   // 0x005776B0[difficulty] (stride 4)
-    std::array<int8_t, 5> initialRank{};                // 0x005679F4[difficulty] -> 0x009C8E96 at stage start
-    std::array<float, 0x48> kindRadius{};               // 0x004C4D28[kind] -> obj+0x124
-    std::array<uint8_t, 16> partBit{};                  // 0x004C4D18[slot]: bit in obj+0x1318 for a lost part
+    std::array<uint32_t, 5> hooks{};                    // tod::kEnemyHooks[0..4] (per-frame / landing / spawn hooks)
+    std::array<int8_t, 5> initialRank{};                // tod::kEnemyInitialRank[difficulty] -> rank at stage start
+    std::array<float, 0x48> kindRadius{};               // tod::kEnemyKindRadius[kind] -> obj+0x124
+    std::array<uint8_t, 16> partBit{};                  // tod::kEnemyPartBit[slot]: bit in obj+0x1318 for a lost part
 
     struct Kind {
-        int nodeSlots = 0;                 // 0x004E0724[kind]
-        std::vector<int16_t> nodeTable;    // 0x004C7160[kind]: per (slot*6 + stage) pairs {model to swap in, next}
-        std::vector<int16_t> baseDamage;   // 0x004C8350[kind]: per (slot*6 + stage) damage of a hit
-        std::vector<int8_t> rankMod;       // 0x004D0D84[kind]: per (slot*16 + rank) damage modifier (empty = none)
+        int nodeSlots = 0;                 // tod::kEnemyNodeSlots[kind]
+        std::vector<int16_t> nodeTable;    // tod::kEnemyNodeTablePtrs[kind]: per (slot*6 + stage) pairs {model to swap in, next}
     };
     std::vector<Kind> kinds;  // indexed by kind (= skeleton type, obj+0x1F4), 0..63
 
     bool Load(const ExeImage& exe);
 };
-
-// 0x0040A8B0: hp = clamp(recordHp + hpBonus[difficulty], 1, 300); gameMode 5 (attract demo) uses difficulty 2.
-int EnemyInitialHp(const EnemyTables& t, int recordHp, int difficulty, int gameMode);
-
-// 0x00409870: rank damage modifier (signed char), 0 if the kind has no table. Kind 0x17 maps slots > 15 to 0.
-int EnemyRankDamageMod(const EnemyTables& t, int kind, int slot, int rank);
 
 // Per-node state inside the node buffer (obj+0x20C + slot*0x90).
 struct EnemyNodeState {
@@ -57,14 +48,9 @@ struct EnemyShotState {
     uint32_t flags34 = 0;   // obj+0x34
     uint32_t flags136C = 0; // obj+0x136C
     int16_t hp = 0;         // obj+0x11C
-    uint8_t severMask = 0;  // obj+0x1318 (bit per body part from 0x004C4D18[slot]) - only partly modelled
+    uint8_t severMask = 0;  // obj+0x1318 (bit per body part from tod::kEnemyPartBit[slot]) - only partly modelled
     int8_t killer = -1;     // obj+0x131C
     std::vector<EnemyNodeState> nodes;
-    // game type 1 (0x009CA08C == 1): damage x the shooter's item factor 0x009A224C + p * 0x14 (-1: the whole hp),
-    // x 0x004C4CA0 with item 0x1D (0x009C88A9); 24-bit x87 products, truncated (_ftol)
-    bool itemDamage = false;
-    float damageFactor = 1.0f;
-    float damageBoost = 0.0f;  // 0: none
 };
 
 enum class EnemyHitType { None = 0, Wound = 1, Plain = 2, Sever = 3, Deflect = 5 };  // 0x009A58F8[player]

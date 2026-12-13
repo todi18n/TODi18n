@@ -3,7 +3,7 @@
 
 For every language in --lang (default ru,ar,hi,ko,zh,en) the driver
   1. writes a user file `<save>.typing.lang-CODE.json` with the language's marker words in the pool Z000L010 (tool `dictionary_markers`),
-     the last record marked `"added": true` (an edit of the shipped pool, plus one user addition),
+     the last record turned into a word of the user's own (a local key of the file, measure 65535) (an edit of the shipped pool, plus one user addition),
   2. starts `play --config` with `language=CODE`, opens the editor, Pool 1, the LAST entry (the addition) and takes a screenshot of the key
      help (OUT/CODE-help.png: DELETE: and RESET: with the language's keycaps),
   3. presses the physical key (ctl `key SCANCODE [shift]`) that carries the language's Delete letter: the Confirm screen (OUT/CODE-delete.png),
@@ -21,8 +21,8 @@ import argparse, json, os, shutil, subprocess, sys, time
 E = os.environ
 SB, SW, SR = E['SB'], E['SW'], E['SR']
 SESSION = os.path.join(SR, 'tools/pi/local/session')
-CTL = [sys.executable, '-I', os.path.join(SR, 'tools/pi/ctl.py'), '--sock', E['HOTD2_CTL']]
-PREFIX = os.path.join(SW, 'hotd2re_save.bin')
+CTL = [sys.executable, '-I', os.path.join(SR, 'tools/pi/ctl.py'), '--sock', E['TOD_CTL']]
+PREFIX = os.path.join(SW, 'todi18n_save.bin')
 INI = PREFIX + '.typing.ini'
 BANK = 'Z000L010'
 # language -> (scan code of the Delete letter, Shift?, scan code of the Reset letter, Shift?)
@@ -34,6 +34,19 @@ KEYS = {
     'zh': (7, False, 21, True),     # Latin D / R by position, whatever the pinyin IME does
     'en': (7, True, 21, False),
 }
+
+
+def bank_of(doc, rec):
+    """The bank of a record of a todi18n-translations file: `BANK.0003`, `vi.BANK.0003`, or a local key `de:7f3a` named in "keys"."""
+    key = rec['key']
+    if ':' in key:
+        return {k['name']: k['bank'] for k in doc.get('keys', [])}[key]
+    parts = key.split('.')
+    return parts[-2] if len(parts) == 3 else parts[0]
+
+def records(doc, bank):
+    """The records of one bank (the dicts of the document itself, in file order)."""
+    return [r for r in doc['translations'] if bank_of(doc, r) == bank]
 
 def sh(*a, env=None, check=True, timeout=180):
     e = dict(E); e.update(env or {})
@@ -76,11 +89,16 @@ def main():
             marker = os.path.join(tmp, code + '-markers.json')
             sh(os.path.join(SB, 'dictionary_markers'), 'markers', os.path.join(SR, 'lang'), code, marker, os.path.join(tmp, code + '-cells.txt'))
             doc = json.load(open(marker, encoding='utf-8'))
-            doc['banks'] = {BANK: doc['banks'][BANK]}
-            doc['banks'][BANK][-1]['added'] = True
-            doc['banks'][BANK][-1]['measure'] = 65535   # sorts last: the End key then Up reaches it
-            added = doc['banks'][BANK][-1]['text']
-            n = len(doc['banks'][BANK])
+            recs = records(doc, BANK)
+            doc['translations'] = recs[:-1]                 # the last marker becomes a word of the user's own (a local key of the file)
+            own = recs[-1]
+            lang = doc['language']
+            own['key'] = lang + ':hk01'
+            own['measure'] = 65535                          # sorts last: the End key then Up reaches it
+            doc['translations'].append(own)
+            doc['keys'] = [{'name': own['key'], 'bank': BANK}]
+            added = own['text']
+            n = len(doc['translations'])
             json.dump(doc, open(uf, 'w', encoding='utf-8'), ensure_ascii=False)
             lines = [l for l in base_ini.splitlines() if not l.startswith('language=')]
             if code != 'en': lines.append('language=' + code)
@@ -96,7 +114,7 @@ def main():
             key(sc_d, sh_d)
             ctl('shot', os.path.join(a.out, code + '-delete.png')); time.sleep(0.5)
             ctl('press', 'up'); time.sleep(1); ctl('press', 'enter'); time.sleep(2)
-            got = json.load(open(uf, encoding='utf-8'))['banks'][BANK] if os.path.exists(uf) else None
+            got = records(json.load(open(uf, encoding='utf-8')), BANK) if os.path.exists(uf) else None
             check(got is not None and len(got) == n - 1 and added not in [r['text'] for r in got], '%s: native Delete key removed the added entry (%s)' % (code, added))
             # Reset: open the first entry (an edited one) and press the Reset key
             ctl('type', '\x01'); time.sleep(1); ctl('press', 'enter'); time.sleep(1.5)   # Home, the first entry

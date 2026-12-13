@@ -13,10 +13,15 @@ namespace {
 constexpr uint32_t kSeRecord = 0x34;
 constexpr uint32_t kVoiceRecord = 0x24;
 constexpr uint32_t kListEnd = 0xFFFFFFFF;
-constexpr uint32_t kSeEnd = 0xFFFF;
 
-// BGM ids that play once (0x0041CFD0): OVR_AR, CLR2, HOD1_ADV.
-bool BgmPlaysOnce(uint32_t id) { return id == 0x10000009 || id == 0x10000025 || id == 0x10000014; }
+// BGM ids that play once (Tod_e FUN_00494A20): OVR_AR, CLR2.
+bool BgmPlaysOnce(uint32_t id) { return id == 0x10000009 || id == 0x10000025; }
+
+// Tod_e writes four voice records with a doubled separator ("COM\\22_GA.WAV"): one separator is what the file system has.
+std::string CollapseSeparators(std::string s) {
+    for (size_t p; (p = s.find("\\\\")) != std::string::npos;) s.erase(p, 1);
+    return s;
+}
 }  // namespace
 
 bool SoundTable::Load(const ExeImage& exe) {
@@ -27,20 +32,20 @@ bool SoundTable::Load(const ExeImage& exe) {
     loopIds_.clear();
     loopOffIds_.clear();
 
-    for (uint32_t a = kSeTable; exe.U32(a) != kSeEnd; a += kSeRecord) {
+    for (int i = 0; i < kSeCount; ++i) {  // fixed count: Tod_e has no terminator record
+        const uint32_t a = kSeTable + static_cast<uint32_t>(i) * kSeRecord;
         SeEntry e;
         e.id = exe.U32(a);
         e.file = exe.CStr(a + 4, 0x30);
         if (e.file.empty()) return false;
         se_.push_back(e);
-        if (se_.size() > 1000) return false;
     }
     for (int i = 0; i < kVoiceCount; ++i) {
-        const uint32_t a = kVoiceTable + i * kVoiceRecord;
+        const uint32_t a = kVoiceTable + static_cast<uint32_t>(i) * kVoiceRecord;
         VoiceEntry v;
         exe.Read(a, &v.group, 2);
         v.number = exe.S16(a + 2);
-        v.file = exe.CStr(a + 4, 0x20);
+        v.file = CollapseSeparators(exe.CStr(a + 4, 0x20));
         voices_.push_back(v);
     }
     for (int i = 0; i < kBgmCountA; ++i) {
@@ -51,7 +56,7 @@ bool SoundTable::Load(const ExeImage& exe) {
         const uint32_t p = exe.U32(kBgmTableB + 4 * i);
         bgmB_.push_back(p ? exe.CStr(p) : std::string());
     }
-    for (int i = 0; exe.U32(kLoopSeList + 4 * i) != kListEnd && i < 64; ++i) {
+    for (int i = 0; exe.U32(kLoopSeList + 4 * i) != kListEnd && i < 64; ++i) {  // 45 ids in Tod_e
         loopIds_.push_back(exe.U32(kLoopSeList + 4 * i));
         loopOffIds_.push_back(exe.U32(kLoopOffList + 4 * i));
     }
@@ -69,12 +74,6 @@ const TypingReferenceSound* SoundTable::TypingSound(uint32_t id) const {
     return typing_ ? typing_->Sound(id) : nullptr;
 }
 
-const NaomiSound* SoundTable::FindNaomiSound(int index) const {
-    if (naomi_) for (const auto& music : *naomi_)
-        if (music.index == static_cast<uint32_t>(index)) return &music;
-    return nullptr;
-}
-
 // 0x0041CFD0
 SoundRequest ResolveSound(const SoundTable& table, uint32_t id, const SoundContext& ctx) {
     SoundRequest r;
@@ -83,7 +82,7 @@ SoundRequest ResolveSound(const SoundTable& table, uint32_t id, const SoundConte
         const bool bgm = (sourceId >> 28) == 1;
         const uint32_t key = sourceId | (bgm && ctx.gameState == 6 && ctx.altFlag == 0 ? 0x80000000u : 0u);
         const auto* sound = table.TypingSound(key);
-        if (getenv("HOTD2_SNDDBG")) fprintf(stderr, "snd typing %08x -> %s\n", key, sound ? sound->path.c_str() : "(none)");
+        if (getenv("TOD_SNDDBG")) fprintf(stderr, "snd typing %08x -> %s\n", key, sound ? sound->path.c_str() : "(none)");
         if (!sound || sound->path.empty()) return r;
         r.action = SoundAction::PlayFile;
         r.path = sound->path;
@@ -126,11 +125,6 @@ SoundRequest ResolveSound(const SoundTable& table, uint32_t id, const SoundConte
         }
         r.channel = kSndAutoChannel;
         r.dupId = id;
-        if (r.loop) if (const auto* sound = table.FindNaomiSound(static_cast<int>(id))) {
-            r.fallbackPath = r.path; r.fallbackLoop = r.loop;
-            r.path = sound->path;
-            r.region = sound->region;
-        }
         return r;
     }
     case 1: {
@@ -143,20 +137,6 @@ SoundRequest ResolveSound(const SoundTable& table, uint32_t id, const SoundConte
         r.channel = kSndBgmChannel;
         r.loop = !BgmPlaysOnce(id);
         r.setCurrentBgm = true;
-        // Arcade, its results/ending and attract use the original AICA render.
-        // Extras' explicit standard recordings map by filename; _AR selections
-        // and Original gameplay keep their PC arrangement. Typing resolves above.
-        int nativeIndex = -1;
-        if (ctx.altFlag == 0 && ctx.gameState != 0 && i < SoundTable::kBgmCountB) nativeIndex = i;
-        else if (i >= SoundTable::kBgmCountB)
-            for (size_t j = 0; j < table.BgmB().size(); ++j)
-                if (t[i] == table.BgmB()[j]) { nativeIndex = static_cast<int>(j); break; }
-        if (const auto* music = table.FindNaomiSound(nativeIndex)) {
-            r.fallbackPath = r.path; r.fallbackLoop = r.loop;
-            r.path = music->path;
-            r.region = music->region;
-            r.loop = r.region.endFrame != 0;
-        }
         return r;
     }
     case 2: {

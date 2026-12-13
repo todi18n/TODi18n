@@ -353,17 +353,21 @@ def main():
         (out / f"{lang}.atlas").write_bytes(atlas.pack())
         extra += [f"glyphs {GLYPH_BASELINE} {GLYPH_HEIGHT} {GLYPH_SIZE} {GLYPH_PAD}"] + shape_lines(sc, out)
     if hidden:
-        if not prof.get("vietnamese"):
-            if prof.get("japanese"):
-                # complete kana (appended after the glyphs the word lists use, so no existing id moves): lets users write new words
-                for c in list(range(0x3041, 0x3097)) + list(range(0x30a1, 0x30fb)) + [0x30fc, 0x3001, 0x3002, 0x30fb, 0x300c, 0x300d, 0xff01, 0xff1f]:
-                    atlas_h.add(chr(c))
-            # LANG.map: code point -> glyph id of every single-character glyph (same format as ui.map / names.map)
-            ml = [f"glyphs {atlas_h.base} {atlas_h.height} {GLYPH_SIZE} {atlas_h.pad}"]
-            ml += [f"{ord(t)} {i}" for (t, bare), i in sorted(atlas_h.ids.items(), key=lambda kv: kv[1]) if len(t) == 1]
-            (out / f"{lang}.map").write_text("\n".join(ml) + "\n", encoding="utf-8")
+        # Complete sets (appended after the glyphs the word lists use, so no existing id moves): lets users write new words.
+        if prof.get("japanese"):
+            for c in list(range(0x3041, 0x3097)) + list(range(0x30a1, 0x30fb)) + [0x30fc, 0x3001, 0x3002, 0x30fb, 0x300c, 0x300d, 0xff01, 0xff1f]:
+                atlas_h.add(chr(c))
+        elif prof.get("vietnamese"):
+            for ch in todviet.letters():   # ASCII letters, every Vietnamese letter with every tone, digits, the typed punctuation
+                atlas_h.add(ch)
+        # LANG.map: code point -> glyph id of every single-character glyph (same format as ui.map / names.map)
+        ml = [f"glyphs {atlas_h.base} {atlas_h.height} {GLYPH_SIZE} {atlas_h.pad}"]
+        ml += [f"{ord(t)} {i}" for (t, bare), i in sorted(atlas_h.ids.items(), key=lambda kv: kv[1]) if len(t) == 1]
+        (out / f"{lang}.map").write_text("\n".join(ml) + "\n", encoding="utf-8")
         (out / f"{lang}.atlas").write_bytes(atlas_h.pack())
         extra += [f"glyphs {atlas_h.base} {atlas_h.height} {GLYPH_SIZE} {atlas_h.pad}", "reference_only 1"]
+        if prof.get("vietnamese"):
+            extra.append("telex 1")   # the typed line is Telex: the tone key ends a syllable and belongs to no letter (see typing_dictionary.cpp)
     if not (glyph_mode or hidden):
         latin_cells(todi, lang, out, extra)
     (out / f"{lang}.bank").write_text("\n".join(lines) + "\n", encoding="utf-8")

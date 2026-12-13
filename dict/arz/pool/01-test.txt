@@ -1,0 +1,60 @@
+# Egyptian Arabic (Masri) test words, colloquial Cairene, written with the
+# letters of lang/arz.toml only and no lam-alef (ل before ا أ إ آ). Every letter
+# of the profile occurs at least once. Not a full dictionary: for Drill mode,
+# encode it as one list and copy that to every word/Z000L*.bin:
+#   grep -v -e "^#" -e "^$" dict/arz/pool/01-test.txt | sed "s/^/auto\t/" > arz.txt
+#   tools/todwords.py build --lang arz arz.txt Z.bin
+
+ازيك
+عامل ايه
+دلوقتي
+كويس
+قوي
+خالص
+لسه
+ليه
+فين
+امتى
+مين
+ازاي
+كده
+عربية
+شارع
+مصر
+القاهرة
+اسكندرية
+حاجة
+شوية
+تعبان
+جعان
+عايز
+عاوز
+بتاع
+معلش
+علشان
+فلوس
+شغل
+نايم
+حلو
+حبيبي
+صاحبي
+ثقيل
+طيب
+طبعا
+ذاكر
+ظريف
+غالي
+ضرب
+رئيس
+سؤال
+مؤدب
+جزء
+آسف
+أحمد
+إزاي
+مستشفى
+مفيش مشكلة
+صباح الخير
+مساء الخير
+ربنا يخليك
+انا جعان قوي

@@ -1,4 +1,5 @@
 #include "props.h"
+#include "tod_tables.h"
 #include "camera_ids.h"
 
 #include "mstack.h"
@@ -53,7 +54,7 @@ bool SpawnRecord::Read(const EventMemory& mem, uint32_t a) {
         mem.Read(a + 0x24 + 4 * i, &v);
         memcpy(&params[4 * i], &v, 4);
     }
-    if (static const bool log = getenv("HOTD2_SPAWNLOG") != nullptr; log)  // debug: every spawn record read (type, kind byte, position)
+    if (static const bool log = getenv("TOD_SPAWNLOG") != nullptr; log)  // debug: every spawn record read (type, kind byte, position)
         fprintf(stderr, "SPAWNREC addr %X type %X flags %X p0 %d p1 %d pos %.0f %.0f %.0f\n", a, type, flags, int(params[0]), int(params[1]), pos[0], pos[1], pos[2]);
     return true;
 }
@@ -75,11 +76,12 @@ int32_t SpawnRecord::ParamS32(int off) const {
 bool PropSkeleton::Load(const ExeImage& exe, int t) {
     *this = PropSkeleton{};
     type = t;
-    count = exe.S16(0x004D5404 + 2 * t);
+    if (t < 0 || t >= 30) return false;  // Tod_e: prop skeleton types 0..29 (29 is Tod only)
+    count = exe.S16(tod::kPropSkeletonCounts + 2 * t);
     uint8_t mode = 0;
-    exe.Read(0x004D5440 + t, &mode, 1);
+    exe.Read(tod::kPropSkeletonInterp + t, &mode, 1);
     interp = mode;
-    const uint32_t root = exe.U32(0x004D5390 + 4 * t);
+    const uint32_t root = exe.U32(tod::kPropSkeletonRoots + 4 * t);
     if (!exe.InData(root)) return false;
     // Node: u32 model; s16 index; s16 childCount; Node* children[]
     std::function<bool(uint32_t, int)> visit = [&](uint32_t va, int depth) -> bool {
@@ -194,7 +196,7 @@ std::vector<PropDraw> PropPose(const PropSkeleton& s, const Motion& m, PropAnim&
         if (n.index >= 1) {
             bool approx = false;
             cur = NodeTransform(s, m, a, n.index - 1, top, &approx);
-            if (n.model == 0x10CE) {  // random scale per draw: (rand() % 11) * 0.01 + 0.27
+            if (n.model == 0x110B) {  // random scale per draw: (rand() % 11) * 0.01 + 0.27
                 const int r = rnd ? rnd() : 0;
                 const float k = static_cast<float>((r % 11) * 0.01f + 0.27f);
                 cur = Scale(k, k, k) * cur;
@@ -223,12 +225,12 @@ bool HangingTables::Load(const ExeImage& exe) {
     }
     for (int k = 0; k < 5; ++k) {
         const int frames = k == 4 ? 130 : 60;
-        const uint32_t t3 = exe.U32(0x005960B4 + 4 * k);
+        const uint32_t t3 = exe.U32(0x005B2B5C + 4 * k);
         if (exe.InData(t3) && (k == 0 || k == 2 || k == 3)) {
             triple[k].resize(frames * 3);
             exe.Read(t3, triple[k].data(), frames * 6);
         }
-        const uint32_t t1 = exe.U32(0x005960C8 + 4 * k);
+        const uint32_t t1 = exe.U32(0x005B2B70 + 4 * k);
         if (exe.InData(t1) && k != 0 && k != 2 && k != 3) {
             single[k].resize(frames);
             exe.Read(t1, single[k].data(), frames * 2);
@@ -260,7 +262,7 @@ void HangingProp::Init(const SpawnRecord& r) {
 PropResult HangingProp::Update(PropWorld& w, const HangingTables& t) {
     if (killFlag >= 0 && w.flags[killFlag & 0xFF] == 1) return hitId == -1 ? PropResult::Killed : PropResult::Removed;
     if (w.stage == 1 && w.flags[0x77] != 0) return PropResult::Removed;
-    if (model == 0xA60) {
+    if (model == 0xA91) {
         if (w.flags[0x36] != 0 && frame == 0) {
             w.flags[triggerFlag & 0xFF] = 1;
             kind = 1;
@@ -272,7 +274,7 @@ PropResult HangingProp::Update(PropWorld& w, const HangingTables& t) {
         }
         if (rot[1] > 0x4000) frame = 0x3C;
     }
-    if (w.stage == 3 && (w.stageSub == 1 || w.stageSub == 7) && model == 0x1866 &&
+    if (w.stage == 3 && (w.stageSub == 1 || w.stageSub == 7) && model == 0x191A &&
         (w.flags[2] == 1 || w.flags[4] == 1) && frame == 0 && once == 0) {
         w.sounds.push_back(0x361BA9);  // + 0x00420810(4, 0x14) (not ported)
         once = 1;
@@ -308,7 +310,7 @@ PropResult HangingProp::Update(PropWorld& w, const HangingTables& t) {
     }
     if (flags & 0x40000000) {
         phase += 0x1000;
-        const double k = model == 0x1A46 ? 1024.0 : -1024.0;  // 0x00569178 / 0x00569170
+        const double k = model == 0x1D0A ? 1024.0 : -1024.0;  // 0x00569178 / 0x00569170
         rot[1] = swingBase - Ftol(std::sin(phase * kAngle) * k) * amp;
         if (phase > 0xFFFF) {
             rot[1] = swingBase;
@@ -321,7 +323,7 @@ PropResult HangingProp::Update(PropWorld& w, const HangingTables& t) {
 Mat4 HangingProp::World() const {
     // push; T(pos); RotY(+0x1D0); RotZ(+0x6C); RotY(+0x68); RotX(+0x64); Scale
     float s0 = scale[0], s1 = scale[1], s2 = scale[2];
-    if (model == 0x1817 || model == 0x1816) {
+    if (model == 0x18CB || model == 0x18CA) {
         s0 = 1.05f;  // 0x3F866666
         s1 = s2 = 1.0f;
     }
@@ -342,7 +344,7 @@ PropDraw HangingProp::Draw(const PropWorld& w) const {
 bool BreakableTables::Load(const ExeImage& exe) {
     rows.clear();
     for (int k = 0; k < 11; ++k) {
-        const uint32_t a = 0x00593DB8 + 12 * k;
+        const uint32_t a = 0x005B07D0 + 12 * k;
         Row r;
         r.skeleton = exe.S16(a);
         r.motion = exe.S16(a + 2);
@@ -364,10 +366,10 @@ void BreakableProp::InitCommon(const SpawnRecord& r, PropWorld& w, const Breakab
     areaSeen = static_cast<uint8_t>(w.area);
     flags = 0x80000001;
     model = -1;
-    if (sub == 2) model = 0x17A9;
-    if (sub == 3) model = 0x19E8;
-    if (sub == 8) model = 0x17AA;
-    if (sub == 9) model = 0x17AB;
+    if (sub == 2) model = 0x185D;
+    if (sub == 3) model = 0x1A9C;
+    if (sub == 8) model = 0x185E;
+    if (sub == 9) model = 0x185F;
     anim.skeleton = row.skeleton;
     anim.motion = row.motion;
     anim.frame = 0;
@@ -426,7 +428,7 @@ PropResult BreakableProp::Update(PropWorld& w, const BreakableTables& t, uint32_
         const uint32_t f = flags;
         // 0x004650F0: the shooter is chosen by rand() when both gun bits are set
         if ((f & 2) && (f & 4)) RandOr0(w);
-        if (model == 0x19E8) {
+        if (model == 0x1A9C) {
             flags = f & ~8u;
             w.sounds.push_back(0x1D16A9);
             model = -1;
@@ -473,7 +475,7 @@ std::vector<PropDraw> BreakableProp::Draw(const PropWorld& w, const BreakableTab
         Mat4 top = Mat4::RotateY(rotY) * Mat4::Translate(dx + pos[0], pos[1], dz + pos[2]);
         if (w.stage == 3 && w.stageSub == 0x11) top = Scale(0.6f, 1.0f, 1.0f) * top;  // 0x3F19999A
         if (anim.frame == 0 && model != -1) {
-            if (model != 0x19E8) top = Mat4::Translate(0, 0.8f, 0) * top;  // 0x3F4CCCCD
+            if (model != 0x1A9C) top = Mat4::Translate(0, 0.8f, 0) * top;  // 0x3F4CCCCD
             PropDraw d;
             d.model = model;
             d.world = top;
@@ -487,8 +489,8 @@ std::vector<PropDraw> BreakableProp::Draw(const PropWorld& w, const BreakableTab
     int shadow = -1;
     float k = 0;
     switch (subKind) {
-        case 0: case 3: case 6: case 7: case 10: shadow = 0x10D0; k = 10.0f; break;
-        case 4: case 5: shadow = 0x10D1; k = 8.0f; break;
+        case 0: case 3: case 6: case 7: case 10: shadow = 0x110D; k = 10.0f; break;
+        case 4: case 5: shadow = 0x110E; k = 8.0f; break;
         default: break;
     }
     if (shadow >= 0) {
@@ -531,12 +533,12 @@ PropResult DecorKind45::Update(PropWorld& w) {
 
 std::vector<PropDraw> DecorKind45::Draw(const ExeImage& exe) const {
     std::vector<PropDraw> out;
-    for (int i = 0; i < 11; ++i) {  // table 0x005949F8 (x, z), models 0x00594A50
+    for (int i = 0; i < 11; ++i) {  // table 0x005B1400 (x, z), models 0x005B1458
         if (i >= 5 || extra) {
             float xz[2];
-            exe.Read(0x005949F8 + 8 * i, xz, 8);
+            exe.Read(0x005B1400 + 8 * i, xz, 8);
             PropDraw d;
-            d.model = exe.S16(0x00594A50 + 2 * i);
+            d.model = exe.S16(0x005B1458 + 2 * i);
             d.world = Mat4::RotateY(i < 5 ? 0x145E : 0x3C4D) * Mat4::Translate(xz[0], 65.0f, xz[1]);
             out.push_back(d);
         }
@@ -546,7 +548,7 @@ std::vector<PropDraw> DecorKind45::Draw(const ExeImage& exe) const {
         memcpy(&fx, &x, 4);
         memcpy(&fz, &z, 4);
         PropDraw d;
-        d.model = 0x1735;
+        d.model = 0x17E9;
         d.world = Mat4::RotateY(angle) * Mat4::Translate(fx, 65.0f, fz);
         out.push_back(d);
     };
@@ -587,11 +589,11 @@ void AnimatedProp::Init(const SpawnRecord& r, const PropWorld& w) {
     memcpy(pos, r.pos, 12);
     triggerFlag = r.ParamS8(0x20);
     killFlag = r.ParamS8(0x21);
-    anim.motion = 0x1D6;
+    anim.motion = 0x1FD;
     anim.frame = 0;
     anim.prevFrame = 0;
     hitId = r.ParamS32(8);
-    model = w.stage == 0 ? 0x17EE : 0x197C;
+    model = w.stage == 0 ? 0x18A2 : 0x1A30;
 }
 
 // 0x00474120 (logic part)

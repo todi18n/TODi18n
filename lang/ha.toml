@@ -1,0 +1,33 @@
+# Hausa language profile; see lang/de.toml for the field descriptions.
+# Hausa is written in Latin letters with four hooked consonants, ɓ ɗ ƙ ƴ
+# (the implosives and ejectives, which are separate letters of the
+# alphabet), in both cases. The glottal stop is the plain apostrophe,
+# tones and vowel length are not written. The game keeps all 26 Latin
+# letters but q, which Hausa does without (its cell is the only one that
+# can hold a y that hangs below the line, so ƴ Ƴ take q Q, as ğ does in
+# Turkish), and . , ? ! ' - "; ɓ ɗ ƙ take the digits 0-2 and the capitals
+# $ @ / as in Italian.
+
+name = "Hausa"
+menu = "Hausa"
+weight = 5
+
+[letters]
+"ɓ" = { cell = "0", base = "b", marks = ["hook_right"], case = "Ɓ" }
+"Ɓ" = { cell = "$", base = "B", marks = ["hook_left"], case = "ɓ" }
+"ɗ" = { cell = "1", base = "d", marks = ["hook_left"], case = "Ɗ" }
+"Ɗ" = { cell = "@", base = "D", marks = ["hook_left"], case = "ɗ" }
+"ƙ" = { cell = "2", base = "k", marks = ["hook_right"], case = "Ƙ" }
+"Ƙ" = { cell = "/", base = "K", marks = ["hook_right"], case = "ƙ" }
+"ƴ" = { cell = "q", base = "y", marks = ["hook_right"], case = "Ƴ" }
+"Ƴ" = { cell = "Q", base = "Y", marks = ["hook_right"], case = "ƴ" }
+
+[ascii]
+"ɓ" = "b"
+"Ɓ" = "B"
+"ɗ" = "d"
+"Ɗ" = "D"
+"ƙ" = "k"
+"Ƙ" = "K"
+"ƴ" = "y"
+"Ƴ" = "Y"

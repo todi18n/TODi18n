@@ -3,7 +3,7 @@
 Start here: `CREDITS-SPEC.md` (decode, tables, counters, the random password card). Screenshots in this directory.
 
 ## State
-* Branch `tod-parity-s112` (worktree `~/projects/hotd2-re-s112`, from linux-port c73f91d), pushed to `dasrapboard`. Only docs so far.
+* Branch `tod-parity-s112` (worktree `~/projects/hotd2-re-s112`, from linux-port c73f91d), pushed. Only docs so far.
 * Port code (step 1 done, session s113): `src/game/credits_roll.cpp` = timeline, 21 typed lines, headings, capsule counters + sounds, random card, exit to the result.
   Started from `EndingFrame` sub-state 7 when `portTyping && typingReferenceActive`; input comes through `QueueTypingReportText`. The tables are COPIED into the
   source (the port's `w.exe` is Hod2.exe, not Todus.exe). Backdrop is black; line slide is approximated (decel ramp from the right, then sinking), not decoded.

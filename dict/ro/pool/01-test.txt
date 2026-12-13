@@ -1,0 +1,45 @@
+# Romanian test words: every extra letter (ă â î ș ț) in both cases (the
+# capitals Ă Â Î Ș Ț in words in capitals or at the start), the cedilla
+# spellings ş ţ, and phrases with spaces. Not a full dictionary yet: for Drill
+# mode, encode it as one list and copy that to every word/Z000L*.bin:
+#   grep -v -e "^#" -e "^$" dict/ro/pool/01-test.txt | sed "s/^/auto\t/" > ro.txt
+#   tools/todwords.py build --lang ro ro.txt Z.bin
+
+Bună ziua!
+Mulțumesc
+La mulți ani!
+Cum te cheamă?
+Îmi place să citesc
+Ce mai faci?
+mâncare
+înapoi
+România
+Școala
+Țara
+ȘTIE
+ȚĂRÂNĂ
+ÎNAINTE
+fată
+băiat
+pâine
+câine
+vânt
+sânge
+șapte
+ață
+inimă
+frumoasă
+bucurie
+Ștefan
+Țepeș
+unde ești?
+Să mergem acasă!
+casă
+masă
+lună
+înot
+vară
+iarnă
+mămăligă
+ţară
+şcoală

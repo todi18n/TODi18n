@@ -121,8 +121,8 @@ behaviour 33 = thrower, following behaviour 26 = jump). The user killed one, typ
 - Original at chapter 3: `$SW/winstall` (symlinks to `~/tod-work/install` + the warp-patched `Todus.exe` + `todi18n.ini` `warp`/`autotype`), `start_original.sh`, four `Return`
   to the chapter select, `poke.py 8` (warp), `drive.py WANT CUR SECS NTH` (name entry + chapter pick on the NTH select screen, which has a 10 s timer), `watch2.py` / `watch4.py`
   (script pointer / players / state / playersInGame from `/proc/PID/mem`), `slowcap.py` (typing capture with a per-key delay).
-- Debug switches used during the work (`HOTD2_A25LOG`, `HOTD2_A25POS`, `HOTD2_CIVTRACE`, `HOTD2_JUMPLOG`, `HOTD2_ENMLOG`, `HOTD2_LIVES`, `HOTD2_NOPROPS`, `HOTD2_WAITDBG`) were removed again;
-  `HOTD2_SPAWNLOG` / `HOTD2_EVTRACE` / `HOTD2_HITLOG` (existing) are enough to find the same things.
+- Debug switches used during the work (`TOD_A25LOG`, `TOD_A25POS`, `TOD_CIVTRACE`, `TOD_JUMPLOG`, `TOD_ENMLOG`, `TOD_LIVES`, `TOD_NOPROPS`, `TOD_WAITDBG`) were removed again;
+  `TOD_SPAWNLOG` / `TOD_EVTRACE` / `TOD_HITLOG` (existing) are enough to find the same things.
 
 ## Verified / not verified
 

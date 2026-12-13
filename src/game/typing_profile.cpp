@@ -205,7 +205,7 @@ int TypingProfile::storeScore(const TypingScoreRecord& candidate, bool original)
 bool TypingProfile::load(const std::string& path) {
     std::ifstream in(path);
     std::string magic;
-    if (!(in>>magic) || (magic != "TOTD_PROFILE_1" && magic != "TOTD_PROFILE_2" && magic != "TOTD_PROFILE_3" && magic != "TOTD_PROFILE_4")) return false;
+    if (!(in>>magic) || (magic != "TOTD_PROFILE_1" && magic != "TOTD_PROFILE_2" && magic != "TOTD_PROFILE_3" && magic != "TOTD_PROFILE_4" && magic != "TOTD_PROFILE_5")) return false;
     auto next=history_;
     for (auto& h:next) {
         unsigned count=0,index=0,best=0;
@@ -230,7 +230,7 @@ bool TypingProfile::load(const std::string& path) {
         }
     }
     auto scores=scores_;
-    if (magic == "TOTD_PROFILE_3" || magic == "TOTD_PROFILE_4") for (auto& table:scores) for (auto& record:table) {
+    if (magic == "TOTD_PROFILE_3" || magic == "TOTD_PROFILE_4" || magic == "TOTD_PROFILE_5") for (auto& table:scores) for (auto& record:table) {
         unsigned points=0,year=0,player=0,proficiency=0,month=0,day=0;
         if (!(in>>points>>year>>player>>proficiency>>month>>day>>std::quoted(record.name)>>std::quoted(record.age)>>
               std::quoted(record.occupation)>>std::quoted(record.comment)) || points>65535 || year>65535 ||
@@ -240,18 +240,24 @@ bool TypingProfile::load(const std::string& path) {
         record.proficiency=uint8_t(proficiency);record.month=uint8_t(month);record.day=uint8_t(day);
     }
     TypingOriginalProgress original;
-    if (magic == "TOTD_PROFILE_4") for (auto& coin:original.chapterCoins) {
+    if (magic == "TOTD_PROFILE_4" || magic == "TOTD_PROFILE_5") for (auto& coin:original.chapterCoins) {
         unsigned mask=0;
         if (!(in>>mask) || mask>31) return false;
         coin=uint8_t(mask);
     }
-    history_=next;final_=finals;scores_=std::move(scores);original_=original;
+    auto ranks=chapterRanks_;
+    if (magic == "TOTD_PROFILE_5") for (auto& table:ranks) for (auto& rank:table) {
+        int score=0;
+        if (!(in>>score>>std::quoted(rank.name)) || score<0 || score>9999 || !NameValid(rank.name,5)) return false;
+        rank.score=score;
+    }
+    history_=next;final_=finals;scores_=std::move(scores);original_=original;chapterRanks_=std::move(ranks);
     return true;
 }
 bool TypingProfile::save(const std::string& path) const {
     std::ofstream out(path);
     if (!out) return false;
-    out<<"TOTD_PROFILE_4\n";
+    out<<"TOTD_PROFILE_5\n";
     for (const auto& h:history_) {
         out<<h.count<<' '<<h.next<<' '<<h.best<<'\n';
         for (auto score:h.scores) out<<score<<' ';
@@ -272,7 +278,23 @@ bool TypingProfile::save(const std::string& path) const {
             std::quoted(record.occupation)<<' '<<std::quoted(record.comment)<<'\n';
     for (uint8_t coins:original_.chapterCoins) out<<unsigned(coins)<<' ';
     out<<'\n';
+    for (const auto& table:chapterRanks_) for (const auto& rank:table) out<<rank.score<<' '<<std::quoted(rank.name)<<'\n';
     return bool(out);
+}
+
+int TypingProfile::chapterRankOf(int chapter,int score) const {
+    if (chapter<0 || chapter>=5) return -1;
+    const auto& table=chapterRanks_[size_t(chapter)];
+    for (int i=0;i<10;++i) if (score>table[size_t(i)].score) return i;
+    return -1;
+}
+int TypingProfile::storeChapterRank(int chapter,int score,std::string_view name) {
+    const int at=chapterRankOf(chapter,score);
+    if (at<0) return -1;
+    auto& table=chapterRanks_[size_t(chapter)];
+    for (int i=9;i>at;--i) table[size_t(i)]=table[size_t(i-1)];
+    table[size_t(at)]={std::clamp(score,0,9999),std::string(name)};
+    return at;
 }
 
 uint8_t TypingProfile::storeOriginalCoins(int chapter,uint8_t earned) {

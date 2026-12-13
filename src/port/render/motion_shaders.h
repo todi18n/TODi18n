@@ -6,7 +6,7 @@ namespace port {
 // Default output RGBA16F = {motion.xy, previous reversed depth, history valid}.
 // MOTION_MRT also writes a genuine RG16F target for temporal SDKs. The backend
 // clears both targets to zero and rasterizes opaque geometry with real depth.
-inline const char kMotionShaderHlsl[] = HOTD2_MATERIAL_OPACITY_HLSL R"(
+inline const char kMotionShaderHlsl[] = TOD_MATERIAL_OPACITY_HLSL R"(
 #ifndef CB_REG
 #define CB_REG register(b0)
 #endif

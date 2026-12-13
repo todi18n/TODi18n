@@ -39,6 +39,12 @@ struct Item { std::string title, flag, caption, icon; float iconAlpha = 1.f; };
 constexpr uint32_t kFrameTint = 0xFFFFFFFFu;
 // The yellow selector and its arrows draw above everything else on the strip (flag icons, frames, glyph text): a depth in front of them all.
 constexpr float kOnTop = .000001f;
+// The strip's pictures (flags, their names, the action symbols) sit between the frames (depth 21 on the front-end screens) and the selector with its
+// arrows (depth 20, TodFinishSprites): by default a picture draws over every sprite.
+constexpr float kPictureDepth = 20.5f;
+void Picture(World::Impl& w, const std::string& name, float x, float y, float width, float height, uint32_t color) {
+    w.hud.icons.push_back({name, x, y, width, height, color, kPictureDepth});
+}
 
 // One frame of a film strip with `items`, state in f.cfgMenu (cursor, slide). Returns 0 stay, 1 back, 2 chosen.
 int Strip(World::Impl& w, const std::vector<Item>& items, const char* heading, uint32_t buttons) {
@@ -71,7 +77,7 @@ int Strip(World::Impl& w, const std::vector<Item>& items, const char* heading, u
         const uint32_t tint = 0xFF000000u | (grey << 16) | (grey << 8) | grey;
         const Item& it = items[size_t(idx)];
         if (!it.flag.empty()) {
-            w.hud.icons.push_back({it.flag, base + 26, 142, 156, 94, tint});
+            Picture(w, it.flag, base + 26, 142, 156, 94, tint);
             // the language's own name over the flag: white with a black stroke (tools/make_native_names.py), shrunk to fit the flag
             static std::map<std::string, std::pair<int, int>> nameSizes;
             auto found = nameSizes.find(it.flag);
@@ -79,15 +85,15 @@ int Strip(World::Impl& w, const std::vector<Item>& items, const char* heading, u
             if (const auto [nw, nh] = found->second; nw > 0) {
                 const float scale = std::min(.5f, 146.f / float(nw));
                 const float iw = float(nw) * scale, ih = float(nh) * scale;
-                w.hud.icons.push_back({"flagname-" + it.flag, base + 26 + (156.f - iw) * .5f, 142.f + (94.f - ih) * .5f, iw, ih, tint});
+                Picture(w, "flagname-" + it.flag, base + 26 + (156.f - iw) * .5f, 142.f + (94.f - ih) * .5f, iw, ih, tint);
             }
         }
         else if (!it.icon.empty()) {   // the Drill select's book, the action's symbol on it (white, with a shadow)
             w.TodSprite(0xEAE, base - 24, 131, 100, 0x2000);
             if (!w.hudSprites.empty()) { auto& d = w.hudSprites.back(); d.tinted = true; d.tint[0] = d.tint[1] = d.tint[2] = b; }
             const uint32_t a = uint32_t(it.iconAlpha * 255.f);   // the symbol's opacity (37.5 %)
-            w.hud.icons.push_back({it.icon, base + 62, 168, 72, 72, a << 24});
-            w.hud.icons.push_back({it.icon, base + 59, 165, 72, 72, (tint & 0x00FFFFFFu) | (a << 24)});
+            Picture(w, it.icon, base + 62, 168, 72, 72, a << 24);
+            Picture(w, it.icon, base + 59, 165, 72, 72, (tint & 0x00FFFFFFu) | (a << 24));
         }
         else ui::TextCentered(w, base + 105, 205, it.title, 24, 0xFF000000u | (uint32_t(b * 33) << 16) | (uint32_t(b * 255) << 8));
     }
@@ -191,7 +197,6 @@ bool ConfigMenuFrame(World::Impl& w, uint32_t buttons) {
             f.tutorialScene = 9;
             f.todScreen = TodScreen::kNone;
             w.SoundStopAll();
-            w.FrontScreensFree();
             f.menuCursor = 2;
             ModesMenuConfirm(w, 2);
             w.cfg.portTyping = true;
@@ -201,7 +206,7 @@ bool ConfigMenuFrame(World::Impl& w, uint32_t buttons) {
             c.action = int(c.cursor);
             c.dialogKind = c.action == 1 ? 1 : 2;
             c.dialogLocation = DictionaryFileName();
-            if (const char* dir = std::getenv("HOTD2_DIALOG_DIR")) c.dialogLocation = std::string(dir) + "/" + c.dialogLocation;   // test hook: start the dialog in that folder
+            if (const char* dir = std::getenv("TOD_DIALOG_DIR")) c.dialogLocation = std::string(dir) + "/" + c.dialogLocation;   // test hook: start the dialog in that folder
             ++c.dialogSerial;
             c.waiting = 1;
             c.message.clear();

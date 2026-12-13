@@ -6,7 +6,7 @@
 // the D3D7-style fixed-function state of every draw, textures, three vertex streams and a colour + depth target.
 //
 // Backends: d3d11_device.* (Windows, the reference), sdl_gpu_device.* (SDL_GPU: D3D12 now, Vulkan / Metal once shader
-// blobs exist; see notes/agents/platform.md). Shader source shared by both: hlsl_shaders.h.
+// blobs exist; see the old platform note (removed)). Shader source shared by both: hlsl_shaders.h.
 
 #include <cstdint>
 #include <memory>
@@ -32,17 +32,6 @@ inline int ReversedDepthCompare(int comparison) {
 }
 
 struct RgbaImage;
-
-// Native Gouraud colors are packed at the original vertices, before clipping
-// or translucent polygon splitting. Generated vertices retain the interpolated
-// float colors; re-running lighting there would change the source triangle.
-struct NaomiPrelitVertex {
-    float pos[3];
-    float color[3];
-    float uv[2];
-    float specular[3];
-};
-static_assert(sizeof(NaomiPrelitVertex)==44);
 
 using GpuTexture = uintptr_t;  // backend handle, 0 = none
 
@@ -97,8 +86,8 @@ struct SpriteConstants {
 };
 
 struct GpuDraw {
-    enum class Pipeline : uint8_t { Model, Sprite, NaomiPrelit };
-    enum class Stream : uint8_t { Static, Dynamic, Sprite, NaomiPrelit };  // vertex buffer the draw reads
+    enum class Pipeline : uint8_t { Model, Sprite };
+    enum class Stream : uint8_t { Static, Dynamic, Sprite };  // vertex buffer the draw reads
     Pipeline pipeline = Pipeline::Model;  // Model: triangle list of game::ModelVertex; Sprite: 4-vertex strip of game::TLVertex
     Stream stream = Stream::Static;
     uint32_t first = 0, count = 0;        // vertices
@@ -109,7 +98,6 @@ struct GpuDraw {
     bool reactive = false;               // scene alpha/animated texture; never a claim of opaque correspondence
     bool hud = false;                    // explicit screen UI, deferred only by opted-in scene processing
     bool hudLayer = false;               // a model composited in the HUD pass, in list order with the HUD sprites (the lesson's hands over the key patches)
-    bool naomiSortable = false;          // original native list2; an opted-in backend resolves its fragments per pixel
 };
 
 struct GpuMotionDraw {
@@ -124,7 +112,6 @@ struct GpuDrawList {
     std::vector<GpuDraw> draws;
     std::vector<ModelConstants> model;
     std::vector<SpriteConstants> sprite;
-    std::vector<NaomiPrelitVertex> naomiPrelitVertices; // optional native translucent stream, consumed by Submit
     uint32_t opaqueDrawCount = 0; // initial pass-0 models; depth prepass excludes mixed pass-1 and HUD
     TemporalFrameInfo temporal;
     TemporalCameraInfo temporalCamera;
@@ -144,7 +131,7 @@ struct GpuDeviceDesc {
     void* nativeWindow = nullptr;    // backend-specific window: HWND (D3D11) / SDL_Window* (SDL_GPU)
 };
 
-// How a window device shows the rendered frame (play.exe's display settings, notes/agents/display.md): the frame is
+// How a window device shows the rendered frame (play.exe's display settings, the old display note (removed)): the frame is
 // always rendered into an off-screen target of the internal resolution (TargetWidth / Height), then a present pass
 // scales it into the rectangle (x, y, w, h) of the window's back buffer (pixels; w or h 0 = the whole window), black
 // outside, with the shared present shader (hlsl_shaders.h kPresentShaderHlsl: sharp bilinear, optional scanlines).
@@ -174,10 +161,6 @@ public:
     // times); EndFrame presents (window) or finishes (off-screen).
     virtual bool BeginFrame(const float clear[4]) = 0;
     virtual void Submit(const GpuDrawList& list) = 0;
-    // The default path keeps the portable CPU sorter. A supporting backend must
-    // retain every fragment, including same-frame allocator growth/replay.
-    virtual bool SupportsNaomiGpuSort() const { return false; }
-    virtual const std::string& NaomiSortError() const { static const std::string empty; return empty; }
     // Between frames: render explicit menu UI at the presentation resolution.
     // This transient override never changes the accepted graphics settings.
     virtual void SetMenuOverlay(bool enabled) {}

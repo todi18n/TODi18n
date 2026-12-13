@@ -1,4 +1,4 @@
-// Reference-line languages (ja): symbol splitting over the reading, the editor's symbol steps, the JSON round trip.
+// Reference-line languages (ja, vi): symbol splitting over the reading, the editor's symbol steps, the JSON round trip.
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -7,6 +7,7 @@
 #include "game/config_editor.h"
 #include "game/typing_dictionary.h"
 #include "game/typing_language.h"
+#include "game/typing_translations.h"
 
 using namespace game;
 #define CHECK(c) do { if (!(c)) { std::fprintf(stderr, "FAILED %s:%d: %s\n", __FILE__, __LINE__, #c); std::exit(1); } } while (0)
@@ -101,6 +102,83 @@ static void PickerTest(const std::string& dir, const char* lang, const char* rea
     e.Key(EditorKey::Escape);
 }
 
+// Vietnamese: the symbols are the letters, the text is their Telex (the tone key ends the syllable and belongs to no symbol)
+static void VietnameseTest(const std::string& dir) {
+    CHECK(TypingLanguageSet("vi", dir));
+    DictionaryResetAll();
+    CHECK(DictionaryHasSymbols() && TypingLanguageTelex());
+    std::string typed, problem;
+    std::vector<DictSymbol> sy;
+    CHECK(DictionaryTelex(U"mặt", typed, sy, problem) && typed == "mawtj" && Ends(sy) == "1,3,4," && sy[1].start == 1);
+    CHECK(DictionaryTelex(U"Đường", typed, sy, problem) && typed == "DDuwowngf" && Ends(sy) == "2,4,6,7,8,");
+    CHECK(DictionaryTelex(U"ÁO", typed, sy, problem) && typed == "AOS");
+    CHECK(DictionaryTelex(U"trà sữa", typed, sy, problem) && typed == "traf suwax" && sy.size() == 6 && sy[3].start == 5 && Ends(sy) == "1,2,3,6,8,9,");
+    CHECK(!DictionaryTelex(U"áà", typed, sy, problem));         // two tones in one syllable
+    CHECK(!DictionaryTelex(U"ç", typed, sy, problem));
+    CHECK(DictionaryComposeSymbol(U'a', 0x0306) == U'ă' && DictionaryComposeSymbol(U'ạ', 0x0306) == U'ặ' && DictionaryComposeSymbol(U'ư', 0x0303) == U'ữ');
+    CHECK(DictionaryComposeSymbol(U'b', 0x0301) == 0 && DictionaryComposeSymbol(U'á', 0x0300) == 0);
+    bool sure = false;
+    auto s = DictionarySplitSymbols(U"mặt", "mawtj", sure);
+    CHECK(sure && Ends(s) == "1,3,4,");
+    s = DictionarySplitSymbols(U"mặt", "matwj", sure);          // not the Telex of mặt
+    CHECK(!sure && s.empty());
+
+    // the shipped words have their letters (the tone keys and spaces are gaps); saying what the pack says is no edit
+    std::vector<std::string> problems;
+    {
+        bool found = false;
+        size_t at = 0;
+        for (size_t i = 0; i < DictionaryBankSize("Z000L020"); ++i) {
+            DictRecord r;
+            CHECK(DictionaryEntry("Z000L020", i, r));
+            if (r.text == "xe mays") { found = r.symbols.size() == 5 && r.symbols[3].cp == U'á' && r.symbols[2].start == 3 && r.symbols[4].end == 6; at = i; break; }
+        }
+        CHECK(found);
+        DictRecord r;
+        CHECK(DictionaryEntry("Z000L020", at, r));
+        std::string problem;
+        CHECK(DictionaryEditEntry("Z000L020", at, r.text, r.symbols, problem) >= 0 && DictionaryUserTranslations().translations.empty() && !DictionaryEdited("Z000L020"));
+    }
+
+    // the editor: letters first (a combining mark joins the letter before it), the Telex is offered, a different one is refused
+    ConfigEditor e;
+    e.Key(EditorKey::Enter); e.Key(EditorKey::Enter); e.Key(EditorKey::End); e.Key(EditorKey::Enter);   // pools, pool 1, Add new entry
+    CHECK(e.State() == EditorState::Symbols);
+    Type(e, "tra\xCC\x80 su\xCC\x9B\xCC\x83" "a");             // tra + grave, space, su + horn + tilde, a
+    CHECK(!e.TextRejected() && e.View().typed == "trà sữa");
+    e.Key(EditorKey::Enter);
+    CHECK(e.State() == EditorState::Editing && e.View().typed == "traf suwax");
+    for (int i = 0; i < 10; ++i) e.Key(EditorKey::Backspace);
+    Type(e, "trf suwxa");
+    e.Key(EditorKey::Enter);
+    CHECK(e.State() == EditorState::Editing && e.View().message.find("is typed traf suwax") != std::string::npos);
+    for (int i = 0; i < 9; ++i) e.Key(EditorKey::Backspace);
+    Type(e, "traf suwax");
+    e.Key(EditorKey::Enter);
+    CHECK(e.State() == EditorState::Confirm);
+    e.Key(EditorKey::Enter);
+    CHECK(e.State() == EditorState::EntryView && TypingLanguageAksharas("traf suwax").size() == 6);
+
+    // the file: the letters with their spans; a decomposed letter is composed; symbols that are not the Telex are refused
+    const std::string json = TranslationsToJson(DictionaryUserTranslations());
+    CHECK(json.find("\"\xE1\xBB\xAF:6:8\"") != std::string::npos);       // ữ:6:8
+    DictionaryResetAll();
+    UserTranslations file;
+    std::string decomposed = json;
+    decomposed.replace(decomposed.find("\xE1\xBB\xAF:6:8"), 3, "u\xCC\x9B\xCC\x83");
+    CHECK(TranslationsFromJson(decomposed, file, problems));
+    CHECK(DictionaryApplyTranslations(file, false, problems, nullptr));
+    CHECK(TypingLanguageAksharas("traf suwax").size() == 6);
+    DictionaryResetAll();
+    std::string wrong = json;
+    wrong.replace(wrong.find("\xE1\xBB\xAF:6:8"), 7, "\xE1\xBB\xAF:6:9");
+    wrong.replace(wrong.find("a:8:9"), 5, "a:9:10");
+    CHECK(TranslationsFromJson(wrong, file, problems));
+    problems.clear();
+    CHECK(!DictionaryApplyTranslations(file, false, problems, nullptr));
+    DictionaryResetAll();
+}
+
 int main(int argc, char** argv) {
     const std::string dir = argc > 1 ? argv[1] : "lang";
     CHECK(TypingLanguageSet("ja", dir));
@@ -142,27 +220,31 @@ int main(int argc, char** argv) {
     e.Key(EditorKey::Enter);                                  // Save
     CHECK(e.State() == EditorState::EntryView && DictionaryEdited("Z000L010"));
     CHECK(TypingLanguageAksharas("tanuki").size() == 3);
-    auto exported = DictionaryExport(true);
+    UserTranslations mine = DictionaryUserTranslations();
     bool found = false;
-    for (const auto& r : exported.banks["Z000L010"]) if (r.text == "tanuki") { found = r.symbols.size() == 3 && r.symbols[0].cp == 0x305F && r.symbols[2].end == 6; }
+    for (const auto& r : mine.translations) {
+        DictSymbol first, last;
+        if (r.text == "tanuki" && r.symbols.size() == 3 && DictionaryParseSymbol(r.symbols[0], first) && DictionaryParseSymbol(r.symbols[2], last)) found = first.cp == 0x305F && last.end == 6;
+    }
     CHECK(found);
     // the user's file round-trips symbols
-    const std::string json = DictionaryToJson(exported);
-    Dictionary back;
+    UserTranslations back;
     std::vector<std::string> problems;
-    CHECK(DictionaryFromJson(json, back, problems));
+    CHECK(TranslationsFromJson(TranslationsToJson(mine), back, problems));
     DictionaryResetAll();
     CHECK(TypingLanguageAksharas("tanuki").empty());
-    CHECK(DictionaryApply(back, false, problems));
+    CHECK(DictionaryApplyTranslations(back, false, problems, nullptr));
     CHECK(TypingLanguageAksharas("tanuki").size() == 3);
     // a symbol outside the atlas is refused on import
-    back.banks["Z000L010"].back().symbols.back().cp = 0x1F600;
-    CHECK(!DictionaryApply(back, false, problems));
+    for (auto& r : back.translations) if (r.text == "tanuki") r.symbols.back() = "\xF0\x9F\x98\x80:4:6";
+    DictionaryResetAll();
+    CHECK(!DictionaryApplyTranslations(back, false, problems, nullptr));
     DictionaryResetAll();
     PickerTest(dir, "ja", "tanuki");
     PickerTest(dir, "zh", "wen");
     PickerTest(dir, "yue", "man");
     PickerTest(dir, "wuu", "ke");
+    VietnameseTest(dir);
     std::filesystem::remove_all(tmp);
     std::puts("config_symbols_test ok");
     return 0;

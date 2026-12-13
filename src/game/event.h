@@ -48,7 +48,7 @@ struct EventOp {
 // 0x4E (halt) and 0x4F (next variant) decode as 4 bytes but never fall through at run time.
 bool DecodeEvent(const EventMemory& mem, uint32_t addr, EventOp& out);
 
-// Name of an opcode (notes/agents/events.md), "unknown" if >= 96.
+// Name of an opcode (the old events note (removed)), "unknown" if >= 96.
 const char* EventOpName(uint32_t opcode);
 
 }  // namespace game

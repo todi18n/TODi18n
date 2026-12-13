@@ -33,16 +33,4 @@ bool GameIsDemoMode(int mode, int subMode) {
     }
 }
 
-// 0x00415710
-DemoInput PlayerDemoInput(CrtRand& rng, bool busy) {
-    DemoInput in;
-    const int r = rng.Next() % 60;  // 0x0041572E (busy == 0) / 0x00415740
-    in.fire = r < (busy ? 6 : 1);
-    if (in.fire) {
-        in.x = static_cast<int16_t>((rng.Next() % 150) * 2 - 150);  // 0x00415757
-        in.y = static_cast<int16_t>((rng.Next() % 100) * 2 - 100);  // 0x0041576B
-    }
-    return in;
-}
-
 }  // namespace game

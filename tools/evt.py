@@ -24,7 +24,7 @@ RELOC_MASK, RELOC_TAG, RELOC_ADD = 0xFFF80000, 0x0CE80000, 0xF3AC1A00
 # All 96 opcodes (handler table 0x005931D8): name, length kind, note. Kinds: int = fixed bytes; "list" = -1
 # terminated; "env20" = 0x20/0x24 (sub 5/9 -> 20, sub <= 10 -> 12, else 8); "envi" = 0x21/0x23/0x25/0x27
 # (sub <= 10 -> 16, else 8); "block30"; "pp" = up to a -2 word (0x49-0x4B); "invalid" = handler never advances.
-# Semantics: notes/agents/events.md. Names with '?' are hypotheses.
+# Semantics: the old events note (removed). Names with '?' are hypotheses.
 _NAMES = """
 00 invalid_00 invalid | 01 route1_spawn09 list | 02 route1_spawn0a list | 03 route1_spawn0b list
 04 route1_spawn0c list | 05 route2_spawn09 list | 06 route2_spawn0a list | 07 route2_spawn0b list

@@ -5,7 +5,7 @@ running camera with a **HOTD2 camera id** while the run uses **TOD's**. The firs
 skeleton and the chapter 1 barrels. This page is the complete sweep.
 
 ## Facts
-- In a TOD run **every** script camera runs as `0x4000 + TOD id` (`HOTD2_CAMLOG=1` prints each change: 0x4031 ... 0x40FC in a full Arcade run, no
+- In a TOD run **every** script camera runs as `0x4000 + TOD id` (`TOD_CAMLOG=1` prints each change: 0x4031 ... 0x40FC in a full Arcade run, no
   plain ids). So a task written for HOTD2 camera `C` must test `0x4000 + (the constant Todus.exe's counterpart tests)`.
 - TOD renumbers the cameras, with an offset that is **not** constant: +0x10 for most (0x2F -> 0x3F, 0x84 -> 0x94, 0xBD -> 0xCD), +0x12 / +0x13 later
   (0xCC -> 0xDE, 0xDD -> 0xF0), +0x1C near the end, and a few single cameras moved (stage 4 truck 0xB9 -> 0xDB, 0xC1 -> 0xDC). Never add an offset by
@@ -30,8 +30,8 @@ and prints the immediates that differ, the camera constants compared, and the ju
 python3 -m venv ~/s61-work/venv && ~/s61-work/venv/bin/pip install capstone pefile      # never into the shared ~/tod-work/xvenv
 cd ~/dl/hotd2re-1.9-data/hotd2re && ~/s61-work/venv/bin/python -I <repo>/tools/camdiff.py game/Hod2.exe ~/tod-work/install/Todus.exe [wide]
 ```
-77 camera-reading functions: 67 paired directly, 10 rewritten in TOD and traced by hand (below). `HOTD2_RUNLOG=1` prints the first frame every task
-function runs; `HOTD2_CAMLOG=1` every running-camera change; `HOTD2_TASKLOG=1` the first spawn of every task function.
+77 camera-reading functions: 67 paired directly, 10 rewritten in TOD and traced by hand (below). `TOD_RUNLOG=1` prints the first frame every task
+function runs; `TOD_CAMLOG=1` every running-camera change; `TOD_TASKLOG=1` the first spawn of every task function.
 
 ## Ledger (every function that reads the camera id)
 `ran` = the function's task ran in the full Arcade run at warp 8 (frame 245k, RUNLOG); otherwise the code is only reached in Boss mode or not at all
@@ -84,20 +84,20 @@ Todus.exe's dispatcher 0x0042DA60 maps the modes exactly like Hod2.exe's 0x00440
   camera 0xB9 / 0xC1) and the crash prop animations (states 3..6, props 0x1CC / 0x1CD) are gone, the state only counts up to 7. `Motion4` / `Motion5` now do the
   same in TOD mode (before, state 2 waited forever for a camera id that never ran). Mode 4 keeps the model change at tick 0x38E (TOD: 0x985 = 0x954 renumbered).
 - **Mode 6** (Todus 0x42E9A0, 8 states; Hod2 0x4413C0): not ported in either build and never reached: the Arcade run uses modes 2, 3, 4 (chapter 4) and
-  Boss mode 7 (Strength, stage 3 scene 29) modes 3, 8, 9. `HOTD2_RUNLOG=1` prints `VEHMODE mode state` the first time each pair runs.
+  Boss mode 7 (Strength, stage 3 scene 29) modes 3, 8, 9. `TOD_RUNLOG=1` prints `VEHMODE mode state` the first time each pair runs.
 
 ## Open
-1. ~~st4 actor 0x48F050 (cameras 0xAE..0xB2)~~ **closed (s67, 2026-11-16)**: a full Arcade chapter 4 run (`--arcade 4`, warp 16, autotype, `HOTD2_RUNLOG=1`) from the first scene to the boss never spawns it (`ACTOR26ST3` line absent; the run passes stage 3 scenes 12..14 and 23, truck modes 2/3 and the boss at camera 0x40DB). TOD's records do not use it; the port code stays for HOTD2 only.
+1. ~~st4 actor 0x48F050 (cameras 0xAE..0xB2)~~ **closed (s67, 2026-11-16)**: a full Arcade chapter 4 run (`--arcade 4`, warp 16, autotype, `TOD_RUNLOG=1`) from the first scene to the boss never spawns it (`ACTOR26ST3` line absent; the run passes stage 3 scenes 12..14 and 23, truck modes 2/3 and the boss at camera 0x40DB). TOD's records do not use it; the port code stays for HOTD2 only.
 2. Camera **paths** used by other tasks were checked only where they sit in the functions above. `tools/camdiff.py` lists pushes of 0x22-shifted ids:
    world_actors / world_st6_boss / world_st2_actors / world_npc already handle theirs; nothing else was found (a wider path audit, e.g. the
    drill / lesson paths, was not done).
 3a. **Boss mode re-run with the current build (s67, 2026-11-16): all ten bosses reach the BOSS MODE report.**
    - Boss 6 (chapter 4 chainsaw boss) with **human-like typing** (`ctl.py autotype --human --cps 7`, real time): visible and attackable the whole fight, 12 words, 1m26. The
      invisible-boss problem only shows with fast / error-free typing, so this boss must always be tested the human way.
-   - Bosses 1-5 and 7-10: in-game `HOTD2_AUTOTYPE=1` at `HOTD2_WARP=8` (4-75 s each; boss rush 10 = 7m32 game time, lives kept). Quiz bosses 4 / 5 need the right answers: ctl state prompts now
+   - Bosses 1-5 and 7-10: in-game `TOD_AUTOTYPE=1` at `TOD_WARP=8` (4-75 s each; boss rush 10 = 7m32 game time, lives kept). Quiz bosses 4 / 5 need the right answers: ctl state prompts now
      carry `quiz` / `right` and `ctl.py autotype` types only the right head's answer (before it typed wrong heads and was dead after 13 characters). Boss 4 also passed with human typing.
-   - Recipes (scratch, not in the repo): `bossrun.sh N` (human typing, real time) and `bossfast.sh N` (warp 8 + autotype), both with `HOTD2_CAMLOG/RUNLOG/SKIPLOG`, polling `report` / `results`.
-3. Verification (Boss mode, `--boss N`, warp 8 + autotype, `HOTD2_CAMLOG=1 HOTD2_RUNLOG=1`, all ten bosses run to the end and chain in `--boss 10`):
+   - Recipes (scratch, not in the repo): `bossrun.sh N` (human typing, real time) and `bossfast.sh N` (warp 8 + autotype), both with `TOD_CAMLOG/RUNLOG/SKIPLOG`, polling `report` / `results`.
+3. Verification (Boss mode, `--boss N`, warp 8 + autotype, `TOD_CAMLOG=1 TOD_RUNLOG=1`, all ten bosses run to the end and chain in `--boss 10`):
    - st4 boss (`--boss 6`, stage 3 scene 27): camera 0x40DB; `EngineSound` fires at ticks 395 off, 460 on, 785 off, 810 on, 930 off, 960 on, 1075 off, 1110 on
      = HOTD2's 0x18B / 0x1CC / 0x311 / 0x32A / 0x3A2 / 0x3C0 / 0x433 / 0x456 exactly.
    - st4 truck (`--boss 7`, scene 29): camera 0x40CD at the start (rotation flip of the mode 9 truck), then 0x40DC: engine sound at 240 off, 310 on, 500 off,

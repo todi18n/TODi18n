@@ -1,7 +1,7 @@
 #pragma once
 
 // Channel management of the HOTD2 sound layer, ported from the original on top of an abstract backend
-// (the original backend is the DirectSound wrapper 0x004A2F50..0x004A4BE0; see notes/agents/sound.md).
+// (the original backend is the DirectSound wrapper 0x004A2F50..0x004A4BE0; see the old sound note (removed)).
 //
 // 21 channels: 0..14 are picked automatically for SE, 15 = BGM (streamed), 16 = voice, 17 = START_COIN SEs.
 // Snd_PlayFile keeps a 6-entry ring of recently opened SE channels (0x008101C8, (channel, id) pairs) whose
@@ -82,11 +82,10 @@ public:
 
     // The port's volume settings (not in the original): a gain 0..1 per category, applied through SoundBackend::SetGain
     // when a channel gets its buffer (PlayFile) and at once to every channel by SetVolumes. Categories: kMusic = the BGM
-    // channel 15; kGuns = the gunshot samples (a file name containing GUN: COMMON\GUN1..5, DC_SE\TOY_GUN1 / AIR_GUN /
-    // MCHN_GUN / SHOT_GUN); kSfx = everything else (voices and the coin channel included).
-    enum Category : uint8_t { kMusic = 0, kGuns = 1, kSfx = 2 };
+    // channel 15; kSfx = everything else (voices and the coin channel included).
+    enum Category : uint8_t { kMusic = 0, kSfx = 1 };
     struct Volumes {
-        float gain[3] = { 1.0f, 1.0f, 1.0f };  // indexed by Category
+        float gain[2] = { 1.0f, 1.0f };  // indexed by Category
     };
     void SetVolumes(const Volumes& v);
     // Type of the Dead's Sound settings (typing_sound_groups.h): a gain 0..1 per group (typing_sound_groups.h) on top

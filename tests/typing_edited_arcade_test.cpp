@@ -11,6 +11,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include "dictionary_support.h"
 #include "game/typing_dictionary.h"
 #include "game/typing_language.h"
 #include "game/typing_mode.h"
@@ -22,14 +23,13 @@ using namespace game;
 static int CheckLanguage(const std::string& dir, const std::string& code) {
     CHECK(TypingLanguageSet(code == "en-GB" ? "" : code, dir));
     DictionaryResetAll();
-    Dictionary d = DictionaryExport(false);
+    TestBanks d = ExportAll();
+    size_t notShipped = 0;   // banks the pack does not ship: the English text before the edit (s45)
+    for (const auto& entry : d.banks) notShipped += DictionaryShipped(entry.first) ? 0 : 1;
     std::set<std::string> markers, unedited, fallback;
     std::set<std::string> ownBanks;
-    const size_t notShipped = d.fallback.size();   // banks the pack does not ship: the export lists them with their English text (s45)
     for (auto& [name, recs] : d.banks) {
         ownBanks.insert(name);
-        if (std::find(d.fallback.begin(), d.fallback.end(), name) != d.fallback.end())
-            for (auto& r : recs) r.text = DictionaryCellsToText(r.text);   // the editor would show them as English; markers are made from the cells' letters
         std::set<std::string> folded;   // the importer's repeat rule folds case
         for (auto& r : recs) {
             std::string cells, prob, low;
@@ -44,9 +44,8 @@ static int CheckLanguage(const std::string& dir, const std::string& code) {
             markers.insert(both);
         }
     }
-    d.fallback.clear();
     std::vector<std::string> problems;
-    if (!DictionaryApply(d, false, problems)) { for (auto& p : problems) std::fprintf(stderr, "%s: %s\n", code.c_str(), p.c_str()); CHECK(false); }
+    if (!ApplyBanks(d, problems, true)) { for (auto& p : problems) std::fprintf(stderr, "%s: %s\n", code.c_str(), p.c_str()); CHECK(false); }
     // built-in English texts of banks the language does not ship
     for (const auto& b : TypingWordBanks()) if (!ownBanks.count(std::string(b.name))) for (const auto& w : TypingWords(b)) fallback.insert(std::string(w.text));
     for (const auto& b : TypingBuiltinBanks()) if (!ownBanks.count(std::string(b.name))) for (const auto& w : TypingWords(b)) fallback.insert(std::string(w.text));

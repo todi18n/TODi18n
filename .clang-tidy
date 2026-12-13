@@ -30,7 +30,7 @@ Checks: >
   -performance-no-int-to-ptr,
   -performance-enum-size
 WarningsAsErrors: ''
-HeaderFilterRegex: '.*/hotd2-re[^/]*/src/.*'
+HeaderFilterRegex: '.*/todi18n[^/]*/src/.*'
 CheckOptions:
   # TaskSystem::TaskEnded is the task-exit unwind (thrown by a task to end itself); catching it and doing nothing is the point.
   bugprone-empty-catch.AllowEmptyCatchForExceptions: 'game::TaskSystem::TaskEnded'

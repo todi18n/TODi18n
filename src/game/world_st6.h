@@ -1,7 +1,7 @@
 #pragma once
 
 // game::World - stage 6 (st6evtbl.bin), the final boss and the ending: helpers shared by the world_st6*.cpp /
-// world_ending*.cpp files. notes/agents/stage6.md describes the captures (build\scene_capture_auto_st6.txt,
+// world_ending*.cpp files. the old stage6 note (removed) describes the captures (build\scene_capture_auto_st6.txt,
 // build\scene_capture_auto_st6_end.txt), the stage start (world_test --stage-start 70806) and what is verified.
 
 #include <cstdint>
@@ -13,10 +13,10 @@ namespace game {
 
 // Per-world stage-6 state (World::Impl::st6)
 struct St6State {
-    // final boss orb slots 0x009A5F40 + i * 0x14 {idx, active, order, -, pos (+4), view z (+0x10)} and the sorted copy
+    // final boss orb slots 0x009A5F40 + i * 0x14 {idx, active, order, alive, pos (+4), view z (+0x10)} and the sorted copy
     // 0x009C8D60 (0x00429680)
     struct OrbSlot {
-        int8_t idx = 0, active = 0, order = 0;
+        int8_t idx = 0, active = 0, order = 0, alive = 0;  // alive = byte +3 (Tod_e: orbs not yet typed; 0x00418D40 counts it)
         float pos[3] = {};
         float z = 0;
     };

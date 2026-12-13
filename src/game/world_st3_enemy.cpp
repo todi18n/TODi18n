@@ -1,4 +1,4 @@
-// game::World - enemy pieces first reached in stage 3 (water: wakes, ...). Verification: notes/agents/stage3.md.
+// game::World - enemy pieces first reached in stage 3 (water: wakes, ...). Verification: the old stage3 note (removed).
 
 #include <cmath>
 #include <cstring>
@@ -17,7 +17,7 @@ float F32(const ExeImage& exe, uint32_t va) {
 }
 
 // Wake of an enemy wading in water (0x00408770 -> task 0x004083D0, object 0x13F4): two per enemy (+0x34 bit 2: the
-// mirrored one), following the parent's position on the water surface y (+0x137C); a model 0x1A78 + (frame % 50)
+// mirrored one), following the parent's position on the water surface y (+0x137C); a model 0x1D3D + (frame % 50)
 // scaled by the parent's movement (+0x1378 / +0x1374) and faded by +0x138C.
 struct WakeTask : EnemyTask {
     EnemyTask* parentEnemy = nullptr;  // +0x1390
@@ -57,20 +57,20 @@ void TaskWake(Task& t) {
     }
     memcpy(k.last, p.pos, 12);
     const float d2 = dz * dz + dy * dy + dx * dx;
-    if (k.sub == 1 || std::sqrt(d2) < F32(exe, 0x004C4CC8)) {
-        k.alpha = k.alpha - F32(exe, 0x004C4CC4);
-        k.scaleX = k.scaleX + F32(exe, 0x004C4CC0);
-        k.grow = k.grow - F32(exe, 0x004C4CC0);
+    if (k.sub == 1 || std::sqrt(d2) < F32(exe, 0x004DB158)) {
+        k.alpha = k.alpha - F32(exe, 0x004DB154);
+        k.scaleX = k.scaleX + F32(exe, 0x004DA500);
+        k.grow = k.grow - F32(exe, 0x004DA500);
     } else {
-        k.alpha = k.alpha + F32(exe, 0x004C4C88);
+        k.alpha = k.alpha + F32(exe, 0x004DA4E0);
         k.scaleX = 1.0f;
         k.grow = 1.0f;
     }
-    if (F32(exe, 0x004C4380) < k.alpha) k.alpha = 1.0f;
-    if (k.alpha < F32(exe, 0x004C436C)) k.alpha = 0;
-    if (k.grow < F32(exe, 0x004C436C)) k.grow = 0;
-    float sz = k.anim.kind == 0 ? k.scaleX * F32(exe, 0x004C4CBC) : k.scaleX + k.scaleX;
-    if (p.variant == 6) sz = k.scaleX * F32(exe, 0x004C4CB8);
+    if (F32(exe, 0x004DA4F0) < k.alpha) k.alpha = 1.0f;
+    if (k.alpha < F32(exe, 0x004DA49C)) k.alpha = 0;
+    if (k.grow < F32(exe, 0x004DA49C)) k.grow = 0;
+    float sz = k.anim.kind == 0 ? k.scaleX * F32(exe, 0x004DB150) : k.scaleX + k.scaleX;
+    if (p.variant == 6) sz = k.scaleX * F32(exe, 0x004DA568);
     Mat4 m = Mat4::Identity();
     if (k.sub == 0) mx::Translate(m, p.pos[0], k.waterY, p.pos[2]);
     else mx::Translate(m, k.pos[0], k.waterY, k.pos[2]);
@@ -78,14 +78,14 @@ void TaskWake(Task& t) {
     const float ahead[3] = { 0.0f, 0.0f, 2.0f };
     float pt[3];
     mx::Transform(m, ahead, pt);
-    if (k.alpha == F32(exe, 0x004C436C)) return;
+    if (k.alpha == F32(exe, 0x004DA49C)) return;
     k.frameF = k.frameF + k.grow;
     const int idx = static_cast<int>(k.frameF) % 0x32;  // __ftol
     Mat4 d = Mat4::Identity();
     mx::Translate(d, pt[0], pt[1], pt[2]);
     mx::RotY(d, k.rot[1]);
     mx::Scale(d, k.scaleX, 1.0f, sz);
-    w.Draw(idx + 0x1A78, d, 8, k.alpha);  // 0x004185A0
+    w.Draw(idx + 0x1D3D, d, 8, k.alpha);  // 0x004185A0 (Tod_e 0x0041302F: water.bin; Hod2 had 0x1B2C in komono_4)
 }
 
 // 0x00408770(parent, water y, yaw, mirror)
@@ -213,7 +213,7 @@ bool BodyOnScreen(World::Impl& w, const EnemyTask& e) {
     const float x1 = s * ex, y1 = s * ey;
     const float x2 = -((w.focal * v[0]) / v[2]);
     const float y2 = -((w.focal * v[1]) / v[2]);
-    const float kx = F32(w.exe, 0x004C49CC), kx2 = F32(w.exe, 0x004D1D10), ky = F32(w.exe, 0x004C49C8), ky2 = F32(w.exe, 0x004C4D00);
+    const float kx = F32(w.exe, 0x004DA6D8), kx2 = F32(w.exe, 0x004E21D4), ky = F32(w.exe, 0x004DAF3C), ky2 = F32(w.exe, 0x004E21D0);
     if ((x1 < kx || x2 < kx) && (kx2 < x1 || kx2 < x2) && (y1 < ky || y2 < ky)) return !(y1 <= ky2 && y2 <= ky2);
     return false;
 }
@@ -344,12 +344,12 @@ bool World::Impl::EnemyThrowReady(EnemyTask& e) {
     const int m5 = e.anim.nodes[5].model, m8 = e.anim.nodes[8].model;
     if (kind == 1) {
         if (EnemyPickTarget(e) != 1) return false;
-        return m5 == 0x1BA9 || m8 == 0x1BA5;
+        return m5 == 0x1EF4 || m8 == 0x1EEE;
     }
     if (kind == 0x13) {
-        if (m5 != 0x1ECE && m8 != 0x1ECA) return false;
+        if (m5 != 0x221F && m8 != 0x2217) return false;
     } else if (kind == 0x14) {
-        if (m5 != 0x1EF9 && m8 != 0x1EF5) return false;
+        if (m5 != 0x2251 && m8 != 0x224A) return false;
     } else {
         return false;
     }

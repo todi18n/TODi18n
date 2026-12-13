@@ -1,0 +1,70 @@
+# Hindi language profile; see lang/de.toml for the field descriptions.
+# Devanagari is typed on the Devanagari InScript layout (X layout `in`,
+# variant `deva`): one key, one code point, in the order of the text. A word
+# is drawn twice (`akshara`, see tools/todakshara.py): code point by code point
+# on the letter cells below, and above them shaped, one glyph per akshara
+# (consonant cluster with its vowel sign), from the records of font.bin's kanji.
+# The game compares the Latin letter cells without case, so only one cell of
+# each pair can hold a letter: 52 letters take A-Z, 0-9 and every symbol cell
+# but the full stop. Left out (the words avoid them): nukta, visarga, the
+# independent ऊ, ङ ञ ऋ ृ ॉ ऑ ळ; the danda is written as a full stop.
+
+name = "हिन्दी"
+menu = "Hindi"
+weight = 5
+akshara = true
+advance = 1.0
+
+[letters]
+"क" = { cell = "A", render = "क" }
+"ख" = { cell = "B", render = "ख" }
+"ग" = { cell = "C", render = "ग" }
+"घ" = { cell = "D", render = "घ" }
+"च" = { cell = "E", render = "च" }
+"छ" = { cell = "F", render = "छ" }
+"ज" = { cell = "G", render = "ज" }
+"झ" = { cell = "H", render = "झ" }
+"ट" = { cell = "I", render = "ट" }
+"ठ" = { cell = "J", render = "ठ" }
+"ड" = { cell = "K", render = "ड" }
+"ढ" = { cell = "L", render = "ढ" }
+"ण" = { cell = "M", render = "ण" }
+"त" = { cell = "N", render = "त" }
+"थ" = { cell = "O", render = "थ" }
+"द" = { cell = "P", render = "द" }
+"ध" = { cell = "Q", render = "ध" }
+"न" = { cell = "R", render = "न" }
+"प" = { cell = "S", render = "प" }
+"फ" = { cell = "T", render = "फ" }
+"ब" = { cell = "U", render = "ब" }
+"भ" = { cell = "V", render = "भ" }
+"म" = { cell = "W", render = "म" }
+"य" = { cell = "X", render = "य" }
+"र" = { cell = "Y", render = "र" }
+"ल" = { cell = "Z", render = "ल" }
+"व" = { cell = "0", render = "व" }
+"श" = { cell = "1", render = "श" }
+"ष" = { cell = "2", render = "ष" }
+"स" = { cell = "3", render = "स" }
+"ह" = { cell = "4", render = "ह" }
+"अ" = { cell = "5", render = "अ" }
+"आ" = { cell = "6", render = "आ" }
+"इ" = { cell = "7", render = "इ" }
+"ई" = { cell = "8", render = "ई" }
+"उ" = { cell = "9", render = "उ" }
+"ए" = { cell = "?", render = "ए" }
+"ऐ" = { cell = "!", render = "ऐ" }
+"ओ" = { cell = "%", render = "ओ" }
+"औ" = { cell = "$", render = "औ" }
+"ा" = { cell = "#", render = "ा" }
+"ि" = { cell = "@", render = "ि" }
+"ी" = { cell = ",", render = "ी" }
+"ु" = { cell = "-", render = "ु" }
+"ू" = { cell = "\"", render = "ू" }
+"े" = { cell = "&", render = "े" }
+"ै" = { cell = "/", render = "ै" }
+"ो" = { cell = "(", render = "ो" }
+"ौ" = { cell = ")", render = "ौ" }
+"्" = { cell = ":", render = "्" }
+"ं" = { cell = "*", render = "ं" }
+"ँ" = { cell = "'", render = "ँ" }

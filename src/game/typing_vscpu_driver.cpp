@@ -86,7 +86,7 @@ Action Driver::step(const std::vector<PromptView>& prompts, uint32_t frame, bool
         if (f >= 0) {
             a.select = prompts[f].serial;
             a.type = prompts[f].text[prompts[f].progress];
-            if (static const bool tr = std::getenv("HOTD2_VSCPU_TRACE") != nullptr; tr) std::fprintf(stderr, "vscpu LOCK f%u\n", frame);   // lock-on from no target (the original's CPULOCK)
+            if (static const bool tr = std::getenv("TOD_VSCPU_TRACE") != nullptr; tr) std::fprintf(stderr, "vscpu LOCK f%u\n", frame);   // lock-on from no target (the original's CPULOCK)
         }
     } else if (t.ev.character) {
         const int own = target(slot_);
@@ -96,7 +96,7 @@ Action Driver::step(const std::vector<PromptView>& prompts, uint32_t frame, bool
     // the slot's PERFECT counter (0x836B98), marks the locked prompt so its completion does not count as perfect, plays the slot's
     // mistake sound and never touches the typing record; on an owner with flag 0x200000 (the stage 5 Magician) it additionally clears
     // every prompt (spec 7). The port's mistype path does all of that, so the CPU sends a wrong character.
-    static const bool forceSpecial = std::getenv("HOTD2_VSCPU_FORCE_SPECIAL") != nullptr;   // debug: every CPU character on a Magician-owned word becomes SPECIAL
+    static const bool forceSpecial = std::getenv("TOD_VSCPU_FORCE_SPECIAL") != nullptr;   // debug: every CPU character on a Magician-owned word becomes SPECIAL
     bool special = t.ev.special;
     if (forceSpecial && t.ev.character && !t.ev.special && lockedPrompt(slot_).ownerSpecialState) { special = true; a.type = 0; }
     if (special && !a.type && !a.select) {

@@ -1,6 +1,6 @@
 #pragma once
 
-// The MSVC (VC6) CRT qsort linked into Hod2.exe (0x004ADCF7, shortsort 0x004ADE4B, swap 0x004ADE99).
+// The MSVC (VC6) CRT qsort of the original (addresses in the HOTD2 build, the engine this port started from: 0x004ADCF7, shortsort 0x004ADE4B, swap 0x004ADE99).
 // Reproduced exactly because it is not stable: the game's draw order for equal sort keys depends on it
 // (pass-1 list, Mdl_DrawPass1 0x004A88E0). cmp(a, b) returns <0, 0, >0 like the C comparator.
 

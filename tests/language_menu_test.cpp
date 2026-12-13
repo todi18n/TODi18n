@@ -16,6 +16,7 @@ static std::vector<std::string> Labels(const std::vector<LanguageEntry>& e, cons
 }
 int main(int argc, char** argv) {
     const std::string dir = argc > 1 ? argv[1] : "lang";
+    TypingLanguageSet("", dir);   // points the glyph lookups (names.atlas) at LANGDIR
     const auto entries = LanguageEntries(TypingLanguagesInstalled(dir));
     EXPECT(entries.size() > 20);
     EXPECT(entries[0].code.empty() && entries[0].label == "English (UK)");

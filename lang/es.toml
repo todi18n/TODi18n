@@ -1,0 +1,46 @@
+# Spanish language profile; see lang/de.toml for the field descriptions.
+# Spanish needs all 26 Latin letters and keeps . , ? ! ' - " (the
+# apostrophe and quotes for loanwords and titles), which leaves the digits
+# and $ @ / # % & * ( ) : for its 16 extra characters: á é í ó ú ü ñ in
+# both cases, and the opening ¿ and ¡, the sheet's ? and ! turned over.
+# None hangs below the line.
+
+name = "Español"
+menu = "Spanish"
+weight = 5
+
+[letters]
+"á" = { cell = "0", base = "a", marks = ["acute"], case = "Á" }
+"Á" = { cell = "$", base = "A", marks = ["acute"], case = "á" }
+"é" = { cell = "1", base = "e", marks = ["acute"], case = "É" }
+"É" = { cell = "@", base = "E", marks = ["acute"], case = "é" }
+"í" = { cell = "2", base = "i", marks = ["dotless", "acute"], case = "Í" }
+"Í" = { cell = "/", base = "I", marks = ["acute"], case = "í" }
+"ó" = { cell = "3", base = "o", marks = ["acute"], case = "Ó" }
+"Ó" = { cell = "#", base = "O", marks = ["acute"], case = "ó" }
+"ú" = { cell = "4", base = "u", marks = ["acute"], case = "Ú" }
+"Ú" = { cell = "&", base = "U", marks = ["acute"], case = "ú" }
+"ü" = { cell = "5", base = "u", marks = ["diaeresis"], case = "Ü" }
+"Ü" = { cell = "(", base = "U", marks = ["diaeresis"], case = "ü" }
+"ñ" = { cell = "6", base = "n", marks = ["tilde"], case = "Ñ" }
+"Ñ" = { cell = "*", base = "N", marks = ["tilde"], case = "ñ" }
+"¿" = { cell = "7", base = "?", marks = ["turned"] }
+"¡" = { cell = "8", base = "!", marks = ["turned"] }
+
+[ascii]
+"á" = "a"
+"Á" = "A"
+"é" = "e"
+"É" = "E"
+"í" = "i"
+"Í" = "I"
+"ó" = "o"
+"Ó" = "O"
+"ú" = "u"
+"Ú" = "U"
+"ü" = "u"
+"Ü" = "U"
+"ñ" = "n"
+"Ñ" = "N"
+"¿" = "?"
+"¡" = "!"

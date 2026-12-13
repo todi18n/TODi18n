@@ -10,7 +10,7 @@ session without disturbing the others, and the one hard rule: **never signal a p
 |---|---|---|
 | `~/tod-work/wine` (Wine binaries) | shared, read-only | use, never modify |
 | `~/tod-work/prefix`, `~/tod-work/install` | owned by the first session (`:7`) | **copy**, never run from them |
-| `~/tod-work/port`, ctl socket `hotd2.ctl`, `~/build/hotd2-linux-full` | owned by the first session (`:8`) | do not touch |
+| `~/tod-work/port`, ctl socket `tod.ctl`, `~/build/hotd2-linux-full` | owned by the first session (`:8`) | do not touch |
 | `~/dl/hotd2re-1.9-data`, `~/tod-work/bank-ext/tut.bank`, `~/tod-work/scan/focus.py`, `~/tod-work/xvenv` | shared, read-only | use |
 | Xephyr displays | one per owner | `:7 :8` first session, `:17 :19 :27` kbd/other, `:37 :38` session s5 |
 | worktree, build dir, scratch dir, ctl socket, wine prefix | **private per session** | see below |
@@ -42,12 +42,12 @@ echo 'export S=s21 SD_ORIG=:217 SD_PORT=:218 SW=$HOME/s21-work SB=$HOME/build/ho
 cd ~/projects/hotd2-re
 git worktree add -b tod-parity-sN ~/projects/hotd2-re-sN linux-port      # or any base commit
 cmake -S ~/projects/hotd2-re-sN -B ~/build/hotd2-sN -DCMAKE_BUILD_TYPE=Release \
-      -DHOTD2_ALLOW_64BIT=ON -DHOTD2_GLES2=ON -DHOTD2_SDL3=ON -DHOTD2_SDL_GPU=ON
+      -DTOD_ALLOW_64BIT=ON -DTOD_GLES2=ON -DTOD_SDL3=ON -DTOD_SDL_GPU=ON
 cmake --build ~/build/hotd2-sN --target play -j20
 ```
 Scratch dir needs a profile or the port blocks on a dark first-run screen: `game` and `scenes` are found relative to the
 cwd, so `ln -s ~/dl/hotd2re-1.9-data/hotd2re/{game,scenes} ~/sN-work/` and
-`cp ~/tod-work/port/hotd2re_* ~/sN-work/` (settings, save, profile). (The scripts below `cd` to `$SW`.)
+`cp ~/tod-work/port/todi18n_* ~/sN-work/` (settings, save, profile). (The scripts below `cd` to `$SW`.)
 
 ### Run (scripts in `tools/pi/local/session/`)
 

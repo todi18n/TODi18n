@@ -23,8 +23,8 @@ inline std::wstring Environment(const wchar_t* name) {
     std::wstring value(needed,L'\0');const DWORD actual=GetEnvironmentVariableW(name,value.data(),needed);if(!actual||actual>=needed)return {};value.resize(actual);return value;
 }
 inline std::filesystem::path Directory() {
-    auto overridePath=Environment(L"HOTD2_SHADER_CACHE_DIR");if(!overridePath.empty())return overridePath;
-    auto local=Environment(L"LOCALAPPDATA");if(local.empty())return {};return std::filesystem::path(local)/L"Hotd2Re"/L"ShaderCache"/L"dxbc-v1";
+    auto overridePath=Environment(L"TOD_SHADER_CACHE_DIR");if(!overridePath.empty())return overridePath;
+    auto local=Environment(L"LOCALAPPDATA");if(local.empty())return {};return std::filesystem::path(local)/L"Todi18n"/L"ShaderCache"/L"dxbc-v1";
 }
 struct Header {uint32_t magic=0x32484453,version=1,size=0,reserved=0;uint64_t key=0,checksum=0;};
 static_assert(sizeof(Header)==32);

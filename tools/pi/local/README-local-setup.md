@@ -1,6 +1,6 @@
 # ~/tod-work: local Wine for the TOD parity work
 
-Created 2026-11-05 for comparing the original Typing of the Dead with the HOTD2RE port on this laptop.
+Created 2026-11-05 for comparing the original Typing of the Dead with the todi18n port on this laptop.
 
 Everything lives inside `~/tod-work`. Nothing was installed with apt, nothing needs root, and no system file was changed.
 

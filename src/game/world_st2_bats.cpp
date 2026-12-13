@@ -3,7 +3,7 @@
 // 0x00448DF0, hit flash 0x00430C50 / 0x00430BD0). Variants (record P byte 1, +0x224): 0 a single bat that swoops at
 // the players at once; 1 a group circling (index = record state - 1) whose first member follows a spline path
 // (0x00564550) before it attacks; 2 / 3 other scenes (CODE only). The death code has per-variant floors / walls of the
-// scenes they appear in. Verification: notes/agents/stage2b.md (world_test --stage-start 14659 on
+// scenes they appear in. Verification: the old stage2b note (removed) (world_test --stage-start 14659 on
 // build\scene_capture_auto_st2.txt: bats at 17260 (variant 1, two) and 18004 (variant 0)).
 //
 // Precision: the game runs the x87 with 24-bit precision control, so every fadd / fsub / fmul / fdiv / fsqrt result is
@@ -78,7 +78,7 @@ struct BatTask : EnemyTask {
     int f230 = 0;              // +0x230
     int dir = 0;               // +0x234 (+1 / -1)
     int f238 = 0;              // +0x238
-    int flap = 0;              // +0x240 wing frame (model 0xBC1 + n)
+    int flap = 0;              // +0x240 wing frame (model 0xBF8 + n)
     int mode = 0;              // +0x244 attack mode (0 retreat, 1 path end, 2 from a circle)
     int duration = 0;          // +0x248
     int counter = 0;           // +0x24C
@@ -118,7 +118,7 @@ void PickTarget(World::Impl& w, BatTask& a) {
         const float* c = CamPos(w);
         const float dz = a.pos[2] - c[2], dx = a.pos[0] - c[0];
         const int d = Ftol(std::sqrt(dx * dx + dz * dz));
-        const float f = static_cast<float>(d) * F32(w.exe, 0x0055CB80);
+        const float f = static_cast<float>(d) * F32(w.exe, 0x004DA598);
         const int ang = CamYaw(w) + (r == 0 ? 0xC000 : 0x4000);
         a.offs[0] = static_cast<float>(Sin(ang) * f);
         a.offs[1] = static_cast<float>(Cos(ang) * f);
@@ -131,7 +131,7 @@ void PickTarget(World::Impl& w, BatTask& a) {
 // 0x00448110: goal on the quadratic B-spline of path 0x00564550[variant][index] (4 points of 3 s16 each), segment
 // +0x298 at +0x29C (weights 0x0042DFD0)
 void SplineGoal(World::Impl& w, BatTask& a) {
-    const uint32_t p = 0x00564550 + static_cast<uint32_t>((a.seg + (a.idx + a.kind * 4) * 4) * 3) * 2;
+    const uint32_t p = 0x004E21D8 + static_cast<uint32_t>((a.seg + (a.idx + a.kind * 4) * 4) * 3) * 2;
     const float t = a.segT;
     const float u = 1.0f - t;                    // 0x0042DFD0
     const float w0 = u * u * 0.5f;
@@ -146,7 +146,7 @@ void SplineGoal(World::Impl& w, BatTask& a) {
 // (rand() % 41) * 1e-4 + 0.012: speed of the attack lerp
 float AttackSpeed(World::Impl& w, uint32_t site) {
     const int r = w.Rand(site) % 0x29;
-    return static_cast<float>(r) * F32(w.exe, 0x0055D7B4) + F32(w.exe, 0x005646D4);
+    return static_cast<float>(r) * F32(w.exe, 0x004DB968) + F32(w.exe, 0x004E235C);
 }
 
 // Common "swoop at the players" setup (0x00446C0C.., 0x00447AB7..): state 4 mode 2
@@ -164,8 +164,8 @@ void StartSwoop(World::Impl& w, BatTask& a, uint32_t randSite) {
     w.bat43Attacker = a.idx;
     const float* c = CamPos(w);
     const float dz = a.pos[2] - c[2], dx = a.pos[0] - c[0];
-    a.radius294 = std::sqrt(dx * dx + dz * dz) * F32(w.exe, 0x0055CB28);
-    a.swoopStep = Ftol(a.dt * F32(w.exe, 0x005646D0));
+    a.radius294 = std::sqrt(dx * dx + dz * dz) * F32(w.exe, 0x004DA530);
+    a.swoopStep = Ftol(a.dt * F32(w.exe, 0x004E2358));
     PickTarget(w, a);
 }
 
@@ -178,7 +178,7 @@ void State0(World::Impl& w, BatTask& a) {
     const int c = a.counter;
     a.wingYaw = c * 0x444;
     int8_t n = 0;
-    w.exe.Read(0x00592940 + static_cast<uint32_t>(a.idx), &n, 1);
+    w.exe.Read(0x0059CC18 + static_cast<uint32_t>(a.idx), &n, 1);
     const int wait = n * 20;
     a.counter = c + 1;
     if (c > wait - 0xE) --a.flap;
@@ -193,7 +193,7 @@ void State0(World::Impl& w, BatTask& a) {
             a.circle = 0;
             a.radius290 = Bits(0x40C8F5C3);
             a.duration = 0x37;
-            a.centre[1] = a.home[1] + F32(w.exe, 0x004C43A4);
+            a.centre[1] = a.home[1] + F32(w.exe, 0x004DA5D4);
         } else {
             a.centre[0] = Bits(0xC3CF8000);
             a.centre[1] = Bits(0x430C0000);
@@ -208,7 +208,7 @@ void State0(World::Impl& w, BatTask& a) {
         a.goal2[1] = a.centre[1];
         a.f230 = 1;
         const int ang = a.circle - 0x2000;
-        const float r = F32(w.exe, 0x005646DC);
+        const float r = F32(w.exe, 0x004E2364);
         a.goal2[0] = static_cast<float>(Sin(ang) * r) + a.centre[0];
         a.goal2[2] = static_cast<float>(Cos(ang) * r) + a.centre[2];
         return;
@@ -225,7 +225,7 @@ void State0(World::Impl& w, BatTask& a) {
 // 1: 0x004466C0 circle around +0x1DC until +0x248 frames passed and no other bat attacks, then the path (state 3)
 void State1(World::Impl& w, BatTask& a) {
     a.flap = (a.flap + 1) % 0x1E;
-    a.rot[0] -= Ftol(static_cast<float>(0x1000 - a.rot[0]) * F32(w.exe, 0x005646E0));
+    a.rot[0] -= Ftol(static_cast<float>(0x1000 - a.rot[0]) * F32(w.exe, 0x004DA6AC));
     a.circle += a.kind == 1 ? 0x3E0 : -0x3E0;
     a.goal[1] = a.centre[1];
     a.goal[0] = static_cast<float>(Sin(a.circle) * a.radius290) + a.centre[0];
@@ -237,7 +237,7 @@ void State1(World::Impl& w, BatTask& a) {
     a.pos[1] = y;
     const float z = a.v[2] + a.pos[2];
     a.pos[2] = z;
-    a.legs -= Ftol(static_cast<float>(a.legs) * F32(w.exe, 0x004D1D24));
+    a.legs -= Ftol(static_cast<float>(a.legs) * F32(w.exe, 0x004DB32C));
     ++a.counter;
     if (a.counter > a.duration && w.bat43Attacker == -1 && w.runner->camera.modeCur == 2 && w.players > 0) {
         a.from[0] = x;
@@ -256,8 +256,8 @@ void State1(World::Impl& w, BatTask& a) {
 void State2(World::Impl& w, BatTask& a) {
     a.flap = (a.flap + 1) % 0x1E;
     const int base = a.f3C != 0 ? 0x3000 : 0x1000;
-    a.rot[0] -= Ftol(static_cast<float>(base - a.rot[0]) * F32(w.exe, 0x005646F8));
-    a.legs -= Ftol(static_cast<float>(0x3000 - a.legs) * F32(w.exe, 0x00564700));
+    a.rot[0] -= Ftol(static_cast<float>(base - a.rot[0]) * F32(w.exe, 0x004E2378));
+    a.legs -= Ftol(static_cast<float>(0x3000 - a.legs) * F32(w.exe, 0x004E2380));
     a.goal[0] = (a.goal2[0] - a.from[0]) * a.t + a.from[0];
     a.goal[1] = (a.goal2[1] - a.from[1]) * a.t + a.from[1];
     a.goal[2] = (a.goal2[2] - a.from[2]) * a.t + a.from[2];
@@ -267,11 +267,11 @@ void State2(World::Impl& w, BatTask& a) {
     a.pos[0] = x;
     const float z = a.v[2] + a.pos[2];
     a.pos[2] = z;
-    const int ang = Ftol(static_cast<float>(bob) * F32(w.exe, 0x005646E4));
+    const int ang = Ftol(static_cast<float>(bob) * F32(w.exe, 0x004E2368));
     const float s = static_cast<float>(Sin(ang) * 0.15);  // fmul qword 0x004C4C50
     const float y = (a.v[1] + a.pos[1]) + s;
     a.pos[1] = y;
-    a.t = a.t + F32(w.exe, 0x005646FC);
+    a.t = a.t + F32(w.exe, 0x004E237C);
     if (a.t > 1.0f) a.t = 1.0f;
     const float dz = a.goal2[2] - z, dy = a.goal2[1] - y, dx = a.goal2[0] - x;
     if (std::sqrt((dx * dx + dy * dy) + dz * dz) < 5.0f) {
@@ -290,21 +290,21 @@ void State2(World::Impl& w, BatTask& a) {
 // 3: 0x00446860 follow the spline path (two segments), then attack (variant 2: drift and swoop)
 void State3(World::Impl& w, BatTask& a) {
     a.flap = (a.flap + 1) % 0x1E;
-    a.rot[0] -= Ftol(static_cast<float>(0x3000 - a.rot[0]) * F32(w.exe, 0x005646F8));
+    a.rot[0] -= Ftol(static_cast<float>(0x3000 - a.rot[0]) * F32(w.exe, 0x004E2378));
     if (a.kind != 2) {
-        const int r = Ftol((static_cast<float>(a.seg) + a.segT) * F32(w.exe, 0x005643C0));
+        const int r = Ftol((static_cast<float>(a.seg) + a.segT) * F32(w.exe, 0x004E2048));
         a.rot[2] = Ftol(static_cast<float>(Sin(r) * 8192.0));  // fmul qword 0x005646F0
     }
     if (a.counter == 0) {
         SplineGoal(w, a);
         Steer(a, a.t);
-        a.t = a.t + F32(w.exe, 0x005646E8);
+        a.t = a.t + F32(w.exe, 0x004E236C);
         if (a.kind == 2) {
-            if (a.t > F32(w.exe, 0x004C4D08)) a.t = Bits(0x3E19999A);
-        } else if (a.t > F32(w.exe, 0x004D1D24)) {
+            if (a.t > F32(w.exe, 0x004DA4EC)) a.t = Bits(0x3E19999A);
+        } else if (a.t > F32(w.exe, 0x004DB32C)) {
             a.t = Bits(0x3E4CCCCD);
         }
-        const float lim = F32(w.exe, 0x004C4CB8);
+        const float lim = F32(w.exe, 0x004DA568);
         if (std::sqrt((a.v[0] * a.v[0] + a.v[1] * a.v[1]) + a.v[2] * a.v[2]) > lim) {
             float n[3] = { a.v[0], a.v[1], a.v[2] };
             const float len = std::sqrt((n[0] * n[0] + n[1] * n[1]) + n[2] * n[2]);  // 0x004AA9C0
@@ -315,7 +315,7 @@ void State3(World::Impl& w, BatTask& a) {
         }
         const float dz = a.goal[2] - a.pos[2], dy = a.goal[1] - a.pos[1], dx = a.goal[0] - a.pos[0];
         if (std::sqrt((dx * dx + dy * dy) + dz * dz) < 4.0f) a.segT = w.bat43SegStep + a.segT;
-        if (a.segT >= F32(w.exe, 0x005643E0)) {
+        if (a.segT >= F32(w.exe, 0x004E2070)) {
             ++a.seg;
             a.segT = 0;
             if (a.seg > 1) {
@@ -347,11 +347,11 @@ void State3(World::Impl& w, BatTask& a) {
     a.pos[2] = a.v[2] + a.pos[2];
     if (c <= 0) return;
     const int bob = (a.flap + 8) % 0x1E;
-    const float k = F32(w.exe, 0x00564404);
+    const float k = F32(w.exe, 0x004E2090);
     a.v[0] = a.v[0] * k;
     a.v[1] = a.v[1] * k;
     a.v[2] = a.v[2] * k;
-    const int ang = Ftol(static_cast<float>(bob) * F32(w.exe, 0x005646E4));
+    const int ang = Ftol(static_cast<float>(bob) * F32(w.exe, 0x004E2368));
     a.pos[1] = static_cast<float>(Sin(ang) * 0.5) + a.pos[1];  // fmul qword 0x004C4C98
     c = a.seg == 0 ? c - 1 : c + 1;
     a.counter = c;
@@ -367,14 +367,14 @@ void State4(World::Impl& w, BatTask& a) {
         a.goal[0] = ((c[0] + a.offs[0]) - a.from[0]) * a.t + a.from[0];
         a.goal[1] = (c[1] - a.from[1]) * a.t + a.from[1];
         a.goal[2] = ((c[2] + a.offs[1]) - a.from[2]) * a.t + a.from[2];
-        Steer(a, a.t * F32(w.exe, 0x005644F8));
+        Steer(a, a.t * F32(w.exe, 0x004DBC78));
         a.t = a.dt + a.t;
-        a.dt = a.dt + F32(w.exe, 0x004E30E0);
+        a.dt = a.dt + F32(w.exe, 0x004DA4E8);
         if (a.t > 1.0f) a.t = 1.0f;  // fcomp qword 0x004ECB70
         a.pos[0] = a.v[0] + a.pos[0];
         a.pos[1] = a.v[1] + a.pos[1];
         a.pos[2] = a.v[2] + a.pos[2];
-        d = Ftol(static_cast<float>(roll) * F32(w.exe, 0x005644F8));
+        d = Ftol(static_cast<float>(roll) * F32(w.exe, 0x004DBC78));
     } else {
         Mat4 m = Mat4::Identity();  // push; identity; RotY(+0x1F0); (sin(+0x1FC), 0, 0) transformed
         mx::RotY(m, a.baseYaw);
@@ -385,31 +385,31 @@ void State4(World::Impl& w, BatTask& a) {
         a.swoop = sw;
         a.pos[0] = ((c[0] + a.offs[0]) - a.from[0]) * a.t + a.from[0];
         a.pos[2] = ((c[2] + a.offs[1]) - a.from[2]) * a.t + a.from[2];
-        const float ky = (a.kind == 2 || a.kind == 0) ? F32(w.exe, 0x004C4D04) : F32(w.exe, 0x004C4CB0);
+        const float ky = (a.kind == 2 || a.kind == 0) ? F32(w.exe, 0x004DBE4C) : F32(w.exe, 0x004DB148);
         a.pos[1] = (c[1] - a.pos[1]) * ky + a.pos[1];
         a.pos[0] = out[0] * a.radius294 + a.pos[0];
         a.pos[2] = out[2] * a.radius294 + a.pos[2];
         a.t = a.dt + a.t;
         const int bob = (a.flap + 8) % 0x1E;
-        const int ang = Ftol(static_cast<float>(bob) * F32(w.exe, 0x005646E4));
+        const int ang = Ftol(static_cast<float>(bob) * F32(w.exe, 0x004E2368));
         a.pos[1] = static_cast<float>(Sin(ang) * 0.2) + a.pos[1];  // fmul qword 0x0055DD00
-        const int r = Ftol(static_cast<float>(Sin(sw + 0x4000) * static_cast<double>(F32(w.exe, 0x0055D22C))));
+        const int r = Ftol(static_cast<float>(Sin(sw + 0x4000) * static_cast<double>(F32(w.exe, 0x004DB3D4))));
         d = (roll - r) / 4;
     }
     a.rot[2] = roll - d;
-    a.rot[0] -= Ftol(static_cast<float>(0x1E00 - a.rot[0]) * F32(w.exe, 0x005646E0));
-    a.wing -= Ftol(static_cast<float>(a.wing + 0x1000) * F32(w.exe, 0x004C4C88));
-    a.wingL -= Ftol(static_cast<float>(a.wingL + 0x2800) * F32(w.exe, 0x004C4CC8));
-    a.wingR -= Ftol(static_cast<float>(0x2800 - a.wingR) * F32(w.exe, 0x0056470C));
+    a.rot[0] -= Ftol(static_cast<float>(0x1E00 - a.rot[0]) * F32(w.exe, 0x004DA6AC));
+    a.wing -= Ftol(static_cast<float>(a.wing + 0x1000) * F32(w.exe, 0x004DA4E0));
+    a.wingL -= Ftol(static_cast<float>(a.wingL + 0x2800) * F32(w.exe, 0x004DB158));
+    a.wingR -= Ftol(static_cast<float>(0x2800 - a.wingR) * F32(w.exe, 0x004DBE74));
     const int legsOld = a.legs;
-    a.legs -= Ftol(static_cast<float>(0x3000 - a.legs) * F32(w.exe, 0x00564700));
+    a.legs -= Ftol(static_cast<float>(0x3000 - a.legs) * F32(w.exe, 0x004E2380));
     ++a.legFrame;
     const float dz = a.pos[2] - c[2], dy = a.pos[1] - c[1], dx = a.pos[0] - c[0];
     if (std::sqrt((dx * dx + dy * dy) + dz * dz) >= 5.0f && static_cast<float>(a.counter) < 1.0f) return;
     // the hit
     if (a.target >= 0 && a.target < 2 && w.player[a.target].state == 5) w.PlayerTakeHit(a.target, 1, 9);  // 0x00415300
     a.state = 5;
-    const float k = (a.kind == 1 && a.mode == 1) ? F32(w.exe, 0x004C4CC8) : F32(w.exe, 0x004C43AC);
+    const float k = (a.kind == 1 && a.mode == 1) ? F32(w.exe, 0x004DB158) : F32(w.exe, 0x004DA508);
     a.v[0] = a.v[0] * k;
     a.v[1] = a.v[1] * k;
     a.v[2] = a.v[2] * k;
@@ -418,7 +418,7 @@ void State4(World::Impl& w, BatTask& a) {
     float rad = 0, yoff = 0;
     switch (a.kind) {  // 0x00447678
     case 0:
-        yoff = static_cast<float>(a.idx) * F32(w.exe, 0x005644FC);
+        yoff = static_cast<float>(a.idx) * F32(w.exe, 0x004E2178);
         rad = 15.0f;
         off = a.dir > 0 ? 0 : -0xF00;
         break;
@@ -427,16 +427,16 @@ void State4(World::Impl& w, BatTask& a) {
         else off = -0xC00 - w.Rand(0x004474BD) % 0x401;
         rad = 15.0f;
         const int r3 = w.Rand(0x004474D9) % 3;
-        yoff = (static_cast<float>(a.idx) * F32(w.exe, 0x004C4CB8) + static_cast<float>(r3)) + F32(w.exe, 0x004E30F0);
+        yoff = (static_cast<float>(a.idx) * F32(w.exe, 0x004DA568) + static_cast<float>(r3)) + F32(w.exe, 0x004DA6C0);
         break;
     }
     case 2:
-        yoff = static_cast<float>(a.idx) * F32(w.exe, 0x00564708);
+        yoff = static_cast<float>(a.idx) * F32(w.exe, 0x004E21BC);
         rad = 12.0f;
         off = a.dir > 0 ? 0 : 0x800;
         break;
     case 3:
-        yoff = static_cast<float>(a.idx) * F32(w.exe, 0x00564708);
+        yoff = static_cast<float>(a.idx) * F32(w.exe, 0x004E21BC);
         rad = 15.0f;
         off = a.dir > 0 ? 0 : -0x800;
         break;
@@ -456,7 +456,7 @@ void State4(World::Impl& w, BatTask& a) {
     a.counter = 0;
     a.t = 0;
     const int r = w.Rand(0x00447639) % 0x15;
-    a.dt = static_cast<float>(r) * F32(w.exe, 0x0055D7B4) + F32(w.exe, 0x00564704);
+    a.dt = static_cast<float>(r) * F32(w.exe, 0x004DB968) + F32(w.exe, 0x004E2384);
     w.bat43Attacker = -1;
     a.mode = 0;
     a.rot[2] = 0;
@@ -470,10 +470,10 @@ void State5(World::Impl& w, BatTask& a) {
     float r = 0;
     bool set = true;
     switch (a.kind) {  // 0x00447C04
-    case 0: add = 0x4000; r = F32(w.exe, 0x0055D2B4); break;
-    case 1: add = 0xE000; r = F32(w.exe, 0x005644FC); break;
-    case 2: add = 0x2000; r = F32(w.exe, 0x0055E1C8); break;
-    case 3: add = 0x1800; r = F32(w.exe, 0x004C43A0); break;
+    case 0: add = 0x4000; r = F32(w.exe, 0x004DA6BC); break;
+    case 1: add = 0xE000; r = F32(w.exe, 0x004E2178); break;
+    case 2: add = 0x2000; r = F32(w.exe, 0x004DBE50); break;
+    case 3: add = 0x1800; r = F32(w.exe, 0x004DA534); break;
     default: set = false; break;
     }
     if (set) {
@@ -488,7 +488,7 @@ void State5(World::Impl& w, BatTask& a) {
     a.pos[0] = x;
     const float z = a.pos[2] + a.v[2];
     a.pos[2] = z;
-    const int ang = Ftol(static_cast<float>(bob) * F32(w.exe, 0x005646E4));
+    const int ang = Ftol(static_cast<float>(bob) * F32(w.exe, 0x004E2368));
     const double s = Sin(ang);
     const float y = (a.v[1] + a.pos[1]) + static_cast<float>(s * 0.25);  // qword 0x00564720
     a.pos[1] = y;
@@ -505,17 +505,17 @@ void State5(World::Impl& w, BatTask& a) {
         a.rot[0] = a.rot[0] + e / 8;
         if (a.rot[0] < 0) a.rot[0] = 0;
     }
-    a.wing -= Ftol(static_cast<float>(a.wing) * F32(w.exe, 0x004C4CC0));
+    a.wing -= Ftol(static_cast<float>(a.wing) * F32(w.exe, 0x004DA500));
     if (cnt == 0) {
-        const int v = Ftol(static_cast<float>(a.circle) * F32(w.exe, 0x00564710));
+        const int v = Ftol(static_cast<float>(a.circle) * F32(w.exe, 0x004E2390));
         a.rot[2] = Ftol(static_cast<float>(static_cast<float>(Sin(v) * 8192.0) * static_cast<float>(-a.dir)));
     } else {
-        a.rot[2] -= Ftol(static_cast<float>(a.rot[2]) * F32(w.exe, 0x004C4CB0));
+        a.rot[2] -= Ftol(static_cast<float>(a.rot[2]) * F32(w.exe, 0x004DB148));
     }
-    a.legs = legs - Ftol(static_cast<float>(legs) * F32(w.exe, 0x004D1D24));
+    a.legs = legs - Ftol(static_cast<float>(legs) * F32(w.exe, 0x004DB32C));
     if (cnt == 0 && ((a.dir > 0 && a.circle > 0x8800) || (a.dir < 0 && a.circle < 0x7800))) a.counter = 1;
     if (a.counter == 0) return;
-    const float k = F32(w.exe, 0x00564404);
+    const float k = F32(w.exe, 0x004E2090);
     a.v[0] = a.v[0] * k;
     ++a.counter;
     a.v[1] = a.v[1] * k;
@@ -523,7 +523,7 @@ void State5(World::Impl& w, BatTask& a) {
     if (a.counter <= 0x1E || a.flap != 0x12) return;
     StartSwoop(w, a, 0x00447B04);
     if (a.kind != 0) {
-        const float q = F32(w.exe, 0x004C4C7C);
+        const float q = 0.75f /* Hod2 0x004C4C7C: no Tod pool entry, value copied */;
         a.v[0] = a.v[0] * q;
         a.v[1] = a.v[1] * q;
         a.v[2] = a.v[2] * q;
@@ -546,8 +546,8 @@ void BatDraw(World::Impl& w, BatTask& a) {
         mx::RotZ(b, 0x4007);
         mx::RotY(b, 0xDEC8);
         mx::RotX(b, 0x3FF9);
-        w.Draw(dead ? 0xBC0 : 0xBBF, b);
-        w.Draw(a.flap + 0xBC1, b);
+        w.Draw(dead ? 0xBF7 : 0xBF6, b);
+        w.Draw(a.flap + 0xBF8, b);
         {
             Mat4 h = b;
             mx::Translate(h, Bits(0xBF13FE5D), Bits(0xBED74BC7), Bits(0x3B6BEDFA));
@@ -559,21 +559,21 @@ void BatDraw(World::Impl& w, BatTask& a) {
             // last face frame without changing the other phases or cycle length.
             if (face == 0xF) face = 0xE;
             if (a.state == 6) face = 0;
-            w.Draw(static_cast<int>(face) + 0xBF8, h);
+            w.Draw(static_cast<int>(face) + 0xC2F, h);
         }
         if (!dead) {
             Mat4 g = b;
             mx::Translate(g, Bits(0x3FE89D49), 0.0f, 0.0f);
             mx::RotZ(g, a.wing);
             mx::RotY(g, a.wingYaw);
-            w.Draw(0xBF1, g);
+            w.Draw(0xC28, g);
             {
                 Mat4 q = g;
                 mx::Translate(q, Bits(0x3DB7B4A2), Bits(0x3EDF212D), Bits(0xBC449BA6));
                 mx::RotZ(q, 0);
                 mx::RotY(q, 0xC041);
                 mx::RotX(q, a.wingL + 0xD494);
-                w.Draw(0xBF4, q);
+                w.Draw(0xC2B, q);
             }
             {
                 Mat4 q = g;
@@ -581,7 +581,7 @@ void BatDraw(World::Impl& w, BatTask& a) {
                 mx::RotZ(q, 0);
                 mx::RotY(q, 0xC041);
                 mx::RotX(q, a.wingR + 0x4EE0);
-                w.Draw(0xBF2, q);
+                w.Draw(0xC29, q);
             }
         }
     }
@@ -591,14 +591,14 @@ void BatDraw(World::Impl& w, BatTask& a) {
         mx::RotZ(l, 0xC000);
         mx::RotY(l, a.legs + 0x3C0);
         mx::RotX(l, 0xC000);
-        w.Draw(side == 0 ? 0xBF6 : 0xBF5, l);
+        w.Draw(side == 0 ? 0xC2D : 0xC2C, l);
         mx::Translate(l, Bits(0x3F2A4A8C), 0.0f, 0.0f);
         mx::RotZ(l, 0xDB13);
         mx::RotY(l, 0);
         mx::RotX(l, 0);
-        w.Draw(side == 0 ? 0xBBE : 0xBBD, l);
+        w.Draw(side == 0 ? 0xBF5 : 0xBF4, l);
         mx::Translate(l, Bits(0x3F2E5604), 0.0f, 0.0f);
-        w.Draw(a.legFrame % 0xF + (side == 0 ? 0xC08 : 0xC18), l);
+        w.Draw(a.legFrame % 0xF + (side == 0 ? 0xC3F : 0xC4F), l);
     }
 }
 
@@ -623,7 +623,7 @@ void TaskHitFlash(Task& t) {
     if (0x52 < h.frame) w.ts.KillCurrent();
 }
 
-// 0x00448A80 (created by 0x00448900): a falling scrap (model 0xBF0, scale 0.15) swinging toward random points
+// 0x00448A80 (created by 0x00448900): a falling scrap (model 0xC27, scale 0.15) swinging toward random points
 struct ScrapTask : WTask {
     float p[3] = {};     // +0x34
     float drift = 0;     // +0x44
@@ -641,7 +641,7 @@ void TaskScrap(Task& t) {
     ScrapTask& s = t.As<ScrapTask>();
     const int step = s.step, ph = s.phase, sw = s.swing;
     s.p[0] = (s.to[0] - s.p[0]) / static_cast<float>(0x8000 / step) + s.p[0];
-    s.p[2] = (s.to[2] - s.p[2]) * F32(w.exe, 0x005647A0) + s.p[2];
+    s.p[2] = (s.to[2] - s.p[2]) * F32(w.exe, 0x004E2420) + s.p[2];
     const double sn = Sin(ph);
     s.p[1] = s.baseY - static_cast<float>(sn * 0.5);  // qword 0x004C4C98
     const int r = Ftol(static_cast<float>(static_cast<double>(sw) * sn));
@@ -654,11 +654,11 @@ void TaskScrap(Task& t) {
             return;
         }
         s.phase = 0;
-        s.to[0] = (static_cast<float>(w.Rand(0x00448B3C) % 0x3D) * F32(w.exe, 0x0055D230) + s.p[0]) - 3.0f;
+        s.to[0] = (static_cast<float>(w.Rand(0x00448B3C) % 0x3D) * F32(w.exe, 0x004DB158) + s.p[0]) - 3.0f;
         s.baseY = s.p[1];
-        s.to[2] = (static_cast<float>(w.Rand(0x00448B63) % 0x3D) * F32(w.exe, 0x0055D230) + s.p[2]) - 3.0f;
-        s.drift = (static_cast<float>(w.Rand(0x00448B90) % 7) * F32(w.exe, 0x0055D2B0) - F32(w.exe, 0x004E3100)) -
-                  F32(w.exe, 0x0056479C);
+        s.to[2] = (static_cast<float>(w.Rand(0x00448B63) % 0x3D) * F32(w.exe, 0x004DB158) + s.p[2]) - 3.0f;
+        s.drift = (static_cast<float>(w.Rand(0x00448B90) % 7) * F32(w.exe, 0x004DA5B0) - F32(w.exe, 0x004DB484)) -
+                  F32(w.exe, 0x004E241C);
         s.step = w.Rand(0x00448BBA) % 0x401 + 0x100;
         s.swing = w.Rand(0x00448BD0) % 0xC01 + 0x2400;
     }
@@ -669,7 +669,7 @@ void TaskScrap(Task& t) {
     mx::RotX(m, 0x4000);
     const float k = Bits(0x3E19999A);
     mx::Scale(m, k, k, k);
-    w.Draw(0xBF0, m);
+    w.Draw(0xC27, m);
 }
 
 // Splat on the floor 0x00448C50 -> task 0x00448CE0 (120 frames, growing / pulsing) -> 0x00448DF0 (fades out)
@@ -690,14 +690,14 @@ void TaskSplat(Task& t) {
         mx::Translate(m, s.pos[0], s.pos[1], s.pos[2]);
         mx::RotY(m, s.yaw);
         mx::RotX(m, s.pitch);
-        const int a = Ftol(static_cast<float>(s.timer) * F32(w.exe, 0x004C4CA4));
+        const int a = Ftol(static_cast<float>(s.timer) * F32(w.exe, 0x004DB13C));
         const float f = static_cast<float>(Cos(a) * s.scale) * 3.0f;
         Mat4 q = m;
         mx::Scale(q, f, 1.0f, f);
-        w.Draw(0x1A38, q);
+        w.Draw(0x1AEC, q);
         const float g = static_cast<float>(Sin(a) * s.scale);
         mx::Scale(m, g, g, g);
-        w.Draw(static_cast<int>(w.seedCounter % 0x1E) + 0x15E4, m);
+        w.Draw(static_cast<int>(w.seedCounter % 0x1E) + 0x166E, m);
         return;
     }
     if (++s.timer >= 0x1E && ++s.fade >= 0x28) {
@@ -710,7 +710,7 @@ void TaskSplat(Task& t) {
     mx::RotX(m, s.pitch);
     const float f = static_cast<float>(static_cast<double>(s.scale) * 3.0);  // qword 0x0055CB00
     mx::Scale(m, f, 1.0f, f);
-    w.Draw(0x1A38, m, 8, static_cast<float>(0x28 - s.fade) * F32(w.exe, 0x005643F8));  // 0x004185A0 (alpha)
+    w.Draw(0x1AEC, m, 8, static_cast<float>(0x28 - s.fade) * F32(w.exe, 0x004DB148));  // 0x004185A0 (alpha)
 }
 
 void SpawnSplat(World::Impl& w, float x, float y, float z, float scale, int pitch, int yaw) {
@@ -736,7 +736,7 @@ void TaskSplash3(Task& t) {
     Splash3Task& s = t.As<Splash3Task>();
     Mat4 m = Mat4::Identity();
     mx::Translate(m, s.p[0], s.p[1], s.p[2]);
-    w.Draw(s.frame + 0x1339, m);
+    w.Draw(s.frame + 0x1384, m);
     if (++s.frame > 0x1D) w.ts.KillCurrent();
 }
 
@@ -751,9 +751,9 @@ bool BelowPlane(const BatTask& a, float pa, float pb, float pc, float pd) {
 // ---------------------------------------------------------------------------------------------------------------------
 void BatDeath(World::Impl& w, BatTask& a) {
     if (a.landed != 0) {
-        a.pos[1] = a.pos[1] - F32(w.exe, 0x005644F8);
+        a.pos[1] = a.pos[1] - F32(w.exe, 0x004DBC78);
     } else {
-        const float vy = a.v[1] - F32(w.exe, 0x00564798);
+        const float vy = a.v[1] - F32(w.exe, 0x004E2418);
         a.v[1] = vy;
         const float x = a.pos[0] + a.v[0];
         a.pos[0] = x;
@@ -762,13 +762,13 @@ void BatDeath(World::Impl& w, BatTask& a) {
         const float y = vy + a.pos[1];
         a.pos[1] = y;
         a.rot[0] += a.spin;
-        int spin = Ftol(static_cast<float>(a.spin) * F32(w.exe, 0x0055CB40));
+        int spin = Ftol(static_cast<float>(a.spin) * F32(w.exe, 0x004DA550));
         a.spin = spin;
         switch (a.kind) {  // 0x004487B8
         case 0: {
-            if (x > F32(w.exe, 0x00564764)) {
+            if (x > F32(w.exe, 0x004E23E8)) {
                 for (int row = 0; row < 2; ++row) {  // two walls of 5 points each (0x005928C8)
-                    const uint32_t base = 0x005928C8 + static_cast<uint32_t>(row) * 60;
+                    const uint32_t base = 0x0059CBA0 + static_cast<uint32_t>(row) * 60;
                     auto P = [&](int i, int c) { return F32(w.exe, base + static_cast<uint32_t>(i * 3 + c) * 4); };
                     int i = 0;
                     if (x < P(1, 0)) {
@@ -780,17 +780,17 @@ void BatDeath(World::Impl& w, BatTask& a) {
                         }
                     }
                     const float cross = (P(i + 1, 2) - P(i, 2)) * (P(i, 0) - x) - (P(i + 1, 0) - P(i, 0)) * (P(i, 2) - a.pos[2]);
-                    if ((row == 0 && cross > 0.0f) || (row == 1 && cross < 0.0f)) a.v[2] = a.v[2] * F32(w.exe, 0x004C4C64);
+                    if ((row == 0 && cross > 0.0f) || (row == 1 && cross < 0.0f)) a.v[2] = a.v[2] * F32(w.exe, 0x004DA5B8);
                 }
             }
-            if (x < F32(w.exe, 0x00564760)) {
+            if (x < F32(w.exe, 0x004E23E4)) {
                 spin += 0x600;
                 a.pos[0] = Bits(0xC438C000);
                 a.v[0] = 0;
                 a.v[2] = 0;
                 a.spin = spin;
             }
-            if (y < F32(w.exe, 0x0056475C)) {
+            if (y < F32(w.exe, 0x004E23E0)) {
                 a.pos[1] = Bits(0x420FAD1E);
                 SpawnSplat(w, a.pos[0], Bits(0x420FC199), a.pos[2], 0.75f, 0, a.rot[1]);
                 a.landed = 1;
@@ -798,20 +798,20 @@ void BatDeath(World::Impl& w, BatTask& a) {
                 break;
             }
             float f = 0.0f;  // steps: floor 45 - n where x < n * 6 - 671
-            if (a.pos[0] < F32(w.exe, 0x00564758)) {
-                while (f > F32(w.exe, 0x00564754)) {
+            if (a.pos[0] < F32(w.exe, 0x004E23DC)) {
+                while (f > F32(w.exe, 0x004E23D8)) {
                     f = f - 1.0f;
-                    if (!(f * F32(w.exe, 0x0055E1C8) - F32(w.exe, 0x00564750) > a.pos[0])) break;
+                    if (!(f * F32(w.exe, 0x004DBE50) - F32(w.exe, 0x004E23D4) > a.pos[0])) break;
                 }
             }
-            f = f + F32(w.exe, 0x005308DC);
+            f = f + F32(w.exe, 0x004DA67C);
             if (y <= f) {
                 a.pos[1] = f;
                 w.Sound(0x1E16A9);
-                const float k = F32(w.exe, 0x004C43A8);
+                const float k = F32(w.exe, 0x004DA894);
                 a.spin += -0x400;
                 a.v[0] = a.v[0] * k;
-                a.v[1] = a.v[1] * F32(w.exe, 0x0056474C);
+                a.v[1] = a.v[1] * F32(w.exe, 0x004E23D0);
                 a.v[2] = a.v[2] * k;
             }
             break;
@@ -825,37 +825,37 @@ void BatDeath(World::Impl& w, BatTask& a) {
                     a.landed = 1;
                     w.Sound(0x1E16A9);
                 }
-            } else if (y < F32(w.exe, 0x00564768)) {
+            } else if (y < F32(w.exe, 0x004E23EC)) {
                 SpawnSplat(w, x, Bits(0x42453333), z, 0.75f, 0, 0xDC00);
                 a.landed = 1;
             }
             break;
         }
         case 2: {
-            if (x > F32(w.exe, 0x00564748) && x < F32(w.exe, 0x00564744) && z > F32(w.exe, 0x00564740) &&
-                z < F32(w.exe, 0x0056473C)) {
+            if (x > F32(w.exe, 0x004E23CC) && x < F32(w.exe, 0x004E23C8) && z > F32(w.exe, 0x004E23C4) &&
+                z < F32(w.exe, 0x004E23C0)) {
                 float f = 0.0f;
-                if (z < F32(w.exe, 0x00564738)) {
+                if (z < F32(w.exe, 0x004E23BC)) {
                     while (f < 8.0f) {
                         f = f + 1.0f;
-                        const float edge = (F32(w.exe, 0x0056473C) - f * F32(w.exe, 0x00564734)) - F32(w.exe, 0x00564734);
+                        const float edge = (F32(w.exe, 0x004E23C0) - f * F32(w.exe, 0x004E23B8)) - F32(w.exe, 0x004E23B8);
                         if (!(edge > z)) break;
                     }
                 }
-                f = f * F32(w.exe, 0x004E1FE4) - F32(w.exe, 0x0055E1B4);
+                f = f * F32(w.exe, 0x004E23B4) - F32(w.exe, 0x004DBE40);
                 if (y < f) {
                     a.pos[1] = f;
-                    a.v[1] = vy * F32(w.exe, 0x0055D2D8);
+                    a.v[1] = vy * F32(w.exe, 0x004DB47C);
                     if (a.f250 == 0) {
                         a.f250 = 1;
-                        a.v[0] = a.v[0] * F32(w.exe, 0x0055D2D8);
-                        a.v[2] = a.v[2] * F32(w.exe, 0x0055D2D8);
+                        a.v[0] = a.v[0] * F32(w.exe, 0x004DB47C);
+                        a.v[2] = a.v[2] * F32(w.exe, 0x004DB47C);
                         w.Sound(0x1E16A9);
                         a.spin += 0x600;
                     }
                 }
             }
-            if (a.pos[1] <= F32(w.exe, 0x00564730)) {
+            if (a.pos[1] <= F32(w.exe, 0x004E23B0)) {
                 a.pos[1] = Bits(0xC2100000);
                 SpawnSplat(w, a.pos[0], Bits(0xC20FEB85), a.pos[2], 0.75f, 0, a.rot[1]);
                 a.landed = 1;
@@ -864,7 +864,7 @@ void BatDeath(World::Impl& w, BatTask& a) {
             break;
         }
         case 3:
-            if (y <= F32(w.exe, 0x0055D2C8)) {
+            if (y <= F32(w.exe, 0x004DB468)) {
                 a.landed = 1;
                 Splash3Task* s = w.NewTask<Splash3Task>(TaskSplash3, 0x00448800);  // 0x004487D0
                 s->p[0] = x;
@@ -900,7 +900,7 @@ void TaskBat(Task& t) {
     // TOTD 0x00433390: the bat becomes a word target on its 30th task tick.
     if (w.cfg.portTyping && ++a.typingAge == 30) a.typingFlags &= ~0x400u;
     if (a.state != 6 && (a.flags34 & 8) &&
-        (a.kind != 0 || F32(w.exe, 0x005646D8) <= static_cast<float>(CtxTick(w)))) {
+        (a.kind != 0 || F32(w.exe, 0x004E2360) <= static_cast<float>(CtxTick(w)))) {
         HitFlashTask* h = w.NewTask<HitFlashTask>(TaskHitFlash, 0x00430BD0);  // 0x00430C50(+0x40): view position
         memcpy(h->p, a.viewPos, 12);
         h->frame = 0x3A;
@@ -918,7 +918,7 @@ void TaskBat(Task& t) {
         a.flags34 |= 0x10000;
         if (a.slot120 != -1) w.lockOn.Release(a.slot120);
         if (a.state == 0 || a.state == 2) a.flags34 |= 0x40000000;
-        const float k = F32(w.exe, 0x0055D1A0);
+        const float k = F32(w.exe, 0x004DB108);
         const float vx = a.v[0] * k;
         a.state = 6;
         a.counter = 0;
@@ -979,7 +979,7 @@ void TaskBat(Task& t) {
 
 // 0x00448900: n scraps around pos (task 0x00448A80, 9 rand calls each)
 void SpawnBatParticles(World::Impl& w, int n, const float pos[3]) {
-    const float k = F32(w.exe, 0x0055D230);
+    const float k = F32(w.exe, 0x004DB158);
     for (; n > 0; --n) {
         ScrapTask* s = w.NewTask<ScrapTask>(TaskScrap, 0x00448A80);
         s->p[0] = (static_cast<float>(w.Rand(0x00448932) % 0xB) * k + pos[0]) - 0.5f;
@@ -989,8 +989,8 @@ void SpawnBatParticles(World::Impl& w, int n, const float pos[3]) {
         s->p[2] = (static_cast<float>(rz) * k + pos[2]) - 0.5f;
         s->to[0] = (static_cast<float>(w.Rand(0x004489AD) % 0x3D) * k + s->p[0]) - 3.0f;
         s->to[2] = (static_cast<float>(w.Rand(0x004489D4) % 0x3D) * k + s->p[2]) - 3.0f;
-        s->drift = (static_cast<float>(w.Rand(0x004489FB) & 3) * F32(w.exe, 0x0055D2B0) - F32(w.exe, 0x004E3100)) -
-                   F32(w.exe, 0x0056479C);
+        s->drift = (static_cast<float>(w.Rand(0x004489FB) & 3) * F32(w.exe, 0x004DA5B0) - F32(w.exe, 0x004DB484)) -
+                   F32(w.exe, 0x004E241C);
         s->step = w.Rand(0x00448A29) % 0x201 + 0x200;
         s->swing = w.Rand(0x00448A3F) % 0x801 + 0x2800;
         s->yaw = w.Rand(0x00448A55) & 0xFFFF;
@@ -1048,7 +1048,7 @@ void SpawnBat(World::Impl& w, const SpawnRecord& r) {
         a->offs[0] = a->offs[1] = 0;
         a->swoop = 0;
         a->radius294 = 3.0f;
-        a->swoopStep = Ftol(a->dt * F32(w.exe, 0x005646D0));
+        a->swoopStep = Ftol(a->dt * F32(w.exe, 0x004E2358));
         if (w.players == 2) {
             a->target = static_cast<int8_t>(w.Rand(0x00446016) & 1);
         } else {
@@ -1099,7 +1099,7 @@ void TaskBatWater(Task& t) {
     w.LightChar();  // 0x0041DC70 (renderer state)
     Mat4 m = Mat4::Identity();
     mx::Translate(m, k.pos[0], k.pos[1], k.pos[2]);
-    w.Draw(0x10CF, m);
+    w.Draw(0x110C, m);
     w.LightScene();  // 0x0041DCC0
 }
 
@@ -1117,7 +1117,7 @@ void TaskBatWaterInit(Task& t) {
 void SpawnBatWater(World::Impl& w, const float pos[3]) {
     BatWaterTask* k = w.NewTask<BatWaterTask>(TaskBatWaterInit, 0x0043EFE0);
     k->pos[0] = pos[0];
-    k->pos[1] = pos[1] + F32(w.exe, 0x004C43AC);
+    k->pos[1] = pos[1] + F32(w.exe, 0x004DA508);
     k->pos[2] = pos[2];
     k->flags = 1;
     k->area = static_cast<int8_t>(w.runner->variant);

@@ -1,0 +1,11 @@
+LIBRARY todi18n_ca
+EXPORTS
+    ResolvePaths
+    CheckGameDirQuick
+    RequireGameDir
+    ExtendProgress
+    VerifyGameFiles
+    BrowseFolder
+    MakeBank
+    MakeBankRollback
+    RemoveUserData

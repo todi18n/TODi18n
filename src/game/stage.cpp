@@ -2,13 +2,16 @@
 
 #include <algorithm>
 
+#include "tod_tables.h"
+
 namespace game {
 
-bool StageSections::Load(const ExeImage& exe, int stage, bool alt) {
+bool StageSections::Load(const ExeImage& exe, int mode, int gameType) {
     sections.clear();
     objects.clear();
-    const uint32_t a = exe.U32((alt ? 0x00576A8C : 0x00576A2C) + stage * 4);
-    const uint32_t b = exe.U32((alt ? 0x00576ABC : 0x00576A5C) + stage * 4);
+    // Tod_e FUN_004032C0: game type 3 (boss) installs fixed tables, every other type FUN_00403310(mode)
+    const uint32_t a = gameType == 3 ? tod::kStageSectionsGametype3A : exe.U32(tod::kStageSectionsAPtrs + mode * 4);
+    const uint32_t b = gameType == 3 ? tod::kStageSectionsGametype3B : exe.U32(tod::kStageSectionsBPtrs + mode * 4);
     if (!exe.InData(a) || !exe.InData(b)) return false;
     int maxObj = -1;
     // The table has no count; read until two consecutive empty sections after the first, or 64 sections.
@@ -39,7 +42,7 @@ std::vector<int> StageSections::SectionModels(int section) const {
     std::vector<int> out;
     if (section < 0 || section >= static_cast<int>(sections.size())) return out;
     for (int o : sections[section])
-        if (o >= 0 && o < static_cast<int>(objects.size())) out.push_back(objects[o].first);
+        if (o >= 0 && o < static_cast<int>(objects.size()) && objects[o].first > 0) out.push_back(objects[o].first);
     return out;
 }
 

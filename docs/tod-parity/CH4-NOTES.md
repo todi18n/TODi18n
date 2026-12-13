@@ -16,7 +16,7 @@ Port = `tod` build of `tod-parity-s81` (from linux-port 55d08a5) with the shippe
      s78 beh33 -> 26 hand-over), 36/1, actor 0x31 beh 18 / 20. All are in `typing_enemy_schemas` sets (no motion list left unconverted).
    - Scenes the normal Arcade route visits: scene 0 (variants 1..6), 1 (1..3), 2 (1..8), 23 (1, 2: boss + truck). Scenes 3..22 (where most NPC
      and lizard records live) are **not reachable on the Arcade route in either build** (both go (2,8) -> (23,1)).
-2. **Unattended runs** (`ctl.py autotype --human`, seeds 1..3, 6-9 cps, 2-5 % typos, `HOTD2_LIVES=9`): scenes 0..2 and the boss (23,1) pass without
+2. **Unattended runs** (`ctl.py autotype --human`, seeds 1..3, 6-9 cps, 2-5 % typos, `TOD_LIVES=9`): scenes 0..2 and the boss (23,1) pass without
    a hang every time. The "stalls" the hunt reported were not hangs: the autotype losing the boss sentence (prompt stays half typed), the Game
    Over result book (mode 7) and a CONTINUE screen after a death in the lizard scene (section 33, second try). No CivWait / camera-tick stall.
 3. **Route / scene order, original vs port** (script pointer logging; original: `0xA379E8`, file offset = ptr - 0x9E4980 for st4; port:
@@ -26,13 +26,13 @@ Port = `tod` build of `tod-parity-s81` (from linux-port 55d08a5) with the shippe
 4. **Screenshots side by side** (scenes 0,2 NPC, 0,4, 1,1, 1,2 agent at the cage, 1,3 "MISSION: repel all zombies in 30 seconds",
    2,1 .. 2,8, 23,1): same cameras, same agent placement and pose, same mission card, same enemy types. The HUD differences in the
    shots (item boxes only in the port, PERFECT counter 99 in the original) are run history: the original run came through chapters 1-3.
-5. **Rescued citizens**: original run x3 (450 pts). Port with the in-engine autotype (`HOTD2_AUTOTYPE=1 HOTD2_WARP=4`): 3 per run in every
+5. **Rescued citizens**: original run x3 (450 pts). Port with the in-engine autotype (`TOD_AUTOTYPE=1 TOD_WARP=4`): 3 per run in every
    repetition (kinds 0x36, 0x48, 0x55, camera ticks ~631 / ~910 / ~640); a slow human-like typist (12 cps ctl autotype) gets only x2, because a
    citizen dies when the attackers are not killed in time (no bug).
 
 ## Debug switch added
 
-`HOTD2_RESCUELOG=1` prints `RESCUE total N kind K tick T` to stderr on each rescue (`world_civilian.cpp`, civilian script op 0x2C).
+`TOD_RESCUELOG=1` prints `RESCUE total N kind K tick T` to stderr on each rescue (`world_civilian.cpp`, civilian script op 0x2C).
 
 ## Open / not verified
 
@@ -45,7 +45,7 @@ Port = `tod` build of `tod-parity-s81` (from linux-port 55d08a5) with the shippe
 ```
 # port
 cd ~/projects/hotd2-re-s81/tools/pi/local/session
-HOTD2_LIVES=9 HOTD2_AUTOTYPE=1 ./start_port_tod.sh --arcade 4        # in-engine autotype; add HOTD2_WARP=4 for speed
+TOD_LIVES=9 TOD_AUTOTYPE=1 ./start_port_tod.sh --arcade 4        # in-engine autotype; add TOD_WARP=4 for speed
 python3 -I ../../ctl.py --sock ~/s81-work/ctl.sock state              # section, stall.script, civ (camera id / tick)
 # original: ./start_original.sh, 4x Return (3 s apart) to the chapter select, Return on chapter 1, poke warp 16 ($SW/poke.py), let chapters 1..3
 # run, poke warp 1 when chapter 4 starts (chain3.py detects it from the script pointer), log the pointer (omap2.py) + screenshots.

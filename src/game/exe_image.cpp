@@ -1,5 +1,7 @@
 #include "exe_image.h"
 
+#include "tod_tables.h"
+
 #include <algorithm>
 #include <cstring>
 #include <fstream>
@@ -7,9 +9,7 @@
 namespace game {
 
 namespace {
-constexpr uint32_t kNameTable = 0x004D1410;   // char* per texture file
-constexpr uint32_t kDescTable = 0x0055B9B8;   // descriptor array pointer per file
-constexpr uint32_t kCountTable = 0x0055C0A8;  // s16 count per file
+constexpr int kLastTexFile = 548;  // Tod_e texture file names are n = 1..548 (549, 550 are null, the mot name table follows)
 }  // namespace
 
 bool ExeImage::Load(const std::string& path) {
@@ -33,6 +33,9 @@ bool ExeImage::Load(const std::string& path) {
         memcpy(&x.rawSize, s + 16, 4);
         memcpy(&x.rawOffset, s + 20, 4);
         x.va += imageBase_;
+        char nm[9] = {};
+        memcpy(nm, s + 0, 8);
+        x.data = strcmp(nm, ".rdata") == 0 || strcmp(nm, ".data") == 0;
         sections_.push_back(x);
     }
     return true;
@@ -51,6 +54,18 @@ bool ExeImage::Read(uint32_t va, void* out, size_t size) const {
         }
     }
     return false;
+}
+
+uint8_t ExeImage::U8(uint32_t va) const {
+    uint8_t v = 0;
+    Read(va, &v, 1);
+    return v;
+}
+
+float ExeImage::F32(uint32_t va) const {
+    float v = 0;
+    Read(va, &v, 4);
+    return v;
 }
 
 uint32_t ExeImage::U32(uint32_t va) const {
@@ -78,33 +93,28 @@ std::string ExeImage::CStr(uint32_t va, size_t maxLen) const {
 }
 
 bool ExeImage::InData(uint32_t va) const {
-    return va >= 0x004C4000 && va < 0x009CC000;
+    for (const Section& s : sections_)
+        if (s.data && va >= s.va && va < s.va + std::max(s.vsize, s.rawSize)) return true;
+    return false;
 }
 
 std::vector<TextureFileEntry> ListTextureFiles(const ExeImage& exe) {
     std::vector<TextureFileEntry> out;
-    int misses = 0;
-    for (int n = 0; misses < 8; ++n) {
-        const std::string name = exe.CStr(exe.U32(kNameTable + n * 4));
-        if (name.size() > 4 && name.compare(name.size() - 4, 4, ".bin") == 0) {
-            misses = 0;
-            const uint32_t desc = exe.U32(kDescTable + n * 4);
-            const int count = exe.S16(kCountTable + n * 2);
-            if (exe.InData(desc) && count > 0 && count <= 4096) {
-                out.push_back({ n, name, desc, count });
-            }
-        } else {
-            ++misses;
-        }
+    for (int n = 1; n <= kLastTexFile; ++n) {
+        const std::string name = exe.CStr(exe.U32(tod::kTexNames + n * 4));
+        if (name.size() <= 4 || name.compare(name.size() - 4, 4, ".bin") != 0) continue;
+        const uint32_t desc = exe.U32(tod::kTexDescPtrs + n * 4);
+        const int count = exe.S16(tod::kTexDescCounts + n * 2);
+        if (exe.InData(desc) && count > 0 && count <= 4096) out.push_back({ n, name, desc, count });
     }
     return out;
 }
 
 std::vector<std::array<uint16_t, 16>> LoadPaletteBanks(const ExeImage& exe) {
-    constexpr uint32_t kPaletteTable = 0x0057A010;  // entries: s16 ?, s16 count (0x10), u32 colours*, s32 n
+    // entries: s16 pad, s16 count (0x10), u32 colours*, s32 n; Tod_e has 59 banks, index 0 is the default bank
     std::vector<std::array<uint16_t, 16>> banks;
     for (;;) {
-        const uint32_t e = kPaletteTable + 2 + static_cast<uint32_t>(banks.size()) * 12;
+        const uint32_t e = tod::kPaletteBanks + 2 + static_cast<uint32_t>(banks.size()) * 12;
         const int16_t count = exe.S16(e);
         const uint32_t ptr = exe.U32(e + 2);
         int32_t n = 0;

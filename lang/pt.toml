@@ -1,0 +1,64 @@
+# Portuguese language profile; see lang/de.toml for the field descriptions.
+# Portuguese needs all 26 Latin letters and keeps . , ? ! ' - " (the
+# apostrophe and quotes for loanwords and titles), which leaves 21 cells (the
+# digits and $ @ / # % & * ( ) : ") for its accented letters: every lower-case
+# one (á à â ã ç é ê í ó ô õ ú; ü is gone since the 1990 spelling reform) and
+# the capitals that begin words: Á À Â Ç É Ê Í Ó Ú (Água, À noite, Âmbito,
+# Ç in all-capital text, Éramos, Êxito, Índia, Óleo, Último). Ã Ô Õ are
+# written in lower case (aliases). No cell
+# drawn lower is free, so ç keeps its cedilla inside the line.
+
+name = "Português"
+menu = "Portugues"
+weight = 5
+
+[letters]
+"á" = { cell = "0", base = "a", marks = ["acute"], case = "Á" }
+"Á" = { cell = "$", base = "A", marks = ["acute"], case = "á" }
+"à" = { cell = "1", base = "a", marks = ["grave"], case = "À" }
+"À" = { cell = "@", base = "A", marks = ["grave"], case = "à" }
+"â" = { cell = "2", base = "a", marks = ["circumflex"], case = "Â" }
+"Â" = { cell = "/", base = "A", marks = ["circumflex"], case = "â" }
+"ã" = { cell = "3", base = "a", marks = ["tilde"] }
+"ç" = { cell = "4", base = "c", marks = ["cedilla"], case = "Ç" }
+"Ç" = { cell = "#", base = "C", marks = ["cedilla"], case = "ç" }
+"é" = { cell = "5", base = "e", marks = ["acute"], case = "É" }
+"É" = { cell = "%", base = "E", marks = ["acute"], case = "é" }
+"ê" = { cell = "6", base = "e", marks = ["circumflex"], case = "Ê" }
+"Ê" = { cell = "&", base = "E", marks = ["circumflex"], case = "ê" }
+"í" = { cell = "7", base = "i", marks = ["dotless", "acute"], case = "Í" }
+"Í" = { cell = "*", base = "I", marks = ["acute"], case = "í" }
+"ó" = { cell = "8", base = "o", marks = ["acute"], case = "Ó" }
+"Ó" = { cell = "(", base = "O", marks = ["acute"], case = "ó" }
+"ô" = { cell = "9", base = "o", marks = ["circumflex"] }
+"õ" = { cell = '"', base = "o", marks = ["tilde"] }
+"ú" = { cell = ":", base = "u", marks = ["acute"], case = "Ú" }
+"Ú" = { cell = ")", base = "U", marks = ["acute"], case = "ú" }
+
+[aliases]
+"Ã" = "ã"
+"Ô" = "ô"
+"Õ" = "õ"
+
+[ascii]
+"á" = "a"
+"Á" = "A"
+"à" = "a"
+"À" = "A"
+"â" = "a"
+"Â" = "A"
+"ã" = "a"
+"ç" = "c"
+"Ç" = "C"
+"é" = "e"
+"É" = "E"
+"ê" = "e"
+"Ê" = "E"
+"í" = "i"
+"Í" = "I"
+"ó" = "o"
+"Ó" = "O"
+"ô" = "o"
+"õ" = "o"
+"ú" = "u"
+"Ú" = "U"

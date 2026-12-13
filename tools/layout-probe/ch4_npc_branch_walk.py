@@ -5,7 +5,7 @@ import import_typing_events as E, import_typing_reference as base, typing_bank_i
 src='/home/user/tod-en-src'
 common=open(f'{src}/evt/comevtbl.bin','rb').read()
 mem=base.EventFile(common,open(f'{src}/evt/st4evtbl.bin','rb').read())
-d='/home/user/dl/hotd2re-1.9-data/hotd2re/game/typing_reference.bank'
+d='/home/user/dl/todi18n-1.9-data/todi18n/game/typing_reference.bank'
 n=io.read_bank(open(d,'rb').read()); o=io.read_bank(open(d+'.before-ch5fix','rb').read())
 a=[s for s in n['stages'] if s[0]==3][0][2]; b=[s for s in o['stages'] if s[0]==3][0][2]
 diffs=[base.SOURCE_STAGE+j for j in range(len(a)) if a[j]!=b[j]]

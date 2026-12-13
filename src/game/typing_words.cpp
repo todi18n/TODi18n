@@ -10,10 +10,10 @@
 namespace game {
 namespace {
 #include "game/typing_word_data.inc"
-// HOTD2_BANKLOG=1: every bank the game reads words from is named once on stderr ("BANK Z000L020"), so a test can tell which banks a
+// TOD_BANKLOG=1: every bank the game reads words from is named once on stderr ("BANK Z000L020"), so a test can tell which banks a
 // mode or boss fight draws from (tools/check_edited_boss.py).
 void LogBank(std::string_view name) {
-    static const bool on = std::getenv("HOTD2_BANKLOG") != nullptr;
+    static const bool on = std::getenv("TOD_BANKLOG") != nullptr;
     if (!on) return;
     static std::set<std::string> seen;
     if (seen.emplace(name).second) std::fprintf(stderr, "BANK %.*s\n", int(name.size()), name.data());
@@ -42,11 +42,11 @@ std::span<const TypingWordRecord> TypingShippedWords(std::string_view name) {
     return {};
 }
 void TypingDebugLog(const char* kind, std::string_view text) {
-    static const bool on = std::getenv("HOTD2_BANKLOG") != nullptr;
+    static const bool on = std::getenv("TOD_BANKLOG") != nullptr;
     if (on) std::fprintf(stderr, "%s %.*s\n", kind, int(text.size()), text.data());
 }
 const TypingWordBank* TypingBossBankOverride(int group) {
-    static const char* list = std::getenv("HOTD2_BOSS_BANKS");
+    static const char* list = std::getenv("TOD_BOSS_BANKS");
     if (!list) return nullptr;
     const std::string all = list;
     for (size_t at = 0; at < all.size();) {
@@ -75,7 +75,7 @@ const TypingBuiltinBank* FindTypingBuiltinBank(std::string_view name) {
     return nullptr;
 }
 
-int TypingWordBankLevel(int selector, int dynamicRank, int minimum, int maximum) {
+int TypingWordBankLevel(int selector, int dynamicRank, int minimum, int maximum, float scale) {
     // Original adaptive word difficulty has 16 rank entries. The two smallest
     // ranges use additive offsets; the remaining ranges use a multiplier.
     constexpr std::array<float,16> adjustment = {
@@ -83,7 +83,7 @@ int TypingWordBankLevel(int selector, int dynamicRank, int minimum, int maximum)
     constexpr std::array<int,16> low = {-10,-5,-5,-5,0,0,0,0,5,5,10,10,15,15,20,20};
     constexpr std::array<int,16> middle = {-10,-10,-5,-5,0,0,0,5,5,10,10,15,15,20,20,25};
     const int rank = std::clamp(dynamicRank, 0, 15);
-    float value = selector * .1f;
+    float value = selector * scale;
     if (value <= 15) value += low[rank];
     else if (value <= 30) value += middle[rank];
     else {
@@ -93,6 +93,6 @@ int TypingWordBankLevel(int selector, int dynamicRank, int minimum, int maximum)
         value *= 1.0f + adjustment[rank] * scale;
     }
     value = std::clamp(value, float(minimum), float(maximum));
-    return value <= 3.0f ? 0 : std::min(19, int((value + 5.0f) * .1f));
+    return value < 3.0f ? 0 : std::min(19, int((value + 5.0f) * .1f));
 }
 } // namespace game

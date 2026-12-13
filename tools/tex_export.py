@@ -1,24 +1,25 @@
-"""Export HOTD2 textures to PNG, using the descriptor tables in Hod2.exe.
+"""Export Typing of the Dead textures to PNG, using the descriptor tables in Tod_e.exe.
 
-Reference implementation of the game's texture upload (0x004AC270, Tex_CreateSurface).
+Reference implementation of the game's texture upload (Tex_CreateSurface); the table addresses are in typing_layouts.py.
 
-Tables (indexed by texture file number N, see notes/formats.md):
-  0x004D1410 + N*4   char* file name in tex\
-  0x0055B9B8 + N*4   -> descriptor array, 16 bytes per texture:
-                        s16 width, s16 height, u32 format, u32 dataOffset, u32 textureId
-  0x0055C0A8 + N*2   s16 texture count
+Tables (indexed by texture file number N; names are 1-based, see typing_layouts.py):
+  TEX_NAMES + N*4            char* file name in tex\
+  TEXTURE_DESCRIPTORS + N*4  -> descriptor array, 16 bytes per texture:
+                             s16 width, s16 height, u32 format, u32 dataOffset, u32 textureId
+  TEXTURE_COUNTS + N*2       s16 texture count
 format: bits 0-2 PVR pixel format (0 ARGB1555, 1 RGB565, 2 ARGB4444, 3 YUV422 [unsupported by the game]),
         bits 8-15 layout (0x01 twiddled, 0x03 VQ, 0x05 4bpp palette twiddled, 0x09 rectangle,
         0x0D rectangle twiddled).
 
-Usage:
-  python tools/tex_export.py --list                      # summary of all files/formats
-  python tools/tex_export.py --out build/tex_png [name]  # export (all files, or one e.g. common.bin)
-  python tools/tex_export.py --hashes build/tex_hashes.txt   # SHA-256 of decoded RGBA, for tests
+Usage (GAME is a pristine US install: GAME/Tod_e.exe and GAME/tex/):
+  python tools/tex_export.py --game GAME --list                      # summary of all files/formats
+  python tools/tex_export.py --game GAME --out build/tex_png [name]  # export (all files, or one e.g. scr_title.bin)
+  python tools/tex_export.py --game GAME --hashes build/tex_hashes.txt   # SHA-256 of decoded RGBA, for tests
 """
 import argparse
 import hashlib
 import os
+from pathlib import Path
 import struct
 import sys
 
@@ -26,13 +27,12 @@ import pefile
 
 sys.path.insert(0, os.path.dirname(__file__))
 from prs import decompress  # noqa: E402
+import typing_layouts as L  # noqa: E402
 
-EXE = "game/Hod2.exe"
+EXE = "game/Tod_e.exe"
 TEX_DIR = "game/tex"
-NAME_TABLE, DESC_TABLE, COUNT_TABLE = 0x004D1410, 0x0055B9B8, 0x0055C0A8
-PALETTE_TABLE = 0x0057A010   # static 16-colour ARGB1555 banks (copied to 0x00810200 by Tex_LoadPalettes 0x004ACCA0)
-GET_BANK = 0x0041C9E0        # Tex_GetPaletteBank(fileIndex, texIndex), executed via tools/emu.py
-COMMON_FILE = 1               # loaded by Res_LoadCommon -> no bank set -> bank 0
+NAME_TABLE, DESC_TABLE, COUNT_TABLE = L.TEX_NAMES, L.TEXTURE_DESCRIPTORS, L.TEXTURE_COUNTS
+PALETTE_TABLE = L.PALETTES   # static 16-colour ARGB1555 banks
 LAYOUT_NAMES = {0x1: "twiddled", 0x3: "vq", 0x5: "pal4", 0x9: "rect", 0xD: "rect_twiddled"}
 PIXEL_NAMES = {0: "argb1555", 1: "rgb565", 2: "argb4444", 3: "yuv422"}
 
@@ -41,7 +41,9 @@ class Exe:
     def __init__(self, path=EXE):
         self.pe = pefile.PE(path)
         self.base = self.pe.OPTIONAL_HEADER.ImageBase
-        self.lo, self.hi = 0x004C4000, 0x009CC000  # .rdata .. end of .data
+        data = [x for x in self.pe.sections if not x.Name.startswith(b".text")]   # .rdata .. end of .data
+        self.lo = self.base + min(x.VirtualAddress for x in data)
+        self.hi = self.base + max(x.VirtualAddress + x.Misc_VirtualSize for x in data)
 
     def u32(self, va):
         return struct.unpack("<I", self.pe.get_data(va - self.base, 4))[0]
@@ -216,12 +218,15 @@ def main():
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--out")
     ap.add_argument("--hashes")
+    ap.add_argument("--game", default="game", help="pristine install folder (Tod_e.exe, tex/)")
     ap.add_argument("name", nargs="?")
     args = ap.parse_args()
+    global TEX_DIR
+    TEX_DIR = os.path.join(args.game, "tex")
 
-    exe = Exe()
+    exe = Exe(os.path.join(args.game, "Tod_e.exe"))
     banks = load_palette_banks(exe)
-    emu = None
+    source = None
     stats = {}
     ok = fail = 0
     hash_lines = []
@@ -242,14 +247,10 @@ def main():
                 data = load_file(name)
             palette = None
             if (d["fmt"] >> 8) & 0xFF == 0x5:
-                if n == COMMON_FILE:
-                    bank = -1
-                else:
-                    if emu is None:
-                        from emu import ExeEmu
-                        emu = ExeEmu()
-                    bank = emu.call_cdecl(GET_BANK, n, d["index"])
-                    bank = bank - (1 << 32) if bank & 0x80000000 else bank
+                if source is None:
+                    from import_typing_reference import Executable, source_palette   # the importer's palette-bank selection rule
+                    source = Executable(Path(args.game) / "Tod_e.exe")
+                bank = source_palette(source, n, d["index"])
                 palette = palette_for(banks, bank, d["fmt"] & 7)
                 bank_lines.append(f"{name} {d['index']} {bank}")
             try:
@@ -275,7 +276,7 @@ def main():
     if args.hashes:
         with open(args.hashes, "w") as f:
             f.write("\n".join(hash_lines) + "\n")
-        # Palette bank per pal4 texture (from the emulated game function), for tests/tex_test.
+        # Palette bank per pal4 texture (the importer's rule), for tests.
         with open(os.path.splitext(args.hashes)[0] + "_banks.txt", "w") as f:
             f.write("\n".join(bank_lines) + "\n")
     print(f"palette banks in exe: {len(banks)}")

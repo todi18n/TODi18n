@@ -44,8 +44,9 @@ struct LetterSize { float width, left; };
 // The ASCII letter whose model a character is drawn from: itself, or for a letter of the active language
 // (stored as a cell character, see typing_language.h) its base letter; B stands in for letters without one (sharp s).
 bool gPlainAscii = false;  // the Tutorial's zombie tiles: the character is the key's own label, not a cell of the active language
-const TypingLetter* LanguageLetter(char c) { return gPlainAscii ? nullptr : TypingLanguageLetter(c); }
+const TypingLetter* LanguageLetter(char c) { return gPlainAscii || static_cast<unsigned char>(c) >= 0x80 ? nullptr : TypingLanguageLetter(c); }
 unsigned char GlyphShape(unsigned char c) {
+    if (c >= 0x80) return c & 0x7F;   // bit 7 = the plain ASCII character whose own cell the language took for a letter (digits in French)
     if (const auto* letter = LanguageLetter(char(c))) return letter->base ? static_cast<unsigned char>(letter->base) : 'B';
     return c;
 }
@@ -144,7 +145,7 @@ bool FlatTypingMaterial(int raw) {
 }
 
 int PreparedModel(World::Impl& w, int raw) {
-    const int model = w.typingReference.SourceModel(raw);
+    const int model = raw;
     if (model <= 0) return 0;
     if(FlatTypingMaterial(raw)) {
         auto& current=w.modelEdits[model];
@@ -312,19 +313,20 @@ void Text(World::Impl& w, Poster p, std::string_view text, size_t progress,
     float x = p.x + (centred ? (firstLeft - TextWidth(text)) * .5f * p.scale * .75f : 0);
     p.z += .01f;
     for (size_t i = 0; i < text.size(); ++i) {
-        const unsigned char c = static_cast<unsigned char>(text[i]) & 0x7F;
-        auto letter = Letter(c);
+        const unsigned char raw = static_cast<unsigned char>(text[i]);
+        const unsigned char c = raw & 0x7F;
+        auto letter = Letter(raw);
         if (!centred && c == 'I') letter.left = 0; // original one-key I special case, 0x004AF5C5
         x -= letter.left * p.scale * .75f;
         if ((i >= progress || typedTint) && c >= 32 && c < 128) {
             float drop = 0;
             if (c == 'g' || c == 'p' || c == 'q' || c == 'y') drop = -.2f;
             else if (c == 'j') drop = -.1f;
-            const unsigned char shape = GlyphShape(c);
+            const unsigned char shape = GlyphShape(raw);
             if (shape == 'g' || shape == 'p' || shape == 'q' || shape == 'y') drop = -.2f;
             else if (shape == 'j') drop = -.1f;
             const auto& tint = i < progress ? typedTint : reference ? yellow : white;
-            const auto* language = LanguageLetter(char(c));
+            const auto* language = LanguageLetter(char(raw));
             if (language) if (const auto* overlay = TypingLanguageOverlayAtlas(); overlay && p.z < 0 && w.focal > 0) {
                 const int glyph = TypingLanguageCellGlyph(char(c));
                 if (glyph >= 0 && size_t(glyph) < overlay->rects.size()) {
@@ -447,6 +449,7 @@ void AdvanceHud(World::Impl& w) {
 }
 
 void LifeHud(World::Impl& w) {
+    if (w.cfg.eventMode == 6) return;  // Tod_e 0x487215: cmpw $6,[0xA0C3E8] -> return (Training Mode shows no life lamps)
     // 0x004871F0: authored labels and staggered seven-frame heart animation.
     for (int player = 0; player < 2; ++player) {
         if (w.player[player].state != 5 && w.player[player].state != 4) continue;
@@ -986,22 +989,8 @@ void TypingWordCompleteHud(World::Impl& w,const TypingCompletion& done) {
     TypingWordCompleteHud(w,done,{});
 }
 
-void DrawTypingDrillPrompt(World::Impl& w,std::string_view text,size_t progress,const char* record) {
-    if(!w.typingReferenceActive || text.empty())return;
-    const WordRecordScope recordScope(record);
-    const int cells=std::max(3,int(TextWidth(text)+2.3f));
-    const auto& ui=w.typingDrill;
-    const float fallback[]={0,-3,-35};
-    const float* anchor=ui.visualAnchorValid?ui.visualAnchor.data():fallback;
-    Poster poster=Place(anchor,cells,false,w.focal);
-    Frame(w,poster,1u << w.typingPlayer,1,0);
-    const float vertical=poster.scale;
-    Text(w,poster,text,0,poster.y+.25f*vertical,true);
-    Text(w,poster,text,std::min(progress,text.size()),poster.y-.75f*vertical,false);
-}
-
 void TypingWordHud(World::Impl& w) {
-    if (!w.typingReferenceActive || w.typingReference.SourceModel(0x129E) <= 0 || w.focal <= 0) return;
+    if (!w.typingReferenceActive || w.focal <= 0) return;
     if (w.gameMode == 6 && !w.paused && !w.typingResultsActive && !w.stageResults.shown && !TypingDrillGameActive(w) && !w.front.todDemo &&
         w.cfg.eventMode != 8) {  // (the lesson screens of event mode 8 have no life icons / PERFECT bar)
         // The original hides the life icons and the health / PERFECT bars while a cut scene plays (TOD-DIFFERENCES 12).

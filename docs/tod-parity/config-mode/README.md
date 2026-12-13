@@ -9,7 +9,7 @@ and checked, one section per work unit (s26 to s50). This page is the map.
   Direct start for tests: `play ... --tod-front --config`.
 - **Language film strip** (one flag per language, `lang/flags/`, credits in `lang/flags/CREDITS.md`), then **Edit / Import / Export**.
 - **Editor** in the Tutorial's laptop scene: nine categories (word pools, special lists, story banks, genre dictionaries, quizzes, ...),
-  groups, entries, entry view, text field, confirm step, symbol picker (ja zh yue wuu: arrow keys over the atlas, `s33`), split/pairing of
+  groups, entries, entry view, text field, confirm step, symbol picker (ja zh yue wuu vi: arrow keys over the atlas, `s33`), split/pairing of
   letters and symbols. The laptop shows **the keyboard of the edited language** (s46); input is read by key position.
 - **Every language lists all 497 banks.** A bank the language pack does not ship starts as the built-in English text (yellow, tag `EN`) and is
   editable like any other; once edited it is used by the Drill, Arcade, Boss and the quizzes (s45). Each category shows `n/m  %`, the left panel
@@ -17,10 +17,11 @@ and checked, one section per work unit (s26 to s50). This page is the map.
 - Key help (left panel): action, then keycaps. Enter, Left, Right and Backspace are icons (`lang/icons-src/`), Enter and Esc are two caps wide.
   Non-Latin keyboards use a native letter for **Delete / Reset** instead of `D` / `R` (`editor_delete` / `editor_reset` lines of `lang/LANG.lang`, s47;
   the words behind the letters need a native-speaker check). Navigation: arrows, Home, End, Page Up, Page Down (lists and the picker; text
-  fields have no caret).
+  fields have no caret). **Typing a number in a list jumps to that row** (rows are numbered from 1 as listed; "Go to N" is shown; a number past
+  the last row starts over with the last digit, 0 is refused). It makes long banks quick to reach, e.g. for scripted sessions.
 - **Import / Export** open the host's file dialog (SDL; Windows common dialogs verified on Windows 10). Files are `todi18n-CODE.json`,
-  schema `lang/todi18n-dictionary.schema.json` (regenerate with `tools/make_dictionary_schema.py`). Export -> import -> export is byte-identical for
-  every language. Optional keys: `"added": true` (user-added entry, s34), top-level `"fallback"` and per-entry `"english": true` (s45).
+  format `todi18n-translations` (sparse, by key: `docs/DICTIONARY-KEYS.md`; replaced the whole-bank `todi18n-dictionary` format on 2026-12-11).
+  Export -> import -> export is byte-identical for every language.
 - User edits are stored per language in `<save>.typing.lang-CODE.json`, loaded on top of the shipped files, never overwritten by updates; Reset returns a bank
   to the shipped / English text.
 
@@ -55,8 +56,8 @@ Game-level drivers (start the port on a nested Xephyr via `tools/pi/local/sessio
 Pi: `tools/pi/check_config_pi.py` (cross-build recipe in SPIKES "Raspberry Pi"). Windows 10 / MSVC x86: `tools/win/build_all.bat`, `run_tests.ps1`, `launch.ps1`
 (the game needs `--typing-reference tut.bank`, else Edit silently opens the original Challenge menu). `tools/halo_metric.py` counts specks around text in a screenshot.
 
-Debug switches (inert unless set): `HOTD2_WARP=N|file`, `HOTD2_AUTOTYPE=1`, `HOTD2_WORDLOG=file` (every assigned word and its bank), `HOTD2_BANKLOG=1`,
-`HOTD2_BOSS_BANKS=ZE01L101,...` (force Boss banks), `HOTD2_DIALOG_AUTO=<dir>` (answers the file dialog), `HOTD2_CONFIG=1` (editor directly), `HOTD2_CTL` (control socket, `tools/pi/ctl.py`).
+Debug switches (inert unless set): `TOD_WARP=N|file`, `TOD_AUTOTYPE=1`, `TOD_WORDLOG=file` (every assigned word and its bank), `TOD_BANKLOG=1`,
+`TOD_BOSS_BANKS=ZE01L101,...` (force Boss banks), `TOD_DIALOG_AUTO=<dir>` (answers the file dialog), `TOD_CONFIG=1` (editor directly), `TOD_CTL` (control socket, `tools/pi/ctl.py`).
 
 ## Open
 Next-key highlight in the editor; AltGr levels are neither drawn nor typed by position; no icons for Esc / D / R; the strip percentage is only shown for the chosen

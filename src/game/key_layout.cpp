@@ -1077,4 +1077,62 @@ bool EditorKeyIsDead(std::string_view languageCode, uint32_t cp) {
     return deadAscii && (cp == '^' || cp == '`' || cp == '~');
 }
 
+const std::vector<KeyLayoutInfo>& KeyLayoutInfos() {
+    static const std::vector<KeyLayoutInfo> infos = {
+        {KeyLayout::US, "us", "English (US, QWERTY)"},
+        {KeyLayout::DE, "de", "German (QWERTZ)"},
+        {KeyLayout::FR, "fr", "French (AZERTY)"},
+        {KeyLayout::IT, "it", "Italian"},
+        {KeyLayout::ES, "es", "Spanish (Spain)"},
+        {KeyLayout::LATAM, "latam", "Spanish (Latin American)"},
+        {KeyLayout::PT, "pt", "Portuguese (Portugal)"},
+        {KeyLayout::PTBR, "br", "Portuguese (Brazil, ABNT2)"},
+        {KeyLayout::RO, "ro", "Romanian (Standard)"},
+        {KeyLayout::TR, "tr", "Turkish (Q)"},
+        {KeyLayout::RU, "ru", "Russian (JCUKEN)"},
+        {KeyLayout::GE, "ge", "Georgian"},
+        {KeyLayout::AR, "ara", "Arabic (101)"},
+        {KeyLayout::FA, "ir", "Persian (ISIRI 9147)"},
+        {KeyLayout::URDU, "pk", "Urdu"},
+        {KeyLayout::DEVA, "in", "Hindi / Marathi (Devanagari InScript)"},
+        {KeyLayout::BN, "in-ben", "Bengali (InScript)"},
+        {KeyLayout::TE_INSCRIPT, "in-tel", "Telugu (InScript)"},
+        {KeyLayout::TAMIL, "in-tam", "Tamil (InScript)"},
+        {KeyLayout::JIS, "jp", "Japanese (JIS)"},
+        {KeyLayout::KO, "kr", "Korean (2-set Hangul)"},
+        {KeyLayout::NG_YORUBA, "ng", "Yoruba (Nigeria)"},
+    };
+    return infos;
+}
+
+const char* KeyLayoutCode(KeyLayout layout) {
+    for (const auto& i : KeyLayoutInfos())
+        if (i.layout == layout) return i.code;
+    return "us";
+}
+
+bool KeyLayoutFromCode(std::string_view code, KeyLayout* layout) {
+    for (const auto& i : KeyLayoutInfos())
+        if (code == i.code) { *layout = i.layout; return true; }
+    return false;
+}
+
+KeyForm KeyLayoutForm(KeyLayout layout) {
+    return layout == KeyLayout::JIS ? KeyForm::JIS : KeyLayoutHasIsoKey(layout) ? KeyForm::ISO : KeyForm::ANSI;
+}
+
+const char* KeyFormName(KeyForm form) { return form == KeyForm::JIS ? "JIS" : form == KeyForm::ISO ? "ISO" : "ANSI"; }
+
+}  // namespace game
+
+namespace game {
+char KeyAltGrAsciiFor(KeyLayout layout, uint16_t scan, bool shift) {
+    struct Row { KeyLayout layout; uint16_t scan; char altGr, shiftAltGr; };
+    static const Row rows[] = {
+#include "key_altgr.inc"
+    };
+    for (const Row& r : rows)
+        if (r.layout == layout && r.scan == scan) return shift ? r.shiftAltGr : r.altGr;
+    return 0;
+}
 }  // namespace game

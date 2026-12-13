@@ -1,0 +1,90 @@
+# Shanghainese pool: HANZI READING, original entries, hand-written readings
+# (toneless Wugniu-style, see tools/todwugniu.py). Needs a native-speaker check.
+上海 zaon he
+阿拉 aq laq
+伊拉 yi laq
+侬好 non hau
+谢谢 jia jia
+再会 tse we
+对勿起 te veq chi
+勿要紧 veq iau cin
+勿晓得 veq shiau teq
+晓得 shiau teq
+呒没 m meq
+啥人 sa gnin
+哪能 na nen
+朋友 baon yeu
+老师 lau sy
+学生 ghoq san
+同学 don ghoq
+医生 i san
+先生 shi san
+小囡 shiau noe
+姆妈 m ma
+阿爸 aq pa
+外婆 nga bu
+爷叔 ya soq
+阿姨 aq yi
+弄堂 lon daon
+外滩 nga the
+浦东 phu ton
+豫园 yu yoe
+城隍庙 zen waon miau
+黄浦江 waon phu kaon
+南京路 noe cin lu
+淮海路 wa he lu
+人民广场 gnin min kuaon zaon
+吃饭 chiq ve
+吃茶 chiq zo
+吃酒 chiq cieu
+馄饨 wen den
+小笼包 shiau lon pau
+大饼 du pin
+油条 yeu diau
+豆浆 deu ciaon
+生煎 san ci
+排骨 ba kueq
+红烧肉 ghon sau gnioq
+白相 baq shiaon
+辰光 zen kuaon
+交关 kau kue
+邪气 zhia chi
+结棍 ciq kuen
+灵光 lin kuaon
+老好 lau hau
+瘪三 piq se
+小赤佬 shiau tshaq lau
+老克勒 lau kheq leq
+腔调 chiaon diau
+落雨 loq yu
+今朝 cin tsau
+明朝 min tsau
+天气 thi chi
+太阳 tha yaon
+月亮 gniuq liaon
+夜里 ya li
+勿搭界 veq taq ka
+早浪好 tsau laon hau
+闲话 ghe wo
+上海人 zaon he gnin
+上海闲话 zaon he ghe wo
+侬好！ non hau !
+侬好伐？ non hau va ?
+我是上海人。 ngu zy zaon he gnin .
+阿拉是好朋友。 aq laq zy hau baon yeu .
+谢谢侬！ jia jia non !
+勿要紧。 veq iau cin .
+覅客气。 viau khaq chi .
+对勿起，我来晏了。 te veq chi , ngu le e leq .
+侬哪能啦？ non na nen la ?
+啥地方？ sa di faon ?
+阿拉去白相。 aq laq chi baq shiaon .
+今朝天气蛮好。 cin tsau thi chi me hau .
+明朝落雨。 min tsau loq yu .
+我肚皮饿了。 ngu du bi ngu leq .
+吃饭了伐？ chiq ve leq va ?
+老好，老好。 lau hau , lau hau .
+覅吵。 viau tshau .
+慢点。 me ti .
+快点。 khua ti .
+我欢喜侬。 ngu hoe shi non .

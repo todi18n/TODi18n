@@ -1,0 +1,250 @@
+# Italian sentences, proverbs and phrases, 41 characters at most.
+
+# --- short sentences
+Ciao, come stai?
+Sto bene, grazie.
+Mi chiamo Marco.
+Sono uno studente.
+Lei è un medico.
+Lui è un ingegnere.
+Questa è la mia casa.
+Dov'è il bagno?
+Quanto costa questo?
+Non capisco.
+Parli più piano, per favore.
+Parlo un po' d'italiano.
+Abito a Roma.
+Abito a Milano.
+Che ore sono?
+Che giorno è oggi?
+Oggi è lunedì.
+Domani è martedì.
+Ieri era domenica.
+Ho fame.
+Ho sete.
+Ho sonno.
+Ho freddo.
+Ho caldo.
+Sono stanco.
+Sono felice.
+Sono in ritardo.
+Sono a casa.
+Vado a scuola.
+Vado al mare.
+Vado in città.
+Vengo dalla Sicilia.
+Mi piace il caffè.
+Mi piace la pizza.
+Mi piace il gelato.
+Non mi piace il pesce.
+Vorrei un tè, per favore.
+Vorrei un bicchiere d'acqua.
+Il conto, per favore.
+Un tavolo per due, grazie.
+Un caffè e un cornetto.
+Il treno è in ritardo.
+Dov'è la stazione?
+Dov'è l'ospedale?
+Dov'è la farmacia?
+Come si arriva in centro?
+Giri a destra, poi a sinistra.
+Vada sempre dritto.
+Perché sei triste?
+Perché è così tardi?
+Perciò sono rimasto a casa.
+Più tardi ti chiamo.
+Ci vediamo domani.
+Ci vediamo a casa mia.
+È una bella giornata.
+È già mezzogiorno.
+È troppo caro.
+È molto buono.
+È tutto qui?
+È ora di cena.
+Che bella città!
+Che cosa vuoi fare?
+Che cosa è successo?
+Chi è quell'uomo?
+Quando parti?
+Quanti anni hai?
+Ho vent'anni.
+Il gatto dorme sul divano.
+Il cane corre nel giardino.
+La luna è piena.
+Il cielo è azzurro.
+Fuori piove forte.
+Il sole splende.
+La neve cade piano.
+I bambini giocano a palla.
+Mia madre cucina la pasta.
+Mio padre legge il giornale.
+Mia sorella canta bene.
+Mio fratello gioca a calcio.
+Il nonno racconta una storia.
+La nonna prepara la torta.
+Il bambino mangia una mela.
+La ragazza beve il caffè.
+Apri la finestra, per favore.
+Chiudi la porta.
+Accendi la luce.
+Spegni la televisione.
+Prendi le chiavi.
+Ho perso il telefono.
+Ho comprato un libro nuovo.
+Ho visto un film bellissimo.
+Ieri sono andato al cinema.
+Domani vado a lavorare.
+Stasera cuciniamo insieme.
+Andiamo a mangiare fuori.
+
+# --- medium sentences
+Il treno per Firenze parte alle otto.
+Vorrei una camera per due notti.
+Scusi, può ripetere più lentamente?
+Non è facile imparare una lingua nuova.
+Mi piace passeggiare in riva al mare.
+La mia città è piccola ma molto bella.
+D'estate andiamo sempre in montagna.
+In inverno qui fa molto freddo.
+Il caffè italiano è il migliore.
+Ho mangiato troppo, ora ho mal di pancia.
+Che cosa c'è per cena stasera?
+Mi sono svegliato presto questa mattina.
+Il professore ha spiegato la lezione.
+Sono nato in una piccola città di mare.
+Il mercato è aperto fino alle due.
+Possiamo pagare con la carta di credito?
+Mi può dare un consiglio, per favore?
+È più facile di quanto pensassi.
+Perché non vieni con noi al lago?
+Il museo è chiuso il lunedì.
+La pizza è stata inventata a Napoli.
+Mia nonna fa la pasta in casa.
+La mia macchina è dal meccanico.
+Il cane abbaia ogni volta che suonano.
+Ha detto che sarebbe arrivato più tardi.
+La città è piena di turisti in agosto.
+Ci sono molte chiese antiche a Roma.
+Ho dimenticato l'ombrello sul treno.
+Non ho mai visto una città così bella.
+Vorrei un caffè senza zucchero, grazie.
+Quanto tempo ci vuole per arrivare?
+Il libro che hai letto è molto famoso.
+La festa comincia alle nove di sera.
+Dopo cena facciamo una passeggiata.
+Mio zio vive in campagna con le pecore.
+Il treno è partito cinque minuti fa.
+Ti telefono appena arrivo a casa.
+Sono andato a letto molto tardi.
+È una storia vecchia come il mondo.
+La libertà è un bene prezioso.
+La verità non è sempre facile da dire.
+Tutti i giovani amano la musica.
+Siamo arrivati all'aeroporto in anticipo.
+Perché non prendiamo un gelato?
+Il lunedì è il giorno più difficile.
+Venerdì sera andiamo tutti al cinema.
+Cos'è quel rumore là fuori?
+Così non si può andare avanti.
+Se è possibile, il tavolo vicino.
+Che cos'è successo alla tua bicicletta?
+
+# --- proverbs
+Chi dorme non piglia pesci.
+Chi va piano va sano e va lontano.
+Chi ben comincia è a metà dell'opera.
+Tutto è bene quel che finisce bene.
+Meglio tardi che mai.
+L'unione fa la forza.
+Can che abbaia non morde.
+Il lupo perde il pelo ma non il vizio.
+Natale con i tuoi, Pasqua con chi vuoi.
+Paese che vai, usanza che trovi.
+Ride bene chi ride ultimo.
+Patti chiari, amicizia lunga.
+Non è tutto oro quel che luccica.
+A caval donato non si guarda in bocca.
+Chi trova un amico trova un tesoro.
+Ogni lasciata è persa.
+L'appetito vien mangiando.
+Chi fa da sé fa per tre.
+Rosso di sera, bel tempo si spera.
+La notte porta consiglio.
+Il mattino ha l'oro in bocca.
+Dagli amici mi guardi Iddio.
+Una rondine non fa primavera.
+Tra il dire e il fare c'è il mare.
+Gallina vecchia fa buon brodo.
+Moglie e buoi dei paesi tuoi.
+Meglio un uovo oggi che la gallina.
+Aiutati che Dio t'aiuta.
+Il tempo è denaro.
+Roma non fu fatta in un giorno.
+Tutte le strade portano a Roma.
+Ogni promessa è debito.
+Chi si contenta gode.
+Errare è umano, perseverare è diabolico.
+Dove c'è gusto non c'è perdenza.
+
+# --- phrases for the middle and upper levels
+Buongiorno, un caffè e un cornetto.
+Buonasera, avete un tavolo per quattro?
+Scusi, dov'è la fermata dell'autobus?
+Mi dispiace, non ho capito la domanda.
+Grazie mille, è stato molto gentile.
+Prego, si accomodi pure.
+Salve, ho prenotato a nome Rossi.
+Il suo passaporto, per favore.
+Può portarmi il menù, per favore?
+Che cosa mi consiglia di mangiare?
+Per primo gli spaghetti al pomodoro.
+Per secondo vorrei il pesce alla griglia.
+Come dolce, una fetta di torta.
+Un bicchiere di vino rosso della casa.
+Acqua naturale o gassata?
+Vorrei pagare, è tutto compreso?
+Quanto manca per la stazione?
+Il biglietto vale due ore.
+Mi scusi, è libero questo posto?
+Dove posso comprare un biglietto?
+A che ora apre il museo?
+C'è una farmacia qui vicino?
+Mi serve un medico, è urgente.
+Ho un forte mal di testa.
+Non mi sento molto bene oggi.
+Può chiamare un taxi, per favore?
+L'albergo si trova in centro.
+Il negozio chiude alle sette di sera.
+Posso provare questa giacca?
+Avete una taglia più grande?
+Il colore mi piace, ma è troppo caro.
+Faccio sconto solo se compra due.
+Ho smarrito la valigia in aeroporto.
+Il volo è stato cancellato.
+Il treno ha quaranta minuti di ritardo.
+Quest'anno l'estate è stata molto calda.
+Ad aprile il tempo cambia ogni giorno.
+In autunno la campagna è piena di colori.
+La primavera è la mia stagione preferita.
+Il lago è tranquillo e l'acqua è limpida.
+Sulla collina c'è un vecchio castello.
+Nel bosco abitano volpi, lupi e cervi.
+La città è famosa per la sua università.
+Dalla finestra si vede tutta la valle.
+Ogni mattina bevo un caffè al bar.
+Il sabato mattina vado al mercato.
+La domenica pranziamo tutti dalla nonna.
+Il pranzo di Natale dura fino a sera.
+A Capodanno si mangiano le lenticchie.
+Per la mia età sono ancora molto attivo.
+Un buon libro è un amico fedele.
+Non è mai troppo tardi per imparare.
+Più studio, meno so.
+Parlare è facile, agire no.
+Perché la vita è così breve?
+È tutto quel che ho da dire.
+La felicità non si compra.
+La qualità conta più della quantità.
+La virtù sta nel mezzo.
+Dammi retta, è un affare da non perdere.
+Ahimè, ho dimenticato la password!

@@ -1,0 +1,225 @@
+# Turkish sentences, proverbs and phrases, 41 characters at most.
+
+# --- short sentences
+Merhaba!
+Nasılsın?
+İyiyim, sağ ol.
+Adım Ayşe.
+Ben öğrenciyim.
+O bir doktor.
+Bu benim evim.
+Evimiz yakın.
+Kitabım yeni.
+Kalemim mavi.
+Çay içiyorum.
+Kahve istiyorum.
+Su içmek istiyorum.
+Ekmek aldım.
+Kapıyı aç.
+Pencereyi kapat.
+Buraya gel.
+Eve gidiyorum.
+Okula gidiyoruz.
+Kitap okuyorum.
+Mektup yazıyor.
+Şarkı söylüyor.
+Çocuklar oynuyor.
+Kedi uyuyor.
+Köpek havlıyor.
+Kuşlar uçuyor.
+Balık yüzüyor.
+Güneş doğuyor.
+Yağmur yağıyor.
+Kar yağıyor.
+Bugün hava güzel.
+Yarın yağmur yağacak.
+Kışın hava soğuk.
+Yazın hava sıcak.
+Baharda çiçekler açar.
+Sonbaharda yapraklar dökülür.
+Annem yemek yapıyor.
+Babam gazete okuyor.
+Ablam ders çalışıyor.
+Dedem balık tutuyor.
+Babaannem pasta yapıyor.
+# --- medium sentences
+Sabahları erkenden kalkarım.
+Öğle yemeğini evde yeriz.
+Akşam ailece televizyon izleriz.
+Hafta sonu parka gideceğiz.
+Yazın denize gidiyoruz.
+Masanın üstünde taze ekmek var.
+Bahçede elma ve armut ağaçları var.
+Gökyüzünde beyaz bulutlar yüzüyor.
+Çocuk yeşil çayırda koşuyor.
+Kız çocuğu ilginç bir kitap okuyor.
+Öğretmen yeni dersi anlatıyor.
+Öğrenciler dikkatle dinliyor.
+Tren saat onda istasyona geliyor.
+Otobüs ana caddeden geçiyor.
+Pazardan sebze ve meyve aldık.
+Nehir yüksek dağların arasından akar.
+Kışın göl buz tutar.
+Ormanda çok mantar ve böğürtlen var.
+Geceleri gökyüzünde yıldızlar parlar.
+Kardeşim üniversitede mühendislik okuyor.
+# --- proverbs
+Damlaya damlaya göl olur.
+Sabreden derviş muradına ermiş.
+Ne ekersen onu biçersin.
+Acele işe şeytan karışır.
+Bir elin nesi var, iki elin sesi var.
+Komşu komşunun külüne muhtaçtır.
+Ateş olmayan yerden duman çıkmaz.
+Üzüm üzüme baka baka kararır.
+Gülü seven dikenine katlanır.
+Güneş girmeyen eve doktor girer.
+Sakla samanı, gelir zamanı.
+Kendi düşen ağlamaz.
+Dost acı söyler.
+Bin bilsen de bir bilene danış.
+Her işte bir hayır vardır.
+Ağaç yaşken eğilir.
+Taşıma suyla değirmen dönmez.
+İşleyen demir ışıldar.
+Çalışmadan başarı gelmez.
+Damlaya damlaya göl olur.
+# --- longer sentences
+Dün akşam arkadaşlarımla sinemaya gittik.
+Baharda bahçemizde güzel çiçekler açar.
+Kışın çocuklar kızakla kayarak eğlenir.
+Ressam gölün güzel bir resmini yaptı.
+İstanbul'dan Ankara'ya trenle gidiyoruz.
+Okul gezisinde müzeyi ve kaleyi gördük.
+Kızılırmak, Türkiye'nin en uzun nehridir.
+Şehrimizde tiyatro, müze ve sinema var.
+Ninem bize uyumadan önce masal anlatırdı.
+İyi bir kitap insanın en iyi arkadaşıdır.
+Bilim merak ve sabırla başlar.
+# --- phrases and short sentences for the middle levels
+Günaydın!
+İyi günler!
+İyi akşamlar!
+İyi geceler!
+Hoş geldin!
+Görüşürüz!
+Güle güle!
+Çok teşekkürler.
+Rica ederim.
+Afiyet olsun!
+Geçmiş olsun!
+Başarılar!
+Kolay gelsin!
+Nerelisin?
+Kaç yaşındasın?
+Saat kaç?
+Bu ne kadar?
+Ne istersiniz?
+Ben bilmiyorum.
+Anlıyorum.
+Yardım edebilir misin?
+Lütfen yavaş konuş.
+Türkçe öğreniyorum.
+Ben İstanbul'da yaşıyorum.
+Seni çok seviyorum.
+Bu kitap çok güzel.
+Şu ev çok eski.
+O araba çok hızlı.
+Masa çok büyük.
+Çay çok sıcak.
+Çorba çok lezzetli.
+Hava çok soğuk.
+Yol çok uzun.
+Ders çok kolay.
+Sınav çok zor.
+Bir bardak su lütfen.
+İki ekmek ve bir peynir.
+Üç elma, dört armut.
+Bir kilo domates istiyorum.
+Bana bir çay getir.
+Çocuklar bahçede oynuyor.
+Kuşlar ağaçta ötüyor.
+Balıklar denizde yüzüyor.
+Kedi sütü içti.
+Köpek kemiği buldu.
+Ali topu attı.
+Ayşe kitabı aldı.
+Annem pencereyi açtı.
+Babam kapıyı kapattı.
+Kardeşim erken uyudu.
+Öğretmen tahtaya yazdı.
+Öğrenciler sınıfa girdi.
+Tren istasyondan kalktı.
+Uçak yarın sabah kalkıyor.
+Otobüs on dakika geç geldi.
+Biz parkta yürüyüş yaptık.
+Siz nereye gidiyorsunuz?
+Onlar sinemaya gitti.
+Ben eve yürüyerek gidiyorum.
+Sen ne zaman geliyorsun?
+Yemek hazır, gelin!
+Sofra kuruldu, oturalım.
+Kahvaltıda peynir ve zeytin yedik.
+Öğlen mercimek çorbası içtik.
+Akşam yemeğinde pilav ve tavuk vardı.
+Tatlı olarak baklava yedik.
+Çayımı şekersiz içerim.
+Sabah kahvesini çok severim.
+Pazar günü pikniğe gidiyoruz.
+Cumartesi akşamı misafirimiz var.
+Pazartesi okul başlıyor.
+Salı günü doktora gideceğim.
+Perşembe günü toplantı var.
+Cuma namazı öğlen kılınır.
+Ocak ayı çok soğuk geçer.
+Mayıs ayında hava ısınır.
+Ağustos ayında deniz sıcak olur.
+Eylül ayında okullar açılır.
+Kasım ayında yağmurlar başlar.
+Yılın dört mevsimi vardır.
+Haftanın yedi günü vardır.
+Bir günde yirmi dört saat vardır.
+Bir saatte altmış dakika vardır.
+Dünya Güneş'in etrafında döner.
+Ay geceleri gökyüzünde parlar.
+Yıldızlar çok uzaklarda bulunur.
+Deniz mavi, orman yeşildir.
+Dağın tepesi karla kaplıdır.
+Nehir denize doğru akar.
+Ova buğday tarlalarıyla doludur.
+Köyde hayat sakin ve huzurludur.
+Şehirde trafik çok yoğundur.
+Pazarda her şey taze ve ucuzdur.
+Hastanede doktorlar çalışıyor.
+Eczaneden ilaç aldım.
+Kütüphaneden iki kitap ödünç aldık.
+Müzeyi gezmek çok keyifliydi.
+Sinemada güzel bir film izledik.
+Tiyatroda oyun akşam başlıyor.
+Konser gece yarısına kadar sürdü.
+Maç sabaha kadar konuşuldu.
+# --- top-up for L040 and L140/L150
+Ben geldim.
+O gitti.
+Biz yedik.
+Sen bil.
+Hadi gidelim!
+Bekle biraz.
+Dur, bakalım.
+Bana bak.
+Ne var, ne yok?
+Hava nasıl?
+Eve dön.
+Sus artık.
+Hava kararınca tüm aile sofraya oturdu.
+Gece yarısı sokaklar ıssız ve sessizdi.
+Çocuk her akşam kitap okumayı sever.
+Yağmur dinince çocuklar sokakta oynadı.
+Anneannem bayramda baklava yapıyor.
+Köyün meydanında yaşlı bir çınar var.
+Kuzenim bu yaz İzmir'de çalışacak.
+Sınavdan önce birlikte ders çalıştık.
+Yeni komşumuz bize pasta getirdi.
+Dedem bana eski hikayeler anlatır.
+Bayramda akrabalar büyüklerin elini öper.
+Küçük kız annesinin elini tuttu.

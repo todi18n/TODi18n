@@ -11,7 +11,7 @@ if "${CXX:-c++}" --version 2>/dev/null | grep -qi clang; then cxxflags="$flags -
 if [ ! -f "$bld/CMakeCache.txt" ]; then
   cmake -S "$src" -B "$bld" -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_FLAGS="$cxxflags -O1" -DCMAKE_C_FLAGS="$flags -O1" \
     -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined" \
-    -DHOTD2_ALLOW_64BIT=ON -DHOTD2_GLES2=ON -DHOTD2_SDL3=ON -DHOTD2_SDL_GPU=ON \
+    -DTOD_ALLOW_64BIT=ON -DTOD_GLES2=ON -DTOD_SDL3=ON -DTOD_SDL_GPU=ON \
     -DFETCHCONTENT_SOURCE_DIR_SDL3="$sdl" -DFETCHCONTENT_SOURCE_DIR_HARFBUZZ="$hb"
 fi
 cmake --build "$bld" -j"$(nproc)" -- -k

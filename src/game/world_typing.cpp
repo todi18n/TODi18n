@@ -11,7 +11,7 @@
 #include <string_view>
 
 #include "game/key_layout.h"
-#include "game/world_nightshift.h"
+#include "game/world_tod_menu.h"
 #include "game/mstack.h"
 #include "game/world_held.h"
 #include "game/world_internal.h"
@@ -105,8 +105,10 @@ int DrillLetterNode(World::Impl& w, ActorTask& actor) {
 }
 
 void DrillLetterHit(World::Impl& w, bool mistake) {
-    if (mistake || !w.cfg.portTyping || w.cfg.eventMode != 7 || w.cfg.gameType != 2 ||
-        !TypingDrillGameRunning(w)) return;
+    if (mistake || !w.cfg.portTyping) return;
+    // Drill: only while the drill game runs. Arcade/Boss: the original logs the same limb hit reactions (motions 0x3F9/0x3FA
+    // from the hit-reaction table) for accepted letters of ordinary zombie words (audit 2026-12-06).
+    if (w.cfg.eventMode == 7 && w.cfg.gameType == 2 && !TypingDrillGameRunning(w)) return;
     const uint32_t serial = w.typing.selectedSerial();
     for (Task* task : w.ts.Live()) {
         if (!task->alive || task->serial != serial || !task->data) continue;
@@ -295,7 +297,9 @@ bool Describe(World::Impl& w, ActorTask& a, TypingTargetSpec& s, bool complete) 
         s.node = 1;
         s.danger = held->state != 10;
         s.projectile = s.danger;
-        s.token = 0x710000u | static_cast<uint32_t>(held->state);
+        // One token for the whole life of the object: the throw changes `state`, but the word box above the holder's head and
+        // on the flying barrel is the same box (same letter).
+        s.token = 0x710000u;
         memcpy(s.view, held->viewPos, 12);
         if (!Visible(w, s.view)) return false;
         if (complete) {
@@ -309,7 +313,7 @@ bool Describe(World::Impl& w, ActorTask& a, TypingTargetSpec& s, bool complete) 
     // callback alone does not qualify scenery, books, lamps or loose debris.
     if (a.typingOriginType != 0x41 || a.typingFlags == 0) return false;
     // Native barrels have two intact states; other one-hit props receive one word.
-    const uint32_t words = a.fn == 0x0046A580 ? 2u : 1u;
+    const uint32_t words = a.typingMaxWords ? a.typingMaxWords : a.fn == 0x0046A580 ? 2u : 1u;
     if (a.typingRevision >= words) return false;
     // Registered collision-only level meshes have no native hit recipient.
     if ((a.flags34 & 0x10) && !(a.flags34 & 0x60)) return false;
@@ -333,6 +337,8 @@ bool Describe(World::Impl& w, ActorTask& a, TypingTargetSpec& s, bool complete) 
 } // namespace
 
 void World::Impl::SetTypingSpawnOrigin(ActorTask& actor, const SpawnRecord& record) {
+    if (static const bool log = std::getenv("TOD_PICKUPLOG") != nullptr; log && record.params[0] >= 16 && record.params[0] <= 21)  // debug: every record whose byte 0 is a stocked item
+        std::fprintf(stderr, "PICKREC f=%d stage=%d type=0x%X p0=%d p1=%d fn=%X\n", int(frame), int(cfg.eventMode), unsigned(record.type), int(record.params[0]), int(record.params[1]), unsigned(actor.fn));
     actor.typingOriginType = record.type;
     actor.typingOriginKind = record.type == 0x41 ? record.ParamS8(1) : -1;
     actor.typingFlags = 0;
@@ -348,9 +354,10 @@ void World::Impl::SetTypingSpawnOrigin(ActorTask& actor, const SpawnRecord& reco
             for (const auto& p : player) if (p.state == 5) lowest = std::min<int>(lowest, p.lives);
             actor.typingPickupItem = TypingOriginalRollItem(cfg.eventMode, record.rot[0], lowest, Rand(0x004674F0) % 100);
         }
-        if (static const bool log = std::getenv("HOTD2_PICKUPLOG") != nullptr; log)  // debug: komono spawns and their pickup item
-            std::fprintf(stderr, "PICKUP f=%d stage=%d section=%d kind=%d item=%d fn=%X rot0=%d\n", int(frame), int(cfg.eventMode), section,
-                         int(actor.typingOriginKind), int(actor.typingPickupItem), unsigned(actor.fn), int(record.rot[0]));
+        if (static const bool log = std::getenv("TOD_PICKUPLOG") != nullptr; log)  // debug: komono spawns and their pickup item
+            std::fprintf(stderr, "PICKUP f=%d stage=%d section=%d kind=%d item=%d fn=%X rot0=%d params %d %d %d %d %d %d %d %d\n", int(frame), int(cfg.eventMode), section,
+                         int(actor.typingOriginKind), int(actor.typingPickupItem), unsigned(actor.fn), int(record.rot[0]),
+                         int(record.params[0]), int(record.params[1]), int(record.params[2]), int(record.params[3]), int(record.params[4]), int(record.params[5]), int(record.params[6]), int(record.params[7]));
         // Reference tables 0x005B00D8 (word flags), 0x005AFF98
         // (generic task), and the constructor's source P0 != 0 check.
         // Kinds 0 and 37 have per-member conditions in their own constructors.
@@ -429,7 +436,7 @@ void World::Impl::TypingAttackTimer(int operation) {
         if (cfg.gameType != 3 && cfg.eventMode == 1) rank = std::min(rank, 14);
         const int difficulty = cfg.gameType == 2 || cfg.gameType == 3 ? 2 : std::clamp(cfg.difficulty, 0, 4);
         typingAttackDelay = delays[difficulty][std::clamp(rank, 0, 15)];
-        if (std::getenv("HOTD2_ATKLOG")) std::fprintf(stderr, "atkdelay f%d rank %d difficulty %d gameType %d eventMode %d ref %d -> %d\n", int(frame), int(rank), difficulty, int(cfg.gameType), int(cfg.eventMode), int(typingReferenceActive), typingAttackDelay);
+        if (std::getenv("TOD_ATKLOG")) std::fprintf(stderr, "atkdelay f%d rank %d difficulty %d gameType %d eventMode %d ref %d -> %d\n", int(frame), int(rank), difficulty, int(cfg.gameType), int(cfg.eventMode), int(typingReferenceActive), typingAttackDelay);
         break;
     }
     case 3: typingAttackDelay = std::max(120, typingAttackDelay); break;
@@ -438,11 +445,11 @@ void World::Impl::TypingAttackTimer(int operation) {
 }
 
 void World::Impl::ResetTyping() {
-    typing.setProfilePath(cfg.portNetworkRoom || cfg.networkStartedAt || cfg.savePath.empty() ? std::string{} : cfg.savePath+".typing.profile");
+    typing.setProfilePath(false || 0 || cfg.savePath.empty() ? std::string{} : cfg.savePath+".typing.profile");
     typing.setPasswordUnlocks(uint8_t(TodRewardFlags(*this)));
     typing.reset();
     typing.setOriginalMode(cfg.typingOriginal,OriginalInventory());
-    typing2.setProfilePath(cfg.portNetworkRoom || cfg.networkStartedAt || cfg.savePath.empty() ? std::string{} : cfg.savePath+".typing.p2.profile");
+    typing2.setProfilePath(false || 0 || cfg.savePath.empty() ? std::string{} : cfg.savePath+".typing.p2.profile");
     typing2.setPasswordUnlocks(uint8_t(TodRewardFlags(*this)));
     typing2.reset();
     typing2.setOriginalMode(cfg.typingOriginal,OriginalInventory(),OriginalInventory()?int(typing.originalProgress().unlocks()):-1);
@@ -454,7 +461,7 @@ void World::Impl::ResetTyping() {
     vsCpuBase[0] = vsCpuBase[1] = 0;
     vsCpuOutcome = 0;
     typingPositions2.clear(); typingCachedTargets2.clear(); typingPendingBoss2.clear();
-    typingHud2 = {}; typingGradeProgress2 = 0; typingPlayer = 0;
+    typingHud2 = {}; typingGradeProgress2 = 0; typingPlayer = 0; typingPlayed[0] = typingPlayed[1] = false;
     typingCharacters.clear();
     typingCancel = false;
     typingPositions.clear();
@@ -521,6 +528,10 @@ void World::Impl::TypingPlayerStep() {
     typing.setRandomSource([this] { return static_cast<uint32_t>(Rand(0x004B05B0)); });
     typing.setFrameCounter(frameCounter2BAC);
     typing.setDifficulty(static_cast<TypingDifficulty>(std::clamp(cfg.difficulty,0,4)));
+    {   // 0x004AD5E0: [0x005E569C] = 0x005895F8[difficulty] * 0.1 for game types 0 and 1, else 0.1
+        constexpr float kScale[5] = {.6f, .8f, 1.f, 1.f, 1.f};
+        typing.setWordScale(cfg.gameType == 0 || cfg.gameType == 1 ? kScale[std::clamp(cfg.difficulty, 0, 4)] * .1f : .1f);
+    }
     typing.setMaximumNewWordsPerSync(1);
     const bool ready = Ready(*this);
     if (typingCancel || !ready || !typingWasReady) {
@@ -648,36 +659,83 @@ void World::Impl::TypingPlayerStep() {
     // between display and the next input batch. Drop that stale batch instead
     // of charging errors against the newly assigned phase's phrase.
     if (selected != 0 && typing.selectedSerial() != selected) typingCharacters.clear();
+    if (itemFlameFrames > 0) --itemFlameFrames;
     if (cfg.typingOriginal) {
-        const auto usable = [&](const auto& entry) {
-            return entry.second.second.node >= 0 && !entry.second.second.boss && entry.second.first.enabled;
-        };
-        const bool hasTarget = std::any_of(typingCachedTargets.begin(),typingCachedTargets.end(),usable);
-        for (unsigned slot = 0; slot < 4; ++slot) if (typingItemKeys[typingPlayer] & (1u << slot)) {
+        // 0x004ACDA0: some word-box task (table 0xA36A60, tag 0xDC) has a non-empty word (+0x98) - bosses and orbs count as well
+        const bool hasTarget = typing.hasWord();
+        for (unsigned slot = 0; slot < 4; ++slot) if ((typingItemKeys[typingPlayer] & (1u << slot)) && molotovCount < 0) {   // 0x004ACF30: A372B0 & 0x3C00 (a running molotov) refuses every item
             const auto item = typing.original().use(slot,hasTarget);
             if (item == TypingOriginalItem::GoldTranquilizer) {
                 typingSavedRank = rank; typingRankClears += 2; rank = std::max(0,rank-6);
             } else if (item == TypingOriginalItem::MolotovCocktail || item == TypingOriginalItem::SulphuricAcid) {
-                for (const auto& entry : typingCachedTargets) {
-                    if (!usable(entry)) continue;
-                    const auto actor = bySerial.find(entry.first);
-                    TypingTargetSpec spec;
-                    if (actor != bySerial.end() && Describe(*this,*actor->second,spec,true)) {
-                        if (item == TypingOriginalItem::SulphuricAcid) break;
-                    }
-                }
+                if (item == TypingOriginalItem::MolotovCocktail) { molotovCount = 0; itemFlameFrames = 1; } else { acidPhase = 0; acidFrames = 0; }  // 0x004ACF30: A372B0 |= 0x800, A372B4 = -1, 0x004B1370; the boss reads the flag (0x00418D40)
                 typing.cancelSelection(); typingCharacters.clear();
             }
         }
     }
     typingItemKeys[typingPlayer] = 0;
+    if (acidPhase >= 0 && cfg.typingOriginal) {
+        // Sulphuric acid (task 0x004B1400, 0x004B13D0; state flag 0x20 locks the player's own typing): wait 6 frames, then
+        // up to 6 frames selecting the next word (flag 4), then type and finish it (8 | 0x40), then 5 frames of rest.
+        typingCharacters.clear();
+        const bool selected = typing.selectedSerial() != 0;
+        switch (acidPhase) {
+        case 0:
+            if (++acidFrames >= 6) { acidPhase = 1; acidFrames = 0; }
+            break;
+        case 1:
+            if (++acidFrames < 6) {
+                if (selected) { acidPhase = 2; break; }
+                for (int pass = 0; pass < 2; ++pass) {
+                    bool done = false;
+                    for (const auto& pr : typing.prompts())
+                        if (pr.boss == (pass == 1) && !pr.projectile && typing.canLock(pr.serial) && typing.selectSerial(pr.serial)) { done = true; break; }
+                    if (done) break;
+                }
+            } else { acidPhase = 3; acidFrames = 0; }
+            break;
+        case 2:
+            if (selected) {
+                for (const auto& pr : typing.prompts())
+                    if (pr.selected && pr.progress < pr.text.size()) typingCharacters += pr.text.substr(pr.progress);
+            } else { acidPhase = 3; acidFrames = 0; }
+            break;
+        default:
+            if (++acidFrames >= 5) acidPhase = -1;
+        }
+    }
+    if (molotovCount >= 0 && cfg.typingOriginal) {
+        // Molotov (0x004ACDE0 -> 0x004B1370, every frame while flag 0x800 of 0xA372B0 is set): the player's state gets the
+        // select (4), type (8) and finish (0x40) flags (0x004B12D0 / 0x004B12F0), so 0x004B1E60 types the next word's
+        // characters (0x004B2CE0 mode 1 reads the expected one) and completes it, one word per frame. A frame without a
+        // selected word counts (0x00834A00); past 0x3C the flags are cleared (0x004B1350) and the effect is over.
+        const bool selected = typing.selectedSerial() != 0;
+        if (!selected) ++molotovCount;
+        // 0x004ACDE0: with 0x00A39F94 (the letterbox state, w.letterbox) not 2 (bars open or closing, a scene) the original calls
+        // 0x004B1350 and drops the effect at once instead of running 0x004B1370.
+        if (letterbox != 2 || molotovCount > 0x3C) {
+            molotovCount = -1;
+            itemFlameFrames = 0;
+        } else {
+            itemFlameFrames = 1;
+            const auto prompts = typing.prompts();
+            const TypingPrompt* pick = nullptr;
+            if (selected) {
+                for (const auto& pr : prompts) if (pr.selected) pick = &pr;
+            } else {
+                for (int pass = 0; pass < 2 && !pick; ++pass)  // ordinary enemies first, then boss words (orbs)
+                    for (const auto& pr : prompts)
+                        if (pr.boss == (pass == 1) && !pr.projectile && typing.canLock(pr.serial)) { pick = &pr; break; }
+                if (pick && !typing.selectSerial(pick->serial)) pick = nullptr;
+            }
+            if (pick && pick->progress < pick->text.size()) typingCharacters += pick->text.substr(pick->progress);
+        }
+    }
 
     if (!typingCharacters.empty()) typing.setKeyObserver([this](unsigned char expected, bool mistake) {
         TypingKeyAudio(*this, mistake);
-        if (expected && TypingDrillGameActive(*this)) {
-            TypingDrillGameTypedKey(*this, expected, mistake);
-            DrillLetterHit(*this, mistake);
-        }
+        if (expected && TypingDrillGameActive(*this)) TypingDrillGameTypedKey(*this, expected, mistake);
+        if (expected) DrillLetterHit(*this, mistake);
     });
     auto deliverBatch = [&](std::string_view text) {
         // Completion removes its prompt from the controller. Preserve the
@@ -696,9 +754,9 @@ void World::Impl::TypingPlayerStep() {
             TypingBoss5Mistype(*this, typing.lastMistypeSerial(), typingPlayer);
             TypingWordMistakeHud(*this, typing.lastMistypeSerial());
         }
-        if (static const bool tour = std::getenv("HOTD2_ITEMTOUR") != nullptr; tour) {  // debug: show every pickup card in turn, one per 200 frames (HOTD2_ITEMTOUR=2: alternate the players)
+        if (static const bool tour = std::getenv("TOD_ITEMTOUR") != nullptr; tour) {  // debug: show every pickup card in turn, one per 200 frames (TOD_ITEMTOUR=2: alternate the players)
             static int shown = 0, last = -1000;
-            if (int(frame) - last >= 200) { last = int(frame); { static const bool both = std::getenv("HOTD2_ITEMTOUR")[0] == '2'; const int item = 1 + shown++ % 21; TypingOriginalPickup(*this, both ? item & 1 : typingPlayer, item); } }
+            if (int(frame) - last >= 200) { last = int(frame); { static const bool both = std::getenv("TOD_ITEMTOUR")[0] == '2'; const int item = 1 + shown++ % 21; TypingOriginalPickup(*this, both ? item & 1 : typingPlayer, item); } }
         }
         for (const TypingCompletion& done : completed) {
             const auto found = bySerial.find(done.serial);
@@ -873,31 +931,41 @@ bool World::StartTypingAttract(int demoIndex, std::string* error) {
     impl_->sounds.clear(); impl_->Sound(music[index]|kTypingSoundFlag);
     return true;
 }
-bool World::KeyboardSetupScreen() const { return impl_->front.todScreen == TodScreen::kKeyboardSetup && impl_->front.kbSetup.doneFrames == 0; }
-void World::SetKeyboardSetupView(const KeyboardSetupView& v) {
-    auto& k = impl_->front.kbSetup;
-    k.step = v.step; k.note = v.note; k.canForget = v.canForget;
-}
-void World::KeyboardSetupFinished(bool completed) {
-    auto& f = impl_->front;
-    if (completed) { f.kbSetup.step = 3; f.kbSetup.doneFrames = 1; impl_->Sound(0x1316A9); }
-    else { f.todScreen = TodScreen::kOptions; f.todSel = 10; impl_->Sound(0x500A9); }
-}
 bool World::PortConfigEditorEntryView() const { return impl_->tutorial.config&&impl_->tutorial.config->State()==EditorState::EntryView; }
 bool World::PortConfigEditorActive() const { return impl_->tutorial.config!=nullptr; }
 bool World::PortTypingNameActive() const { return TypingReportNameActive(*impl_)||TypingDrillNameActive(*impl_)||impl_->tutorial.config!=nullptr; }  // Configuration Mode takes UTF-8 text and Escape like a record name
+int World::PortTypingNameStage() const {
+    if (const int stage=TypingReportNameStage(*impl_)) return stage;
+    const auto& ui=impl_->typingDrill.nameUi;
+    if (TypingDrillNameActive(*impl_)) return ui.confirmation==0 ? 1 : ui.confirmation==2 ? 2 : 3;   // confirmation: 1 Yes, 2 No
+    return 0;
+}
+int World::PortTypingDrillPage() const {   // which Drill result-book page waits for a key: 1 a page to turn, 3 the description page, 2 the "practice the weak keys?" question
+    const auto& w=*impl_;
+    if (w.gameMode==4&&w.front.menuPage==12&&w.typingDrill.view==1&&w.typingDrill.game&&
+        w.typingDrill.game->TypingDrillGame().phase==TypingDrillGamePhase::Instructions) return 3;   // the description page: Enter starts
+    if (w.gameMode!=4||w.front.menuPage!=12||w.typingDrill.view!=2||w.typingDrill.bookUi.kind!=0) return 0;
+    const auto& ui=w.typingDrill.bookUi;
+    if (ui.phase<=2) return ui.ticks==0&&(ui.phase<2||ui.nameDone)?1:0;
+    return ui.phase==4?2:0;
+}
+int World::PortTypingCoinPage() const {   // task 0x4A0B20 (Tod_e 0x0049F960): state 0 = coins, 1 / 2 = scroll; Enter (buttons & 8) is ignored for the first 20 ticks
+    const auto& s=impl_->typingCoinScreen;
+    if (!s.active||s.age<=20) return 0;
+    return s.state==0 ? 1 : s.state<=2 ? 2 : 0;
+}
 bool World::PortTypingReportActive() const { return TypingReportActive(*impl_); }
 bool World::PortTypingDrillActive() const { return TypingDrillInputActive(*impl_); }
 std::pair<std::string, size_t> World::PortTypingDrillPrompt() const {
     const auto& drill = impl_->typingDrill;
-    if (impl_->gameMode == 4 && impl_->front.nightShiftPage == 12 && drill.game) {   // the zombie exercises run in a World of their own
+    if (impl_->gameMode == 4 && impl_->front.menuPage == 12 && drill.game) {   // the zombie exercises run in a World of their own
         const PortTypingPrompt* pick = nullptr;
         const auto prompts = drill.game->PortTypingPrompts(0);
         for (const auto& p : prompts)
             if (p.progress < p.text.size() && !p.waiting && (!pick || p.selected)) pick = &p;
         return pick ? std::pair<std::string, size_t>{pick->text, pick->progress} : std::pair<std::string, size_t>{};
     }
-    if (impl_->gameMode != 4 || impl_->front.nightShiftPage != 12 || drill.view != 1 || !drill.controller.running()) return {};
+    if (impl_->gameMode != 4 || impl_->front.menuPage != 12 || drill.view != 1 || !drill.controller.running()) return {};
     return {std::string(drill.controller.prompt()), size_t(drill.controller.progress())};
 }
 
@@ -907,7 +975,7 @@ void World::PortTypingInput(const std::string& text, bool cancel, int player) {
     if (player == 0 && QueueTypingDrillText(*impl_,text,cancel)) return;
     if (player == 1) impl_->SwapTypingPlayer();
     struct Restore { Impl* w; int player; ~Restore() { if (player == 1) w->SwapTypingPlayer(); } } restore{impl_.get(),player};
-    if (player == 0 && QueueTypingReportText(*impl_, text)) return;
+    if (player == 0 && (QueueTypingChapterNameText(*impl_, text) || QueueTypingReportText(*impl_, text))) return;
     // Cut scene skipping is Enter (see play.cpp), as in the original; typed letters do nothing meanwhile.
     if (impl_->CanTypeCutsceneSkip()) return;
     if (PortTypingActive() && (cancel || !text.empty())) impl_->typingChallenge.keyActivity = true;
@@ -997,6 +1065,7 @@ namespace {
 struct TypingResultTask : SpawnTask {
     int phase = 0, remaining = 0;
     float alpha = 0;
+    bool two = false;   // Tod_e 0x491ED1: more or fewer than one player (and no network game) = the two-column result
 };
 }
 
@@ -1036,6 +1105,7 @@ bool World::Impl::SpawnTypingFlow(Task& task, SpawnTask& spawn) {
         result->rec = record;
         result->op = spawn.op;
         result->fn = 0x00492860;
+        result->two = players != 1 && player[1].state != 9;
         const int chapter = std::clamp(cfg.eventMode, 0, 9);
         typing.finishChapter(static_cast<TypingDifficulty>(std::clamp(cfg.difficulty, 0, 4)),
                              static_cast<uint32_t>(std::max<int>(0, rescueCount[chapter])));
@@ -1070,27 +1140,46 @@ void World::Impl::TaskTypingFlow(Task& task) {
     auto& result = task.As<TypingResultTask>();
     // One-player reference driver492860: fades, category reveals, total,
     // grade presentation, optional ranking entry, then the closing frames.
-    // The port's typing mode does not enter the original persistent rankings.
     switch (result.phase) {
     case 0:
         result.alpha += 0.02f;
         if (result.alpha >= 1.0f) {
             result.alpha = 1.0f;
             result.phase = 1;
-            result.remaining = 247; // category delays215 + final readiness frame + 31-frame tail
+            result.remaining = result.two ? 347 : 247; // category delays215 + final readiness frame + 31-frame tail (two players: 0x4907E0 waits 0x82, not 0x1E)
             TypingSound(0x10000003u);
         }
         break;
     case 1:
-        if (--result.remaining == 0) { result.phase = 2; result.remaining = 86; }
+        if (--result.remaining == 0) { result.phase = 2; result.remaining = result.two ? 314 : 86; }
         break;
     case 2:
-        if (--result.remaining == 0) { result.phase = 3; result.remaining = 407; }
+        if (result.two && result.remaining == 314 - 254 + 1) {
+            // 0x4913B0 (state 2 sub-state 7): the better side (both when equal) is given a life, or 150 base points when it has five
+            uint64_t points[2];
+            for (int p = 0; p < 2; ++p) points[p] = std::min<uint64_t>(9999, TypingController(p).chapterScore().total());
+            for (int p = 0; p < 2; ++p) {
+                if (points[p] < points[1 - p]) continue;
+                const auto reward = TypingAddLife(player[p].lives);
+                player[p].lives = reward.lives;
+                if (reward.basePoints) TypingController(p).addBasePoints(reward.basePoints);
+            }
+        }
+        if (--result.remaining == 0) {
+            // two players: the card (WIN / LOSE, life bonus) ends in state 4, the grade presentation of state 3 is skipped (0x4912DB)
+            if (result.two) { result.phase = 4; attackers = 1; }
+            else { result.phase = 3; result.remaining = 407; }
+        }
         break;
     case 3:
         if (--result.remaining == 0) { result.phase = 4; attackers = 1; }
         break;
-    case 4: result.phase = 6; result.remaining = 3; break;
+    case 4:   // 0x00491A30: the chapter's points against the AC Chapter Result ranking, a name when they make the top ten
+        if (BeginTypingChapterName(*this)) { result.phase = 5; break; }
+        result.phase = 6; result.remaining = 3; break;
+    case 5:
+        if (TypingChapterNameFrame(*this)) { result.phase = 6; result.remaining = 3; }
+        break;
     case 6:
         if (--result.remaining == 0) result.phase = 7;
         break;
@@ -1111,7 +1200,7 @@ void World::Impl::TaskTypingFlow(Task& task) {
         return;
     default: return;
     }
-    DrawTypingChapterResults(*this,result.phase,result.remaining,result.alpha);
+    DrawTypingChapterResults(*this,result.phase,result.remaining,result.alpha,result.two);
 }
 
 } // namespace game

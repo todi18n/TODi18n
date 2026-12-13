@@ -9,7 +9,7 @@
 //    depth 500 and a drum of nine 3D text models 0x13A2 + {0,1,2,3,4,6,7,8,9} (Arcade, Original, Tutorial, Drill, Boss,
 //    Rankings, Options, Password Entry, Network - Network is the last entry, shown above Arcade by the wrap), translated to (0, -19.7, -84.4) in view space and turned about X.
 #include "game/world_internal.h"
-#include "game/world_nightshift.h"
+#include "game/world_tod_menu.h"
 #include "game/mstack.h"
 #include "game/sound_table.h"
 #include "game/shoot_camera.h"
@@ -45,14 +45,14 @@ constexpr float kDrumPos[3] = {0.0f, -19.7f, -84.4f};              // 0x5E87DC
 
 }  // namespace
 
-// A prepared TOD sprite (typing_reference.bank id 0x4000 + the original's sprite id) in the HUD list.
+// A prepared TOD sprite (typing_reference.bank id = the original's sprite id) in the HUD list.
 void World::Impl::TodSprite(int raw, float x, float y, float depth, uint32_t flags, float alpha) {
     if (!typingReference.Available()) return;
-    const auto* sprite = typingReference.SourceSprite(0x4000 + raw);
+    const auto* sprite = typingReference.SourceSprite(raw);
     if (!sprite) return;
     if (sprite->file >= texFiles.size() || texFiles[sprite->file] != 4) ProcessRequest({0x54, sprite->file});
     SpriteDef d;
-    d.id = 0x4000 + raw;
+    d.id = raw;
     d.x = x;
     d.y = y;
     d.depth = depth;
@@ -73,7 +73,7 @@ void World::Impl::TodTitleInit() {
     sections.objects.assign(0x2F, {0, 0});
     std::vector<int> list;
     for (int i = 0; i < 5; ++i) {
-        const int model = typingReference.SourceModel(kModels[i]);
+        const int model = (kModels[i]);
         sections.objects[static_cast<size_t>(kObjects[i])] = {model ? model : kModels[i], 0};
         list.push_back(kObjects[i]);
     }
@@ -88,7 +88,7 @@ void World::Impl::TodTitleInit() {
 // Todus 0x497C80: camera path cp_title at the title's tick; below tick 480 the camera is lowered to y = 14.53 after the
 // look angles were taken from the path position (0x40E1C0 before the override at 0x497D45).
 // Todus 0x496EB0 / 0x496F80: the title actor (kind 7, motion 0x3EA, node 1 model 0x1CFA = the letters + the zombie) stands at
-// (-1070.25, 13.52, -521.56) in front of the first camera view and is destroyed after tick 0x35C.
+// (-1070.25, 13.52, -521.56) in front of the first camera view and is destroyed after tick 0x35C (Tod_e 0x496EB0: kind 7, motion 0x3EA, node 1 model 0x1CFA, no yaw).
 struct TodTitleActor : EnemyTask {};
 
 void World::Impl::TaskTodTitleActor(Task& t) {
@@ -101,15 +101,15 @@ void World::Impl::TaskTodTitleActor(Task& t) {
     static const int kTime[10] = {60, 80, 90, 100, 180, 190, 260, 270, 300, 320};
     for (int i = 0; i < 10; ++i)
         if (tick == kTime[i]) {
-            if (getenv("HOTD2_TITLE_DBG")) fprintf(stderr, "SND key tick %d\n", tick);
+            if (getenv("TOD_TITLE_DBG")) fprintf(stderr, "SND key tick %d\n", tick);
             Sound(0x000836A9u | kTypingSoundFlag);  // a key stroke (0x494A20; flagged: portTyping is off in the title)
         }
-    if (getenv("HOTD2_TITLE_DBG") && tick % 30 == 0) { fprintf(stderr, "actor tick %d motion %d portTyping %d refActive %d used:", tick, e.anim.motion[0], cfg.portTyping ? 1 : 0, typingReferenceActive ? 1 : 0); for (int i = 0; i < 12; ++i) if (e.anim.nodes[i].used) fprintf(stderr, " %d:%d", i, e.anim.nodes[i].model); fprintf(stderr, "\n"); }
+    if (getenv("TOD_TITLE_DBG") && tick % 30 == 0) { fprintf(stderr, "actor tick %d motion %d portTyping %d refActive %d used:", tick, e.anim.motion[0], cfg.portTyping ? 1 : 0, typingReferenceActive ? 1 : 0); for (int i = 0; i < 12; ++i) if (e.anim.nodes[i].used) fprintf(stderr, " %d:%d", i, e.anim.nodes[i].model); fprintf(stderr, "\n"); }
     if (tick == 0x1E0) {  // 0x496FB1: the zombie drops to the street level and turns (motion 0x428)
-        AnimBlendTo(e, typingReference.MappedMotion(0x428), 0, 5);
+        AnimBlendTo(e, (0x428), 0, 5);
         e.pos[1] = 0.0f;
     }
-    if (tick >= 0x1E0 && tick <= 0x258 && tick % 0x78 == 0 && getenv("HOTD2_TITLE_DBG")) fprintf(stderr, "SND voice tick %d\n", tick);
+    if (tick >= 0x1E0 && tick <= 0x258 && tick % 0x78 == 0 && getenv("TOD_TITLE_DBG")) fprintf(stderr, "SND voice tick %d\n", tick);
     if (tick >= 0x1E0 && tick <= 0x258 && tick % 0x78 == 0) Sound(((Rand(0x00496FF0) & 1) ? 0x117A9u : 0x17A9u) | kTypingSoundFlag);  // his voice (0x494A20)
     drawMeshHide = TodTitleLetterMask(0);
     drawMeshHideModel = e.anim.nodes[1].model;
@@ -138,7 +138,7 @@ void World::Impl::TodTitleWalkersCreate() {
         e->actorSlot = -1;
         e->slot120 = -1;
         e->anim.kind = 7;
-        e->anim.motion[0] = typingReference.MappedMotion(0x439);
+        e->anim.motion[0] = 0x439;
         EnemyInitPose(*e);
         e->anim.rotOrder = 1;
         e->nodeCb = 0x00411050;
@@ -151,7 +151,7 @@ void World::Impl::TodTitleWalkersCreate() {
 }
 
 void World::Impl::TodTitleActorCreate() {
-    const int model = typingReference.SourceModel(0x1CFA);
+    const int model = 0x1CFA;
     if (!model) return;
     const int file = typingReference.ModelFile(model);
     if (file >= 0) {
@@ -162,13 +162,13 @@ void World::Impl::TodTitleActorCreate() {
     e->actorSlot = -1;
     e->slot120 = -1;
     e->anim.kind = 7;
-    e->anim.motion[0] = typingReference.MappedMotion(0x3EA);
+    e->anim.motion[0] = 0x3EA;
     EnemyInitPose(*e);
     e->anim.rotOrder = 1;
     e->nodeCb = 0x00411050;
     e->postRootFn = [](World::Impl&, EnemyTask&) {};
     e->anim.nodes[1].model = model;
-    e->rot[1] = 0x8000;  // back to the camera: the letters (local z -1.17) are printed on his lower back
+    e->rot[1] = 0;  // Tod_e 0x496ED9..0x496F57 sets no yaw; motion 0x3EA's root rotation (-0x8000, 0, -0x8000 = a half turn about Y) puts the letters (local z -1.17, his lower back) towards the camera
     e->pos[0] = -1070.25f;
     e->pos[1] = 13.5193f;
     e->pos[2] = -521.562f;
@@ -189,27 +189,30 @@ uint32_t World::Impl::TodTitleLetterMask(int object) {
 void World::Impl::TaskTodTitleCamera(Task&) {
     CameraDirector& c = runner->camera;
     ++c.tick;
-    if (c.tick == 0x320 && getenv("HOTD2_TITLE_DBG")) fprintf(stderr, "SND title tick %d\n", c.tick);
+    if (c.tick == 0x320 && getenv("TOD_TITLE_DBG")) fprintf(stderr, "SND title tick %d\n", c.tick);
     if (c.tick == 0x320) Sound(0x20000131u | kTypingSoundFlag);  // Todus 0x496C76: the title voice when the logos start to fade in
     CameraContext& x = c.ctx[0];
     float pos[3], tg[3];
     int roll = 0;
-    // The reference bank's cameras (0x4000 + the original's path id): isolated, like the Drill scenes' bank.
+    // The title's camera path is Tod camera id 0x12 (the street path inside cp_demo.bin, ids 0..0x21), NOT 0x2D: Tod_e 0x496E3B
+    // pushes 0x12 for the camera evaluator 0x40E650 in the title task (tick counter 0xA10210, compare with 0x1E0 at 0x496E5E).
+    // cp_title.bin (id 0x2D) is a different path (a view far from the street scene models).
+    static constexpr int kTitleCamera = 0x12;
     static CameraBank bank;
-    if (!bank.Has(0x4012)) {
+    if (!bank.Has(kTitleCamera)) {
         EventMemory unused;
         std::string error;
         typingReference.ApplyStage(0, unused, bank, &error);
 
     }
-    if (bank.Evaluate(0x4012, static_cast<float>(c.tick), pos, tg, &roll, false)) {
+    if (bank.Evaluate(kTitleCamera, static_cast<float>(c.tick), pos, tg, &roll, false)) {
         memcpy(x.pos, pos, 12);
         memcpy(x.target, tg, 12);
     }
-    if (getenv("HOTD2_TITLE_DBG") && c.tick % 30 == 0) fprintf(stderr, "tick %d pos %g %g %g target %g %g %g\n", c.tick, x.pos[0], x.pos[1], x.pos[2], x.target[0], x.target[1], x.target[2]);
-    if (getenv("HOTD2_CAM")) { float v[6]; if (sscanf(getenv("HOTD2_CAM"), "%f,%f,%f,%f,%f,%f", v, v+1, v+2, v+3, v+4, v+5) == 6) { memcpy(x.pos, v, 12); memcpy(x.target, v+3, 12); } }
+    if (getenv("TOD_TITLE_DBG") && c.tick % 30 == 0) fprintf(stderr, "tick %d pos %g %g %g target %g %g %g\n", c.tick, x.pos[0], x.pos[1], x.pos[2], x.target[0], x.target[1], x.target[2]);
+    if (getenv("TOD_CAM")) { float v[6]; if (sscanf(getenv("TOD_CAM"), "%f,%f,%f,%f,%f,%f", v, v+1, v+2, v+3, v+4, v+5) == 6) { memcpy(x.pos, v, 12); memcpy(x.target, v+3, 12); } }
     ContextLookAngles(x, x.target, roll);
-    if (c.tick < 0x1E0 && !getenv("HOTD2_CAM") && !front.todTitleFull) x.pos[1] = 14.53f;
+    if (c.tick < 0x1E0 && !getenv("TOD_CAM") && !front.todTitleFull) x.pos[1] = 14.53f;
     BuildViews();
 }
 
@@ -242,7 +245,6 @@ void World::Impl::TodMenuInit() {
 
 void World::Impl::TaskTodMenu(Task&) {
     auto& f = front;
-    for (auto& s : f.screens) s.visible = false;
     if (f.todScreen != TodScreen::kNone && TodScreenFrame(*this)) return;
     const uint32_t buttons = (pressed & 0xFFF) | ((pressed >> 16) & 0xFFF);
     int ids[kMaxEntries] = {};
@@ -304,7 +306,7 @@ void World::Impl::TaskTodMenu(Task&) {
     for (int i = 0; i < count; ++i) {
         const int key = kEntryKey[ids[i]];
         if (key < 0) {   // Configuration Mode has no original model: a generated strip with its text (kLabelModelBase), or serif text without the reference data
-            if (typingReference.SourceModel(0x13A2 + 9) > 0) {
+            if (typingReference.Available()) {
                 const float place = static_cast<float>(i) - (static_cast<float>(f.todCursor) + turn);
                 const int angle = static_cast<int>(std::lround(place * 65536.0f / count)) + 0xF97C;
                 Mat4 m = Mat4::Identity();
@@ -318,8 +320,7 @@ void World::Impl::TaskTodMenu(Task&) {
             }
             continue;
         }
-        const int model = typingReference.SourceModel(0x13A2 + key);
-        if (model <= 0) continue;
+        const int model = 0x13A2 + key;
         const int file = typingReference.ModelFile(model);
         if (file >= 0 && std::find(polFileLoads.begin(), polFileLoads.end(), file) == polFileLoads.end()) ProcessRequest({0x52, uint32_t(file)});
         const float place = static_cast<float>(i) - (static_cast<float>(f.todCursor) + turn);
@@ -399,7 +400,6 @@ bool BotActive(int c) {
            (c >= kTimes[7] + 0x78 && c < kBotC2.done);
 }
 
-int TodMotion(World::Impl& w, int toadId) { return w.typingReference.MappedMotion(toadId); }
 }  // namespace
 
 void World::Impl::TaskTodBubble(Task& t) {
@@ -430,7 +430,7 @@ void World::Impl::TodTutorialFrame() {
             TodZombie* e = NewTask<TodZombie>(WorldTramp<&Impl::TaskTodTutZombie>, 0x004AC570);
             e->role = role;
             e->anim.kind = static_cast<int16_t>(kind);
-            e->anim.motion[0] = TodMotion(*this, motion);
+            e->anim.motion[0] = motion;
             EnemyInitPose(*e);
             e->anim.rotOrder = 1;
             e->nodeCb = 0x00411050;
@@ -506,7 +506,7 @@ void World::Impl::TaskTodTutHud(Task& t) {
 // Tod_e 0x4ACF00: the red hit flash in front of the camera and the view shake
 void World::Impl::TaskTodTutFlash(Task& t) {
     TodFlashTask& f = t.As<TodFlashTask>();
-    const int model = typingReference.SourceModel(0x96A);
+    const int model = 0x96A;
     if (model > 0) {
         Mat4 m = Mat4::Identity();
         mx::Translate(m, 0.0f, 0.0f, -1.0f);
@@ -514,11 +514,9 @@ void World::Impl::TaskTodTutFlash(Task& t) {
         Draw(model, m, 0xC, 0.5f, false, -1, true);
     }
     if (0 < --f.counter) {
-        double k2pi = 0;
-        exe.Read(0x004C4370, &k2pi, 8);
+        constexpr double k2pi = 6.283185307179586 / 65536.0;  // Tod_e 0x4DA510 (bit-identical)
         const float a = static_cast<float>(static_cast<double>(f.counter * 0x1800) * k2pi);
-        float k = 0;
-        exe.Read(0x004EC8CC, &k, 4);
+        constexpr float k = 1.0f;  // Tod_e 0x4DA4F0
         shake = static_cast<int>(static_cast<float>(std::cos(static_cast<double>(a)) * static_cast<double>(f.counter) * static_cast<double>(k)));
         return;
     }
@@ -552,7 +550,7 @@ void World::Impl::TaskTodShot(Task& t) {
     mx::RotX(m, s.pitch);
     mx::Scale(m, 0.05f, 0.05f, 0.05f);
     auto model = [&](int base) {
-        const int id = typingReference.SourceModel(base + s.counter);
+        const int id = (base + s.counter);
         return id > 0 ? id : base + s.counter;
     };
     Draw(model(0x175), m, 8, -1.0f, false, -1, true);
@@ -570,7 +568,7 @@ void World::Impl::TaskTodRank(Task& t) {
 void World::Impl::TaskTodTutZombie(Task& t) {
     TodZombie& e = t.As<TodZombie>();
     const int c = front.todScript;
-    auto blend = [&](int motion, int n) { AnimBlendTo(e, TodMotion(*this, motion), 0, n); };
+    auto blend = [&](int motion, int n) { AnimBlendTo(e, motion, 0, n); };
     auto clear = [&] { front.todSlot[0] = front.todSlot[1] = -1; };  // 0x496860
     auto die = [&](int motionTicksAt) {
         // 0x4AD370 after the death motion: sink for 0x78 frames
@@ -631,7 +629,7 @@ void World::Impl::TaskTodTutZombie(Task& t) {
                 else { clear(); e.box = false; e.finished = true; front.todScript = kTimes[1] - 1; }
             }
             if (c == kTimes[1] + 0x78) { Sound(0x17A9); blend(0x415, 10); clear(); e.box = false; }
-            die(MotionTicks(TodMotion(*this, 0x415)) + kTimes[1] + 0x81);
+            die(MotionTicks(0x415) + kTimes[1] + 0x81);
             break;
         case kB:
             if (c == kTimes[2] - 200) blend(0x341, 10);
@@ -650,7 +648,7 @@ void World::Impl::TaskTodTutZombie(Task& t) {
                 if (ok) blend(m, 5);
                 else finish(kTimes[6] + 0x79);
             }
-            die(MotionTicks(TodMotion(*this, 0x415)) + kTimes[6] + 0x7C);
+            die(MotionTicks(0x415) + kTimes[6] + 0x7C);
             break;
         case kC:
             if (c == kTimes[3] - 60) e.box = true;
@@ -669,7 +667,7 @@ void World::Impl::TaskTodTutZombie(Task& t) {
                 if (ok) blend(m, 5);
                 else finish(kTimes[7] + 0x79);
             }
-            die(MotionTicks(TodMotion(*this, 0x415)) + kTimes[7] + 0x7C);
+            die(MotionTicks(0x415) + kTimes[7] + 0x7C);
             break;
             default: break;
         }
@@ -707,7 +705,7 @@ void World::Impl::TaskTodTutZombie(Task& t) {
 // =====================================================================================================================
 namespace game {
 
-void TodDemoStart(World::Impl& w);  // world_nightshift.cpp
+void TodDemoStart(World::Impl& w);  // world_tod_menu.cpp
 
 void World::Impl::TodDemoFrame() {
     if (subState == 0) {

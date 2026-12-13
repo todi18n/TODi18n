@@ -4,11 +4,15 @@
 #include <filesystem>
 #include <fstream>
 #include <set>
+#include <random>
 #include <sstream>
+#include <utility>
 #include "game/json_mini.h"
 #include "game/string_join.h"
 #include "game/typing_language.h"
+#include "game/typing_keys.h"
 #include "game/typing_names.h"
+#include "game/typing_translations.h"
 #include "game/typing_words.h"
 
 namespace game {
@@ -40,13 +44,6 @@ void AddProblem(std::vector<std::string>& problems, std::string message) {
 std::string ActiveCode() {
     const auto code = TypingLanguageCode();
     return code.empty() ? "en-GB" : std::string(code);
-}
-
-std::string ActiveName() {
-    const auto code = TypingLanguageCode();
-    if (code.empty()) return "English (UK)";
-    for (const auto& info : TypingLanguagesInstalled()) if (info.code == code) return info.menu;
-    return std::string(code);
 }
 
 // Per-character weights fitted to the original (todi18n tools/todwords.py).
@@ -96,20 +93,51 @@ std::vector<DictSymbol> SymbolsOf(std::string_view cells) {
 }
 
 
-// Checks "symbol:start:end" stretches against the text length and the active language's glyphs; fills glyph spans.
-bool SymbolsToSpans(const std::vector<DictSymbol>& symbols, size_t cells, std::vector<TypingAkshara>& spans, std::string& problem) {
+// The Vietnamese text that Telex symbols over `cells` spell: the symbols in order, a space where the cells between two have one.
+std::u32string TelexText(const std::vector<DictSymbol>& symbols, std::string_view cells) {
+    std::u32string text;
+    int at = 0;
+    for (const auto& sy : symbols) {
+        if (!text.empty() && sy.start > at && sy.start <= int(cells.size()) && cells.substr(size_t(at), size_t(sy.start - at)).find(' ') != std::string_view::npos)
+            text += U' ';
+        text += sy.cp;
+        at = sy.end;
+    }
+    return text;
+}
+
+// Checks "symbol:start:end" stretches against the text and the active language's glyphs; fills glyph spans. The symbols follow each
+// other and cover the whole text, except in Telex, where they must be the canonical layout of the Vietnamese they spell
+// (DictionaryTelex: the tone key that ends a syllable and the spaces belong to no symbol).
+bool SymbolsToSpans(const std::vector<DictSymbol>& symbols, std::string_view cells, std::vector<TypingAkshara>& spans, std::string& problem) {
     spans.clear();
+    const bool telex = TypingLanguageTelex();
     int at = 0;
     for (const auto& sy : symbols) {
         std::string shown;
         Utf8(shown, sy.cp);
         const int glyph = GlyphOfSymbol(sy.cp);
         if (glyph < 0) { problem = "the symbol '" + shown + "' is not available in this language"; return false; }
-        if (sy.start != at || sy.end <= sy.start || size_t(sy.end) > cells) { problem = "the symbols do not follow each other over the text"; return false; }
+        if ((telex ? sy.start < at : sy.start != at) || sy.end <= sy.start || size_t(sy.end) > cells.size()) { problem = "the symbols do not follow each other over the text"; return false; }
         spans.push_back({glyph, sy.start, sy.end});
         at = sy.end;
     }
-    if (size_t(at) != cells) { problem = "the symbols do not cover the whole text"; return false; }
+    if (telex) {
+        const std::u32string text = TelexText(symbols, cells);
+        std::string typed, why;
+        std::vector<DictSymbol> want;
+        if (!DictionaryTelex(text, typed, want, why)) { problem = why; return false; }
+        const bool same = typed == cells && want.size() == symbols.size() &&
+                          std::equal(want.begin(), want.end(), symbols.begin(), [](const DictSymbol& a, const DictSymbol& b) { return a.cp == b.cp && a.start == b.start && a.end == b.end; });
+        if (!same) {
+            std::string shown;
+            for (const char32_t cp : text) Utf8(shown, cp);
+            problem = "the symbols do not match the Telex: " + shown + " is typed " + typed;
+            return false;
+        }
+        return true;
+    }
+    if (size_t(at) != cells.size()) { problem = "the symbols do not cover the whole text"; return false; }
     return true;
 }
 
@@ -269,232 +297,124 @@ std::vector<std::string> RepeatedEntries(std::string_view bank, const std::vecto
     return out;
 }
 
-bool Same(std::span<const TypingWordRecord> a, const std::vector<TypingOverrideRecord>& b) {
-    if (a.size() != b.size()) return false;
-    for (size_t i = 0; i < a.size(); ++i)
-        if (a[i].measure != b[i].measure || a[i].flags != b[i].flags || a[i].text.size() != b[i].text.size()) return false;
-        else if (const auto shipped = TypingLanguageAksharas(a[i].text); shipped.empty() && !b[i].spans.empty() && DictionaryHasSymbols()) return false;   // symbols over a text the pack has none for (an English fallback word)
-        else if (!shipped.empty() && !b[i].spans.empty() &&
-                 (shipped.size() != b[i].spans.size() ||
-                  !std::equal(shipped.begin(), shipped.end(), b[i].spans.begin(), [](const TypingAkshara& x, const TypingAkshara& y) {
-                      return x.glyph == y.glyph && x.start == y.start && x.end == y.end; }))) return false;   // other symbols over the same letters
-        else for (size_t k = 0; k < a[i].text.size(); ++k) {   // cells compare by letter: a joined shape equals its letter
-            const char x = a[i].text[k], y = b[i].text[k];
-            if (x != y && !(CellLetter(x) && CellLetter(x) == CellLetter(y))) return false;
-        }
-    return true;
-}
 }  // namespace
-
-// ---- JSON
 
 namespace {
-// How a bank is written in the file. Roles are explicit in the structured banks, so the order of a list never changes what an
-// answer is: quizzes keep the player's correct and wrong answers apart, surveys carry each answer's ending weight.
-enum class Shape { Flat, Quiz, Survey };
-constexpr size_t kQuizCorrect = 8, kSurveyAnswers = 3;
-constexpr int kSurveyMaxWeight = 2;
-
-Shape ShapeOf(std::string_view bank) {
+constexpr size_t kQuizCorrect = 8;   // the first eight answers of a quiz are the correct ones
+bool IsQuizBank(std::string_view bank) {
     const auto* b = FindTypingWordBank(bank);
-    return !b ? Shape::Flat : b->group == 3 ? Shape::Quiz : b->group == 8 ? Shape::Survey : Shape::Flat;
-}
-
-Json RecordJson(const DictRecord& r, const char* extraKey = nullptr, int extra = 0) {
-    Json rec = Json::Object();
-    rec.object.emplace_back("text", Json::String(r.text));
-    if (r.measure >= 0) rec.object.emplace_back("measure", Json::Int(r.measure));
-    if (r.english == 1) rec.object.emplace_back("english", Json::Bool(true));
-    if (r.added == 1) rec.object.emplace_back("added", Json::Bool(true));
-    if (extraKey) rec.object.emplace_back(extraKey, Json::Int(extra));
-    if (!r.symbols.empty()) {   // "symbol:start:end" per symbol, the cells counted in the transliteration
-        Json syms = Json::Array();
-        for (const auto& sy : r.symbols) {
-            std::string one;
-            Utf8(one, sy.cp);
-            syms.array.push_back(Json::String(one + ":" + std::to_string(sy.start) + ":" + std::to_string(sy.end)));
-        }
-        rec.object.emplace_back("symbols", std::move(syms));
-    }
-    return rec;
+    return b && b->group == 3;
 }
 }  // namespace
-
-std::string DictionaryToJson(const Dictionary& d) {
-    Json root = Json::Object();
-    root.object.emplace_back("format", Json::String("todi18n-dictionary"));
-    root.object.emplace_back("version", Json::Int(1));
-    root.object.emplace_back("language", Json::String(d.language));
-    root.object.emplace_back("languageName", Json::String(d.languageName));
-    if (!d.fallback.empty()) {   // the banks that are still the English text, for the reader of the file
-        Json fb = Json::Array();
-        for (const auto& name : d.fallback) fb.array.push_back(Json::String(name));
-        root.object.emplace_back("fallback", std::move(fb));
-    }
-    Json banks = Json::Object();
-    for (const auto& [name, records] : d.banks) {
-        const Shape shape = ShapeOf(name);
-        if (shape == Shape::Quiz && records.size() > 1 + kQuizCorrect) {
-            Json quiz = Json::Object(), correct = Json::Array(), wrong = Json::Array();
-            quiz.object.emplace_back("question", RecordJson(records[0]));
-            for (size_t i = 1; i < records.size(); ++i) (i <= kQuizCorrect ? correct : wrong).array.push_back(RecordJson(records[i]));
-            quiz.object.emplace_back("correct", std::move(correct));
-            quiz.object.emplace_back("wrong", std::move(wrong));
-            banks.object.emplace_back(name, std::move(quiz));
-        } else if (shape == Shape::Survey && records.size() == 1 + kSurveyAnswers) {
-            Json survey = Json::Object(), answers = Json::Array();
-            survey.object.emplace_back("question", RecordJson(records[0]));
-            for (size_t i = 1; i < records.size(); ++i) answers.array.push_back(RecordJson(records[i], "weight", std::max(0, records[i].flags)));
-            survey.object.emplace_back("answers", std::move(answers));
-            banks.object.emplace_back(name, std::move(survey));
-        } else {
-            Json list = Json::Array();
-            for (const auto& r : records) list.array.push_back(RecordJson(r));
-            banks.object.emplace_back(name, std::move(list));
-        }
-    }
-    root.object.emplace_back("banks", std::move(banks));
-    return JsonWrite(root);
-}
-
-bool DictionaryFromJson(std::string_view json, Dictionary& out, std::vector<std::string>& problems) {
-    if (json.size() > kDictionaryMaxFileBytes) { AddProblem(problems, "error: file is larger than 4 MB"); return false; }
-    Json root;
-    std::string error;
-    if (!JsonParse(json, root, error)) { AddProblem(problems, "error: not valid JSON (" + error + ")"); return false; }
-    if (root.type != Json::Type::Object) { AddProblem(problems, "error: top level must be an object"); return false; }
-    const Json* format = root.Find("format");
-    if (!format || format->type != Json::Type::String || format->string != "todi18n-dictionary") {
-        AddProblem(problems, "error: not a todi18n dictionary (\"format\" missing or different)");
-        return false;
-    }
-    const Json* version = root.Find("version");
-    if (!version || version->type != Json::Type::Int || version->integer != 1) {
-        AddProblem(problems, "error: unknown version (this game reads version 1)");
-        return false;
-    }
-    Dictionary d;
-    const Json* language = root.Find("language");
-    if (!language || language->type != Json::Type::String || language->string.empty()) { AddProblem(problems, "error: \"language\" missing"); return false; }
-    d.language = language->string;
-    if (const Json* n = root.Find("languageName"); n && n->type == Json::Type::String) d.languageName = n->string;
-    if (const Json* fb = root.Find("fallback")) {
-        if (fb->type != Json::Type::Array) { AddProblem(problems, "error: \"fallback\" must be a list of bank names"); return false; }
-        for (const auto& one : fb->array) {
-            if (one.type != Json::Type::String) { AddProblem(problems, "error: \"fallback\" must be a list of bank names"); return false; }
-            d.fallback.push_back(one.string);
-        }
-    }
-    const Json* banks = root.Find("banks");
-    if (!banks || banks->type != Json::Type::Object) { AddProblem(problems, "error: \"banks\" must be an object"); return false; }
-    bool ok = true;
-    for (const auto& [name, value] : banks->object) {
-        const Shape shape = ShapeOf(name);
-        auto& records = d.banks[name];
-        // One record: an object {"text", "measure"[, "weight"]} or just the text. `weight` only exists on survey answers.
-        auto record = [&](const Json& item, const std::string& where, bool weight, int roleFlags) {
-            DictRecord r;
-            r.flags = roleFlags;
-            if (item.type == Json::Type::String) r.text = item.string;
-            else if (item.type == Json::Type::Object) {
-                for (const auto& [key, v] : item.object) {
-                    if (key == "text" || key == "measure" || key == "weight" || key == "symbols" || key == "added" || key == "english") continue;
-                    if (key == "spans") { AddProblem(problems, Join({"warning: ", where, " has ", key, "; reference-line editing is not supported yet, ignored"})); continue; }
-                    AddProblem(problems, Join({"error: ", where, " has the unknown key \"", key, "\"",
-                                               key == "flags" ? " (roles are explicit now: quiz correct / wrong lists, survey answer weight)" : ""}));
-                    ok = false;
-                }
-                const Json* text = item.Find("text");
-                if (!text || text->type != Json::Type::String) { AddProblem(problems, "error: " + where + " has no \"text\""); ok = false; return; }
-                r.text = text->string;
-                if (const Json* v = item.Find("measure")) {
-                    if (v->type != Json::Type::Int || v->integer < 0 || v->integer > 65535) { AddProblem(problems, "error: " + where + " measure must be 0..65535"); ok = false; return; }
-                    r.measure = int(v->integer);
-                }
-                if (const Json* syms = item.Find("symbols")) {
-                    bool good = syms->type == Json::Type::Array;
-                    if (good) for (const auto& one : syms->array) {
-                        DictSymbol sy;
-                        const size_t c1 = one.type == Json::Type::String ? one.string.rfind(':') : std::string::npos;
-                        const size_t c0 = c1 == std::string::npos || c1 == 0 ? std::string::npos : one.string.rfind(':', c1 - 1);
-                        const bool shapeOk = c0 != std::string::npos && c0 != 0 && ValidUtf8(one.string.substr(0, c0));
-                        const size_t used = shapeOk ? NameDecode(one.string, 0, sy.cp) : 0;   // c0 > 0 here, so a failed decode (0) differs from c0
-                        if (!shapeOk || used != c0) { good = false; break; }
-                        sy.start = std::atoi(one.string.c_str() + c0 + 1);
-                        sy.end = std::atoi(one.string.c_str() + c1 + 1);
-                        r.symbols.push_back(sy);
-                    }
-                    if (!good) { AddProblem(problems, "error: " + where + " symbols must be a list of \"symbol:start:end\" strings"); ok = false; return; }
-                }
-                if (const Json* v = item.Find("english")) {
-                    if (v->type != Json::Type::Bool) { AddProblem(problems, "error: " + where + " \"english\" must be true or false"); ok = false; return; }
-                    r.english = v->boolean ? 1 : 0;
-                }
-                if (const Json* v = item.Find("added")) {
-                    if (v->type != Json::Type::Bool) { AddProblem(problems, "error: " + where + " \"added\" must be true or false"); ok = false; return; }
-                    r.added = v->boolean ? 1 : 0;
-                }
-                const Json* w = item.Find("weight");
-                if (weight) {
-                    if (!w || w->type != Json::Type::Int || w->integer < 0 || w->integer > kSurveyMaxWeight) { AddProblem(problems, "error: " + where + " needs \"weight\" 0.." + std::to_string(kSurveyMaxWeight)); ok = false; return; }
-                    r.flags = int(w->integer);
-                } else if (w) { AddProblem(problems, "error: " + where + " has \"weight\", which only survey answers have"); ok = false; return; }
-            } else { AddProblem(problems, "error: " + where + " must be an object or a string"); ok = false; return; }
-            if (weight && item.type == Json::Type::String) { AddProblem(problems, "error: " + where + " needs \"weight\" 0.." + std::to_string(kSurveyMaxWeight) + " (use an object)"); ok = false; return; }
-            if (!ValidUtf8(r.text)) { AddProblem(problems, "error: " + where + " is not valid UTF-8"); ok = false; return; }
-            records.push_back(std::move(r));
-        };
-        auto list = [&](const Json* v, const std::string& where, size_t exactly, bool weight) {
-            if (!v || v->type != Json::Type::Array) { AddProblem(problems, "error: " + where + " must be a list"); ok = false; return; }
-            if (exactly && v->array.size() != exactly) { AddProblem(problems, "error: " + where + " must have " + std::to_string(exactly) + " entries, not " + std::to_string(v->array.size())); ok = false; return; }
-            if (!exactly && v->array.empty()) { AddProblem(problems, "error: " + where + " must not be empty"); ok = false; return; }
-            for (size_t i = 0; i < v->array.size(); ++i) record(v->array[i], where + " #" + std::to_string(i + 1), weight, -1);
-        };
-        if (shape == Shape::Flat) {
-            if (value.type != Json::Type::Array) { AddProblem(problems, "error: bank " + name + " is not a list"); ok = false; continue; }
-            for (size_t i = 0; i < value.array.size(); ++i) record(value.array[i], name + " #" + std::to_string(i + 1), false, -1);
-            continue;
-        }
-        const char* kind = shape == Shape::Quiz ? "quiz" : "survey";
-        if (value.type != Json::Type::Object) { AddProblem(problems, "error: bank " + name + " is a " + kind + " and must be an object (question + " + (shape == Shape::Quiz ? "correct + wrong" : "answers") + ")"); ok = false; continue; }
-        for (const auto& [key, v] : value.object) {
-            const bool known = key == "question" || (shape == Shape::Quiz ? key == "correct" || key == "wrong" : key == "answers");
-            if (!known) { AddProblem(problems, Join({"error: bank ", name, " has the unknown key \"", key, "\""})); ok = false; }
-        }
-        const Json* question = value.Find("question");
-        if (!question) { AddProblem(problems, "error: bank " + name + " has no \"question\""); ok = false; continue; }
-        record(*question, name + " question", false, -1);
-        if (shape == Shape::Quiz) {
-            list(value.Find("correct"), name + " correct", kQuizCorrect, false);
-            list(value.Find("wrong"), name + " wrong", 0, false);
-        } else {
-            list(value.Find("answers"), name + " answers", kSurveyAnswers, true);
-        }
-    }
-    if (!ok) return false;
-    out = std::move(d);
-    return true;
-}
-
-// ---- cells
 
 std::string DictionaryCellsToText(std::string_view cells) {
     std::string out;
     for (const char c : cells) {
         const auto* letter = CellLetter(c);
         if (letter) Utf8(out, letter->codepoint);
+        else if (static_cast<unsigned char>(c) >= 0x80 && TypingLanguageOverlayAtlas()) out += char(c & 0x7F);   // the plain ASCII character (typing_language.cpp)
         else out += c;
     }
     return out;
 }
 
-bool DictionaryTextToCells(std::string_view utf8, std::string& cells, std::string& problem) {
-    cells.clear();
-    for (size_t i = 0; i < utf8.size();) {
+// ---- Unicode normal form C (the files hold composed letters: ặ is one character, not a + breve + dot below)
+namespace {
+#include "game/typing_nfc_data.inc"
+constexpr char32_t kHangulS = 0xAC00, kHangulL = 0x1100, kHangulV = 0x1161, kHangulT = 0x11A7;
+constexpr int kHangulLCount = 19, kHangulVCount = 21, kHangulTCount = 28, kHangulN = kHangulVCount * kHangulTCount, kHangulSCount = kHangulLCount * kHangulN;
+
+int CombiningClass(char32_t cp) {
+    const auto* end = std::end(kNfcCombining);
+    const auto* at = std::lower_bound(std::begin(kNfcCombining), end, cp, [](const auto& e, char32_t v) { return e.cp < v; });
+    return at != end && at->cp == cp ? at->ccc : 0;
+}
+
+void Decompose(char32_t cp, std::u32string& out) {
+    if (cp >= kHangulS && cp < kHangulS + kHangulSCount) {
+        const int index = int(cp - kHangulS), t = index % kHangulTCount;
+        out += char32_t(kHangulL + index / kHangulN);
+        out += char32_t(kHangulV + (index % kHangulN) / kHangulTCount);
+        if (t) out += char32_t(kHangulT + t);
+        return;
+    }
+    const auto* end = std::end(kNfcDecomposition);
+    const auto* at = std::lower_bound(std::begin(kNfcDecomposition), end, cp, [](const auto& e, char32_t v) { return e.cp < v; });
+    if (at == end || at->cp != cp) { out += cp; return; }
+    Decompose(at->first, out);
+    if (at->second) Decompose(at->second, out);
+}
+
+char32_t Compose(char32_t a, char32_t b) {
+    if (a >= kHangulL && a < kHangulL + kHangulLCount && b >= kHangulV && b < kHangulV + kHangulVCount)
+        return kHangulS + char32_t((a - kHangulL) * kHangulN + (b - kHangulV) * kHangulTCount);
+    if (a >= kHangulS && a < kHangulS + kHangulSCount && (a - kHangulS) % kHangulTCount == 0 && b > kHangulT && b < kHangulT + kHangulTCount)
+        return a + (b - kHangulT);
+    const auto* end = std::end(kNfcComposition);
+    const auto* at = std::lower_bound(std::begin(kNfcComposition), end, std::pair{a, b}, [](const auto& e, const std::pair<char32_t, char32_t>& v) {
+        return e.first != v.first ? e.first < v.first : e.second < v.second; });
+    return at != end && at->first == a && at->second == b ? at->composed : 0;
+}
+}  // namespace
+
+std::u32string DictionaryNfc(std::u32string_view text) {
+    std::u32string full;
+    for (const char32_t cp : text) Decompose(cp, full);
+    for (size_t i = 1; i < full.size(); ++i) {   // canonical order: marks of a run by combining class, equal classes keep their order
+        const int cc = CombiningClass(full[i]);
+        if (!cc) continue;
+        size_t j = i;
+        while (j > 0 && CombiningClass(full[j - 1]) > cc) { std::swap(full[j], full[j - 1]); --j; }
+    }
+    std::u32string out;
+    long starter = -1;
+    for (const char32_t cp : full) {
+        const int cc = CombiningClass(cp);
+        if (starter >= 0) {
+            const bool adjacent = size_t(starter) + 1 == out.size();
+            if (adjacent || CombiningClass(out.back()) < cc)
+                if (const char32_t joined = Compose(out[size_t(starter)], cp)) { out[size_t(starter)] = joined; continue; }
+        }
+        if (!cc) starter = long(out.size());
+        out += cp;
+    }
+    return out;
+}
+
+bool DictionaryParseSymbol(std::string_view text, DictSymbol& out) {
+    const size_t c1 = text.rfind(':');
+    const size_t c0 = c1 == std::string_view::npos || c1 == 0 ? std::string_view::npos : text.rfind(':', c1 - 1);
+    if (c0 == std::string_view::npos || c0 == 0 || !ValidUtf8(std::string(text.substr(0, c0)))) return false;
+    std::u32string letter;   // the symbol in any normal form: one character once composed
+    for (size_t at = 0; at < c0;) {
         char32_t cp = 0;
-        const size_t n = NameDecode(utf8, i, cp);
-        if (!n) { problem = "invalid UTF-8"; return false; }
-        i += n;
+        const size_t n = NameDecode(text, at, cp);
+        if (!n) return false;
+        letter += cp;
+        at += n;
+    }
+    letter = DictionaryNfc(letter);
+    if (letter.size() != 1) return false;
+    out.cp = letter[0];
+    out.start = std::atoi(std::string(text.substr(c0 + 1)).c_str());
+    out.end = std::atoi(std::string(text.substr(c1 + 1)).c_str());
+    return true;
+}
+
+std::string DictionarySymbolString(const DictSymbol& symbol) {
+    std::string one;
+    Utf8(one, symbol.cp);
+    return one + ":" + std::to_string(symbol.start) + ":" + std::to_string(symbol.end);
+}
+
+bool DictionarySpans(const std::vector<DictSymbol>& symbols, std::string_view cells, std::vector<TypingAkshara>& spans, std::string& problem) {
+    return SymbolsToSpans(symbols, cells, spans, problem);
+}
+
+namespace {
+bool LettersToCells(std::u32string_view text, std::string& cells, std::string& problem) {
+    cells.clear();
+    for (const char32_t cp : text) {
         std::string shown;
         Utf8(shown, cp);
         if (const char cell = TypingLanguageCell(cp)) { cells += cell; continue; }
@@ -508,12 +428,33 @@ bool DictionaryTextToCells(std::string_view utf8, std::string& cells, std::strin
     }
     return true;
 }
+}  // namespace
+
+bool DictionaryTextToCells(std::string_view utf8, std::string& cells, std::string& problem) {
+    cells.clear();
+    std::u32string decoded;
+    for (size_t i = 0; i < utf8.size();) {
+        char32_t cp = 0;
+        const size_t n = NameDecode(utf8, i, cp);
+        if (!n) { problem = "invalid UTF-8"; return false; }
+        i += n;
+        decoded += cp;
+    }
+    // The language's own letter table decides: text it can type as written is taken as written (Bengali and Tamil have a cell both for
+    // a vowel sign and for its two parts, which NFC would join). Otherwise the text is normalized (NFC) and tried again, so a letter
+    // written in pieces (a + breve + dot below) is the letter.
+    if (LettersToCells(decoded, cells, problem)) return true;
+    const std::u32string normal = DictionaryNfc(decoded);
+    std::string again, ignored;
+    if (normal != decoded && LettersToCells(normal, again, ignored)) { cells = std::move(again); return true; }
+    return false;
+}
 
 int DictionaryMeasure(std::string_view cells) {
     int sum = 0;
     for (const char c : cells) {
         const auto* letter = CellLetter(c);
-        sum += Weight(letter && letter->base ? letter->base : c);
+        sum += Weight(letter && letter->base ? letter->base : (static_cast<unsigned char>(c) >= 0x80 && TypingLanguageOverlayAtlas() ? char(c & 0x7F) : c));
     }
     return sum;
 }
@@ -542,112 +483,146 @@ bool DictionaryBankGrows(std::string_view bank) {
     return bank.rfind("Z000", 0) == 0 || FindTypingBuiltinBank(bank) != nullptr;
 }
 
-// ---- export / apply
+// ---- keys and the user's translations (docs/DICTIONARY-KEYS.md)
+// The user's edits are records by key (typing_translations.h), one set per language. The game reads banks through the overrides of
+// typing_language.h, which are the resolved banks (ResolveBank) of every bank the user has records for.
 
-Dictionary DictionaryExport(bool onlyEdited) {
-    Dictionary d;
-    d.language = ActiveCode();
-    d.languageName = ActiveName();
-    const auto names = onlyEdited ? TypingLanguageOverrideBankNames(TypingLanguageCode()) : AllBankNames();
-    for (const auto& name : names) {
-        const auto words = Current(name);
-        if (words.empty()) continue;
-        auto& list = d.banks[name];
-        const auto added = TypingLanguageOverrideAdded(name);
-        const bool fallback = DictionaryFallback(name), shipped = !fallback && DictionaryShipped(name);
-        for (size_t i = 0; i < words.size(); ++i) {
-            DictRecord r{words[i].measure, words[i].flags, {}, SymbolsOf(words[i].text), i < added.size() && added[i] ? 1 : -1};
-            // an entry that still is the English text is written as that English text, not as the script's letters its cells would show
-            // (Hindi "Alabama" is eight unrelated letters): a translator must be able to read the source. Inside an edited bank the entry says so.
-            if (!shipped && (fallback || DictionaryEntryUntranslated(name, i))) {
-                r.text = std::string(words[i].text);
-                if (!fallback) r.english = 1;
-            } else r.text = DictionaryCellsToText(words[i].text);
-            list.push_back(std::move(r));
-        }
-        if (!onlyEdited && fallback) d.fallback.push_back(name);
-    }
-    return d;
+namespace {
+TypingKeys g_keys;
+std::string g_keysDirectory;
+std::map<std::string, UserTranslations> g_user;   // language code -> the user's records
+uint32_t g_userVersion = 1;                       // bumped by every change of g_user (caches)
+
+bool EnsureKeys(std::string& problem) {
+    const std::string dir = TypingLanguageDirectory();
+    if (dir != g_keysDirectory) { g_keys = TypingKeys{}; g_keysDirectory = dir; }
+    if (!g_keys.LoadRegistry(dir, problem)) return false;
+    const std::string code(TypingLanguageCode());
+    return code.empty() || g_keys.LoadPack(dir, code, problem);
 }
 
-bool DictionaryApply(const Dictionary& d, bool allowOtherLanguage, std::vector<std::string>& problems) {
-    const std::string key = ActiveCode();
+UserTranslations& User() {
+    auto& u = g_user[ActiveCode()];
+    u.language = ActiveCode();
+    return u;
+}
+
+std::string BankOfKey(const UserTranslations& u, const std::string& key) {
+    const auto name = TypingKeyParse(key);
+    if (name.kind != TypingKeyKind::Local) return name.bank;
+    for (const auto& k : u.keys) if (k.name == key) return k.bank;
+    return {};
+}
+bool HasRecords(const UserTranslations& u, std::string_view bank) {
+    return std::any_of(u.translations.begin(), u.translations.end(), [&](const KeyedTranslation& t) { return BankOfKey(u, t.key) == bank; });
+}
+void DropBank(UserTranslations& u, std::string_view bank) {
+    u.translations.erase(std::remove_if(u.translations.begin(), u.translations.end(), [&](const KeyedTranslation& t) { return BankOfKey(u, t.key) == bank; }), u.translations.end());
+    u.keys.erase(std::remove_if(u.keys.begin(), u.keys.end(), [&](const LocalKeyDefinition& k) { return k.bank == bank; }), u.keys.end());
+}
+void SetRecord(UserTranslations& u, KeyedTranslation t) {
+    for (auto& r : u.translations) if (r.key == t.key) { r = std::move(t); return; }
+    u.translations.push_back(std::move(t));
+}
+void EraseRecord(UserTranslations& u, const std::string& key) {
+    u.translations.erase(std::remove_if(u.translations.begin(), u.translations.end(), [&](const KeyedTranslation& t) { return t.key == key; }), u.translations.end());
+    u.keys.erase(std::remove_if(u.keys.begin(), u.keys.end(), [&](const LocalKeyDefinition& k) { return k.name == key; }), u.keys.end());
+}
+// The message ResolveBank gave about one key, without its prefix ("error: KEY: text; left out" -> "text").
+std::string ProblemOf(const std::vector<std::string>& problems, const std::string& key) {
+    for (const auto& m : problems) {
+        const size_t at = m.find(key + ": ");
+        if (at == std::string::npos) continue;
+        std::string text = m.substr(at + key.size() + 2);
+        if (const size_t end = text.rfind("; left out"); end != std::string::npos) text.resize(end);
+        return text;
+    }
+    return {};
+}
+bool Failed(const std::vector<std::string>& problems) {
+    return std::any_of(problems.begin(), problems.end(), [](const std::string& m) { return m.rfind("error:", 0) == 0; });
+}
+
+// The bank for the active language with the user's records; null while the keys cannot be read. Cached per change.
+const ResolvedBank* ResolvedOf(std::string_view bank) {
+    struct Entry { uint32_t generation = 0, version = 0; std::string code; bool ok = false; ResolvedBank resolved; };
+    static std::map<std::string, Entry, std::less<>> cache;
+    const std::string code = ActiveCode();
+    auto at = cache.find(bank);
+    if (at != cache.end() && at->second.generation == TypingLanguageGeneration() && at->second.version == g_userVersion && at->second.code == code)
+        return at->second.ok ? &at->second.resolved : nullptr;
+    if (at == cache.end()) at = cache.emplace(std::string(bank), Entry{}).first;
+    Entry& e = at->second;
+    e = {};
+    e.generation = TypingLanguageGeneration();
+    e.version = g_userVersion;
+    e.code = code;
+    std::string problem;
+    std::vector<std::string> problems;
+    e.ok = EnsureKeys(problem) && ResolveBank(bank, User(), g_keys, e.resolved, problems);
+    return e.ok ? &e.resolved : nullptr;
+}
+
+// Makes the game play the bank as the user's records say; a bank without records is the shipped one.
+void InstallBank(std::string_view bank) {
+    ++g_userVersion;
+    const std::string code(TypingLanguageCode());
+    std::string problem;
+    std::vector<std::string> problems;
+    ResolvedBank r;
+    if (!HasRecords(User(), bank) || !EnsureKeys(problem) || !ResolveBank(bank, User(), g_keys, r, problems)) { TypingLanguageClearOverride(code, bank); return; }
+    TypingLanguageSetOverride(code, bank, r.records);
+}
+
+bool SameRecord(const TypingOverrideRecord& a, const TypingOverrideRecord& b) {
+    return a.measure == b.measure && a.flags == b.flags && a.text == b.text && a.spans.size() == b.spans.size() &&
+           std::equal(a.spans.begin(), a.spans.end(), b.spans.begin(), [](const TypingAkshara& x, const TypingAkshara& y) { return x.glyph == y.glyph && x.start == y.start && x.end == y.end; });
+}
+size_t IndexOfKey(const ResolvedBank& r, const std::string& key) {
+    const auto at = std::find(r.keys.begin(), r.keys.end(), key);
+    return at == r.keys.end() ? size_t(-1) : size_t(at - r.keys.begin());
+}
+
+// Validates the records of `file` against the active language, bank by bank, and installs them: `replaceAll` makes them the whole of the
+// user's records (the user's file), otherwise they replace the records of the banks they name (an import). All or nothing.
+bool ApplyTranslations(const UserTranslations& file, bool replaceAll, std::vector<std::string>& problems, int* bankCount) {
+    std::string problem;
+    if (!EnsureKeys(problem)) { AddProblem(problems, "error: " + problem); return false; }
+    UserTranslations next = replaceAll ? UserTranslations{ActiveCode(), {}, {}} : User();
+    next.language = ActiveCode();
+    std::set<std::string> banks;
+    for (const auto& t : file.translations) {
+        const std::string bank = BankOfKey(file, t.key);
+        if (bank.empty() || TypingEnglishWords(bank).empty()) AddProblem(problems, "warning: " + t.key + " is not in a bank of this game; skipped");
+        else banks.insert(bank);
+    }
+    for (const auto& bank : banks) DropBank(next, bank);
+    for (const auto& t : file.translations) if (banks.count(BankOfKey(file, t.key))) next.translations.push_back(t);
+    for (const auto& k : file.keys) if (banks.count(k.bank)) next.keys.push_back(k);
     bool ok = true;
-    auto error = [&](std::string message) { AddProblem(problems, "error: " + std::move(message)); ok = false; };
-    if (d.language != key && !allowOtherLanguage) error("the file is for language " + d.language + ", not " + key);
-    struct Pending { std::string bank; std::vector<TypingOverrideRecord> records; };
-    std::vector<Pending> pending;
-    for (const auto& [name, records] : d.banks) {
-        const auto current = Current(name);
-        if (current.empty()) { AddProblem(problems, "warning: unknown bank " + name + " skipped"); continue; }
-        const bool grows = DictionaryBankGrows(name);
-        if (grows ? (records.empty() || records.size() > kDictionaryMaxPoolEntries) : records.size() != current.size()) {
-            error("bank " + name + " has " + std::to_string(records.size()) + " entries, " +
-                  (grows ? "allowed are 1.." + std::to_string(kDictionaryMaxPoolEntries) : "it must have " + std::to_string(current.size())));
-            continue;
-        }
-        Pending p{name, {}};
-        bool bankOk = true;
-        // The file has no flags. The built-in lists KEYS / SHORT carry one tag value on every record (0x100 / 0x200, read by
-        // nothing in the port), so a growing bank gives its new words the bank's own value; pools are all 0.
-        uint16_t bankFlags = current.front().flags;
-        for (const auto& c : current) if (c.flags != bankFlags) bankFlags = 0;
-        // Origin: a bank that states it for any record is exact (unstated = shipped); older files state nothing, then the old rule
-        // applies (the bank is larger than the shipped one and the text is not among the shipped words).
-        bool stated = false, anyAdded = false;
-        for (const auto& r : records) { if (r.added >= 0) stated = true; if (r.added == 1) anyAdded = true; }
-        if (anyAdded && !grows) { error("bank " + name + ": \"added\" is only allowed in banks that can grow"); continue; }
-        const auto shippedWords = Baseline(name);
-        const bool fallbackListed = std::find(d.fallback.begin(), d.fallback.end(), name) != d.fallback.end();
-        std::set<std::string> englishTexts;
-        if (fallbackListed || std::any_of(records.begin(), records.end(), [](const DictRecord& x) { return x.english == 1; }))
-            for (const auto& w : TypingEnglishWords(name)) englishTexts.insert(std::string(w.text));
-        for (size_t i = 0; i < records.size(); ++i) {
-            const auto& r = records[i];
-            std::string cells, problem;
-            const std::string where = name + " #" + std::to_string(i + 1);
-            // The English source of an untranslated entry ("english": true, or any entry of a bank listed in "fallback") is taken as its own cells.
-            if ((r.english == 1 || fallbackListed) && englishTexts.count(r.text)) cells = r.text;
-            else if (!DictionaryTextToCells(r.text, cells, problem)) { error(Join({where, ": ", problem})); bankOk = false; continue; }
-            if (cells.empty() || cells.size() > kDictionaryMaxTextCells) { error(where + ": text must have 1.." + std::to_string(kDictionaryMaxTextCells) + " characters"); bankOk = false; continue; }
-            TypingOverrideRecord o;
-            o.text = std::move(cells);
-            if (stated) o.added = r.added == 1;
-            else if (grows && records.size() > shippedWords.size()) {
-                o.added = true;
-                for (const auto& w : shippedWords) if (w.text == o.text) { o.added = false; break; }
-            }
-            o.measure = uint16_t(r.measure >= 0 ? r.measure : DictionaryMeasure(o.text));
-            o.flags = uint16_t(r.flags >= 0 ? r.flags : (!grows && i < current.size() ? current[i].flags : bankFlags));
-            if (!r.symbols.empty()) {
-                if (!SymbolsToSpans(r.symbols, o.text.size(), o.spans, problem)) { error(Join({where, ": ", problem})); bankOk = false; continue; }
-            } else if (DictionaryHasSymbols()) {   // no symbols in the file: the shipped ones of this reading
-                const auto kept = TypingLanguageAksharas(o.text);
-                o.spans.assign(kept.begin(), kept.end());
-            }
-            p.records.push_back(std::move(o));
-        }
-        if (!bankOk) continue;
-        if (grows) for (auto& message : RepeatedEntries(name, p.records)) { error(std::move(message)); bankOk = false; }
-        if (!bankOk) continue;
-        if (ShapeOf(name) == Shape::Quiz) {
+    for (const auto& bank : banks) {
+        ResolvedBank r;
+        std::vector<std::string> messages;
+        if (!ResolveBank(bank, next, g_keys, r, messages)) ok = false;
+        for (auto& m : messages) { if (m.rfind("error:", 0) == 0) ok = false; AddProblem(problems, m); }
+        if (!ok) continue;
+        if (DictionaryBankGrows(bank)) for (auto& message : RepeatedEntries(bank, r.records)) { AddProblem(problems, "error: " + message); ok = false; }
+        if (IsQuizBank(bank) && r.records.size() > 1) {
             std::vector<std::string> answers;
-            for (size_t i = 1; i < records.size(); ++i) answers.push_back(records[i].text);
-            if (const std::string warning = DictionaryQuizProblem(answers); !warning.empty()) AddProblem(problems, Join({"warning: ", name, ": ", warning}));
+            for (size_t i = 1; i < r.records.size(); ++i) answers.push_back(DictionaryCellsToText(r.records[i].text));
+            if (const std::string warning = DictionaryQuizProblem(answers); !warning.empty()) AddProblem(problems, Join({"warning: ", bank, ": ", warning}));
         }
-        // word pools are picked by index ranges of the measure order: keep them sorted
-        if (name.rfind("Z000", 0) == 0)
-            std::stable_sort(p.records.begin(), p.records.end(), [](const auto& a, const auto& b) { return a.measure < b.measure; });
-        pending.push_back(std::move(p));
+        std::set<std::string> alive(r.keys.begin(), r.keys.end());   // a record of a retired or unknown key is dropped
+        next.translations.erase(std::remove_if(next.translations.begin(), next.translations.end(), [&](const KeyedTranslation& t) { return BankOfKey(next, t.key) == bank && !alive.count(t.key); }), next.translations.end());
+        next.keys.erase(std::remove_if(next.keys.begin(), next.keys.end(), [&](const LocalKeyDefinition& k) { return !alive.count(k.name); }), next.keys.end());
     }
-    if (problems.size() > 20) { problems.resize(20); AddProblem(problems, "... more problems not shown"); }
     if (!ok) return false;
-    for (auto& p : pending) {
-        if (Same(Baseline(p.bank), p.records)) TypingLanguageClearOverride(TypingLanguageCode(), p.bank);   // unchanged: no edit to keep
-        else TypingLanguageSetOverride(TypingLanguageCode(), p.bank, p.records);
-    }
+    g_user[ActiveCode()] = std::move(next);
+    for (const auto& bank : banks) InstallBank(bank);
+    if (bankCount) *bankCount = int(banks.size());
     return true;
 }
+}  // namespace
 
 namespace {
 std::vector<TypingOverrideRecord> CurrentCopy(std::string_view bank) {
@@ -665,18 +640,39 @@ std::vector<TypingOverrideRecord> CurrentCopy(std::string_view bank) {
 }
 }  // namespace
 
-void DictionaryReset(std::string_view bank) { TypingLanguageClearOverride(TypingLanguageCode(), bank); }
+void DictionaryReset(std::string_view bank) {
+    DropBank(User(), bank);
+    TypingLanguageClearOverride(TypingLanguageCode(), bank);
+    ++g_userVersion;
+}
 
-void DictionaryResetAll() { TypingLanguageClearOverrides(TypingLanguageCode()); }
+void DictionaryResetAll() {
+    g_user.erase(ActiveCode());
+    TypingLanguageClearOverrides(TypingLanguageCode());
+    ++g_userVersion;
+}
+
+std::string DictionaryPackSection(std::string_view bank) {
+    const auto records = CurrentCopy(bank);
+    std::string out = "bank " + std::string(bank) + " " + std::to_string(records.size()) + "\n";
+    for (const auto& r : records) {
+        out += std::to_string(r.measure) + " " + std::to_string(r.flags) + " " + r.text + "\n";
+        if (const auto forms = TypingLanguageForms(r.text); !forms.empty()) {   // joined scripts: the glyph of every character, as the pack's own words have
+            out += "&";
+            for (const int glyph : forms) out += " " + std::to_string(glyph);
+            out += "\n";
+        }
+        if (r.spans.empty()) continue;
+        out += "@";
+        for (const auto& a : r.spans) out += " " + std::to_string(a.glyph) + ":" + std::to_string(a.start) + (a.end >= 0 ? ":" + std::to_string(a.end) : "");
+        out += "\n";
+    }
+    return out;
+}
 
 // ---- single edits
 
 namespace {
-// Installs a modified bank; a bank equal to the shipped words is no edit.
-void Install(std::string_view bank, const std::vector<TypingOverrideRecord>& records) {
-    if (Same(Baseline(bank), records)) DictionaryReset(bank);
-    else TypingLanguageSetOverride(TypingLanguageCode(), bank, records);
-}
 // The index of another entry of a bank that grows with the same letters and symbols as entry `index`, or -1.
 int RepeatOf(std::string_view bank, const std::vector<TypingOverrideRecord>& records, size_t index) {
     if (!DictionaryBankGrows(bank)) return -1;
@@ -690,13 +686,22 @@ bool CheckText(std::string_view utf8, std::string& cells, std::string& problem) 
     if (cells.size() > kDictionaryMaxTextCells) { problem = "the entry is longer than " + std::to_string(kDictionaryMaxTextCells) + " characters"; return false; }
     return true;
 }
-int SortedIndex(std::vector<TypingOverrideRecord>& records, size_t at, std::string_view bank) {
-    if (bank.rfind("Z000", 0) != 0) return int(at);
-    TypingOverrideRecord moved = std::move(records[at]);
-    records.erase(records.begin() + long(at));
-    const auto place = std::upper_bound(records.begin(), records.end(), moved.measure, [](int m, const auto& r) { return m < r.measure; });
-    const auto where = records.insert(place, std::move(moved));
-    return int(where - records.begin());
+KeyedTranslation RecordFor(const std::string& key, std::string_view utf8, const std::vector<DictSymbol>& symbols) {
+    KeyedTranslation t;
+    t.key = key;
+    t.text = std::string(utf8);
+    for (const auto& sy : symbols) t.symbols.push_back(DictionarySymbolString(sy));
+    return t;
+}
+// A fresh local key: language code, a colon and four hex digits, not used by any key of the language.
+std::string NewLocalKey(const UserTranslations& u) {
+    static std::mt19937 random{std::random_device{}()};
+    for (;;) {
+        char suffix[8];
+        std::snprintf(suffix, sizeof suffix, "%04x", unsigned(random() & 0xFFFF));
+        const std::string name = ActiveCode() + ":" + suffix;
+        if (std::none_of(u.keys.begin(), u.keys.end(), [&](const LocalKeyDefinition& k) { return k.name == name; })) return name;
+    }
 }
 }  // namespace
 
@@ -705,25 +710,39 @@ int DictionaryEditEntry(std::string_view bank, size_t index, std::string_view ut
 }
 
 int DictionaryEditEntry(std::string_view bank, size_t index, std::string_view utf8, const std::vector<DictSymbol>& symbols, std::string& problem) {
-    auto records = CurrentCopy(bank);
-    if (index >= records.size()) { problem = "no such entry"; return -1; }
+    if (!EnsureKeys(problem)) return -1;
+    const ResolvedBank* now = ResolvedOf(bank);
+    if (!now || index >= now->records.size()) { problem = "no such entry"; return -1; }
     std::string cells;
     if (!CheckText(utf8, cells, problem)) return -1;
-    auto& r = records[index];
-    const std::string oldKey = RecordKey(r.text, r.spans);
-    const int offset = int(r.measure) - DictionaryMeasure(r.text);   // keeps the original's hand-tuned values
-    r.measure = uint16_t(std::clamp(DictionaryMeasure(cells) + offset, 1, 65535));
-    r.text = std::move(cells);
-    r.spans.clear();
-    if (!symbols.empty() && !SymbolsToSpans(symbols, r.text.size(), r.spans, problem)) return -1;
-    if (symbols.empty()) { const auto kept = TypingLanguageAksharas(r.text); r.spans.assign(kept.begin(), kept.end()); }
-    if (const int twin = RecordKey(r.text, r.spans) == oldKey ? -1 : RepeatOf(bank, records, index); twin >= 0) {
-        problem = "this list already has \"" + Shown(r.text, r.spans) + "\" as entry " + std::to_string(twin + 1);
-        return -1;
+    const std::string key = now->keys[index];
+    const std::string oldKey = RecordKey(now->records[index].text, now->records[index].spans);
+    UserTranslations next = User();
+    SetRecord(next, RecordFor(key, utf8, symbols));
+    ResolvedBank r;
+    std::vector<std::string> problems;
+    if (!ResolveBank(bank, next, g_keys, r, problems)) { problem = problems.empty() ? "the bank cannot be built" : problems.front(); return -1; }
+    if (const std::string why = ProblemOf(problems, key); !why.empty()) { problem = why; return -1; }
+    size_t at = IndexOfKey(r, key);
+    if (at == size_t(-1)) { problem = "the entry could not be stored"; return -1; }
+    if (RecordKey(r.records[at].text, r.records[at].spans) != oldKey)
+        if (const int twin = RepeatOf(bank, r.records, at); twin >= 0) {
+            problem = "this list already has \"" + Shown(r.records[at].text, r.records[at].spans) + "\" as entry " + std::to_string(twin + 1);
+            return -1;
+        }
+    if (DictionaryShipped(bank) && !r.records[at].added) {   // a record that says what the pack says is no edit
+        UserTranslations without = next;
+        EraseRecord(without, key);
+        ResolvedBank base;
+        std::vector<std::string> ignored;
+        if (ResolveBank(bank, without, g_keys, base, ignored)) {
+            const size_t was = IndexOfKey(base, key);
+            if (was != size_t(-1) && SameRecord(base.records[was], r.records[at])) { next = std::move(without); at = was; }
+        }
     }
-    const int at = SortedIndex(records, index, bank);
-    Install(bank, records);
-    return at;
+    g_user[ActiveCode()] = std::move(next);
+    InstallBank(bank);
+    return int(at);
 }
 
 int DictionaryAddEntry(std::string_view bank, std::string_view utf8, std::string& problem) {
@@ -732,20 +751,29 @@ int DictionaryAddEntry(std::string_view bank, std::string_view utf8, std::string
 
 int DictionaryAddEntry(std::string_view bank, std::string_view utf8, const std::vector<DictSymbol>& symbols, std::string& problem) {
     if (!DictionaryBankGrows(bank)) { problem = "this group has a fixed number of entries"; return -1; }
-    auto records = CurrentCopy(bank);
-    if (records.size() >= kDictionaryMaxPoolEntries) { problem = "the list is full"; return -1; }
+    if (!EnsureKeys(problem)) return -1;
+    const ResolvedBank* now = ResolvedOf(bank);
+    if (!now) { problem = "the bank cannot be built"; return -1; }
+    if (now->records.size() >= kDictionaryMaxPoolEntries) { problem = "the list is full"; return -1; }
     std::string cells;
     if (!CheckText(utf8, cells, problem)) return -1;
-    std::vector<TypingAkshara> spans;
-    if (!symbols.empty() && !SymbolsToSpans(symbols, cells.size(), spans, problem)) return -1;
-    records.push_back({uint16_t(DictionaryMeasure(cells)), 0, std::move(cells), std::move(spans), true});
-    if (const int twin = RepeatOf(bank, records, records.size() - 1); twin >= 0) {
-        problem = "this list already has \"" + Shown(records.back().text, records.back().spans) + "\" as entry " + std::to_string(twin + 1);
+    UserTranslations next = User();
+    const std::string key = NewLocalKey(next);
+    next.keys.push_back({key, std::string(bank)});
+    SetRecord(next, RecordFor(key, utf8, symbols));
+    ResolvedBank r;
+    std::vector<std::string> problems;
+    if (!ResolveBank(bank, next, g_keys, r, problems)) { problem = problems.empty() ? "the bank cannot be built" : problems.front(); return -1; }
+    if (const std::string why = ProblemOf(problems, key); !why.empty()) { problem = why; return -1; }
+    const size_t at = IndexOfKey(r, key);
+    if (at == size_t(-1)) { problem = "the entry could not be stored"; return -1; }
+    if (const int twin = RepeatOf(bank, r.records, at); twin >= 0) {
+        problem = "this list already has \"" + Shown(r.records[at].text, r.records[at].spans) + "\" as entry " + std::to_string(twin + 1);
         return -1;
     }
-    const int at = SortedIndex(records, records.size() - 1, bank);
-    Install(bank, records);
-    return at;
+    g_user[ActiveCode()] = std::move(next);
+    InstallBank(bank);
+    return int(at);
 }
 
 namespace {
@@ -755,7 +783,7 @@ bool CandidateKey(std::string_view bank, int ignore, std::string_view utf8, cons
     std::string problem;
     if (!DictionaryTextToCells(utf8, cells, problem) || cells.empty()) return false;
     std::vector<TypingAkshara> spans;
-    if (!symbols.empty()) { if (!SymbolsToSpans(symbols, cells.size(), spans, problem)) return false; }
+    if (!symbols.empty()) { if (!SymbolsToSpans(symbols, cells, spans, problem)) return false; }
     else if (ignore >= 0) { const auto kept = TypingLanguageAksharas(cells); spans.assign(kept.begin(), kept.end()); }
     records = CurrentCopy(bank);
     key = RecordKey(cells, spans);
@@ -792,6 +820,12 @@ bool DictionaryHasSymbols() {
 bool DictionarySymbolAvailable(char32_t cp) { return GlyphOfSymbol(cp) >= 0; }
 
 std::vector<DictSymbol> DictionarySplitSymbols(std::u32string_view symbols, std::string_view cells, bool& sure) {
+    if (TypingLanguageTelex()) {   // one layout only: the Telex of the text (spaces are in it, they have no symbol)
+        std::string typed, problem;
+        std::vector<DictSymbol> out;
+        sure = DictionaryTelex(symbols, typed, out, problem) && typed == cells;
+        return sure ? out : std::vector<DictSymbol>{};
+    }
     Splitter sp{symbols, cells, {}, {}, 0, false};
     sp.Run(0, 0);
     std::vector<DictSymbol> out;
@@ -815,16 +849,88 @@ std::vector<DictSymbol> DictionarySplitSymbols(std::u32string_view symbols, std:
     return out;
 }
 
+// ---- Vietnamese (Telex), the same rules as todi18n's tools/todviet.py
+namespace {
+// The vowel letters by row (the letter and its Telex keys) and tone (none, sac, huyen, hoi, nga, nang).
+constexpr const char32_t* kVietLower[] = {U"aáàảãạ", U"ăắằẳẵặ", U"âấầẩẫậ", U"eéèẻẽẹ", U"êếềểễệ", U"iíìỉĩị",
+                                          U"oóòỏõọ", U"ôốồổỗộ", U"ơớờởỡợ", U"uúùủũụ", U"ưứừửữự", U"yýỳỷỹỵ"};
+constexpr const char32_t* kVietUpper[] = {U"AÁÀẢÃẠ", U"ĂẮẰẲẴẶ", U"ÂẤẦẨẪẬ", U"EÉÈẺẼẸ", U"ÊẾỀỂỄỆ", U"IÍÌỈĨỊ",
+                                          U"OÓÒỎÕỌ", U"ÔỐỒỔỖỘ", U"ƠỚỜỞỠỢ", U"UÚÙỦŨỤ", U"ƯỨỪỬỮỰ", U"YÝỲỶỸỴ"};
+constexpr const char* kVietKeys[] = {"a", "aw", "aa", "e", "ee", "i", "o", "oo", "ow", "u", "uw", "y"};
+constexpr char kToneKeys[] = "\0sfrxj";
+constexpr int kVietRows = 12;
+constexpr std::string_view kTelexPunct = ".,?!-'\"():;";
+
+bool VietVowel(char32_t cp, int& row, int& tone, bool& upper) {
+    for (int r = 0; r < kVietRows; ++r)
+        for (int t = 0; t < 6; ++t) {
+            if (kVietLower[r][t] == cp) { row = r; tone = t; upper = false; return true; }
+            if (kVietUpper[r][t] == cp) { row = r; tone = t; upper = true; return true; }
+        }
+    return false;
+}
+char32_t VietAt(int row, int tone, bool upper) { return (upper ? kVietUpper : kVietLower)[row][tone]; }
+}  // namespace
+
+char32_t DictionaryComposeSymbol(char32_t letter, char32_t mark) {
+    const std::u32string joined = DictionaryNfc(std::u32string{letter, mark});
+    return joined.size() == 1 ? joined[0] : 0;
+}
+
+bool DictionaryTelex(std::u32string_view text, std::string& typed, std::vector<DictSymbol>& symbols, std::string& problem) {
+    typed.clear();
+    symbols.clear();
+    while (!text.empty() && text.front() == U' ') text.remove_prefix(1);
+    while (!text.empty() && text.back() == U' ') text.remove_suffix(1);
+    if (text.empty()) { problem = "the text is empty"; return false; }
+    char tone = 0;   // the tone key of the syllable being read: typed after its last letter
+    auto shown = [](char32_t cp) { std::string s; Utf8(s, cp); return s; };
+    for (size_t i = 0; i <= text.size(); ++i) {
+        const char32_t cp = i < text.size() ? text[i] : 0;
+        int row, t;
+        bool upper;
+        std::string keys;
+        char key = 0;
+        if (cp == U'đ' || cp == U'Đ') keys = cp == U'đ' ? "dd" : "DD";
+        else if (VietVowel(cp, row, t, upper)) {
+            keys = kVietKeys[row];
+            if (upper) for (char& c : keys) c = char(c - 'a' + 'A');
+            key = t ? char(upper ? kToneKeys[t] - 'a' + 'A' : kToneKeys[t]) : 0;
+        } else if ((cp >= 'a' && cp <= 'z') || (cp >= 'A' && cp <= 'Z')) keys = std::string(1, char(cp));
+        if (!keys.empty()) {   // a letter: its keys, the tone waits for the end of the syllable
+            if (key) {
+                if (tone) { problem = "two tones in one syllable"; return false; }
+                tone = key;
+            }
+            symbols.push_back({cp, int(typed.size()), int(typed.size() + keys.size())});
+            typed += keys;
+            continue;
+        }
+        if (tone) typed += tone;   // anything else ends the syllable
+        tone = 0;
+        if (i == text.size()) break;
+        if (cp == U' ') { typed += ' '; continue; }
+        if (!(cp >= '0' && cp <= '9') && kTelexPunct.find(char(cp < 128 ? cp : 0)) == std::string_view::npos) {
+            problem = "'" + shown(cp) + "' cannot be typed in Telex";
+            return false;
+        }
+        symbols.push_back({cp, int(typed.size()), int(typed.size() + 1)});
+        typed += char(cp);
+    }
+    if (typed.size() > kDictionaryMaxTextCells) { problem = "the text must have 1.." + std::to_string(kDictionaryMaxTextCells) + " characters"; return false; }
+    return true;
+}
+
 bool DictionaryDeletable(std::string_view bank, size_t index) {
-    const auto added = TypingLanguageOverrideAdded(bank);
-    return index < added.size() && added[index];
+    const ResolvedBank* r = ResolvedOf(bank);
+    return r && index < r->keys.size() && TypingKeyParse(r->keys[index]).kind == TypingKeyKind::Local;   // only the user's own words
 }
 
 bool DictionaryDeleteEntry(std::string_view bank, size_t index, std::string& problem) {
     if (!DictionaryDeletable(bank, index)) { problem = "only entries you added can be deleted"; return false; }
-    auto records = CurrentCopy(bank);
-    records.erase(records.begin() + long(index));
-    Install(bank, records);
+    const std::string key = ResolvedOf(bank)->keys[index];
+    EraseRecord(User(), key);
+    InstallBank(bank);
     return true;
 }
 
@@ -850,39 +956,10 @@ bool DictionaryFallback(std::string_view bank) {
     return !DictionaryShipped(bank) && !DictionaryEdited(bank) && !TypingEnglishWords(bank).empty();
 }
 
-namespace {
-struct BankState { uint32_t generation = 0; std::vector<bool> untranslated; };
-// Only edited banks that the pack does not ship need a comparison; a cache keyed by the override generation keeps the editor's lists cheap.
-const std::vector<bool>& UntranslatedOf(std::string_view bank) {
-    static std::map<std::string, BankState, std::less<>> cache;
-    static uint32_t cachedFor = 0;
-    if (cachedFor != TypingLanguageGeneration()) { cache.clear(); cachedFor = TypingLanguageGeneration(); }
-    auto& st = cache[std::string(bank)];
-    if (st.generation == cachedFor) return st.untranslated;
-    st.generation = cachedFor;
-    st.untranslated.clear();
-    const auto english = TypingEnglishWords(bank);
-    std::set<std::string> letters;
-    for (const auto& w : english) letters.insert(DictionaryCellsToText(w.text));
-    const bool symbols = DictionaryHasSymbols();
-    for (const auto& w : Current(bank)) {
-        bool same = letters.count(DictionaryCellsToText(w.text)) != 0;
-        if (same && symbols) {   // symbols the user gave (the pack has none for an English word) make it a translation
-            const auto mine = TypingLanguageAksharas(w.text, TypingRecordKey(w.text)), shipped = TypingLanguageShippedAksharas(w.text);
-            same = mine.size() == shipped.size() &&
-                   std::equal(mine.begin(), mine.end(), shipped.begin(), [](const TypingAkshara& x, const TypingAkshara& y) { return x.glyph == y.glyph && x.start == y.start && x.end == y.end; });
-        }
-        st.untranslated.push_back(same);
-    }
-    return st.untranslated;
-}
-}  // namespace
-
 bool DictionaryEntryUntranslated(std::string_view bank, size_t index) {
     if (DictionaryShipped(bank)) return false;
-    if (!DictionaryEdited(bank)) return index < TypingEnglishWords(bank).size();
-    const auto& flags = UntranslatedOf(bank);
-    return index < flags.size() && flags[index];
+    if (const ResolvedBank* r = ResolvedOf(bank)) return index < r->translated.size() && !r->translated[index];
+    return !DictionaryEdited(bank) && index < TypingEnglishWords(bank).size();   // no keys to read: the English fallback of an unedited bank
 }
 
 std::string DictionaryEntryEnglish(std::string_view bank, size_t index) {
@@ -896,29 +973,50 @@ DictProgress DictionaryBankProgress(std::string_view bank) {
     const auto words = Current(bank);
     p.entries = int(words.size());
     if (DictionaryShipped(bank)) { p.translatedEntries = p.entries; return p; }
-    if (DictionaryEdited(bank)) for (const bool same : UntranslatedOf(bank)) p.translatedEntries += same ? 0 : 1;
+    if (const ResolvedBank* r = ResolvedOf(bank); r && DictionaryEdited(bank)) for (const bool done : r->translated) p.translatedEntries += done ? 1 : 0;
     p.translated = p.translatedEntries > 0;
     return p;
 }
 
 std::vector<std::string> DictionaryAllBanks() { return AllBankNames(); }
 
+std::string DictionaryEntryKey(std::string_view bank, size_t index) {
+    const ResolvedBank* r = ResolvedOf(bank);
+    return r && index < r->keys.size() ? r->keys[index] : std::string();
+}
+
+UserTranslations DictionaryUserTranslations() { return User(); }
+
+bool DictionaryApplyTranslations(const UserTranslations& file, bool replaceAll, std::vector<std::string>& problems, int* banks) {
+    if (banks) *banks = 0;
+    if (file.language != ActiveCode()) { AddProblem(problems, "error: the file is for language " + file.language + ", not " + ActiveCode()); return false; }
+    return ApplyTranslations(file, replaceAll, problems, banks);
+}
+
 // ---- shared files
 
 std::string DictionaryFileName() { return "todi18n-" + ActiveCode() + ".json"; }
 
-bool DictionaryExportFile(const std::string& path, std::string& problem) {
-    const std::string temp = path + ".tmp";
+namespace {
+// Writes `json` to `path` through a temporary file, so a failed write never leaves half a file.
+bool WriteAtomic(const std::string& path, const std::string& json) {
     std::error_code ec;
+    const std::string temp = path + ".tmp";
     {
         std::ofstream out(temp, std::ios::binary | std::ios::trunc);
-        if (!out) { problem = "cannot write " + path; return false; }
-        out << DictionaryToJson(DictionaryExport(false));
+        if (!out) return false;
+        out << json;
         out.flush();
-        if (!out) { std::filesystem::remove(temp, ec); problem = "writing " + path + " failed"; return false; }
+        if (!out) { std::filesystem::remove(temp, ec); return false; }
     }
     std::filesystem::rename(temp, path, ec);
-    if (ec) { std::filesystem::remove(temp, ec); problem = "cannot write " + path; return false; }
+    if (ec) { std::filesystem::remove(temp, ec); return false; }
+    return true;
+}
+}  // namespace
+
+bool DictionaryExportFile(const std::string& path, std::string& problem) {
+    if (!WriteAtomic(path, TranslationsToJson(User()))) { problem = "cannot write " + path; return false; }
     return true;
 }
 
@@ -932,11 +1030,11 @@ bool DictionaryImportFile(const std::string& path, std::vector<std::string>& pro
     if (!in) { AddProblem(problems, "error: cannot read " + path); return false; }
     std::ostringstream text;
     text << in.rdbuf();
-    Dictionary d;
-    if (!DictionaryFromJson(text.str(), d, problems)) return false;
-    if (!DictionaryApply(d, false, problems)) return false;
-    if (banks) *banks = int(d.banks.size());
-    if (!DictionarySaveUser()) { AddProblem(problems, "warning: the edits are active but could not be written to the save"); }
+    UserTranslations file;
+    if (!TranslationsFromJson(text.str(), file, problems)) return false;
+    if (file.language != ActiveCode()) { AddProblem(problems, "error: the file is for language " + file.language + ", not " + ActiveCode()); return false; }
+    if (!ApplyTranslations(file, false, problems, banks)) return false;
+    if (!DictionarySaveUser()) AddProblem(problems, "warning: the edits are active but could not be written to the save");
     return true;
 }
 
@@ -951,21 +1049,11 @@ std::string DictionaryUserFile(std::string_view code) {
 
 bool DictionarySaveUser() {
     const std::string path = DictionaryUserFile(TypingLanguageCode());
-    const Dictionary d = DictionaryExport(true);
-    if (path.empty()) return d.banks.empty();   // no save path: edits live in memory only, so report that they were not written
+    const UserTranslations& u = User();
+    if (path.empty()) return u.translations.empty();   // no save path: edits live in memory only, so report that they were not written
     std::error_code ec;
-    if (d.banks.empty()) { std::filesystem::remove(path, ec); return true; }
-    const std::string temp = path + ".tmp";
-    {
-        std::ofstream out(temp, std::ios::binary | std::ios::trunc);
-        if (!out) return false;
-        out << DictionaryToJson(d);
-        out.flush();
-        if (!out) { std::filesystem::remove(temp, ec); return false; }
-    }
-    std::filesystem::rename(temp, path, ec);
-    if (ec) { std::filesystem::remove(temp, ec); return false; }
-    return true;
+    if (u.translations.empty()) { std::filesystem::remove(path, ec); return true; }
+    return WriteAtomic(path, TranslationsToJson(u));
 }
 
 namespace {
@@ -990,16 +1078,29 @@ bool DictionaryLoadUser(std::string_view code) {
     std::ifstream in(path, std::ios::binary);
     if (!in) return true;   // a problem reported by an earlier load of this language stays until another file is read
     if (g_loadProblemCode == code) { g_loadProblem.clear(); g_loadProblemCode.clear(); }
+    std::string keyProblem;
+    if (!EnsureKeys(keyProblem)) {   // an install without the key files: the user's file is not at fault, so it stays where it is
+        g_loadProblemCode = std::string(code);
+        g_loadProblem = std::filesystem::path(path).filename().string() + " was not read: " + keyProblem;
+        std::fprintf(stderr, "todi18n: %s\n", g_loadProblem.c_str());
+        return false;
+    }
     std::error_code ec;
     const auto size = std::filesystem::file_size(path, ec);
     std::vector<std::string> problems;
-    Dictionary d;
     TypingLanguageClearOverrides(code);
+    g_user.erase(code.empty() ? std::string("en-GB") : std::string(code));
+    ++g_userVersion;
     if (!ec && size > kDictionaryMaxFileBytes) { in.close(); Quarantine(code, path, {"file is larger than 4 MB"}); return false; }
     std::ostringstream text;
     text << in.rdbuf();
     in.close();
-    if (!DictionaryFromJson(text.str(), d, problems) || !DictionaryApply(d, false, problems)) { Quarantine(code, path, problems); return false; }
+    UserTranslations file;
+    if (!TranslationsFromJson(text.str(), file, problems) || file.language != ActiveCode() || !ApplyTranslations(file, true, problems, nullptr)) {
+        if (file.language != ActiveCode() && problems.empty()) problems.push_back("the file is for another language");
+        Quarantine(code, path, problems);
+        return false;
+    }
     return true;
 }
 

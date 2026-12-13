@@ -53,7 +53,7 @@ Writing translations:
 
 ```sh
 # needs the install's game/typing_reference.bank and the whisper venv of the dictation setup (faster-whisper + CUDA libs)
-~/.whisper-env/bin/python -I tools/voice_catalog.py game/typing_reference.bank lang/voice-lines.json --language fr \
+~/.whisper-env/bin/python -I tools/voice_catalog.py game/typing_reference.bank lang/voice-lines.json --game game --language fr \
         --export-wavs /tmp/voice-ref/en
 ```
 
@@ -131,7 +131,7 @@ details. Piper still speaks the line and Whisper still picks the best take; only
 
 ```sh
 # 1. training data: the original recordings (256 lines, 21 min, 22.05 kHz mono) of the install's bank
-python3 -I tools/voice_catalog.py game/typing_reference.bank /tmp/scratch.json --language de --no-transcribe --export-wavs data/en
+python3 -I tools/voice_catalog.py game/typing_reference.bank /tmp/scratch.json --game game --language de --no-transcribe --export-wavs data/en
 
 # 2. environment (Python 3.13 works; Seed-VC's pinned versions do not, install them unpinned)
 python3 -m venv sv-env
@@ -192,7 +192,7 @@ Nothing is registered anywhere: the file name is the link.
 
 With language `LANG` active (Options -> Language; the same switch as the typing words), a voice line is looked up as
 
-`lang/LANG/voice/<path>`  ←  the bank's `TypingSound/voice/<path>` (e.g. `org/tod_l1r_1_001.wav`)
+`lang/LANG/voice/<path>`  ←  the bank's `sound/voice/<path>` (the WAVs are read from the game folder) (e.g. `org/tod_l1r_1_001.wav`)
 
 and played instead of the English recording when the file exists (`TypingVoiceOverride` in `src/game/typing_language.cpp`, used by
 `src/port/audio/audio_output.h`). The length of the translated file (not the English one) controls how long the lesson waits for the line
@@ -202,9 +202,18 @@ and played instead of the English recording when the file exists (`TypingVoiceOv
 longer than the English one, the next page's voice would cut the first. `World::Impl::NoteVoiceStart` (world_tutorial.cpp) therefore compares the translated file
 with the English recording of the bank when a voice line starts and stretches the timed waits (8 frames or more) that run under it by that ratio
 (`TimedWaitFrames`, called by op 0x42 in `event_runner.cpp`); a shorter or equal recording changes nothing, and so does a missing file. Nothing has to be configured:
-the lengths come from the WAV files themselves (`seconds` in the catalogue is only a hint for the translator). `HOTD2_TUT_TRACE=1` prints every voice start
-with its ratio and every stretched wait; `HOTD2_TUT_WAITSCALE=1.5` forces a ratio for all voice lines to see it work. A quick list of the lines that came out
+the lengths come from the WAV files themselves (`seconds` in the catalogue is only a hint for the translator). `TOD_TUT_TRACE=1` prints every voice start
+with its ratio and every stretched wait; `TOD_TUT_WAITSCALE=1.5` forces a ratio for all voice lines to see it work. A quick list of the lines that came out
 longer than the English: compare each packed file's duration with `seconds` (about 30 of the 256 German lines are more than 2 % longer, the worst at +17 to +40 %). The English bank is never modified.
+
+**Where the lengths come from (pitfall: a voice that "does not wait").** The typing bank (format 6) embeds no WAV payloads, so it cannot tell how long a line is.
+`VoiceFrames` / `NoteVoiceStart` therefore measure the file in the game folder (`GameWavFrames`: case-insensitive, because the install has `TOD_H_001.WAV` while the
+bank says `tod_h_001.wav`) and, for a translated line, your file under `lang/LANG/voice/` (`TypingVoiceOverrideFrames`). If a length comes out as 0, op 0x74 ("wait
+until the voice stream is idle") and the entry start return at once and the tutorial runs on while the voice still speaks, which looks like automatic skipping
+(this happened in English from the bank change of 2026-12-03 until it was fixed). Check with `TOD_TUT_TRACE=1`: every `voice <id> (<path>): N frames` line must show
+a plausible N (211 for `tod_h_001`) and `voice <id> at frame F: N frames (English M)` must have M > 0; `0 frames` means the path was not found (wrong case, missing
+game file, a path outside `sound/`). A new language needs nothing else, but its WAVs must be real RIFF files (PCM or compressed, with a `fmt ` and a `data` chunk),
+otherwise the length reads 0 and the line is not waited for.
 
 Distribution: `lang/LANG/voice/` is just files next to `LANG.lang`; ship it with the language. The WAVs are generated from the game's
 voice: keep them to your own use unless you have the right to distribute a clone of that voice.
@@ -216,4 +225,4 @@ python3 -I -c "import json;r=json.load(open('lang/voice-lines.json'));d=[x for x
 ```
 
 Start the tutorial in the target language and listen: lesson menu (`tod_l1r_m_*`, `tod_h_*`), lesson 1 (`tod_l1r_1_*` ...), key practice (`tod_w_*`),
-result screen (`tod_res*`). `HOTD2_TUT_TRACE=1` prints the length in frames the lesson uses for each voice id.
+result screen (`tod_res*`). `TOD_TUT_TRACE=1` prints the length in frames the lesson uses for each voice id.

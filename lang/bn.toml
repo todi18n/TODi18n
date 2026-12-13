@@ -1,0 +1,72 @@
+# Bengali language profile; see lang/de.toml for the field descriptions and
+# lang/hi.toml for how the aksharas are drawn (the same way).
+# Bengali is typed on the Bengali InScript layout (X layout `in`, variant
+# `ben`): one key, one code point, in the order of the text. A word is drawn
+# twice (`akshara`, see tools/todakshara.py): code point by code point on the
+# letter cells below, and above them shaped, one glyph per akshara.
+# The game compares the Latin letter cells without case, so only one cell of
+# each pair can hold a letter: 52 letters take A-Z, 0-9 and every symbol cell
+# but the full stop. য় (U+09DF) is one letter, as the layout has a key for it;
+# ড় and ঢ় are written with the nukta. Left out (the words avoid them): ৎ (no key), ঈ,
+# ঊ, ঋ, ঐ, ঔ, ৃ, ঃ and the digits; the danda is written as a full stop.
+
+name = "বাংলা"
+menu = "Bengali"
+weight = 5
+akshara = true
+script = "bengali"
+advance = 1.0
+
+[letters]
+"ক" = { cell = "A", render = "ক" }
+"খ" = { cell = "B", render = "খ" }
+"গ" = { cell = "C", render = "গ" }
+"ঘ" = { cell = "D", render = "ঘ" }
+"ঙ" = { cell = "E", render = "ঙ" }
+"চ" = { cell = "F", render = "চ" }
+"ছ" = { cell = "G", render = "ছ" }
+"জ" = { cell = "H", render = "জ" }
+"ঝ" = { cell = "I", render = "ঝ" }
+"ট" = { cell = "J", render = "ট" }
+"ঠ" = { cell = "K", render = "ঠ" }
+"ড" = { cell = "L", render = "ড" }
+"ঢ" = { cell = "M", render = "ঢ" }
+"ণ" = { cell = "N", render = "ণ" }
+"ত" = { cell = "O", render = "ত" }
+"থ" = { cell = "P", render = "থ" }
+"দ" = { cell = "Q", render = "দ" }
+"ধ" = { cell = "R", render = "ধ" }
+"ন" = { cell = "S", render = "ন" }
+"প" = { cell = "T", render = "প" }
+"ফ" = { cell = "U", render = "ফ" }
+"ব" = { cell = "V", render = "ব" }
+"ভ" = { cell = "W", render = "ভ" }
+"ম" = { cell = "X", render = "ম" }
+"য" = { cell = "Y", render = "য" }
+"র" = { cell = "Z", render = "র" }
+"ল" = { cell = "0", render = "ল" }
+"শ" = { cell = "1", render = "শ" }
+"ষ" = { cell = "2", render = "ষ" }
+"স" = { cell = "3", render = "স" }
+"হ" = { cell = "4", render = "হ" }
+"়" = { cell = "5", render = "়" }
+"ঞ" = { cell = "6", render = "ঞ" }
+"\u09DF" = { cell = "7", render = "\u09DF" }
+"অ" = { cell = "8", render = "অ" }
+"আ" = { cell = "9", render = "আ" }
+"ই" = { cell = "?", render = "ই" }
+"উ" = { cell = "!", render = "উ" }
+"এ" = { cell = "%", render = "এ" }
+"ও" = { cell = "$", render = "ও" }
+"া" = { cell = "#", render = "া" }
+"ি" = { cell = "@", render = "ি" }
+"ী" = { cell = ",", render = "ী" }
+"ু" = { cell = "-", render = "ু" }
+"ূ" = { cell = "\"", render = "ূ" }
+"ে" = { cell = "&", render = "ে" }
+"ৈ" = { cell = "/", render = "ৈ" }
+"ো" = { cell = "(", render = "ো" }
+"ৌ" = { cell = ")", render = "ৌ" }
+"্" = { cell = ":", render = "্" }
+"ং" = { cell = "*", render = "ং" }
+"ঁ" = { cell = "'", render = "ঁ" }

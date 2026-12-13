@@ -38,7 +38,7 @@ index ec4eb96..4286642 100644
      auto data = std::make_unique<ControllerTask>();
      data->fn = 0x0049B6E0;
 -    data->kind = static_cast<int16_t>(spawn.rec.flags & 0xFFFF);
-+    data->kind = getenv("HOTD2_CONFIG_SPIKE") ? 6 : static_cast<int16_t>(spawn.rec.flags & 0xFFFF);
++    data->kind = getenv("TOD_CONFIG_SPIKE") ? 6 : static_cast<int16_t>(spawn.rec.flags & 0xFFFF);
      task.data = std::move(data);
      task.fn = ControllerFrame;
      return true;

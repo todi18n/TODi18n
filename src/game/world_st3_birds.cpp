@@ -1,7 +1,7 @@
-// game::World - actor type 0x46 (0x0042D9C0): flocks of small flying creatures (skeleton kind 0x1E, motion 0x407; each
+// game::World - actor type 0x46 (0x0042D9C0): flocks of small flying creatures (skeleton kind 0x1E, motion 0x440; each
 // with a companion body 0x0042F660 of kind 0x1F). Variant 1: 25 that fly up and away (0x0042E9D0), variant 2: 8 (6 with
 // one player) circling then diving at the players (0x0042ED50); variant 0 (one at a time, 0x0042E230) is not ported.
-// Members are listed in 0x007DC918[group * 25 + index] (the companions follow them). Verification: notes/agents/stage3.md.
+// Members are listed in 0x007DC918[group * 25 + index] (the companions follow them). Verification: the old stage3 note (removed).
 
 #include <cmath>
 #include <cstdio>
@@ -69,7 +69,7 @@ struct BirdFxTask : WTask {
 void TaskBirdBlood(Task& t) {  // 0x00430BD0 (0x00430C50): models 0x3A..0x52 at the view-space point
     World::Impl& w = *CurrentWorld();
     BirdFxTask& k = t.As<BirdFxTask>();
-    const float s = w.GlobalInt(0x009C911E, 0) == 1 ? 0.15f : 0.3f;
+    const float s = w.GlobalInt(tod::g::kLanguage, 0) == 1 ? 0.15f : 0.3f;
     Mat4 m = Mat4::Identity();
     mx::Translate(m, k.pos[0], k.pos[1], k.pos[2]);
     mx::Scale(m, s, s, s);
@@ -82,7 +82,7 @@ void TaskBirdSplash(Task& t) {  // 0x0042F930 (0x0042F980): models 0x1339.. on t
     BirdFxTask& k = t.As<BirdFxTask>();
     Mat4 m = Mat4::Identity();
     mx::Translate(m, k.pos[0], k.pos[1], k.pos[2]);
-    w.Draw(k.model + 0x1339, m);
+    w.Draw(k.model + 0x1384, m);
     if (0x1E <= ++k.model) w.ts.KillCurrent();
 }
 
@@ -132,7 +132,7 @@ bool Fall(World::Impl& w, BirdTask& b, float g, bool soundAlways) {  // state 2;
     b.pos[1] = b.v[1] + b.pos[1];
     if (b.rot[0] < 0x8000) b.rot[0] += 0x200;
     b.rot[1] += 0x800;
-    if (b.pos[1] < F32(w.exe, 0x0055D2C8)) {
+    if (b.pos[1] < F32(w.exe, 0x004DB468)) {
         Slot(w, b.group, b.idx) = nullptr;
         if (soundAlways) {  // variant 1: splash, slot, sound
             Splash(w, b.pos);
@@ -172,27 +172,27 @@ void TaskFlyAway(Task& t) {  // 0x0042E9D0 (variant 1)
             Shot(w, b, 0x0042EB0E, 0x0042EB44);
             b.state = 2;
             b.wobble = 0;
-            b.v[0] = b.v[0] * F32(exe, 0x0055D2C4);
-            b.v[2] = b.v[2] * F32(exe, 0x0055D2C4);
+            b.v[0] = b.v[0] * F32(exe, 0x004DB464);
+            b.v[2] = b.v[2] * F32(exe, 0x004DB464);
         }
-        b.v[0] = b.v[0] * F32(exe, 0x0055D2C0);
-        b.v[1] = b.v[1] * F32(exe, 0x0055D2BC);
+        b.v[0] = b.v[0] * F32(exe, 0x004DB460);
+        b.v[1] = b.v[1] * F32(exe, 0x004DB45C);
         b.pos[0] = b.v[0] + b.pos[0];
         b.pos[1] = b.v[1] + b.pos[1];
         b.pos[2] = b.v[2] + b.pos[2];
         Turn(b, AngleOf(b.prev[0] - b.pos[0], b.prev[1] - b.pos[2]), 3, false);
-        if (F32(exe, 0x0055D2B8) < b.pos[2]) {
+        if (F32(exe, 0x004DB458) < b.pos[2]) {
             Remove(w, b);
             return;
         }
         b.prev[0] = b.pos[0];
         b.prev[1] = b.pos[2];
-        const float p[3] = { b.pos[0], static_cast<float>(b.pos[1] + F64(exe, 0x004ECB70)), b.pos[2] };
+        const float p[3] = { b.pos[0], static_cast<float>(b.pos[1] + F64(exe, 0x004DA680)), b.pos[2] };
         mx::Transform(w.cam.view, p, b.viewPos);
         w.RegisterTarget(&b);  // 0x00405160
         return;
     }
-    if (b.state == 2) Fall(w, b, F32(exe, 0x0055D2CC), true);
+    if (b.state == 2) Fall(w, b, F32(exe, 0x004DB46C), true);
 }
 
 void TaskDive(Task& t) {  // 0x0042ED50 (variant 2)
@@ -209,8 +209,8 @@ void TaskDive(Task& t) {  // 0x0042ED50 (variant 2)
         b.wobble = 0;
         b.flags34 |= 0x10000;
         if (b.slot120 != -1) w.lockOn.Release(b.slot120);
-        b.v[0] = b.v[0] * F32(exe, 0x0055D2D8);
-        b.v[2] = b.v[2] * F32(exe, 0x0055D2D8);
+        b.v[0] = b.v[0] * F32(exe, 0x004DB47C);
+        b.v[2] = b.v[2] * F32(exe, 0x004DB47C);
     }
     if (b.state == 0) {
         b.angle += 0x400;
@@ -220,11 +220,11 @@ void TaskDive(Task& t) {  // 0x0042ED50 (variant 2)
         b.prev[1] = b.pos[2];
         b.radiusPhase = b.radiusPhase + r % 0x201 + 0xE00;
         b.timer = timer - 1;
-        const float rad = static_cast<float>(SinA(b.radiusPhase) * F32(exe, 0x0055D2B4)) + F32(exe, 0x004D1D20);
+        const float rad = static_cast<float>(SinA(b.radiusPhase) * F32(exe, 0x004DA6BC)) + F32(exe, 0x004DB478);
         b.t = rad;
         const float x = static_cast<float>(SinA(b.angle) * rad) + b.centre[0];
         b.pos[0] = x;
-        const float y = static_cast<float>(b.anim.root[1] * F64(exe, 0x0055D2D0)) + b.centre[1];
+        const float y = static_cast<float>(b.anim.root[1] * F64(exe, 0x004DB470)) + b.centre[1];
         b.pos[1] = y;
         const float z = static_cast<float>(CosA(b.angle) * rad) + b.centre[2];
         b.pos[2] = z;
@@ -238,23 +238,23 @@ void TaskDive(Task& t) {  // 0x0042ED50 (variant 2)
         }
         Turn(b, AngleOf(b.prev[0] - b.pos[0], b.prev[1] - b.pos[2]), 0, true);
     } else if (b.state == 1) {
-        if (F32(exe, 0x004C43A8) < b.t) b.sway = (F32(exe, 0x004C4380) - b.t) * F32(exe, 0x0055D2B4);
+        if (F32(exe, 0x004DA894) < b.t) b.sway = (F32(exe, 0x004DA4F0) - b.t) * F32(exe, 0x004DA6BC);
         b.pos[0] = (w.cam.pos[0] - b.centre[0]) * b.t + b.centre[0];
-        b.pos[1] = b.anim.root[1] * b.sway * F32(exe, 0x0055D2B4) + ((w.cam.pos[1] - b.centre[1]) * b.t + b.centre[1]);
+        b.pos[1] = b.anim.root[1] * b.sway * F32(exe, 0x004DA6BC) + ((w.cam.pos[1] - b.centre[1]) * b.t + b.centre[1]);
         b.prev[0] = b.pos[0];
         b.wobble += 0x800;
         b.pos[2] = (w.cam.pos[2] - b.centre[2]) * b.t + b.centre[2];
         b.prev[1] = b.pos[2];
-        b.t = b.t + F32(exe, 0x004C4CC0);
+        b.t = b.t + F32(exe, 0x004DA500);
         Mat4 m = Mat4::Identity();
         mx::RotY(m, w.cam.yaw + 0x8000);
         const float in[3] = { static_cast<float>(SinA(b.wobble)), 0.0f, 0.0f };
         float o[3];
         mx::Transform(m, in, o);
-        b.pos[0] = o[0] * b.sway * F32(exe, 0x004C49C0) + b.pos[0];
-        b.pos[2] = o[2] * b.sway * F32(exe, 0x004C49C0) + b.pos[2];
+        b.pos[0] = o[0] * b.sway * F32(exe, 0x004DA4C4) + b.pos[0];
+        b.pos[2] = o[2] * b.sway * F32(exe, 0x004DA4C4) + b.pos[2];
         Turn(b, AngleOf(b.prev[0] - w.runner->camera.ctx[0].pos[0], b.prev[1] - w.runner->camera.ctx[0].pos[2]), 2, false);  // context 0 (0x009A60C0)
-        if (F32(exe, 0x004C4380) < b.t) {
+        if (F32(exe, 0x004DA4F0) < b.t) {
             if (w.player[0].state == 5 || w.player[1].state == 5) {
                 if (w.players == 2) b.target = static_cast<int8_t>(w.Rand(0x0042F1F8) & 1);
                 else if (w.playersInGame == 0) b.target = 0;
@@ -267,12 +267,12 @@ void TaskDive(Task& t) {  // 0x0042ED50 (variant 2)
             return;
         }
     } else if (b.state == 2) {
-        if (Fall(w, b, F32(exe, 0x0055CB10), false)) return;
+        if (Fall(w, b, F32(exe, 0x004DA4E4), false)) return;
     }
     memcpy(b.body, b.pos, 12);
     w.SyncLock(b);
     w.lockOn.Register(b.lock, w.playerPos);  // 0x00408EC0
-    const float p[3] = { b.pos[0], static_cast<float>(b.pos[1] + F64(exe, 0x004ECB70)), b.pos[2] };
+    const float p[3] = { b.pos[0], static_cast<float>(b.pos[1] + F64(exe, 0x004DA680)), b.pos[2] };
     mx::Transform(w.cam.view, p, b.viewPos);
     w.RegisterTarget(&b);
 }
@@ -291,21 +291,21 @@ void TaskTrainBird(Task& t) {  // 0x0042F420: Enemy Sweep's single flying enemy
             b.state = 2;
             b.timer = 0;
         }
-        b.pos[2] -= w.modes->lessonDiff * F32(w.exe, 0x004E3100) + F32(w.exe, 0x004C4C58);
-        if (b.pos[2] < F32(w.exe, 0x0055D2DC)) { Remove(w, b); return; }
+        b.pos[2] -= w.modes->lessonDiff * F32(w.exe, 0x004DB484) + F32(w.exe, 0x004DA55C);
+        if (b.pos[2] < F32(w.exe, 0x004DB480)) { Remove(w, b); return; }
     } else if (b.state == 2) {
-        b.v[1] -= F32(w.exe, 0x0055D2CC);
+        b.v[1] -= F32(w.exe, 0x004DB46C);
         b.pos[1] += b.v[1];
-        b.pos[2] = (b.pos[2] - F32(w.exe, 0x004C4C58)) + b.v[2];
+        b.pos[2] = (b.pos[2] - F32(w.exe, 0x004DA55C)) + b.v[2];
         if (b.rot[0] < 0x8000) b.rot[0] += 0x200;
         b.rot[1] += 0x800;
         if (b.pos[1] < w.ground) {
             b.state = 3;
             b.timer = 0;
-            w.SpawnSplash43E4C0(b.rot[1], b.pos[0], w.ground + F32(w.exe, 0x004C4CC8), b.pos[2], .5f);
+            w.SpawnSplash43E4C0(b.rot[1], b.pos[0], w.ground + F32(w.exe, 0x004DB158), b.pos[2], .5f);
         }
     } else if (b.state == 3) {
-        b.pos[1] -= F32(w.exe, 0x004C4CB0);
+        b.pos[1] -= F32(w.exe, 0x004DB148);
         if (b.timer++ > 60) {
             --w.liveEnemies;
             --w.attackers;
@@ -316,7 +316,7 @@ void TaskTrainBird(Task& t) {  // 0x0042F420: Enemy Sweep's single flying enemy
     memcpy(b.body, b.pos, 12);
     w.SyncLock(b);
     w.lockOn.Register(b.lock, w.playerPos);
-    const float p[3] = {b.pos[0], static_cast<float>(b.pos[1] + F64(w.exe, 0x004ECB70)), b.pos[2]};
+    const float p[3] = {b.pos[0], static_cast<float>(b.pos[1] + F64(w.exe, 0x004DA680)), b.pos[2]};
     mx::Transform(w.cam.view, p, b.viewPos);
     w.RegisterTarget(&b);
 }
@@ -343,8 +343,8 @@ void TaskBirdBody(Task& t) {  // 0x0042F660 (campaign) / 0x0042F7F0 (Enemy Sweep
     c.rot[0] = 0xE800;
     c.rot[1] = m->rot[1] + 0x8000;
     for (int i = 0; i < 5; ++i)
-        if (w.exe.S16(0x0058992C + 2 * static_cast<uint32_t>(i)) == m->anim.motion[0]) {
-            c.anim.motion[0] = w.exe.S16(0x00589938 + 2 * static_cast<uint32_t>(i));
+        if (w.exe.S16(0x00593A48 + 2 * static_cast<uint32_t>(i)) == m->anim.motion[0]) {
+            c.anim.motion[0] = w.exe.S16(0x00593A54 + 2 * static_cast<uint32_t>(i));
             break;
         }
     c.anim.counter[0] = m->anim.counter[0];
@@ -365,7 +365,7 @@ void Common(World::Impl& w, EnemyTask& e, int kind, int motion) {
 
 void SpawnBody(World::Impl& w, const BirdTask& b, bool training = false) {  // 0x0042E060 / 0x0042E1B0
     BirdBodyTask* c = w.NewTask<BirdBodyTask>(TaskBirdBody, training ? 0x0042F7F0 : 0x0042F660);
-    Common(w, *c, 0x1F, 0x406);
+    Common(w, *c, 0x1F, 0x43F);
     c->flags34 = 0x80001;
     c->anim.counter[0] = 0;
     c->group = b.group;
@@ -381,7 +381,7 @@ void SpawnTrainBird(World::Impl& w, Task& t, const SpawnRecord& r) {  // 0x0042E
     b->record = r;
     memcpy(b->pos, r.pos, 12);
     memcpy(b->rot, r.rot, 12);
-    Common(w, *b, 0x1E, 0x407);
+    Common(w, *b, 0x1E, 0x440);
     b->flags34 = (b->flags34 & ~0x80u) | 0x90000;
     b->state = 1;
     b->rot[2] = 0;
@@ -406,26 +406,26 @@ void World::Impl::SpawnBirds(Task& t, SpawnTask& s) {  // 0x0042D9C0
     if (variant == 1) {
         for (int i = 0; i < 0x19; ++i) {
             BirdTask* b = NewTask<BirdTask>(TaskFlyAway, 0x0042E9D0);
-            Common(*this, *b, 0x1E, 0x407);
+            Common(*this, *b, 0x1E, 0x440);
             b->anim.counter[0] = i;
             b->idx = static_cast<int8_t>(i);
             b->flags34 = (b->flags34 & ~0x80u) | 0x80000;
             b->group = 1;
-            b->pos[0] = (static_cast<float>(Rand(0x0042DC40) % 0x15) + r.pos[0]) - F32(x, 0x004ECB7C);
-            b->pos[1] = static_cast<float>(Rand(0x0042DC61) % 0xB) * F32(x, 0x004D5464) + r.pos[1];
+            b->pos[0] = (static_cast<float>(Rand(0x0042DC40) % 0x15) + r.pos[0]) - F32(x, 0x004DB454);
+            b->pos[1] = static_cast<float>(Rand(0x0042DC61) % 0xB) * F32(x, 0x004DA500) + r.pos[1];
             b->pos[2] = r.pos[2];
             b->prev[0] = r.pos[0];
             b->prev[1] = r.pos[2];
             b->rot[0] = r.rot[0];
             b->rot[1] = r.rot[1];
             b->rot[2] = 0;
-            b->v[0] = (static_cast<float>(Rand(0x0042DCAD) % 0x65) * F32(x, 0x0055D2B0) - F32(x, 0x004C4C88)) * F32(x, 0x004C43A8);
+            b->v[0] = (static_cast<float>(Rand(0x0042DCAD) % 0x65) * F32(x, 0x004DA5B0) - F32(x, 0x004DA4E0)) * F32(x, 0x004DA894);
             const int r4 = Rand(0x0042DCDA);
             b->v[2] = 2.0f;
             b->radius = 4.0f;
             b->state = 0;
             b->slot120 = -1;
-            b->v[1] = static_cast<float>(r4 % 0xB) * F32(x, 0x0055D2B0) + F32(x, 0x004C4CC0);
+            b->v[1] = static_cast<float>(r4 % 0xB) * F32(x, 0x004DA5B0) + F32(x, 0x004DA500);
             b->timer = b->idx * 2;
             Slot(*this, b->group, b->idx) = b;
             SpawnBody(*this, *b);
@@ -434,15 +434,15 @@ void World::Impl::SpawnBirds(Task& t, SpawnTask& s) {  // 0x0042D9C0
         const int n = players > 1 ? 8 : 6;
         for (int i = 0; i < n; ++i) {
             BirdTask* b = NewTask<BirdTask>(TaskDive, 0x0042ED50);
-            Common(*this, *b, 0x1E, 0x407);
+            Common(*this, *b, 0x1E, 0x440);
             b->anim.counter[0] = i * 10;
             b->idx = static_cast<int8_t>(i);
             b->flags34 = (b->flags34 & ~0x80u) | 0x80000;
             b->group = 2;
             b->pos[1] = r.pos[1];
-            b->centre[0] = (static_cast<float>(Rand(0x0042DA9F) % 0x191) * F32(x, 0x004D5464) + r.pos[0]) - F32(x, 0x004E30F0);
-            b->centre[1] = (static_cast<float>(Rand(0x0042DAC9) % 0x191) * F32(x, 0x004D5464) + r.pos[1]) - F32(x, 0x004E30F0);
-            b->centre[2] = (static_cast<float>(Rand(0x0042DAF3) % 0x191) * F32(x, 0x004D5464) + r.pos[2]) - F32(x, 0x004E30F0);
+            b->centre[0] = (static_cast<float>(Rand(0x0042DA9F) % 0x191) * F32(x, 0x004DA500) + r.pos[0]) - F32(x, 0x004DA6C0);
+            b->centre[1] = (static_cast<float>(Rand(0x0042DAC9) % 0x191) * F32(x, 0x004DA500) + r.pos[1]) - F32(x, 0x004DA6C0);
+            b->centre[2] = (static_cast<float>(Rand(0x0042DAF3) % 0x191) * F32(x, 0x004DA500) + r.pos[2]) - F32(x, 0x004DA6C0);
             b->prev[0] = r.pos[0];
             b->prev[1] = r.pos[2];
             b->radius = 4.0f;

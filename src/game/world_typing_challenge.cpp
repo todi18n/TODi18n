@@ -1,5 +1,6 @@
 #include <algorithm>
 
+#include "game/tod_tables.h"
 #include "game/world_internal.h"
 #include "game/mstack.h"
 
@@ -72,11 +73,12 @@ void RewardPresentation(Task& task) {
     mx::Scale(matrix, scale, scale, scale);
     if (auto* draw = world.Draw(model, matrix, 8, -1, false, -1, true)) {
         draw->fn = 0x0040ADA0;
+        draw->hudLayer = true;   // composited with the reward card sprite (see TypingOriginalPickup)
         // PC40ADA0 sets white item lighting. Preserve the source material
         // alpha as well: the diamond is translucent, not an opaque trophy.
         for (float& color : draw->light.color) color = 1;
     }
-    world.TypingSprite(reward->sprite - 0x4000, 320, 202, 1, 2, 0xA, 0x0040ADA0);
+    world.TypingSprite(reward->sprite, 320, 202, 1, 2, 0xA, 0x0040ADA0);
     if (++presentation.age > 120) world.ts.KillCurrent();
 }
 
@@ -117,8 +119,8 @@ int World::Impl::LoadTypingModel(int model) {
     if (model >= int(modelLoaded.size()) || !modelLoaded[model]) {
         int file = typingReference.ModelFile(model);
         // Byte-identical source models reuse the HOTD bank and its file table.
-        if (file < 0 && model < 0x4000 && exe.InData(0x004E83B4 + uint32_t(model) * 2))
-            file = exe.S16(0x004E83B4 + uint32_t(model) * 2);
+        if (file < 0 && model < 9285 && exe.InData(tod::kModelToPolfile + uint32_t(model) * 2))
+            file = exe.S16(tod::kModelToPolfile + uint32_t(model) * 2);
         if (file >= 0) ProcessRequest({0x52, uint32_t(file)});
     }
     return model;
@@ -126,11 +128,11 @@ int World::Impl::LoadTypingModel(int model) {
 
 void World::Impl::TypingSprite(int rawId, float x, float y, float alpha, float depth, uint32_t flags, uint32_t source) {
     if (!typingReferenceActive) return;
-    const auto* sprite = typingReference.SourceSprite(0x4000 + rawId);
+    const auto* sprite = typingReference.SourceSprite(rawId);
     if (!sprite) return;
     if (sprite->file >= texFiles.size() || texFiles[sprite->file] != 4) ProcessRequest({0x54, sprite->file});
     SpriteDef draw;
-    draw.id = 0x4000 + rawId; draw.x = x; draw.y = y; draw.alpha = alpha;
+    draw.id = rawId; draw.x = x; draw.y = y; draw.alpha = alpha;
     draw.depth = depth; draw.flags = flags; draw.source = source;
     hudSprites.push_back(draw);
 }
@@ -188,6 +190,33 @@ void World::Impl::TypingChallengeStep() {
     auto& challenge = typingChallenge;
     if (!challenge.active) { ts.KillCurrent(); return; }
     TypingChallengeStatus();
+    // End only this mission's living enemies through their normal death
+    // path. This releases camera/attack locks without awarding kill points.
+    // Success needs it as well: a timed mission ("repel all zombies in 30 seconds") also ends on its deadline
+    // while zombies still stand, and the original removes them with the overlay instead of leaving them
+    // (with their word boxes) to be typed away before the scene goes on.
+    // It also runs every frame of the result states: a zombie spawned in the very frame of the deadline is not an
+    // EnemyTask yet (its first run sets hp 230 and behaviour 0 after this loop ended it), so it is ended one frame later
+    // instead of surviving as a hidden-word attacker that kills the player after "MISSION COMPLETED" (Arcade 6, seed 1, frame 11271).
+    auto endEnemies = [&]() {
+        for (auto* task : ts.Live()) {
+            if (std::find(challenge.enemies.begin(),challenge.enemies.end(),task->serial)==challenge.enemies.end()) continue;
+            auto* enemy = dynamic_cast<EnemyTask*>(task->data.get());
+            if (!enemy || enemy->civilian || enemy->hp <= 0) continue;
+            const bool again = std::find(challenge.ended.begin(), challenge.ended.end(), task->serial) != challenge.ended.end();
+            if ((enemy->flags38 & 2) && !again) continue;
+            enemy->hp = 0;
+            enemy->flags34 = (enemy->flags34 & ~8u) | 0x4000100u;
+            enemy->flags136C |= 0x80000000u;
+            enemy->typingFlags |= 0x400u;
+            enemy->typingStrike = false;
+            enemy->behaviour = 6; enemy->sub = 0;
+            if (!again) {
+                EnemyOnDeath(*enemy);
+                challenge.ended.push_back(task->serial);
+            }
+        }
+    };
     auto result = [&](bool success) {
         challenge.state = success ? 3 : 2;
         challenge.success = success;
@@ -197,23 +226,7 @@ void World::Impl::TypingChallengeStep() {
         typing2.cancelSelection();
         typingCharacters.clear();
         typingCharacters2.clear();
-        // End only this mission's living enemies through their normal death
-        // path. This releases camera/attack locks without awarding kill points.
-        // Success needs it as well: a timed mission ("repel all zombies in 30 seconds") also ends on its deadline
-        // while zombies still stand, and the original removes them with the overlay instead of leaving them
-        // (with their word boxes) to be typed away before the scene goes on.
-        for (auto* task : ts.Live()) {
-            if (std::find(challenge.enemies.begin(),challenge.enemies.end(),task->serial)==challenge.enemies.end()) continue;
-            auto* enemy = dynamic_cast<EnemyTask*>(task->data.get());
-            if (!enemy || enemy->civilian || enemy->hp <= 0 || (enemy->flags38 & 2)) continue;
-            enemy->hp = 0;
-            enemy->flags34 = (enemy->flags34 & ~8u) | 0x4000100u;
-            enemy->flags136C |= 0x80000000u;
-            enemy->typingFlags |= 0x400u;
-            enemy->typingStrike = false;
-            enemy->behaviour = 6; enemy->sub = 0;
-            EnemyOnDeath(*enemy);
-        }
+        endEnemies();
         TypingAttackTimer(2);
     };
     if (challenge.state == 0) {
@@ -278,6 +291,7 @@ void World::Impl::TypingChallengeStep() {
         return;
     }
     if (challenge.state == 2 || challenge.state == 3) {
+        endEnemies();
         challenge.shared = 0;
         challenge.inputBlocked = true;
         TypingAttackTimer(2);

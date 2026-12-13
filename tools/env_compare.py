@@ -1,4 +1,4 @@
-"""Environment of the ORIGINAL (V lines, HOTD2_SCENECAP_ENV=1) vs the port's world (play.exe with HOTD2_PLAY_ENVLOG),
+"""Environment of the ORIGINAL (V lines, TOD_SCENECAP_ENV=1) vs the port's world (play.exe with TOD_PLAY_ENVLOG),
 frame by frame: env block 0 / 1 (light angles, fog colour / near / far, light colour / intensity) and, while
 0x009A2BB4 != 0, the light table (ambient, enabled lights' positions / directions).
 The hook writes a V line only when something changed, so its state is carried forward.

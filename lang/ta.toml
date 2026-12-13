@@ -1,0 +1,68 @@
+# Tamil language profile; see lang/de.toml for the field descriptions and
+# lang/hi.toml for how the aksharas are drawn (the same way).
+# Tamil is typed on the Tamil InScript layout (X layout `in`, variant `tam`):
+# one key, one code point, in the order of the text. A word is drawn twice
+# (`akshara`, see tools/todakshara.py): code point by code point on the letter
+# cells below, and above them shaped, one glyph per unit. Tamil has no
+# conjuncts and no headline: a unit is a consonant with its vowel sign, or a
+# consonant with the pulli (virama), and the units are not joined by a bar.
+# The game compares the Latin letter cells without case, so only one cell of
+# each pair can hold a letter: the 47 letters take A-Z, 0-9 and 11 symbol
+# cells. Left out (the words avoid them): the anusvara ஂ, the au length mark
+# ௗ, the Grantha ஶ and the digits; there is no nukta.
+
+name = "தமிழ்"
+menu = "Tamil"
+weight = 5
+akshara = true
+script = "tamil"
+advance = 1.0
+
+[letters]
+"க" = { cell = "A", render = "க" }
+"ச" = { cell = "B", render = "ச" }
+"ட" = { cell = "C", render = "ட" }
+"த" = { cell = "D", render = "த" }
+"ப" = { cell = "E", render = "ப" }
+"ற" = { cell = "F", render = "ற" }
+"ங" = { cell = "G", render = "ங" }
+"ஞ" = { cell = "H", render = "ஞ" }
+"ண" = { cell = "I", render = "ண" }
+"ந" = { cell = "J", render = "ந" }
+"ம" = { cell = "K", render = "ம" }
+"ன" = { cell = "L", render = "ன" }
+"ய" = { cell = "M", render = "ய" }
+"ர" = { cell = "N", render = "ர" }
+"ல" = { cell = "O", render = "ல" }
+"வ" = { cell = "P", render = "வ" }
+"ழ" = { cell = "Q", render = "ழ" }
+"ள" = { cell = "R", render = "ள" }
+"ஜ" = { cell = "S", render = "ஜ" }
+"ஷ" = { cell = "T", render = "ஷ" }
+"ஸ" = { cell = "U", render = "ஸ" }
+"ஹ" = { cell = "V", render = "ஹ" }
+"அ" = { cell = "W", render = "அ" }
+"ஆ" = { cell = "X", render = "ஆ" }
+"இ" = { cell = "Y", render = "இ" }
+"ஈ" = { cell = "Z", render = "ஈ" }
+"உ" = { cell = "0", render = "உ" }
+"ஊ" = { cell = "1", render = "ஊ" }
+"எ" = { cell = "2", render = "எ" }
+"ஏ" = { cell = "3", render = "ஏ" }
+"ஐ" = { cell = "4", render = "ஐ" }
+"ஒ" = { cell = "5", render = "ஒ" }
+"ஓ" = { cell = "6", render = "ஓ" }
+"ஔ" = { cell = "7", render = "ஔ" }
+"ா" = { cell = "8", render = "ா" }
+"ி" = { cell = "9", render = "ி" }
+"ீ" = { cell = "?", render = "ீ" }
+"ு" = { cell = "!", render = "ு" }
+"ூ" = { cell = "%", render = "ூ" }
+"ெ" = { cell = "$", render = "ெ" }
+"ே" = { cell = "#", render = "ே" }
+"ை" = { cell = "@", render = "ை" }
+"ொ" = { cell = ",", render = "ொ" }
+"ோ" = { cell = "-", render = "ோ" }
+"ௌ" = { cell = "\"", render = "ௌ" }
+"்" = { cell = "&", render = "்" }
+"ஃ" = { cell = "/", render = "ஃ" }

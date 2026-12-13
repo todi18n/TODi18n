@@ -6,7 +6,7 @@
 //     3: 0x00420180 -> 0x00420820  rocks the outer heads break through
 //   name card 0x00424900, hit spark 0x004247D0 -> 0x004246F0, health bar 0x00435E50 (world_st1b_boss.cpp).
 // Mode 0x007DC6F1 (0: scene 0x0B = stage 3, 1: scene 0x0D, 2: scene 2) selects the variant; only mode 0 is verified.
-// notes/agents/stage3b.md. CONFIRMED = frame-exact on build\scene_capture_auto_st3.txt, CODE = read, not exercised.
+// the old stage3b note (removed). CONFIRMED = frame-exact on build\scene_capture_auto_st3.txt, CODE = read, not exercised.
 
 #include <algorithm>
 #include <array>
@@ -40,21 +40,6 @@ float Bits(uint32_t u) {
     float f;
     memcpy(&f, &u, 4);
     return f;
-}
-
-SpriteDef Sprite2D(int id, float x, float y, float depth, float sx, float sy, uint32_t flags, float alpha) {
-    SpriteDef d;
-    d.id = id;
-    d.x = x;
-    d.y = y;
-    d.depth = depth;
-    d.sx = sx;
-    d.sy = sy;
-    d.rot = 0;
-    d.alpha = alpha;
-    d.blend = -1;
-    d.flags = flags;
-    return d;
 }
 
 }  // namespace
@@ -118,7 +103,7 @@ struct HydraState {
     uint32_t bodySerial[2] = {};
     int8_t phase = 0;          // 0x007DC738 (0 intro, 1 fight, 2 dying, 3 dead)
     float lock[3] = {};        // 0x007DC7E0 smoothed lock-on point
-    std::vector<std::array<float, 3>> water;  // model 0x1850's inline vertices as edited in memory (0x00424C10)
+    std::vector<std::array<float, 3>> water;  // model 0x1904's inline vertices as edited in memory (0x00424C10)
     bool waterLoaded = false;
     float bodyPos[3] = {};     // 0x007DC7F0
     int bodyYaw = 0;           // 0x007DC800
@@ -161,7 +146,7 @@ struct HydraMarks : WTask {
     int row = 0, frame = 0;  // +0x1334 / +0x1338
 };
 
-// 0x00424D90 -> task 0x00424C10: the water patch (model 0x1850) and ten pieces 0x183E.. at fixed points; removed by
+// 0x00424D90 -> task 0x00424C10: the water patch (model 0x1904) and ten pieces 0x183E.. at fixed points; removed by
 // event flag 4. (Its vertex lift of the water mesh 0x009BEBA4 around the head is renderer data: not modelled.)
 struct HydraWater : WTask {
     int done = 0;  // +0x38
@@ -190,31 +175,31 @@ void TaskHydraMarks(Task& t) {
     }
     for (int i = 0; i < 2; ++i) {
         uint8_t next = 0;
-        exe.Read(0x00589094 + static_cast<uint32_t>(k.row) * 0x14, &next, 1);
+        exe.Read(0x00592574 + static_cast<uint32_t>(k.row) * 0x14, &next, 1);
         if (hd->laps == 0 && next == 1) ++k.row;
     }
-    uint32_t r = 0x00589090 + static_cast<uint32_t>(k.row) * 0x14;
+    uint32_t r = 0x00592570 + static_cast<uint32_t>(k.row) * 0x14;
     const int from = exe.S16(r), to = exe.S16(r + 2), c = hd->cursor;
     if (!(from <= c && c <= to + 0x14)) return;
     Mat4 m = Mat4::Identity();
     mx::Translate(m, F32(exe, r + 8), F32(exe, r + 0xC), F32(exe, r + 0x10));
     mx::RotY(m, w.runner->camera.ctx[0].yaw);  // 0x009A60D0
     mx::Scale(m, 2.0f, 2.0f, 2.0f);
-    if (to < c) w.Draw(k.frame + 0x1987, m, 8, static_cast<float>((to - c) + 0x14) * F32(exe, 0x0055CBB8));  // 0x004185A0
-    else w.Draw(k.frame + 0x1987, m);
+    if (to < c) w.Draw(k.frame + 0x1A3B, m, 8, static_cast<float>((to - c) + 0x14) * F32(exe, 0x004DA4E0));  // 0x004185A0
+    else w.Draw(k.frame + 0x1A3B, m);
     if (0xE < ++k.frame) k.frame = 0;
     if (c % 8 == 0) w.Sound(0x2916A9);
-    r = 0x00589090 + static_cast<uint32_t>(k.row) * 0x14;
+    r = 0x00592570 + static_cast<uint32_t>(k.row) * 0x14;
     if (exe.S16(r + 2) + 0x14 <= c && 3 < ++k.row) k.row = 0;
 }
 
-// 0x00424C10: the water mesh 0x1850 rises around head 0 while its body point is below 0x0055CBB4 (an in-memory edit of
+// 0x00424C10: the water mesh 0x1904 rises around head 0 while its body point is below 0x0055CBB4 (an in-memory edit of
 // the loaded model: every inline vertex within 0x004C43A4 of the point is lifted to sin(ftol((r - d) * 0x0055CBB0)) *
 // 0x0055CBA8 - 0x0055CBA0 when that is higher; 24-bit x87, fsin unrounded); kept until the model is reloaded
 void HydraWaterLift(World::Impl& w, const HydraTask& hd) {
     HydraState& h = H(w);
     if (!h.waterLoaded) {
-        for (const auto& r : w.InlineRecords(0x1850)) {
+        for (const auto& r : w.InlineRecords(0x1904)) {
             std::array<float, 3> p;
             memcpy(p.data(), r.data(), 12);
             h.water.push_back(p);
@@ -222,9 +207,9 @@ void HydraWaterLift(World::Impl& w, const HydraTask& hd) {
         h.waterLoaded = true;
     }
     const ExeImage& exe = w.exe;
-    if (!(hd.body[1] < F32(exe, 0x0055CBB4))) return;
-    const float r = F32(exe, 0x004C43A4), sc = F32(exe, 0x0055CBB0);
-    const double amp = F64(exe, 0x0055CBA8), base = F64(exe, 0x0055CBA0);
+    if (!(hd.body[1] < F32(exe, 0x004DA5D8))) return;
+    const float r = F32(exe, 0x004DA5D4), sc = F32(exe, 0x004DA5D0);
+    const double amp = F64(exe, 0x004DA5C8), base = F64(exe, 0x004DA5C0);
     bool changed = false;
     for (auto& v : h.water) {
         const float dz = v[2] - hd.body[2], dx = v[0] - hd.body[0];
@@ -239,7 +224,7 @@ void HydraWaterLift(World::Impl& w, const HydraTask& hd) {
             changed = true;
         }
     }
-    if (!changed && w.modelEdits.count(0x1850)) return;
+    if (!changed && w.modelEdits.count(0x1904)) return;
     auto e = std::make_shared<ModelEdit>();
     for (size_t i = 0; i < h.water.size(); ++i) {
         ModelEdit::Vertex mv;
@@ -247,7 +232,7 @@ void HydraWaterLift(World::Impl& w, const HydraTask& hd) {
         memcpy(mv.pos, h.water[i].data(), 12);
         e->vertices.push_back(mv);
     }
-    w.modelEdits[0x1850] = std::move(e);
+    w.modelEdits[0x1904] = std::move(e);
 }
 
 // 0x00424C10
@@ -261,33 +246,32 @@ void TaskHydraWater(Task& t) {
     HydraTask* hd = Head(w, 0);
     if (hd && hd->behaviour == 0xE) k.done = 1;
     if (hd && k.done == 0) HydraWaterLift(w, *hd);
-    w.Draw(0x1850, Mat4::Identity());
+    w.Draw(0x1904, Mat4::Identity());
     static const float kPts[10][2] = { { 7.0f, -24.5f }, { 15.0f, 2.0f }, { 0.0f, 0.0f }, { 55.0f, -0.5f }, { 0.0f, 0.0f },
                                        { 0.0f, 0.0f }, { 0.0f, 0.0f }, { -2.5f, -20.0f }, { -10.0f, 10.0f }, { 0.0f, 0.0f } };
     for (int i = 0; i < 10; ++i) {
         Mat4 m = Mat4::Identity();
         mx::Translate(m, kPts[i][0], 0.0f, kPts[i][1]);
-        w.Draw(i + 0x183E, m);
+        w.Draw(i + 0x18F2, m);
     }
 }
 
-// 0x00421910(n): ++0x00811200 % (n + 1)
+// Tod_e 0x00404FF0(n): rand() % (n + 1). (Hod2's 0x00421910 used a pseudo-random counter instead; in Tod_e the counter
+// 0x005EC95C is only advanced by the hit handler and never read for a choice.)
 int Ctr(World::Impl& w, int n) {
-    HydraState& h = H(w);
-    ++h.counter;
-    return static_cast<int>(h.counter % static_cast<uint32_t>(n + 1));
+    return w.Rand(0x00404FF0) % (n + 1);
 }
 
 // 0x004207D0(n): boss voice / roar table by event mode
 void Roar(World::Impl& w, int n) {
-    const uint32_t t = w.cfg.eventMode == 2 ? 0x00588EA4 : 0x00588EC0;
+    const uint32_t t = w.cfg.eventMode == 2 ? 0x00592384 : 0x005923A0;
     w.Sound(w.exe.U32(t + 4 * static_cast<uint32_t>(n)));
 }
 
-// attack interval 0x005890E0[level] = {s16 base, s16 range}: rand % (range + 1) + base
+// attack interval 0x005925C0[level] = {s16 base, s16 range}: rand % (range + 1) + base
 int16_t Interval(World::Impl& w, uint32_t site) {
     HydraState& h = H(w);
-    const uint32_t row = 0x005890E0 + static_cast<uint32_t>(h.level) * 4;
+    const uint32_t row = 0x005925C0 + static_cast<uint32_t>(h.level) * 4;
     const int base = w.exe.S16(row), range = w.exe.S16(row + 2);
     const int r = w.Rand(site);
     return static_cast<int16_t>(r % (range + 1) + base);
@@ -340,7 +324,7 @@ void TaskIntroHead(Task& t) {  // 0x00423050
             const float in[3] = { 0.0f, 3.0f, 55.5f };
             float c[3];
             mx::Transform(m, in, c);
-            a.f1340 = a.f1340 * F32(w.exe, 0x0055CB40);
+            a.f1340 = a.f1340 * F32(w.exe, 0x004DA550);
             a.pos[0] = c[0] + a.f1340 + h.bodyPos[0];
             a.pos[1] = c[1] + h.bodyPos[1];
             a.pos[2] = c[2] + h.bodyPos[2];
@@ -349,12 +333,12 @@ void TaskIntroHead(Task& t) {  // 0x00423050
         ++a.anim.counter[0];
     } else if (bs == 3) {
         if (h.mode == 0) {
-            const double ang = F64(w.exe, 0x0055CB08), k = F64(w.exe, 0x0055CB00);
+            const double ang = F64(w.exe, 0x004DA4D8), k = F64(w.exe, 0x004DA4D0);
             a.pos[0] = static_cast<float>(std::sin(ang) * k) + a.pos[0];
-            const float z = static_cast<float>(std::cos(ang) * k) - static_cast<float>(F64(w.exe, 0x0055CAF8));
+            const float z = static_cast<float>(std::cos(ang) * k) - static_cast<float>(F64(w.exe, 0x004DA4C8));
             a.pos[2] = z + a.pos[2];
         } else {
-            a.pos[0] = a.pos[0] - F32(w.exe, 0x004C49C0);
+            a.pos[0] = a.pos[0] - F32(w.exe, 0x004DA4C4);
         }
         if (0x27 < a.counter1330++) {
             ReleaseAndKill(w, a);
@@ -369,7 +353,7 @@ void TaskIntroHeadCtor(Task& t) {  // 0x0041FDB0
     HydraState& h = H(w);
     h.heads[0] = &a;
     h.headSerial[0] = t.serial;
-    InitObject(w, a, 0x49, w.runner->scene == 0xB ? 0x5A : 0x5B);
+    InitObject(w, a, 0x49, w.runner->scene == 0xB ? 0x5C : 0x5D);
     a.flags34 |= 0x88000;
     a.anim.counter[0] = 0;
     a.f1340 = 15.0f;
@@ -389,9 +373,9 @@ void TaskIntroBody(Task& t) {  // 0x00420550
     if (0 < a.behaviour) DrawSkeleton(w, a);
     {
         Mat4 m = Mat4::Identity();
-        mx::Translate(m, a.pos[0], a.pos[1] + F32(w.exe, 0x004C4D10), a.pos[2]);
+        mx::Translate(m, a.pos[0], a.pos[1] + F32(w.exe, 0x004DA4A8), a.pos[2]);
         mx::Scale(m, 10.0f, 1.0f, 10.0f);
-        w.Draw(0x10D0, m);
+        w.Draw(0x110D, m);
     }
     bool resetCounter = false;
     switch (a.behaviour) {
@@ -422,12 +406,12 @@ void TaskIntroBody(Task& t) {  // 0x00420550
         const int c = a.counter1330++;
         if (h.mode == 0) {
             if (c != 0x36) break;
-            w.AnimSetMotion(a, 0x24F);
+            w.AnimSetMotion(a, 0x278);
             a.behaviour = 3;
             a.rot[1] = 0x5400;
         } else {
             if (c != 0x1D) break;
-            w.AnimBlendTo(a, 0x264, 0x11, 8);
+            w.AnimBlendTo(a, 0x28D, 0x11, 8);
             a.behaviour = 3;
         }
         w.Sound(0x20000015);
@@ -436,12 +420,12 @@ void TaskIntroBody(Task& t) {  // 0x00420550
     }
     case 3: {
         if (h.mode == 0) {
-            const double ang = F64(w.exe, 0x0055CB08), k = F64(w.exe, 0x0055CB00);
+            const double ang = F64(w.exe, 0x004DA4D8), k = F64(w.exe, 0x004DA4D0);
             a.pos[0] = static_cast<float>(std::sin(ang) * k) + a.pos[0];
-            const float z = static_cast<float>(std::cos(ang) * k) - static_cast<float>(F64(w.exe, 0x0055CAF8));
+            const float z = static_cast<float>(std::cos(ang) * k) - static_cast<float>(F64(w.exe, 0x004DA4C8));
             a.pos[2] = z + a.pos[2];
         } else {
-            a.pos[0] = a.pos[0] - F32(w.exe, 0x004C49C0);
+            a.pos[0] = a.pos[0] - F32(w.exe, 0x004DA4C4);
         }
         if (0x27 < a.counter1330++) {
             ReleaseAndKill(w, a);
@@ -462,7 +446,7 @@ void TaskIntroBodyCtor(Task& t) {  // 0x004200F0
     HydraState& h = H(w);
     h.body[0] = &a;
     h.bodySerial[0] = t.serial;
-    InitObject(w, a, a.anim.kind, 0x23D);
+    InitObject(w, a, a.anim.kind, 0x266);
     a.nodeCb = 0x004208F0;  // the node model (scaled in game type 1 with item 0xC)
     a.anim.drawFlags |= 4;
     a.flags34 |= 0x8000;
@@ -493,9 +477,9 @@ void TaskRock(Task& t) {  // 0x00420820
             ReleaseAndKill(w, a);
             return;
         }
-        a.vel[0] = a.vel[0] + F32(w.exe, 0x004E30E0);
-        a.vel[1] = a.vel[1] - F32(w.exe, 0x0055CB10);
-        a.vel[2] = a.vel[2] - F32(w.exe, 0x004C4C88);
+        a.vel[0] = a.vel[0] + F32(w.exe, 0x004DA4E8);
+        a.vel[1] = a.vel[1] - F32(w.exe, 0x004DA4E4);
+        a.vel[2] = a.vel[2] - F32(w.exe, 0x004DA4E0);
         a.pos[0] = a.vel[0] + a.pos[0];
         a.pos[1] = a.vel[1] + a.pos[1];
     }
@@ -519,23 +503,23 @@ void TaskRockCtor(Task& t) {  // 0x00420180
     h.body[i] = &a;
     h.bodySerial[i] = t.serial;
     a.hp = 1;
-    InitObject(w, a, a.anim.kind, 0x21E);
+    InitObject(w, a, a.anim.kind, 0x247);
     a.anim.drawFlags &= ~2u;
     a.flags34 |= 0x88000;
     if (a.index != 0) {
         if (h.mode == 0) {
-            a.pos[0] = a.pos[0] + F32(w.exe, 0x004C4D10);
-            a.pos[1] = a.pos[1] + F32(w.exe, 0x0055CAF0);
-            a.pos[2] = a.pos[2] + F32(w.exe, 0x0055CADC);
+            a.pos[0] = a.pos[0] + F32(w.exe, 0x004DA4A8);
+            a.pos[1] = a.pos[1] + F32(w.exe, 0x004DA4C0);
+            a.pos[2] = a.pos[2] + F32(w.exe, 0x004DA4A4);
         } else {
             PlaceRock(a, 0x3E99999A, 0x400CCCCD, 0x408CCCCD);  // (0.3, 2.2, 4.4) on the yaw 0x1200
         }
         a.anim.counter[0] = 0x1E;
     } else {
         if (h.mode == 0) {
-            a.pos[0] = a.pos[0] - F32(w.exe, 0x0055CAF0);
-            a.pos[1] = static_cast<float>(a.pos[1] + F64(w.exe, 0x0055CAE8));
-            a.pos[2] = static_cast<float>(a.pos[2] + F64(w.exe, 0x0055CAE0));
+            a.pos[0] = a.pos[0] - F32(w.exe, 0x004DA4C0);
+            a.pos[1] = static_cast<float>(a.pos[1] + F64(w.exe, 0x004DA4B8));
+            a.pos[2] = static_cast<float>(a.pos[2] + F64(w.exe, 0x004DA4B0));
         } else {
             PlaceRock(a, 0xC00CCCCD, 0x3FE66666, 0x4089999A);  // (-2.2, 1.8, 4.3) on the yaw 0x1200
         }
@@ -566,8 +550,7 @@ void TaskCard(Task& t) {
         mx::Translate(m, l[0], l[1], l[2]);
         mx::RotY(m, ang);
         mx::Scale(m, l[4], l[4], l[4]);
-        const int model = w.typingReferenceActive ? w.typingReference.SourceModel(i == 0 ? 0x81E : i == 6 ? 0x1905 : 0x81F)
-                                                 : static_cast<int>(exe.U32(0x00589120 + 4 * static_cast<uint32_t>(i)));
+        const int model = static_cast<int>(exe.U32(0x0059261C + 4 * static_cast<uint32_t>(i)));  // Tod card letter models
         w.Draw(model, m, 8, -1.0f, false, -1, true);
     };
     if (k.state == 0) {
@@ -576,7 +559,7 @@ void TaskCard(Task& t) {
             float* l = h.card[i];
             l[0] = 0.18f;
             l[1] = -0.07f;
-            l[2] = -1.0f - static_cast<float>(i) * F32(exe, 0x004C4CC0);
+            l[2] = -1.0f - static_cast<float>(i) * F32(exe, 0x004DA500);
             const int z = 0;
             memcpy(&l[3], &z, 4);
             l[4] = 0.03f;
@@ -593,7 +576,7 @@ void TaskCard(Task& t) {
                     if (i < 6 && i * 5 + 0xF <= k.tick) {
                         ang += i == 0 ? -0x300 : -0x200;
                         if (ang < -0x7FFF) ang = -0x8000;
-                        if (ang == -0x4200) l[2] = F32(exe, 0x004C4C64) - static_cast<float>(8 - i) * F32(exe, 0x004C4CC0);
+                        if (ang == -0x4200) l[2] = F32(exe, 0x004DA5B8) - static_cast<float>(8 - i) * F32(exe, 0x004DA500);
                         memcpy(&l[3], &ang, 4);
                     }
                     int bend;
@@ -616,13 +599,13 @@ void TaskCard(Task& t) {
             for (int i = 0; i < 8; ++i) {
                 float* l = h.card[i];
                 if (i == 6) {
-                    if (l[4] < F32(exe, 0x0055CB9C)) {
-                        l[4] = l[4] + F32(exe, 0x0055CB98);
-                        l[0] = l[0] - static_cast<float>(F64(exe, 0x0055CB90));
-                        l[1] = l[1] + static_cast<float>(F64(exe, 0x0055CB88));
+                    if (l[4] < F32(exe, 0x004DA5B4)) {
+                        l[4] = l[4] + F32(exe, 0x004DA5B0);
+                        l[0] = l[0] - static_cast<float>(F64(exe, 0x004DA5A8));
+                        l[1] = l[1] + static_cast<float>(F64(exe, 0x004DA5A0));
                     }
                 } else {
-                    const float s = l[4] - F32(exe, 0x004E30E0);
+                    const float s = l[4] - F32(exe, 0x004DA4E8);
                     l[4] = s;
                     if (s <= 0.0f) l[4] = 0.0f;
                 }
@@ -631,15 +614,10 @@ void TaskCard(Task& t) {
         }
     }
     if (1 < k.state && k.state < 4 && 0x4F < k.tick) {  // Spr_Draw 0x0041C630 x 2
-        float a = static_cast<float>(k.tick - 0x50) * F32(exe, 0x0055CB80);
+        float a = static_cast<float>(k.tick - 0x50) * F32(exe, 0x004DA598);
         if (1.0f <= a) a = 1.0f;
-        if (w.typingReferenceActive) {
-            w.TypingSprite(0xD1,Bits(0x43AC0000),Bits(0x42C00000),a,1,0,0x004081AD);
-            w.TypingSprite(0xDF,Bits(0x43F60000),Bits(0x42C00000),a,1,0,0x004081D7);
-        } else {
-            w.hudSprites.push_back(Sprite2D(0xBC, Bits(0x43AC0000), Bits(0x42C00000), 1.0f, 1.0f, 1.0f, 0, a));
-            w.hudSprites.push_back(Sprite2D(0xCA, Bits(0x43F60000), Bits(0x42C00000), 1.0f, 1.0f, 1.0f, 0, a));
-        }
+        w.TypingSprite(0xD1,Bits(0x43AC0000),Bits(0x42C00000),a,1,0,0x004081AD);
+        w.TypingSprite(0xDF,Bits(0x43F60000),Bits(0x42C00000),a,1,0,0x004081D7);
     }
     ++k.tick;
 }
@@ -666,14 +644,14 @@ void TaskSpark(Task& t) {
     const EnemyNode& nd = o->anim.nodes[k.node & 31];
     const float z = nd.radius + nd.hit[2];
     float f = 1.0f;
-    if (F32(w.exe, 0x004C4C60) <= z) f = -z * F32(w.exe, 0x004C4C5C) + F32(w.exe, 0x004C4C58);
-    const float g = static_cast<float>(F64(w.exe, 0x0055CB78));
+    if (F32(w.exe, 0x004DA594) <= z) f = -z * F32(w.exe, 0x004DA590) + F32(w.exe, 0x004DA55C);
+    const float g = 0.8f  /* spark scale: literal, no verified Tod constant (Hod2 double 0.8) */;
     Mat4 m = Mat4::Identity();
     mx::Translate(m, nd.hit[0], nd.hit[1], z);
     mx::RotY(m, 0x8000);
     const float s = f * g + f * g;
     mx::Scale(m, s, s, s);
-    w.Draw(k.n + 0xE25, m, 8, -1.0f, false, -1, true);
+    w.Draw(k.n + 0xE62, m, 8, -1.0f, false, -1, true);
     if (0xE < ++k.n) w.ts.KillCurrent();
 }
 
@@ -697,8 +675,8 @@ void HeadChain(World::Impl& w, HydraTask& a) {
     const ExeImage& exe = w.exe;
     const Skeleton& s = w.EnemySkeleton(a.anim.kind);
     const float fi = static_cast<float>(a.index);
-    const int cy = static_cast<int>(F32(exe, 0x0055CB30) - fi * F32(exe, 0x0055CB34));
-    const int cx = static_cast<int>(F32(exe, 0x0055CB2C) - fi * F32(exe, 0x005308E8));
+    const int cy = static_cast<int>(F32(exe, 0x004DA540) - fi * F32(exe, 0x004DA544));
+    const int cx = static_cast<int>(F32(exe, 0x004DA538) - fi * 144.0f /* literal: Hod2 float 144.0, no verified Tod constant */);
     const int cz = 0;  // local_20 (only cases 10..12 add to it)
     float t = 0;
     int zsum = 0;
@@ -722,9 +700,9 @@ void HeadChain(World::Impl& w, HydraTask& a) {
                 if (0 <= a.wobble) {
                     a.wobble += 0x200;
                     const float s = static_cast<float>(std::sin(static_cast<double>(static_cast<float>(a.wobble * mx::kToRad))));
-                    const float v = s * F32(exe, 0x0055CB3C);  // fmul / fsub(r) under the 24-bit FPU, __ftol
-                    a.az[a.jawA % 27] = static_cast<int>(v - F32(exe, 0x0055CB38));
-                    a.az[a.jawB % 27] = static_cast<int>(F32(exe, 0x0055CB38) - v);
+                    const float v = s * F32(exe, 0x004DA54C);  // fmul / fsub(r) under the 24-bit FPU, __ftol
+                    a.az[a.jawA % 27] = static_cast<int>(v - F32(exe, 0x004DA548));
+                    a.az[a.jawB % 27] = static_cast<int>(F32(exe, 0x004DA548) - v);
                     if (0x7FFF < a.wobble) a.wobble = -300 - Ctr(w, 0x96);
                 }
             }
@@ -765,8 +743,8 @@ void HeadChain(World::Impl& w, HydraTask& a) {
             break;
         }
         case 6: case 7: {
-            const float k = F32(exe, 0x004C43A0) - a.f1340;
-            const float e = F32(exe, 0x0055CB28);
+            const float k = F32(exe, 0x004DA534) - a.f1340;
+            const float e = F32(exe, 0x004DA530);
             a.ax[i] = static_cast<int>(k * static_cast<float>(a.ax[i]) * e);
             a.ay[i] = static_cast<int>(k * static_cast<float>(a.ay[i]) * e);
             a.az[i] = static_cast<int>(k * static_cast<float>(a.az[i]) * e);
@@ -861,8 +839,8 @@ void HeadDraw(World::Impl& w, HydraTask& a) {
                 mx::Translate(m, 7.0f, -0.5f, 0.0f);
                 mx::RotY(m, 0x4000);
             }
-            w.Draw(a.breath % 0x27 + 0x97A, m, 8, -1.0f, false, -1, vs);
-            w.Draw((a.breath & 31) + 0x199C, m, 8, -1.0f, false, -1, vs);
+            w.Draw(a.breath % 0x27 + 0x9AB, m, 8, -1.0f, false, -1, vs);
+            w.Draw((a.breath & 31) + 0x1A50, m, 8, -1.0f, false, -1, vs);
         }
     }
 }
@@ -879,9 +857,9 @@ void HeadIntro(World::Impl& w, HydraTask& a) {
         if (rs == 0) {
             ++cnt;
             if (w.runner->flags[0] != 1 || !a.anim.ended) return;
-            w.AnimSetMotion(a, r == 0 ? 0x57 : 0x59);
+            w.AnimSetMotion(a, r == 0 ? 0x59 : 0x5B);
             if (rock) {
-                w.AnimSetMotion(*rock, r == 0 ? 0x21D : 0x21F);
+                w.AnimSetMotion(*rock, r == 0 ? 0x246 : 0x248);
                 rock->behaviour = 1;
             }
             return;
@@ -922,13 +900,13 @@ void HeadIntro(World::Impl& w, HydraTask& a) {
         if (!a.anim.ended) return;
         a.side = static_cast<int8_t>(a.index % 2);
         if (a.side == 0) {
-            w.AnimBlendTo(a, w.exe.S16(0x00588EE0 + 2 * static_cast<uint32_t>(a.index)), 0, 4);
-            a.idleTab = 0x00588EE0;
-            a.attackTab = 0x00588F1C;
+            w.AnimBlendTo(a, w.exe.S16(0x005923C0 + 2 * static_cast<uint32_t>(a.index)), 0, 4);
+            a.idleTab = 0x005923C0;
+            a.attackTab = 0x005923FC;
         } else {
-            w.AnimBlendTo(a, w.exe.S16(0x00588EF8 + 2 * static_cast<uint32_t>(a.index)), 0, 4);
-            a.idleTab = 0x00588EF8;
-            a.attackTab = 0x00588F2C;
+            w.AnimBlendTo(a, w.exe.S16(0x005923D8 + 2 * static_cast<uint32_t>(a.index)), 0, 4);
+            a.idleTab = 0x005923D8;
+            a.attackTab = 0x0059240C;
         }
         a.counter1330 = 0;
         a.behaviour = 3;
@@ -955,16 +933,16 @@ void HeadIntro(World::Impl& w, HydraTask& a) {
 
 // 0x00421930: the other motion set (transition motion 0x00588F50[side])
 void HeadSwitchSide(World::Impl& w, HydraTask& a) {
-    w.AnimSetMotion(a, w.exe.S16(0x00588F50 + 2 * static_cast<uint32_t>(a.side)));
+    w.AnimSetMotion(a, w.exe.S16(0x00592430 + 2 * static_cast<uint32_t>(a.side)));
     a.side = static_cast<int8_t>(1 - a.side);
     if (a.side == 0) {
-        a.idleTab = 0x00588EE0;
-        a.attackTab = 0x00588F1C;
-        a.flinch = w.exe.S16(0x00588F48 + 2 * static_cast<uint32_t>(Ctr(w, 1)));
+        a.idleTab = 0x005923C0;
+        a.attackTab = 0x005923FC;
+        a.flinch = w.exe.S16(0x00592428 + 2 * static_cast<uint32_t>(Ctr(w, 1)));
     } else {
-        a.idleTab = 0x00588EF8;
-        a.attackTab = 0x00588F2C;
-        a.flinch = w.exe.S16(0x00588F48 + 2 * static_cast<uint32_t>(Ctr(w, 1)) + 2);
+        a.idleTab = 0x005923D8;
+        a.attackTab = 0x0059240C;
+        a.flinch = w.exe.S16(0x00592428 + 2 * static_cast<uint32_t>(Ctr(w, 1)) + 2);
     }
     a.anim.counter[0] = 0;
 }
@@ -1158,24 +1136,14 @@ void TaskHead(Task& t) {
             w.AddScore(p, 10);
             w.SpawnNodeBlood(a, a.hitNode[p]);  // 0x00407200
             a.flags34 &= ~8u;
-            float factor = 1.0f;
-            if (w.runner->cfg.gameType == 1) {
-                // 0x00420B56: the shooter's item factor 0x009A224C + p * 0x14 (both guns: rand & 1; gun bit 2: P1, else
-                // P2); -1.0 (float 0x004C4C64) counts as float 0x004E30F0
-                int q;
-                if ((a.flags34 & 2) && (a.flags34 & 4)) q = w.Rand(0x00420B67) & 1;
-                else q = (a.flags34 & 2) ? 0 : 1;
-                float boost = 0.0f;
-                if (!ItemDamage(w, q, &factor, &boost)) factor = 1.0f;
-                if (factor == F32(w.exe, 0x004C4C64)) factor = F32(w.exe, 0x004E30F0);
-            }
+            const float factor = 1.0f;
             // fild (45 / n) x factor on the x87 stack, _ftol (exact in double)
             int dmg = static_cast<int>(static_cast<double>(45 / (w.players != 2 ? 3 : 5)) * static_cast<double>(factor));
             if (a.typingStrike) dmg = static_cast<int>(TypingDamage(a, static_cast<float>(dmg)));
             a.hp = static_cast<int16_t>(a.hp - dmg);
             h.total = static_cast<int16_t>(h.total - dmg);
             if (a.hp < 0) h.total = static_cast<int16_t>(h.total - a.hp);
-            w.bossBar = static_cast<float>(h.total) * F32(exe, h.mode == 2 ? 0x0055CB18 : 0x0055CB14);
+            w.bossBar = static_cast<float>(h.total) * (h.mode == 2 ? F32(exe, 0x004DA4F8) : F32(exe, 0x004DA4F4));
             if (w.bossBar < 0.0f) w.bossBar = 0.0f;
             if (h.level < 0xF) ++h.level;
             if (a.hp < 1) {
@@ -1196,7 +1164,7 @@ void TaskHead(Task& t) {
             } else {
                 Roar(w, 1);
                 a.behaviour = 6;
-                if (a.index != 2) a.flinch = exe.S16(0x00588F48 + 2 * static_cast<uint32_t>(Ctr(w, 1) + a.side * 2));
+                if (a.index != 2) a.flinch = exe.S16(0x00592428 + 2 * static_cast<uint32_t>(Ctr(w, 1) + a.side * 2));
                 w.AnimBlendTo(a, a.flinch, 8, 8);
                 h.attacker = a.index;
                 a.f1340 = 0;
@@ -1231,7 +1199,7 @@ void TaskHead(Task& t) {
     switch (h.phase) {
     case 0:
         if (h.mode == 2) {
-            if (w.runner->flags[0] == 1) {  // stage 6 (notes/agents/stage6.md)
+            if (w.runner->flags[0] == 1) {  // stage 6 (the old stage6 note (removed))
                 w.SpawnBossBar(320.0f, 35.0f);  // 0x00435E50
                 w.bossBar = 1.0f;
                 h.phase = 1;
@@ -1459,10 +1427,10 @@ void TaskHead(Task& t) {
     if (lock) {
         float p[3];
         mx::Transform(w.cam.inverse, a.anim.nodes[a.head & 31].hit, p);
-        const float k = F32(exe, 0x004C4D08);
+        const float k = F32(exe, 0x004DA4EC);
         for (int c = 0; c < 3; ++c) h.lock[c] = (p[c] - h.lock[c]) * k + h.lock[c];
         memcpy(a.body, h.lock, 12);
-        static const bool dbgLock = getenv("HOTD2_HYDRA_LOCK") != nullptr;
+        static const bool dbgLock = getenv("TOD_HYDRA_LOCK") != nullptr;
         if (dbgLock)
             fprintf(stderr, "%d lock head %d p %.6f %.6f %.6f -> %.6f %.6f %.6f\n", w.frame, a.index, p[0], p[1], p[2], h.lock[0],
                     h.lock[1], h.lock[2]);
@@ -1480,14 +1448,14 @@ void TaskHead(Task& t) {
         h.phase = 2;
     }
     w.SyncLock(a);
-    static const int dbg = getenv("HOTD2_HYDRA_DEBUG") ? atoi(getenv("HOTD2_HYDRA_DEBUG")) : -1;
+    static const int dbg = getenv("TOD_HYDRA_DEBUG") ? atoi(getenv("TOD_HYDRA_DEBUG")) : -1;
     if (dbg == a.index) {  // debug trace: node 17 / 24 hit point, angles of nodes 1 / head, anim state
         const EnemyNode& hn = a.anim.nodes[a.head & 31];
         fprintf(stderr, "%d head %d st %d m %d t %d c %d f %X hit %.6f %.6f %.6f n1 %d %d %d nh %d %d %d ax %d ay %d\n", w.frame, a.index,
                 a.behaviour, a.anim.motion[0], a.anim.tick[0], a.anim.counter[0], a.anim.flags[0], hn.hit[0], hn.hit[1],
                 hn.hit[2], a.anim.nodes[1].cur[0], a.anim.nodes[1].cur[1], a.anim.nodes[1].cur[2], hn.cur[0], hn.cur[1], hn.cur[2],
                 a.ax[5], a.ay[5]);
-        if (getenv("HOTD2_HYDRA_NODES")) {
+        if (getenv("TOD_HYDRA_NODES")) {
             fprintf(stderr, "  pos %.6f %.6f %.6f rot %d %d %d root %.6f %.6f %.6f f1340 %.6f\n", a.pos[0], a.pos[1], a.pos[2],
                     a.rot[0], a.rot[1], a.rot[2], a.anim.root[0], a.anim.root[1], a.anim.root[2], a.f1340);
             for (int i = 0; i < a.nodes && i < 27; ++i)
@@ -1510,40 +1478,35 @@ void TaskHeadCtor(Task& t) {  // 0x0041FE30
     int kind, motion;
     if (a.index == 2) {
         kind = 0x48;
-        motion = exe.S16(0x00588F10);
+        motion = exe.S16(0x005923F0);
         a.wobble = -300;
         h.lock[0] = a.pos[0];
-        h.lock[1] = a.pos[1] + F32(exe, 0x0055CAD8);
+        h.lock[1] = a.pos[1] + F32(exe, 0x004DA4A0);
         h.lock[2] = a.pos[2];
     } else {
         kind = 0x49;
-        a.side = static_cast<int8_t>(a.index % 2);
-        if (a.side == 0) {
-            motion = exe.S16(0x00588EE0 + 2 * static_cast<uint32_t>(a.index));
-            a.idleTab = 0x00588EE0;
-            a.attackTab = 0x00588F1C;
-        } else {
-            motion = exe.S16(0x00588EF8 + 2 * static_cast<uint32_t>(a.index));
-            a.idleTab = 0x00588EF8;
-            a.attackTab = 0x00588F2C;
-        }
+        // Tod_e 0x00403730: every outer head starts on motion set 0 (+0x59D = 0); the intro (0x00406460) sets index % 2
+        a.side = 0;
+        motion = exe.S16(0x005923C0 + 2 * static_cast<uint32_t>(a.index));
+        a.idleTab = 0x005923C0;
+        a.attackTab = 0x005923FC;
     }
     InitObject(w, a, kind, motion);
     a.nodeCb = 0;
     a.nodeFn = NoNodeDraw;
     a.flags34 |= 0x8000;
     a.anim.counter[0] = 0;
-    a.radius = F32(exe, 0x004C4D28 + static_cast<uint32_t>(kind) * 4);
+    a.radius = F32(exe, 0x004E2438 + static_cast<uint32_t>(kind) * 4);
     if (a.index == 2) {
         a.nodes = 0x1B, a.head = 0x18, a.jawA = 0x19, a.jawB = 0x1A, a.idleCount = 6, a.attackCount = 3;
-        a.idleTab = 0x00588F10;
-        a.attackTab = 0x00588F3C;
-        a.flinch = 0x49;
-        a.death = 0x41;
+        a.idleTab = 0x005923F0;
+        a.attackTab = 0x0059241C;
+        a.flinch = 0x4B;  // Tod_e 0x00403730: +0x7638 = 0x4B, +0x763A = 0x43 (were the Hod2 literals 0x49 / 0x41)
+        a.death = 0x43;
     } else {
         a.nodes = 0x14, a.head = 0x11, a.jawA = 0x12, a.jawB = 0x13, a.idleCount = 0xB, a.attackCount = 4;
-        a.death = 0x4C;
-        a.flinch = exe.S16(0x00588F48 + 2 * static_cast<uint32_t>(a.side));
+        a.death = 0x4E;  // Tod_e 0x00403730 (was the Hod2 literal 0x4C)
+        a.flinch = exe.S16(0x00592428);  // side 0, counter 0 (Tod_e 0x00403730: table + side * 4)
     }
     ZeroExtra(a);
     a.breath = 0;
@@ -1556,10 +1519,10 @@ void TaskHeadCtor(Task& t) {  // 0x0041FE30
     a.lock = &w.lockTargets[w.nextLockTarget++];
     if (w.runner->cfg.gameType != 3) {
         if (a.index == 0) {
-            a.anim.motion[0] = 0x58;
+            a.anim.motion[0] = 0x5A;
             a.anim.counter[0] = 0;
         } else if (a.index == 4) {
-            a.anim.motion[0] = 0x58;
+            a.anim.motion[0] = 0x5A;
             a.anim.counter[0] = 0x1E;
         }
     }
@@ -1597,7 +1560,7 @@ void TaskSplash(Task& t) {  // 0x00424800
         mx::Scale(m, 1.0f, 2.0f, 1.0f);
     }
     w.Draw(k.n++, m);
-    if (k.n == 0x1356 || k.n == 0xA2) w.ts.KillCurrent();
+    if (k.n == 0x13A1 || k.n == 0xA2) w.ts.KillCurrent();
 }
 
 void SpawnSplash(World::Impl& w, float x, float y, float z, int kind) {  // 0x004248B0
@@ -1606,7 +1569,7 @@ void SpawnSplash(World::Impl& w, float x, float y, float z, int kind) {  // 0x00
     k->pos[1] = y;
     k->pos[2] = z;
     k->kind = static_cast<int16_t>(kind);
-    k->n = static_cast<int16_t>(kind == 0 ? 0x1339 : 0x94);
+    k->n = static_cast<int16_t>(kind == 0 ? 0x1384 : 0x94);
 }
 
 // World position of a node: (model-view node matrix) x inverse(view) (0x004A9230 view, 0x004A8D20, 0x004A92A0, 0x004A8CC0)
@@ -1614,13 +1577,6 @@ void NodeWorldPos(World::Impl& w, const Mat4& mv, float out[3]) {
     Mat4 top = mx::Inverse(w.cam.view);
     mx::MulLeft(top, mv);
     mx::GetTranslation(top, out);
-}
-
-// The splash at a node (state 10 / 14 of 0x004231C0): its world x / z, the given y
-void SplashAtNode(World::Impl& w, HydraTask& a, int node, float y, int kind) {
-    float p[3];
-    NodeWorldPos(w, a.mv[node % 27], p);
-    SpawnSplash(w, p[0], y, p[2], kind);
 }
 
 int WrapPoint(const HydraState& h) { return h.mode != 0 ? 0xDD : 0x11E; }
@@ -1642,7 +1598,7 @@ void BuildSegment(World::Impl& w, HydraTask& a, int seg) {
     for (int t = w.exe.S16(e + 2); t <= w.exe.S16(e + 4); ++t) {
         float p[3] = {}, tg[3] = {};
         int roll = 0;
-        const int path=w.exe.S16(e)+(w.typingReferenceActive ? 0x4022 : 0);
+        const int path = w.exe.S16(e);
         if (!w.cameraBank.Evaluate(path, static_cast<float>(t), p, tg, &roll, false))
             w.Note("stage-3 boss path camera " + std::to_string(w.exe.S16(e)) + " missing (0x00424190)");
         if (a.counter1334 >= 0 && a.counter1334 < static_cast<int>(a.path.size()))
@@ -1658,16 +1614,16 @@ void Move5(World::Impl& w, HydraTask& a) {
     CameraContext& c0 = w.runner->camera.ctx[0];
     if (a.behaviour == 0xC) {
         if (a.hitTick != 0) {
-            float f = F32(exe, 0x004C4380);
+            float f = F32(exe, 0x004DA4F0);
             if (h.mode == 1) {
-                if (a.pass == 0) f = F32(exe, 0x004C4CB8);
-                if (a.pass == 4) f = F32(exe, 0x004C43AC);
+                if (a.pass == 0) f = F32(exe, 0x004DA568);
+                if (a.pass == 4) f = F32(exe, 0x004DA508);
             }
             const float n = static_cast<float>(a.hitTick);
             a.pos[0] = ((c0.pos[0] - a.start[0]) * a.f1340 / n) * f + a.start[0];
             a.pos[2] = ((c0.pos[2] - a.start[1]) * a.f1340 / n) * f + a.start[1];
         }
-        a.f1340 = a.f1340 + F32(exe, 0x004C4D10);
+        a.f1340 = a.f1340 + F32(exe, 0x004DA4A8);
     } else if (a.behaviour == 0xD) {
         const auto& p = PathAt(a, a.cursor);
         a.pos[0] = (p[0] - a.start[0]) * a.f1340 + a.start[0];
@@ -1683,21 +1639,21 @@ void Move5(World::Impl& w, HydraTask& a) {
             if (0x2F2 < c && c < 0x335) {
                 const auto& p = PathAt(a, c);
                 const float n = static_cast<float>(c - 0x2F3);
-                a.pos[0] = (F32(exe, 0x0055CB70) - p[0]) * n * F32(exe, 0x0055CB6C) + p[0];
-                a.pos[2] = (F32(exe, 0x0055CB68) - p[2]) * n * F32(exe, 0x0055CB6C) + p[2];
+                a.pos[0] = (F32(exe, 0x004DA58C) - p[0]) * n * F32(exe, 0x004DA588) + p[0];
+                a.pos[2] = (F32(exe, 0x004DA584) - p[2]) * n * F32(exe, 0x004DA588) + p[2];
             }
             if (0x334 < c && c < 0x399) {
                 const auto& p = PathAt(a, c);
                 const float n = static_cast<float>(c - 0x335);
-                a.pos[0] = (F32(exe, 0x0055CB64) - p[0]) * n * F32(exe, 0x0055CB60) + p[0];
-                a.pos[2] = (F32(exe, 0x0055CB5C) - p[2]) * n * F32(exe, 0x0055CB60) + p[2];
+                a.pos[0] = (F32(exe, 0x004DA580) - p[0]) * n * F32(exe, 0x004DA57C) + p[0];
+                a.pos[2] = (F32(exe, 0x004DA578) - p[2]) * n * F32(exe, 0x004DA57C) + p[2];
             }
         }
         if (h.mode == 0) {
             a.pos[1] = -15.0f;  // 0xC1700000
-            if (a.cursor < 0x42) a.pos[2] = static_cast<float>(0x41 - a.cursor) * F32(exe, 0x0055CB58) + a.pos[2];
-        } else if (a.pass == 0 && ((0x840 < a.cursor && a.anim.motion[0] != 0x3D) || (200 < a.cursor && a.cursor < 0x140))) {
-            a.pos[1] = (F32(exe, 0x0055CB54) - a.pos[1]) * F32(exe, 0x0055CB50) + a.pos[1];
+            if (a.cursor < 0x42) a.pos[2] = static_cast<float>(0x41 - a.cursor) * F32(exe, 0x004DA574) + a.pos[2];
+        } else if (a.pass == 0 && ((0x840 < a.cursor && a.anim.motion[0] != 0x3F) || (200 < a.cursor && a.cursor < 0x140))) {
+            a.pos[1] = (F32(exe, 0x004DA570) - a.pos[1]) * F32(exe, 0x004DA56C) + a.pos[1];
         } else {
             a.pos[1] = -12.5f;  // 0xC1480000
         }
@@ -1722,11 +1678,11 @@ void Move5(World::Impl& w, HydraTask& a) {
     {
         float tg[3] = {};
         int roll = 0;
-        const int cam = exe.S16(a.camTab + static_cast<uint32_t>(seg) * 6)+(w.typingReferenceActive ? 0x4010 : 0);
+        const int cam = exe.S16(a.camTab + static_cast<uint32_t>(seg) * 6);
         if (!w.cameraBank.Evaluate(cam, static_cast<float>(tick), c0.pos, tg, &roll, false))  // Cam_Evaluate 0x004041E0
             w.Note("stage-3 boss camera " + std::to_string(cam) + " missing (0x00424250)");
     }
-    if (h.mode == 0) c0.pos[1] = static_cast<float>(c0.pos[1] + F64(exe, 0x0055CAF8));
+    if (h.mode == 0) c0.pos[1] = static_cast<float>(c0.pos[1] + F64(exe, 0x004DA4C8));
     if (a.behaviour != 9) {
         ++a.timer1338;
         ++a.counter1334;
@@ -1821,7 +1777,7 @@ void BodyChain(World::Impl& w, HydraTask& a) {
                     n.cur[2] = a.zprev[i];
                 }
             } else if (0 < i && i <= head &&
-                       (h.mode != 0 || a.anim.motion[0] != 0x3D || i < 0x10 || a.counter1330 == 2 || a.counter1330 == 6)) {
+                       (h.mode != 0 || a.anim.motion[0] != 0x3F || i < 0x10 || a.counter1330 == 2 || a.counter1330 == 6)) {
                 // yaw: towards the path point 3 (4 in pass 2, mode 0) ahead of the previous node's point
                 const int lim = (h.mode == 0 && a.pass == 2) ? 4 : 3;
                 int k = k54;
@@ -1868,8 +1824,8 @@ void BodyChain(World::Impl& w, HydraTask& a) {
         } else if (st == 0xD) {
             if (0 < i && i <= head) {
                 bool go;
-                if (h.mode == 0) go = a.anim.motion[0] != 0x3D || i < 0x10 || a.counter1330 == 2 || a.counter1330 == 6;
-                else go = !(h.mode == 1 && 0xF < i && a.anim.motion[0] == 0x3D);
+                if (h.mode == 0) go = a.anim.motion[0] != 0x3F || i < 0x10 || a.counter1330 == 2 || a.counter1330 == 6;
+                else go = !(h.mode == 1 && 0xF < i && a.anim.motion[0] == 0x3F);
                 if (go) {
                     const int lim = a.pass == 2 ? 4 : 3;
                     int k = k54;
@@ -1894,9 +1850,9 @@ void BodyChain(World::Impl& w, HydraTask& a) {
             }
         } else if (st == 0xE) {
             if (0 < i && i <= head) {
-                const int tt = static_cast<int>(static_cast<float>(static_cast<float>(i) * F32(exe, 0x004E1FDC)) / static_cast<float>(head));
+                const int tt = static_cast<int>(static_cast<float>(static_cast<float>(i) * F32(exe, 0x004DA518)) / static_cast<float>(head));
                 const float ang = static_cast<float>(static_cast<double>(tt) * mx::kToRad);
-                const float sv = static_cast<float>(std::sin(static_cast<double>(ang)) * F32(exe, 0x0055CB1C));
+                const float sv = static_cast<float>(std::sin(static_cast<double>(ang)) * F32(exe, 0x004DA50C));
                 n.cur[1] = static_cast<int>(sv + static_cast<float>(n.cur[1]));
             }
         }
@@ -1940,13 +1896,13 @@ void BodyDraw(World::Impl& w, HydraTask& a) {
             mx::Translate(m, 7.0f, -0.5f, 0.0f);
             mx::RotY(m, 0x4000);
             mx::Scale(m, 1.5f, 1.5f, 1.5f);
-            w.Draw(a.breath % 0x27 + 0x97A, m, 8, -1.0f, false, -1, true);
-            w.Draw((a.breath & 31) + 0x199C, m, 8, -1.0f, false, -1, true);
+            w.Draw(a.breath % 0x27 + 0x9AB, m, 8, -1.0f, false, -1, true);
+            w.Draw((a.breath & 31) + 0x1A50, m, 8, -1.0f, false, -1, true);
         }
         const int mo = a.anim.motion[0];
-        if (h.mode == 0 && 10 <= st && st <= 13 && (mo != 0x3D || 0x36 < a.anim.tick[0]) && (mo != 0x3B || i < 0x10) &&
-            (mo != 0x3C || i < 0x10) && i < a.head && 0x5E < a.cursor && (a.cursor < 0x51A || 0x579 < a.cursor)) {
-            const int model = static_cast<int>(w.seedCounter % 0x18) + 0x8CE;  // 0x009A32A0
+        if (h.mode == 0 && 10 <= st && st <= 13 && (mo != 0x3F || 0x36 < a.anim.tick[0]) && (mo != 0x3D || i < 0x10) &&
+            (mo != 0x3E || i < 0x10) && i < a.head && 0x5E < a.cursor && (a.cursor < 0x51A || 0x579 < a.cursor)) {
+            const int model = static_cast<int>(w.seedCounter % 0x18) + 0x8FF;  // 0x009A32A0
             Mat4 m = mat;
             mx::Translate(m, 4.0f, -1.5f, Bits(0xC04CCCCD));
             mx::RotZ(m, 0x4000);
@@ -1964,7 +1920,7 @@ void BodyDraw(World::Impl& w, HydraTask& a) {
         if (a.pass == 3 && 0x43E < a.cursor && i == a.jawB) {
             float p[3];
             NodeWorldPos(w, mat, p);
-            const float lim = F32(w.exe, 0x004C4C78);
+            const float lim = F32(w.exe, 0x004DA504);
             if (h.mode == 0 && st != 0xE && a.splashed == 0 && p[1] < lim) {
                 w.Sound(0x4116A9);
                 SpawnSplash(w, p[0], -15.0f, p[2], 0);  // (+ 0x00420810(6, 0x28): no-op)
@@ -1985,7 +1941,7 @@ void Body5Death(World::Impl& w, HydraTask& a) {
     w.bossBar = 0.0f;
     a.behaviour = 0xE;
     a.cooldown133C = 0;
-    w.AnimSetMotion(a, 0x41);
+    w.AnimSetMotion(a, 0x43);
     if (h.mode == 0) {
         a.pos[0] = Bits(0xC4546CCD);
         a.pos[1] = Bits(0xC0A00000);
@@ -2045,19 +2001,14 @@ void TaskBody5(Task& t) {
             w.AddScore(p, 10);
             w.SpawnNodeBlood(a, a.hitNode[p]);  // 0x00407200
             ++a.hits;
-            float factor = 1.0f;
-            if (w.runner->cfg.gameType == 1) {  // 0x004232C1: the shooter's item factor (-1.0: float 0x004E30F0)
-                float boost = 0.0f;
-                if (!ItemDamage(w, p, &factor, &boost)) factor = 1.0f;
-                if (factor == F32(exe, 0x004C4C64)) factor = F32(exe, 0x004E30F0);
-            }
-            int dmg = static_cast<int>(static_cast<double>(factor) * static_cast<double>(F32(exe, w.players == 2 ? 0x0055CB4C : 0x0055CB48)));
+            const float factor = 1.0f;
+            int dmg = static_cast<int>(static_cast<double>(factor) * static_cast<double>(w.players == 2 ? -6.0f : -10.0f));
             if (w.cfg.portTyping && a.typingStrike) {
                 a.typingStrike = false;
                 dmg = -int(TypingTowerSwimmingWordDamage());
             } else if (a.typingStrike) dmg = static_cast<int>(TypingDamage(a, static_cast<float>(dmg)));
             a.hp = static_cast<int16_t>(a.hp + dmg);
-            w.bossBar = static_cast<float>(a.hp) * F32(exe, 0x0055CB44);
+            w.bossBar = static_cast<float>(a.hp) * F32(exe, 0x004DA564);
             if (w.bossBar < 0.0f) w.bossBar = 0.0f;
             if (a.hp < 1) Body5Death(w, a);
         } else {
@@ -2125,15 +2076,15 @@ void TaskBody5(Task& t) {
         if (exe.S16(a.evTab + static_cast<uint32_t>(a.pass) * 6 + 2) == a.cursor) {
             a.behaviour = 0xB;
             a.hits = 0;
-            w.AnimSetMotion(a, 0x42);
+            w.AnimSetMotion(a, 0x44);
             Roar(w, 3);
         }
         if (h.mode != 0 || 0 < a.pass) {
-            if (a.anim.tick[0] == w.MotionTicks(a.anim.motion[0]) - 1 && a.anim.motion[0] != 0x42) {
-                w.AnimSetMotion(a, 0x42);
+            if (a.anim.tick[0] == w.MotionTicks(a.anim.motion[0]) - 1 && a.anim.motion[0] != 0x44) {
+                w.AnimSetMotion(a, 0x44);
                 cnt = 0;
             }
-            if (a.anim.motion[0] != 0x42 || a.anim.tick[0] != 0) ++cnt;
+            if (a.anim.motion[0] != 0x44 || a.anim.tick[0] != 0) ++cnt;
         }
         break;
     }
@@ -2148,7 +2099,7 @@ void TaskBody5(Task& t) {
             a.start[0] = a.pos[0];
             a.start[1] = a.pos[2];
             a.f1340 = 0;
-            w.AnimSetMotion(a, 0x3D);
+            w.AnimSetMotion(a, 0x3F);
             break;
         }
         if (h.mode == 0) {
@@ -2159,10 +2110,10 @@ void TaskBody5(Task& t) {
             if (attack) {
                 a.behaviour = 0xC;
                 if (a.pass % 2 == 0) {
-                    w.AnimBlendTo(a, 0x3C, 0, 4);
+                    w.AnimBlendTo(a, 0x3E, 0, 4);
                     a.hitTick = 0x26;
                 } else {
-                    w.AnimBlendTo(a, 0x3B, 0, 4);
+                    w.AnimBlendTo(a, 0x3D, 0, 4);
                     a.hitTick = 0x2F;
                 }
                 a.start[0] = a.pos[0];
@@ -2173,9 +2124,9 @@ void TaskBody5(Task& t) {
             }
         } else if (exe.S16(a.evTab + static_cast<uint32_t>(a.pass) * 6 + 4) == a.cursor) {
             a.behaviour = 0xC;
-            const int mo = exe.S16(0x0058907C + static_cast<uint32_t>(a.pass) * 2);
+            const int mo = exe.S16(0x0059255C + static_cast<uint32_t>(a.pass) * 2);
             w.AnimSetMotion(a, mo);
-            a.hitTick = static_cast<int16_t>(mo == 0x3B ? 0x2F : 0x2D);
+            a.hitTick = static_cast<int16_t>(mo == 0x3D ? 0x2F : 0x2D);
             a.start[0] = a.pos[0];
             a.start[1] = a.pos[2];
             a.f1340 = 0;
@@ -2193,7 +2144,7 @@ void TaskBody5(Task& t) {
             w.Sound(0x241AA9);
             NextPass(w, a);
             a.behaviour = 10;
-            w.AnimBlendTo(a, 0x3D, 8, 0xC);
+            w.AnimBlendTo(a, 0x3F, 8, 0xC);
             a.start[0] = a.pos[0];
             a.start[1] = a.pos[2];
             a.f1340 = 0;
@@ -2227,8 +2178,8 @@ void TaskBody5(Task& t) {
     case 0xD:
         Move5(w, a);
         if (h.mode == 0 && a.anim.tick[0] == a.hitTick + 4 && a.pass != 3) w.Sound(0x4116A9);
-        if (!(a.f1340 < F32(exe, 0x004C4380))) a.behaviour = 10;
-        a.f1340 = a.f1340 + F32(exe, 0x004C4C88);
+        if (!(a.f1340 < F32(exe, 0x004DA4F0))) a.behaviour = 10;
+        a.f1340 = a.f1340 + F32(exe, 0x004DA4E0);
         ++cnt;
         break;
     case 0xE: {
@@ -2245,7 +2196,7 @@ void TaskBody5(Task& t) {
         const int tk = a.anim.tick[0];
         if (h.mode == 0) {
             if (0x46 <= tk && tk <= 0x6E)
-                a.pos[1] = static_cast<float>(0x6E - tk) * F32(exe, 0x004C4C58) - F32(exe, 0x004C4398);
+                a.pos[1] = static_cast<float>(0x6E - tk) * F32(exe, 0x004DA55C) - F32(exe, 0x004DA558);
             if (tk == 0x6E) {
                 float p[3];
                 NodeWorldPos(w, a.mv[a.jawB % 27], p);
@@ -2254,9 +2205,9 @@ void TaskBody5(Task& t) {
             }
             if (0x6E <= a.anim.tick[0]) {
                 const float ang = static_cast<float>(static_cast<double>(a.phase) * mx::kToRad);
-                a.pos[1] = static_cast<float>(std::sin(static_cast<double>(ang)) * a.amp) - F32(exe, 0x004C4398);
+                a.pos[1] = static_cast<float>(std::sin(static_cast<double>(ang)) * a.amp) - F32(exe, 0x004DA558);
                 a.phase += a.phaseStep;
-                if (a.phase % 0x10000 == 0) a.amp = a.amp * F32(exe, 0x004E30F8);
+                if (a.phase % 0x10000 == 0) a.amp = a.amp * F32(exe, 0x004DA554);
             }
         } else if (tk == 0x6E) {
             float p[3];
@@ -2310,10 +2261,10 @@ void TaskBody5Ctor(Task& t) {  // 0x00420360
     h.headSerial[0] = t.serial;
     a.index = 8;
     a.hp = 0x78;
-    InitObject(w, a, 0x48, 0x42);  // Anim_InitEnemy 0x00410440
-    a.pos[1] = a.pos[1] + F32(exe, 0x004C49C0);
+    InitObject(w, a, 0x48, 0x44);  // Anim_InitEnemy 0x00410440
+    a.pos[1] = a.pos[1] + F32(exe, 0x004DA4C4);
     a.anim.rotOrder = 5;
-    a.radius = F32(exe, 0x004C4E48);
+    a.radius = F32(exe, 0x004E2558);
     a.nodeCb = 0;
     a.nodeFn = NoNodeDraw;  // +0x12EC = 0x00420810
     a.behaviour = 8;
@@ -2322,14 +2273,14 @@ void TaskBody5Ctor(Task& t) {  // 0x00420360
     a.cursor = 0;
     a.headCursor = 0;
     if (h.mode == 0) {
-        a.segTab = 0x00588F54;
-        a.camTab = 0x00588FBC;
-        a.evTab = 0x00589024;
+        a.segTab = 0x00592434;
+        a.camTab = 0x0059249C;
+        a.evTab = 0x00592504;
         a.segCount = 7;
     } else {
-        a.segTab = 0x00588F84;
-        a.camTab = 0x00588FEC;
-        a.evTab = 0x00589050;
+        a.segTab = 0x00592464;
+        a.camTab = 0x005924CC;
+        a.evTab = 0x00592530;
         a.segCount = 8;
         w.NewTask<HydraMarks>(TaskHydraMarks, 0x00424E10);  // 0x00424FE0
     }
@@ -2451,7 +2402,7 @@ void World::Impl::SpawnHydra(Task& t, SpawnTask& s) {
         typingQuestion.clear();
         typingQuestionSeconds = 0;
         h.level = static_cast<int8_t>(rank);  // 0x0040A8A0
-        const uint32_t row = 0x005890E0 + static_cast<uint32_t>(h.level) * 4;
+        const uint32_t row = 0x005925C0 + static_cast<uint32_t>(h.level) * 4;
         const int r1 = Rand(0x0041FC9E);
         h.readyCount = 0;
         h.attacker = 2;

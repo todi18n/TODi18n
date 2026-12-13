@@ -1,0 +1,41 @@
+# Romanian language profile; see lang/de.toml for the field descriptions.
+# Romanian keeps all 26 Latin letters (k q w y occur in loanwords) and
+# . , ? ! ' - ", which leaves the digits and $ @ / # & for its 10 extra
+# letters: ă â î ș ț in both cases. ș and ț carry a comma below (a new
+# comma_below mark); the older cedilla spellings ş ţ, still found on many
+# keyboards, are accepted as aliases. None hangs below the line.
+
+name = "Română"
+menu = "Romanian"
+weight = 5
+
+[letters]
+"ă" = { cell = "0", base = "a", marks = ["breve"], case = "Ă" }
+"Ă" = { cell = "$", base = "A", marks = ["breve"], case = "ă" }
+"â" = { cell = "1", base = "a", marks = ["circumflex"], case = "Â" }
+"Â" = { cell = "@", base = "A", marks = ["circumflex"], case = "â" }
+"î" = { cell = "2", base = "i", marks = ["dotless", "circumflex"], case = "Î" }
+"Î" = { cell = "/", base = "I", marks = ["circumflex"], case = "î" }
+"ș" = { cell = "3", base = "s", marks = ["comma_below"], case = "Ș" }
+"Ș" = { cell = "#", base = "S", marks = ["comma_below"], case = "ș" }
+"ț" = { cell = "4", base = "t", marks = ["comma_below"], case = "Ț" }
+"Ț" = { cell = "&", base = "T", marks = ["comma_below"], case = "ț" }
+
+# the cedilla forms ş ţ Ş Ţ are written like the comma forms
+[aliases]
+"ş" = "ș"
+"Ş" = "Ș"
+"ţ" = "ț"
+"Ţ" = "Ț"
+
+[ascii]
+"ă" = "a"
+"Ă" = "A"
+"â" = "a"
+"Â" = "A"
+"î" = "i"
+"Î" = "I"
+"ș" = "s"
+"Ș" = "S"
+"ț" = "t"
+"Ț" = "T"

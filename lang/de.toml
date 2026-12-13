@@ -1,0 +1,44 @@
+# German language profile, used by builddict.py, todwords.py, todfont.py and
+# todpatch.py.
+
+name = "Deutsch"
+# Name in the Options screen (its font only has ASCII, at most 9 characters).
+menu = "German"
+
+# Difficulty of each extra letter (ASCII letters score 3-6, see todwords.py).
+weight = 6
+
+# Each extra letter takes over the font cell and the code of an ASCII
+# character this language does without; word lists must not use those.
+#   cell   ASCII character whose cell and code the letter takes over
+#   base   letter whose glyph the new one is built from ...
+#   marks  ... with these diacritics: diaeresis, dot_above, dot_below, dotless, breve,
+#          cedilla, acute, grave, circumflex, tilde (the glyph is made
+#          smaller or moved to make room), or turned (by 180 degrees: ¿)
+#   render draw this character with a TrueType font instead, scaled like `like`
+#   case   the other-case letter, accepted as the same key
+# The order decides the order of the keyboard table in the exe.
+[letters]
+"ä" = { cell = "#", base = "a", marks = ["diaeresis"], case = "Ä" }
+"Ä" = { cell = "$", base = "A", marks = ["diaeresis"], case = "ä" }
+"ö" = { cell = "@", base = "o", marks = ["diaeresis"], case = "Ö" }
+"Ö" = { cell = "/", base = "O", marks = ["diaeresis"], case = "ö" }
+"ü" = { cell = "%", base = "u", marks = ["diaeresis"], case = "Ü" }
+"Ü" = { cell = "&", base = "U", marks = ["diaeresis"], case = "ü" }
+"ß" = { cell = "*", render = "ß", like = "B" }
+
+# Characters written like another one.
+[aliases]
+"ẞ" = "ß"
+
+# ASCII spelling: for the unpatched game (builddict.py --ascii), and accepted
+# in the patched game for a letter the player's keyboard layout cannot type.
+[ascii]
+"ä" = "ae"
+"ö" = "oe"
+"ü" = "ue"
+"Ä" = "Ae"
+"Ö" = "Oe"
+"Ü" = "Ue"
+"ß" = "ss"
+"ẞ" = "SS"

@@ -13,6 +13,8 @@ void BeginTypingDrillResults(World::Impl& world);
 void BeginTypingDrillRecords(World::Impl& world);
 TypingDrillBookAction TypingDrillResultsFrame(World::Impl& world,uint32_t buttons);
 TypingDrillBookAction TypingDrillRecordsFrame(World::Impl& world,uint32_t buttons);
+// Rankings book pages 5 (AC Chapter Result) and 6 (Boss); same page-turn state machine as the Drill records.
+TypingDrillBookAction TypingRankingBookFrame(World::Impl& world,int page,uint32_t buttons);
 bool TypingDrillResultsVisuals(World::Impl& world);
 bool TypingDrillRecordsVisuals(World::Impl& world);
 void DrawTypingDrillInstructionCriteria(World::Impl& world,int exercise);

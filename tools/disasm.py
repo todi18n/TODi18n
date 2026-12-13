@@ -1,6 +1,6 @@
 ﻿"""Disassemble a range of the game exe by virtual address.
 
-Usage: python tools/disasm.py <va> [count=40] [--exe game/Hod2.exe]
+Usage: python tools/disasm.py <va> [count=40] [--exe game/Tod_e.exe]
        python tools/disasm.py --calls-to <va>     (list call sites + the following instruction)
 """
 import argparse
@@ -20,7 +20,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("va", nargs="?")
     ap.add_argument("count", nargs="?", type=int, default=40)
-    ap.add_argument("--exe", default="game/Hod2.exe")
+    ap.add_argument("--exe", default="game/Tod_e.exe")
     ap.add_argument("--calls-to")
     args = ap.parse_args()
 

@@ -80,7 +80,7 @@ every change of state/sub/word-present/CPU-lock with the frame counter). Window 
 
 No importer work was needed: the port's event runner uses the original's op numbers (0x31 = `camera.StartEvent`, 0x32 = `StartEventReady`
 with `PlayersReady()`), and `runner->camera.modeCur/subCur` ARE `[0xA377C8]/[0xA377D0]`. `world_typing_vscpu.cpp` now passes
-`paused || camera.modeCur == 1` to the brain (as 0x4A5E40 does) and, with `HOTD2_VSCPU_TRACE=1`, prints `vscpu state fN state= sub= word=`
+`paused || camera.modeCur == 1` to the brain (as 0x4A5E40 does) and, with `TOD_VSCPU_TRACE=1`, prints `vscpu state fN state= sub= word=`
 (same fields as `poll_s104.py`; port log in `refbox-tools/s104_port_thomas_ch1_state_log.txt`).
 
 - The port's timeline matches the original's: state 1 sub 3 between encounters, gameplay 2/4, 2/6, 2/7.

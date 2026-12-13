@@ -1,5 +1,5 @@
 // game::World - stage-5 actors (st5evtbl.bin). Each function names the original it ports; status and the verification
-// (world_test --stage-start 56007 on build\scene_capture_auto_st5.txt) are in notes/agents/stage5.md.
+// (world_test --stage-start 56007 on build\scene_capture_auto_st5.txt) are in the old stage5 note (removed).
 
 #include <cmath>
 #include <cstring>
@@ -126,7 +126,7 @@ void TaskLight0(Task& t) {
         // range 100 (renderer state)
         const float pos[3] = { Bits(0xC4603333), Bits(0x40833333), Bits(0xC485ECCD) };
         const float col[3] = { Bits(0x3E4CCCCD), Bits(0x3F19999A), 8.0f };
-        LightSet(w, l.slot, 1, pos, col, Bits(0x3DCCCCCD), static_cast<float>(l.c1320) * F32(w.exe, 0x0055E1C4), 100.0f, 0.0f);
+        LightSet(w, l.slot, 1, pos, col, Bits(0x3DCCCCCD), static_cast<float>(l.c1320) * F32(w.exe, 0x004DB968), 100.0f, 0.0f);
         if (--l.c1324 < 1) {
             l.c1320 = w.Rand(0x004381ED) % 8;
             l.c1324 = w.Rand(0x00438204) % 16 + 3;
@@ -136,13 +136,12 @@ void TaskLight0(Task& t) {
     }
 }
 
-// 0x00438230 (state 1): spot light; ends on camera 0xAF after tick 0x6D or camera 0xB2 after tick 0x81
+// 0x00438230 (state 1): spot light; ends on camera 0xBF after tick 0x6D or camera 0xC2 after tick 0x81
 void TaskLight1(Task& t) {
     World::Impl& w = *CurrentWorld();
     LightActorTask& l = t.As<LightActorTask>();
-    const int cam = w.runner->camera.camId, tick = w.runner->camera.tick;
-    const bool tod = w.typingReferenceActive;  // Todus.exe 0x00425C30: cameras 0xBF / 0xC2
-    if ((cam == Cam(tod, 0xAF, 0xBF) && tick > 0x6D) || (cam == Cam(tod, 0xB2, 0xC2) && tick > 0x81)) {
+    const int cam = TodCam(w.runner->camera.camId), tick = w.runner->camera.tick;
+    if ((cam == 0xBF && tick > 0x6D) || (cam == 0xC2 && tick > 0x81)) {  // 0x00425C30
         LightEnd(w, l);
         return;
     }
@@ -160,11 +159,11 @@ void TaskLight1(Task& t) {
     }
 }
 
-// 0x004383C0 (state 2): spot light; ends on camera 0xCC
+// 0x004383C0 (state 2): spot light; ends on camera 0xDE
 void TaskLight2(Task& t) {
     World::Impl& w = *CurrentWorld();
     LightActorTask& l = t.As<LightActorTask>();
-    if (w.runner->camera.camId == Cam(w.typingReferenceActive, 0xCC, 0xDE) && w.runner->camera.tick > -1) {  // Todus.exe 0x00425DA0
+    if (TodCam(w.runner->camera.camId) == 0xDE && w.runner->camera.tick > -1) {  // 0x00425DA0
         LightEnd(w, l);
         return;
     }
@@ -196,47 +195,47 @@ void Actor2DNode(World::Impl& w, EnemyTask& e, int idx, const Mat4& m) {
         w.Draw(id, m, 8, a.alpha1370, false, idx);
         w.envMapDraw = false;
     };
-    if (model != 0x7C8 || a.mode1360 == 0) draw(model);
+    if (model != 0x7F9 || a.mode1360 == 0) draw(model);
     const int spin = static_cast<int>(((w.seedCounter << 16) / 0x3C) & 0xFFFF);  // 0x009A32A0 (unsigned mul / shr)
     switch (model) {
-    case 0x7B2: draw(0x7CD); break;
-    case 0x7B3: draw(0x7CE); break;
-    case 0x7B9: draw(0x7D4); break;
-    case 0x7BA: draw(0x7D5); break;
-    case 0x7BB: draw(0x7D6); break;
-    case 0x7BC: draw(0x7D7); break;
-    case 0x7BD: draw(0x7D8); break;
-    case 0x7C0: draw(0x7DB); break;
-    case 0x7C1: draw(0x7DC); break;
-    case 0x7C2: draw(0x7DD); break;
-    case 0x7C3: {
-        draw(0x7DE);
-        draw(0x7E6);
+    case 0x7E3: draw(0x7FE); break;
+    case 0x7E4: draw(0x7FF); break;
+    case 0x7EA: draw(0x805); break;
+    case 0x7EB: draw(0x806); break;
+    case 0x7EC: draw(0x807); break;
+    case 0x7ED: draw(0x808); break;
+    case 0x7EE: draw(0x809); break;
+    case 0x7F1: draw(0x80C); break;
+    case 0x7F2: draw(0x80D); break;
+    case 0x7F3: draw(0x80E); break;
+    case 0x7F4: {
+        draw(0x80F);
+        draw(0x817);
         Mat4 q = m;  // 0x004A9880(0)
         mx::Translate(q, Bits(0x4013F972), Bits(0x3DE0AA65), 0.0f);
         mx::RotX(q, 0x4000);
         mx::RotZ(q, spin);
-        w.Draw(0x791, q, 8, -1.0f, false, idx);  // 0x00418560
+        w.Draw(0x7C2, q, 8, -1.0f, false, idx);  // 0x00418560
         if (a.c1364 != 0) {
             Mat4 r = q;
             mx::RotX(r, spin);
             mx::RotY(r, spin);
             mx::RotZ(r, spin);
-            w.Draw(static_cast<int>(w.seedCounter % 0x1E) + 0x792, r, 8, -1.0f, false, idx);
+            w.Draw(static_cast<int>(w.seedCounter % 0x1E) + 0x7C3, r, 8, -1.0f, false, idx);
         }
         break;
     }
-    case 0x7C7: draw(0x7E2); break;
-    case 0x7C8:
+    case 0x7F8: draw(0x813); break;
+    case 0x7F9:
         if (a.mode1360 == 0) {
-            draw(0x7E3);
+            draw(0x814);
         } else if (a.mode1360 == 1) {
             if (a.c1338 < 0x3B) ++a.c1338;
-            draw(a.c1338 + 0x755);
+            draw(a.c1338 + 0x786);
             Mat4 q = m;
-            const float s = static_cast<float>(a.c1338) * F32(w.exe, 0x0055D198);
+            const float s = static_cast<float>(a.c1338) * F32(w.exe, 0x004DB340);
             mx::Scale(q, 0.5f, s, 0.5f);
-            w.Draw(0x19B3 - w.frameCounter5C50 % 0x18, q, 8, -1.0f, false, idx);
+            w.Draw(0x1A67 - w.frameCounter5C50 % 0x18, q, 8, -1.0f, false, idx);
         } else if (a.mode1360 == 2) {
             if (a.c1338 < 1) {
                 a.mode1360 = 0;
@@ -244,19 +243,19 @@ void Actor2DNode(World::Impl& w, EnemyTask& e, int idx, const Mat4& m) {
             } else {
                 --a.c1338;
             }
-            draw(a.c1338 + 0x755);
+            draw(a.c1338 + 0x786);
         }
         break;
-    case 0x7C9: draw(0x7E4); break;
-    case 0x7CA: draw(0x7E5); break;
+    case 0x7FA: draw(0x815); break;
+    case 0x7FB: draw(0x816); break;
     default: break;
     }
 }
 
 // 0x00428F70: light colour ramp (renderer), skeleton (0x00411090) between the light calls 0x0041DC10 / 0x0041DCC0
 void Actor2DDraw(World::Impl& w, Actor2DTask& a) {
-    const float one = F32(w.exe, 0x004C4380);
-    const float step = static_cast<float>(F64(w.exe, 0x0055D190));
+    const float one = F32(w.exe, 0x004DA4F0);
+    const float step = static_cast<float>(F64(w.exe, 0x004DB338));
     for (float& c : a.light)
         if (c < one) c = c + step;
     // 0x0041DC10(0.7, 0x009A3558, 0x009A355C, +0x1344, +0x1348, +0x1348): the original passes +0x1348 twice
@@ -274,7 +273,7 @@ void TaskActor2D(Task& t) {
     World::Impl& w = *CurrentWorld();
     Actor2DTask& a = t.As<Actor2DTask>();
     const int cam = w.runner->camera.camId, tick = w.runner->camera.tick;
-    if (static const bool log = getenv("HOTD2_ACTOR2DLOG") != nullptr; log && w.frame % 60 == 0)  // debug: the kill condition's camera id vs the current one
+    if (static const bool log = getenv("TOD_ACTOR2DLOG") != nullptr; log && w.frame % 60 == 0)  // debug: the kill condition's camera id vs the current one
         fprintf(stderr, "ACTOR2D frame %d cam %X tick %d wantCam %X wantTick %d\n", w.frame, cam, tick, a.record.ParamS16(6) & 0xFFFF, a.record.ParamS16(8));
     // (TOD's cut scene cameras that differ from HOTD2's are imported as 0x4000 + the TOD id; this record names the TOD id)
     if (CameraIs(cam, a.record.ParamS16(6)) && tick >= a.record.ParamS16(8)) {
@@ -310,7 +309,7 @@ void SpawnActor2D(World::Impl& w, Task& t, const SpawnRecord& r) {  // 0x00426A7
     a.postRootFn = [](World::Impl&, EnemyTask&) {};  // +0x12F0 = 0x00420810 (no-op)
     a.anim.drawFlags |= 0xC;
     a.anim.counter[0] = r.ParamS16(4);
-    a.radius = F32(w.exe, 0x004C4D28 + 0x4C * 4);
+    a.radius = F32(w.exe, 0x004E2438 + 0x4C * 4);
     t.data = std::move(d);
     t.fn = TaskActor2D;
     TaskActor2D(t);
@@ -319,7 +318,7 @@ void SpawnActor2D(World::Impl& w, Task& t, const SpawnRecord& r) {  // 0x00426A7
 // ---------------------------------------------------------------------------------------------------------------------
 // Actor type 0x44 state 13 (0x00473640 -> task 0x004757F0, block 0x378): a collision-mesh model (P s16 4, mesh P word
 // 8, flags | 0x51) that rises by 1 per frame while event flag P byte 0x20 is 1, up to P word 0x14 above the record;
-// removed by event flag P byte 0x21 (Actor_Destroy) or on camera 0xDD at tick 0x35C
+// removed by event flag P byte 0x21 (Actor_Destroy) or on camera 0xF0 at tick 0x35C
 struct Gate44Task : ActorTask {
     float pos[3] = {};      // +0x19C
     int yaw = 0;            // +0x1D0
@@ -337,8 +336,8 @@ void TaskGate44(Task& t) {
             DestroyActor(w, k);  // Actor_Destroy 0x00409CC0
             return;
         }
-    } else if (w.runner->camera.camId != Cam(w.typingReferenceActive, 0xDD, 0xF0) || w.runner->camera.tick != 0x35C) {
-        if (w.runner->flags[k.riseFlag & 0xFF] == 1 && k.pos[1] < k.top) k.pos[1] = k.pos[1] + F32(w.exe, 0x004C4380);
+    } else if (TodCam(w.runner->camera.camId) != 0xF0 || w.runner->camera.tick != 0x35C) {
+        if (w.runner->flags[k.riseFlag & 0xFF] == 1 && k.pos[1] < k.top) k.pos[1] = k.pos[1] + F32(w.exe, 0x004DA4F0);
         auto build = [&](const Mat4& base) {
             Mat4 m = base;
             mx::Translate(m, k.pos[0], k.pos[1], k.pos[2]);
@@ -426,7 +425,7 @@ void TaskAnim33a(Task& t) {
         ++k.sub;
         k.count = 0x14;
         k.scale = 10.0f;
-        k.model = 0x1749;
+        k.model = 0x17FD;
         if (--k.count < 1) {
             w.Sound(0x2F16A9);
             ++k.sub;
@@ -437,11 +436,11 @@ void TaskAnim33a(Task& t) {
             ++k.sub;
         }
     }
-    if (++k.model < 0x1786) {
-        Draw33(w, k, F32(w.exe, 0x0055DD4C));
+    if (++k.model < 0x183A) {
+        Draw33(w, k, F32(w.exe, 0x004DB244));
         return;
     }
-    k.model = 0x174A;
+    k.model = 0x17FE;
     w.EnemyDestroy(k);  // 0x00409CC0
 }
 
@@ -456,14 +455,14 @@ void TaskAnim33b(Task& t) {
         ++k.sub;
         k.count = 0;
         k.scale = 10.0f;
-        k.model = 0x1AAA;
+        k.model = 0x1D70;
     } else if (k.sub != 1) {
         run = false;
     }
     if (run) {
-        const float s = k.scale + F32(w.exe, 0x004E3100);
+        const float s = k.scale + F32(w.exe, 0x004DB484);
         k.scale = s;
-        if (F32(w.exe, 0x004C43A4) < s) k.scale = 10.0f;
+        if (F32(w.exe, 0x004DA5D4) < s) k.scale = 10.0f;
         const int mode = k.record.ParamS16(0), time = k.record.ParamS16(2);
         if ((mode == 0 && ++k.count == time) || (mode == 1 && w.runner->camera.tick == time)) {
             w.Sound(0x823A9);
@@ -471,7 +470,7 @@ void TaskAnim33b(Task& t) {
             return;
         }
     }
-    if (0x1AD2 < ++k.model) k.model = 0x1AAB;
+    if (0x1D98 < ++k.model) k.model = 0x1D71;
     Draw33(w, k, 0.0f);
 }
 
@@ -494,7 +493,7 @@ void TaskDebris65(Task& t) {
         w.ts.KillCurrent();
         return;
     }
-    const float g = F32(w.exe, 0x00569134), zs = F32(w.exe, 0x004C43A8);
+    const float g = F32(w.exe, 0x004F457C), zs = F32(w.exe, 0x004DA894);
     for (int i = 0; i < 300; ++i) {
         float* p = k.pos[i];
         float* v = k.vel[i];
@@ -510,16 +509,16 @@ void TaskDebris65(Task& t) {
         mx::RotX(m, k.ang[i][0]);
         const float s = k.scale[i];
         mx::Scale(m, s, s, s * zs);
-        w.Draw(i % 0x48 + 0xCA5, m);
+        w.Draw(i % 0x48 + 0xCDC, m);
     }
 }
 
 void SpawnDebris65(World::Impl& w) {  // 0x00464360
     Debris65Task* k = w.NewTask<Debris65Task>(TaskDebris65, 0x0046FCC0);
     const ExeImage& x = w.exe;
-    const float c0 = F32(x, 0x00569030), c1 = F32(x, 0x0056902C), c2 = F32(x, 0x00569028), off = F32(x, 0x0055D2B4);
-    const float vs = F32(x, 0x004D5464), v0 = F32(x, 0x0055D1A0), v2 = F32(x, 0x004C43AC);
-    const float v1 = static_cast<float>(F64(x, 0x0055D7D0));
+    const float c0 = F32(x, 0x004F4484), c1 = F32(x, 0x004F4480), c2 = F32(x, 0x004F447C), off = F32(x, 0x004DA6BC);
+    const float vs = F32(x, 0x004DA500), v0 = F32(x, 0x004DB108), v2 = F32(x, 0x004DA508);
+    const float v1 = static_cast<float>(F64(x, 0x004DB990));
     for (int i = 0; i < 300; ++i) {
         k->pos[i][0] = (static_cast<float>(w.Rand(0x004643B9) % 0xB) + c0) - off;
         k->pos[i][1] = (static_cast<float>(w.Rand(0x004643DD) % 0xB) + c1) - off;
@@ -557,7 +556,7 @@ void World::Impl::SkyPanels() {
         auto it = runner->globals.find(a);
         return it == runner->globals.end() ? 0u : it->second;
     };
-    const bool lit = skyType == 8 && g(0x009A5FE0) == 1;  // event op 0x13: the panel's own light
+    const bool lit = skyType == 8 && g(tod::g::kOp13Panel) == 1;  // event op 0x13: the panel's own light
     if (lit) {
         auto f = [&](uint32_t a) {
             const uint32_t u = g(a);
@@ -583,7 +582,7 @@ void World::Impl::SkyPanels() {
 bool World::Impl::AttachDraw4C(EnemyTask& e, int i, uint32_t def) {
     const Kind4CTask* k = dynamic_cast<const Kind4CTask*>(&e);
     const float alpha = k ? k->alpha1370 : 1.0f;
-    const uint32_t tab = 0x004ED618 + static_cast<uint32_t>(i) * 0x14;
+    const uint32_t tab = 0x00514808 + static_cast<uint32_t>(i) * 0x14;
     const int baseNode = static_cast<int>(exe.U32(tab + 0x10)) & 15;
     const bool alt = (e.flags38 & 8) && altModels != 0;
     auto draw = [&](int model) {
@@ -599,8 +598,8 @@ bool World::Impl::AttachDraw4C(EnemyTask& e, int i, uint32_t def) {
     if (i > 5) {
         draw(static_cast<int>(exe.U32(def)));
     } else {
-        draw(exe.S16(0x004EDA50 + static_cast<uint32_t>(i) * 4));
-        draw(exe.S16(0x004EDA52 + static_cast<uint32_t>(i) * 4));
+        draw(exe.S16(0x00514C40 + static_cast<uint32_t>(i) * 4));
+        draw(exe.S16(0x00514C42 + static_cast<uint32_t>(i) * 4));
     }
     return true;
 }

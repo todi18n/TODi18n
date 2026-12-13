@@ -11,7 +11,7 @@ export SB=${SB:-$HOME/build/hotd2-s15}      # cmake build dir
 export SR=${SR:-$HOME/projects/hotd2-re-s15}  # this worktree
 export WINEPREFIX=$SW/wprefix WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml="
 export WINE_BIN=$HOME/tod-work/wine/bin   # shared, read-only Wine install
-export HOTD2_CTL=$SW/ctl.sock
+export TOD_CTL=$SW/ctl.sock
 export PY=$HOME/tod-work/xvenv/bin/python
 # Run a command with the ownership tag set (children, incl. wine, inherit it).
 tagged() { TOD_SESSION=$S "$@"; }   # ONLY this wrapper sets the tag, so shells that source env.sh are never matched

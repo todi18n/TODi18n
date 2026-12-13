@@ -74,7 +74,7 @@ the sub-screens they open (Mode Select, Chapter Select, opponent select ...) are
   (row 7 installs the sub-handler `0x47CDB0` through the function pointer `[0xA3CB30]`; row 10's handler at 0x47C660 copies a block of
   profile bytes `[0x81596C]+0x680..0x68A` into `0xA39B61..` and calls two helpers; its purpose is unknown).
   **(row-to-label mapping of rows 8..10 not decoded)**
-- The original has NO Language settings, NO Sound settings and NO 2 Player keyboard setup. Those three rows are todi18n additions.
+- The original has NO Language settings, NO Sound settings and NO Keyboard setup. Those three rows are todi18n additions.
   In particular there is no original id to "match" for them.
 - Locked rows: Life / Continue choices depend on unlock bits (port: `TypingLifeOptions`, `TypingContinueOptions`, unlocks bits 1, 2, 32);
   the original's own gating of these was **not** re-verified in this pass.

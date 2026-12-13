@@ -15,15 +15,15 @@ Of the list below, item 1 is finished; the rest stands.
 
 **Next steps:**
 1. (done) Phase 2: the lecture slide bodies, multi-line sprites 0xC1C..0xC71 drawn by the lesson scripts' `lesson_objects` (op 0x72 records, task 0x49EA10), not through `Spr`; need wrapping inside the script's text rectangle
-   (`ui::Wrap`) and the English text of every page read off contact sheets (they overlap, use `HOTD2_TUT_SPRITES_Y0=200 tools/tutorial_sprites.sh FIRST 1 PAGES OUT` for one sprite per sheet).
+   (`ui::Wrap`) and the English text of every page read off contact sheets (they overlap, use `TOD_TUT_SPRITES_Y0=200 tools/tutorial_sprites.sh FIRST 1 PAGES OUT` for one sprite per sheet).
 2. The left-panel key help is DONE (labels 0x1001..0x1005, `ui::KeyHelp` shrinks / wraps / hyphenates into 60 px; 0xDD9 is rebuilt with it); the "1st..5th" row 0xC82 is done (kind `boxrow`, German "1. 2. 3. 4. 5.").
 3. Verify the rows marked "check" in the catalogue in game, and lessons 4 and 5 and the result / retry screens (only lessons 1 to 3 and the lesson select were looked at). The German texts are my drafts, have a native speaker review them.
 4. Other languages: `python3 tools/menu_catalog.py lang/menu-strings.json --language XX` adds TODO rows; non-Latin scripts need `ui.atlas` coverage checked (the fit test uses the real metrics).
-5. Push / merge: per `memory/worktrees-branch-from-linux-port.md` all work belongs on `linux-port` (remote `dasrapboard`); this branch has to be merged or fast-forwarded there. If it ships, the usual release steps of AGENTS.md apply.
+5. Push / merge: per `memory/worktrees-branch-from-linux-port.md` all work belongs on `linux-port`; this branch has to be merged or fast-forwarded there. If it ships, the usual release steps of AGENTS.md apply.
 
-**Running it (this machine):** the worktree needs `-DHOTD2_ALLOW_64BIT=ON`; build dir `~/build/hotd2-i18n` (`make -j22 tod config_ui_fit_test`). Scratch dir `~/tod-work/i18n-scratch` has `game`, `scenes`, `lang` (-> the worktree's) links and a profile with `language=de`, `keyboard=2`.
+**Running it (this machine):** the worktree needs `-DTOD_ALLOW_64BIT=ON`; build dir `~/build/hotd2-i18n` (`make -j22 tod config_ui_fit_test`). Scratch dir `~/tod-work/i18n-scratch` has `game`, `scenes`, `lang` (-> the worktree's) links and a profile with `language=de`, `keyboard=2`.
 Xephyr on `:268` (`Xephyr :268 -screen 1024x768 &`). Commands, from the scratch dir:
-- lesson set: `DISPLAY=:268 HOTD2_TUT_AUTO=1 ~/build/hotd2-i18n/src/port/tod game --typing --tutorial N --typing-reference ~/tod-work/bank-ext/tut.bank` (the set menu appears after the first entry has run, minutes with AUTO)
+- lesson set: `DISPLAY=:268 TOD_TUT_AUTO=1 ~/build/hotd2-i18n/src/port/tod game --typing --tutorial N --typing-reference ~/tod-work/bank-ext/tut.bank` (the set menu appears after the first entry has run, minutes with AUTO)
 - lesson select: `... tod game --width 640 --height 480 --typing --tod-front --lessons --typing-reference ...`
 **Gotchas:** do not click the window for focus when a screen reacts to Enter / mouse (a click confirmed the lesson select entry); `pkill -x tod`, never `pkill -f` (kills your own shell); the default 1024x768 window crops the HUD text on the right
 (also in English and in Configuration Mode, pre-existing), use `--width 640 --height 480` for layout checks; the sheet / screenshot scale differs per screen, judge widths with `ui::TextWidth`, not by eye.
@@ -98,18 +98,18 @@ translated titles. Other people must be able to add a language by editing a data
 
 ## How to take screenshots of the tutorial (works on a machine with the build and the game data)
 
-`~/build/hotd2-linux/src/port/tod` is the `tod` target. Use a scratch directory with symlinks `game`, `scenes`, `lang` (to the repo's) and copies of the `hotd2re_*` / `*.typing.*` profile files,
+`~/build/hotd2-linux/src/port/tod` is the `tod` target. Use a scratch directory with symlinks `game`, `scenes`, `lang` (to the repo's) and copies of the `todi18n_*` / `*.typing.*` profile files,
 then, on a private X server so the desktop is not disturbed (`Xephyr :268 -screen 1024x768 &`):
 
 ```sh
-DISPLAY=:268 HOTD2_TUT_TRACE=1 ~/build/hotd2-linux/src/port/tod SCRATCH/game --typing --tutorial 1 --typing-reference ~/tod-work/bank-ext/tut.bank
+DISPLAY=:268 TOD_TUT_TRACE=1 ~/build/hotd2-linux/src/port/tod SCRATCH/game --typing --tutorial 1 --typing-reference ~/tod-work/bank-ext/tut.bank
 ```
 
 - The first visit plays a 760-frame lecture before the menu appears; the window needs a click (`xdotool mousemove 500 400 click 1`) for keyboard focus; then
   `xdotool keydown Return; sleep 0.3; xdotool keyup Return` starts the highlighted entry. Capture with `import -window root shot.png`; crop the laptop with `convert shot.png -crop 620x470+202+175 +repage out.png`.
-- `HOTD2_TUT_AUTO=1` types the prompts by itself so a whole lesson runs; `--tutorial N` selects the lesson set 1..5.
+- `TOD_TUT_AUTO=1` types the prompts by itself so a whole lesson runs; `--tutorial N` selects the lesson set 1..5.
 - Gotcha: do not `pkill -f` a pattern that also appears in your own command line; it kills the calling shell.
-- `HOTD2_TUT_TRACE=1` prints the instructor frames and voice timing.
+- `TOD_TUT_TRACE=1` prints the instructor frames and voice timing.
 
 ## Implementation notes (2026-12-01, branch `tutorial-menu-i18n`)
 
@@ -118,7 +118,7 @@ DISPLAY=:268 HOTD2_TUT_TRACE=1 ~/build/hotd2-linux/src/port/tod SCRATCH/game --t
   help with keycaps, list rows). So no generated label textures: `Spr()` in `world_tutorial.cpp` looks the sprite id up (`TutorialTextFor`, `src/game/tutorial_text.*`) and, when the active
   language has a text for it, draws a bar (selected: filled, black text; plain: outline, green text) / the title bar / plain text instead, shrunk to the sprite's box. Every `Spr` call site is
   covered without edits; a missing id or file keeps the sprite.
-- **Inventory:** `tools/tutorial_sprites.sh FIRST COUNT PAGES OUT` (debug mode `HOTD2_TUT_SPRITES` + `HOTD2_TUT_GALLERY`) makes contact sheets of sprite ids; read 0xC1C..0xDE0 on 2026-12-01.
+- **Inventory:** `tools/tutorial_sprites.sh FIRST COUNT PAGES OUT` (debug mode `TOD_TUT_SPRITES` + `TOD_TUT_GALLERY`) makes contact sheets of sprite ids; read 0xC1C..0xDE0 on 2026-12-01.
   The sheet's scale is 2x the 640x480 space (a 512x384 part of it is visible), so half-size montages of the sheet show px of the 640x480 space.
 - **Catalogue / format:** `lang/menu-strings.json` (generated by `tools/menu_catalog.py`, which also holds the English inventory) -> `lang/LANG.menu` (`--pack lang`). 83 German rows.
   Rows marked "check" in their description were hard to read on the sheets.

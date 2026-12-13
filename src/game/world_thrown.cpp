@@ -81,23 +81,21 @@ int RandBit(World::Impl& w, uint32_t site) { return w.Rand(site) & 1; }
 // when both players play (route 1), else x = (1 - 2 * target) * -0.6 (0x00565EF0) to the target's side
 void AimPoint(World::Impl& w, ThrownTask& k) {
     float local[3];
-    const bool axe = k.model == 0x249;
+    const bool axe = k.model >= 0x271 && k.model <= 0x278;  // Tod_e 0x00448F50: the axe models 0x271..0x278
     if (k.route == 1) {
         local[0] = 0.0f;
     } else {
-        local[0] = static_cast<float>(k.target * -2 + 1) * F32(w.exe, 0x00565EF0);
+        local[0] = static_cast<float>(k.target * -2 + 1) * F32(w.exe, 0x004DB328);
     }
     local[1] = axe ? -1.5f : 0.0f;
     local[2] = -4.0f;
     mx::Transform(w.cam.inverse, local, k.aim);
-    if (w.horde) HordeThrowAim(w, k.target, k.hand, k.aim);  // port only: at a barrel of the row (world_horde.cpp)
 }
 
-// the arrival: the target player's life (Player_TakeHit), or in the Horde mode the barrel's hp
+// the arrival: the target player's life (Player_TakeHit)
 void ThrownHit(World::Impl& w, ThrownTask& k, int kind) {
-    if (std::getenv("HOTD2_THROWLOG")) fprintf(stderr, "throw: hit at frame %d (kind %d, target %d)\n", w.frame, kind, k.target);
-    if (w.horde) HordeThrowStrike(w, k.target, k.hand);
-    else w.PlayerTakeHit(k.target, 1, kind);
+    if (std::getenv("TOD_THROWLOG")) fprintf(stderr, "throw: hit at frame %d (kind %d, target %d)\n", w.frame, kind, k.target);
+    w.PlayerTakeHit(k.target, 1, kind);
 }
 
 // 0x00459B70(weapon, from, to, g, speed, &frames): a parabola with acceleration g along the axis the thrower faces
@@ -223,7 +221,7 @@ void State3(World::Impl& w, ThrownTask& k) {
         local[1] = static_cast<float>(r2 % 10 + 1) * 10.0f * static_cast<float>(s2 * -2 + 1) + k.viewPos[1];
         mx::Transform(w.cam.inverse, local, k.aim);
         const int s3 = RandBit(w, 0x00459E82);
-        const float spin = static_cast<float>(s3 * -2 + 1) * (static_cast<float>(k.spin) * F32(w.exe, 0x00565EEC));  // * 1.3
+        const float spin = static_cast<float>(s3 * -2 + 1) * (static_cast<float>(k.spin) * F32(w.exe, 0x004EE0B0));  // * 1.3
         k.spin = static_cast<int>(spin);  // __ftol (truncation)
         k.counter1330 = 5;
         w.Sound(0x5017A9);
@@ -286,17 +284,17 @@ void World::Impl::TaskThrown(Task& t) {
             else if (!(k.anim.drawFlags & 4)) y = k.pos[1];
             else {
                 int mat = 0;
-                y = FloorHeight(k.pos[0], k.pos[1] + F32(exe, 0x004C49C0), k.pos[2], &mat);
+                y = FloorHeight(k.pos[0], k.pos[1] + F32(exe, 0x004DA4C4), k.pos[2], &mat);
             }
             Mat4 s = Mat4::Identity();
-            mx::Translate(s, k.pos[0], y + F32(exe, 0x004C4CC8), k.pos[2]);
+            mx::Translate(s, k.pos[0], y + F32(exe, 0x004DB158), k.pos[2]);
             mx::Scale(s, 5.0f, 1.0f, 5.0f);
-            Draw(0x10D0, s, 0xD);
+            Draw(0x110D, s, 0xD);
         }
     }
     if (k.behaviour == 1 || k.behaviour == 2) {  // lock-on candidate while it flies (0x00408EC0)
         k.body[0] = k.pos[0];
-        k.body[1] = k.model == 0x249 ? k.pos[1] + F32(exe, 0x004C4CB8) : k.pos[1];
+        k.body[1] = (k.model >= 0x271 && k.model <= 0x278) ? k.pos[1] + F32(exe, 0x004DA568) : k.pos[1];
         k.body[2] = k.pos[2];
         SyncLock(k);
         lockOn.Register(k.lock, playerPos);
@@ -326,30 +324,36 @@ void World::Impl::SpawnThrownWeapon(EnemyTask& e, int hand) {
             k->actorSlot = i;
             break;
         }
-    auto emptyHand = [&](int m5, int m8, int weapon) {
-        if (hand == 5) {
-            e.anim.nodes[5].model = m5;
-            e.anim.nodes[5].radius = 0.0f;
-            k->model = weapon;
-        } else if (hand == 8) {
-            e.anim.nodes[8].model = m8;
-            e.anim.nodes[8].radius = 0.0f;
-            k->model = weapon;
-        }
+    // Tod_e 0x00449130: the hand node shows its empty-hand model; the weapon model is the node's current (full-hand) model
+    // minus a per-kind base, plus 0x275 (kind 0x14: base hit exactly -> a random axe 0x276 + rand % 3)
+    auto emptyHand = [&](int node, int empty, int base, bool randomOnZero) {
+        const int old = e.anim.nodes[static_cast<size_t>(node)].model;
+        e.anim.nodes[static_cast<size_t>(node)].model = empty;
+        e.anim.nodes[static_cast<size_t>(node)].radius = 0.0f;
+        const int d = old - base;
+        k->model = (randomOnZero && d == 0) ? Rand(0x004491CB) % 3 + 0x276 : d + 0x275;
     };
-    if (e.anim.kind == 1) {
-        if (hand == 5) emptyHand(0x1BAC, 0, 0x1B8D);
-        else if (hand == 8) emptyHand(0, 0x1BA8, 0x1B8C);
-    } else if (e.anim.kind == 0x13) {
-        emptyHand(0x1ECB, 0x1EC7, 0x249);
-    } else if (e.anim.kind == 0x14) {
-        emptyHand(0x1EF6, 0x1EF3, 0x249);
+    if (hand == 5 || hand == 8) {
+        const int node = hand;
+        if (e.anim.kind == 1) emptyHand(node, hand == 5 ? 0x1EF9 : 0x1EF3, hand == 5 ? 0x20 : 0x1D, false);
+        else if (e.anim.kind == 0x13) emptyHand(node, hand == 5 ? 0x221C : 0x2214, hand == 5 ? 0x2223 : 0x221B, false);
+        else if (e.anim.kind == 0x14) {
+            // Tod_e 0x449130 computes d + 0x275 (d == 0: random 0x276 + rand % 3) here, which are the znonoopa.bin "pans and ladles"
+            // 0x276..0x278 (rendered as soup spoons in the Drill); the pre-Phase-3 port threw the plain axe for this zombie as for kind 0x13.
+            // So: held model 0x2251 + i (hand 8: 0x224A + i) -> axe 0x271 + i (znonoo.bin), like kind 0x13's 0x221F + i -> 0x271 + i.
+            const int base = hand == 5 ? 0x2251 : 0x224A;
+            const int old = e.anim.nodes[static_cast<size_t>(node)].model;
+            e.anim.nodes[static_cast<size_t>(node)].model = hand == 5 ? 0x224E : 0x2248;
+            e.anim.nodes[static_cast<size_t>(node)].radius = 0.0f;
+            k->model = 0x271 + std::clamp(old - base, 0, 4);
+        }
     }
     if (hand >= 0 && hand < static_cast<int>(e.anim.nodes.size()))  // the hand's view-space point, to world
         mx::Transform(cam.inverse, e.anim.nodes[static_cast<size_t>(hand)].hit, k->pos);
     k->flags34 = 0x80000001u;
-    if (cfg.portTyping && k->model == 0x249) {
-        // PC source 0x00449488 explicitly registers thrown axes as one-key words.
+    if (cfg.portTyping && (gameMode == 5 || gameMode == 6 || gameMode == 9)) {
+        // Tod_e 0x00449130 registers every thrown weapon as a one-key word target (task 0x4B15B0, flags 0x38000A12) when the game mode
+        // (DAT 0x00A37038) is 5, 6 or 9 -- whatever the weapon model (the Drill's axes are not 0x271..0x278).
         // This helper runs under the thrower, outside its original SpawnTask.
         k->typingOriginType = 0x30;
         k->typingOriginKind = e.anim.kind;
@@ -363,7 +367,7 @@ void World::Impl::SpawnThrownWeapon(EnemyTask& e, int hand) {
     k->owner = ts.Current();
     k->ownerSerial = k->owner ? k->owner->serial : 0;
     k->hand = hand;
-    if (k->model == 0x249) {
+    if (k->model >= 0x271 && k->model <= 0x278) {
         k->spin = 0xB00;
         k->behaviour = 1;
     } else {
@@ -373,13 +377,13 @@ void World::Impl::SpawnThrownWeapon(EnemyTask& e, int hand) {
     k->sub = 0;
     k->speed = cfg.portTyping ? TypingThrowSpeed(*this, e.variant == 7) : (e.variant == 7 ? 1.5f : 1.0f);
     k->route = route;  // 0x009C8E84
-    if (std::getenv("HOTD2_THROWLOG")) fprintf(stderr, "throw: spawn at frame %d (model 0x%X, speed %.3f, rank %d)\n", frame, k->model, k->speed, rank);
+    if (std::getenv("TOD_THROWLOG")) fprintf(stderr, "throw: spawn at frame %d (model 0x%X, speed %.3f, rank %d)\n", frame, k->model, k->speed, rank);
     AimPoint(*this, *k);
     mx::DirToAngles(k->aim[0] - k->pos[0], 0.0f, k->aim[2] - k->pos[2], &k->rot[0], &k->rot[1]);
     k->rot[2] = 0x800;
     k->body[0] = k->pos[0];
     k->body[2] = k->pos[2];
-    k->body[1] = k->pos[1] + F32(exe, 0x004C4CB8);
+    k->body[1] = k->pos[1] + F32(exe, 0x004DA568);
     SyncLock(*k);
     lockOn.Register(k->lock, playerPos);  // 0x00408EC0
 }

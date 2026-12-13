@@ -80,6 +80,9 @@ bool StartTypingCoinScreen(World::Impl& w) {
     s.fresh = controller.original().newlyEarnedCoins() & 31u;
     s.total = int(progress.coins());
     s.gained = std::popcount(unsigned(s.fresh));
+    // Tod_e 0x0049F800: the count of coins newly earned this run (0x0049FD40) goes to 0x0083412C, and with 0 the screen is never
+    // opened (0x0049FD10 jumps straight to the next state): no "You have 0 coin(s)!" page when a chapter earned nothing new.
+    if (s.gained == 0) { s = {}; return false; }
     // 0x004A0A01: one scroll, for the highest tier the chapter's new coins reach (total / 5, at most 6).
     const int before = s.total - s.gained;
     s.tier = s.total / 5 > before / 5 ? std::min(s.total / 5, 6) : 0;

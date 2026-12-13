@@ -88,7 +88,7 @@ def alpha_bbox(img):
 def load_rgba(pack, rel):
     p = os.path.join(pack, rel)
     if not os.path.exists(p):
-        sys.exit("missing pack texture: %s (run tools/remaster.py first)" % p)
+        sys.exit("missing pack texture: %s" % p)
     return Image.open(p).convert("RGBA")
 
 

@@ -1,0 +1,10 @@
+# Shanghainese test words: HANZI READING (one syllable per character,
+# punctuation of the hanzi pairs with ASCII punctuation in the reading).
+侬好！ non hau !
+阿拉 aq laq
+我 ngu
+勿 veq
+覅 viau
+上海 zaon he
+谢谢 jia jia
+呒没 m meq

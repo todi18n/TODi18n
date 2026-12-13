@@ -28,7 +28,7 @@ API = "https://commons.wikimedia.org/w/api.php"
 
 def api(**params):
     url = API + "?" + urllib.parse.urlencode({**params, "format": "json"})
-    req = urllib.request.Request(url, headers={"User-Agent": "hotd2re-flag-tool/1.0 (https://git.dasrapboard.de)"})
+    req = urllib.request.Request(url, headers={"User-Agent": "todi18n-flag-tool/1.0 (https://github.com/todi18n/TODi18n)"})
     return json.load(urllib.request.urlopen(req, timeout=30))
 
 
@@ -57,7 +57,7 @@ def fetch(title, cache):
     if meta is None:
         return None, None
     if not path.exists():
-        req = urllib.request.Request(meta["url"], headers={"User-Agent": "hotd2re-flag-tool/1.0 (https://git.dasrapboard.de)"})
+        req = urllib.request.Request(meta["url"], headers={"User-Agent": "todi18n-flag-tool/1.0 (https://github.com/todi18n/TODi18n)"})
         path.write_bytes(urllib.request.urlopen(req, timeout=60).read())
     return path, meta
 

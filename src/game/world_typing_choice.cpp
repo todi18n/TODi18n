@@ -1,6 +1,6 @@
 #include "game/world_internal.h"
 #include "game/mstack.h"
-#include "game/world_nightshift.h"
+#include "game/world_tod_menu.h"
 #include <algorithm>
 #include <cmath>
 
@@ -10,7 +10,7 @@ void DrawTypingSelectBackdrop(World::Impl& w) {
     // library model1289 (st1_02.bin), viewed from camera preset0 (0,17,0).
     // Combat is frozen here, so use its own view without changing the rail camera.
     // Intensity 1, colour .85 matches the mean brightness of the original screenshots (.7 / .6 was too dark, 1 / 1 about 20% too bright).
-    const int model=w.LoadTypingModel(w.typingReference.SourceModel(0x1289));
+    const int model=w.LoadTypingModel((0x1289));
     Mat4 view=Mat4::Identity();mx::Translate(view,0,-17,0);
     if (model) if (auto* draw=w.Draw(model,view,8,-1,false,-1,true)) {
         draw->fn=0x00493C60;draw->light.table=false;

@@ -1,6 +1,6 @@
 #pragma once
 
-// game::World - stage 5 (st5evtbl.bin): helpers shared by the world_st5*.cpp files. notes/agents/stage5.md describes
+// game::World - stage 5 (st5evtbl.bin): helpers shared by the world_st5*.cpp files. the old stage5 note (removed) describes
 // the capture (build\scene_capture_auto_st5.txt), the stage start (world_test --stage-start 56007) and what is verified.
 
 #include <cstdint>
@@ -48,6 +48,9 @@ inline double F64(const ExeImage& exe, uint32_t va) {
     memcpy(&d, &u, 8);
     return d;
 }
+
+// The running camera id is the Tod_e script id (plain since Phase 3)
+inline int TodCam(int running) { return running; }
 
 St5State& State(World::Impl& w);
 // 0x00429040 (node callback of actor 0x2D) and 0x00428F70 (light ramp + skeleton), shared with the final boss

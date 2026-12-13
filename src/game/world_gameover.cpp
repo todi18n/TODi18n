@@ -1,5 +1,5 @@
 // game::World - the game-over screen (game mode 7, 0x00460960) from the frame after the switch to the title switch.
-// Spec and verification: notes/agents/twoplayer.md section 5. CONFIRMED = code read + frame-exact against
+// Spec and verification: the old twoplayer note (removed) section 5. CONFIRMED = code read + frame-exact against
 // build\scene_capture_play1full.txt / play2full.txt (task list, draws, camera); CODE = read, not exercised.
 //
 // Sub-states (0x009C90A4):
@@ -19,7 +19,7 @@
 
 #include "game/mstack.h"
 #include "game/world_internal.h"
-#include "game/world_nightshift.h"
+#include "game/world_tod_menu.h"
 #include "game/typing_report.h"
 
 namespace game {
@@ -67,23 +67,28 @@ void World::Impl::SpawnSpriteFx(int id, float x, float y, float sx, float sy, fl
     t->scaleMode = scaleMode;
     t->alphaMode = alphaMode;
     t->counter = 0;
-    t->alphaStep = alphaMode == 0 ? alpha * F32(exe, 0x00564428) : alpha / static_cast<float>(duration);
+    t->alphaStep = alphaMode == 0 ? alpha * F32(exe, 0x004DB32C) : alpha / static_cast<float>(duration);
 }
 
 // 0x00499CE0
 void World::Impl::TaskSpriteFx(Task& t) {
     SpriteFxTask& s = t.As<SpriteFxTask>();
     WorldHud::Effect& e = s.e;
+    if (typingReferenceActive) {  // Tod_e 0x004AAB00 -> 0x004AAD10: the sprite is a Tod sprite id, centred (flags 0xA), depth 1.0
+        const size_t n = hudSprites.size();
+        TodSprite(e.sprite, e.x, e.y, 1.0f, 0xA, e.alpha);
+        if (hudSprites.size() > n) { hudSprites.back().sx = e.sx; hudSprites.back().sy = e.sy; }
+    } else
     hudEffects.push_back(e);  // 0x00499F00(id, x, y, 1.0, sx, sy, alpha)
     const float dur = static_cast<float>(s.duration);
-    const float k380 = F32(exe, 0x004C4380), kcc8 = F32(exe, 0x004C4CC8);
+    const float k380 = F32(exe, 0x004DA4F0), kcc8 = F32(exe, 0x004DB158);
     switch (s.scaleMode) {
     case 1:
         e.sx = e.sx - k380 / dur;
         e.sy = e.sy + k380;
         break;
     case 2: case 3: {
-        const float f = (s.scaleMode == 2 ? k380 : F32(exe, 0x0055D2B4)) / dur;
+        const float f = (s.scaleMode == 2 ? k380 : F32(exe, 0x004DA6BC)) / dur;
         e.sx -= f;
         e.sy -= f;
         break;
@@ -95,7 +100,7 @@ void World::Impl::TaskSpriteFx(Task& t) {
         [[fallthrough]];
     }
     case 5: {
-        const float f = F32(exe, 0x004C49C0) / dur;
+        const float f = F32(exe, 0x004DA4C4) / dur;
         e.sx = f + e.sx;
         e.sy = f + e.sy;
         break;
@@ -112,20 +117,20 @@ void World::Impl::TaskSpriteFx(Task& t) {
         break;
     case 1:
         e.alpha -= s.alphaStep;
-        if (e.alpha < F32(exe, 0x004C436C)) e.alpha = 0;
+        if (e.alpha < F32(exe, 0x004DA49C)) e.alpha = 0;
         kill = d < c;
         break;
     case 2:
-        if (c < 0x32) e.alpha += F32(exe, 0x004E3100);
-        if (d - 0x14 < c) e.alpha -= F32(exe, 0x004C4C88);
+        if (c < 0x32) e.alpha += F32(exe, 0x004DB484);
+        if (d - 0x14 < c) e.alpha -= F32(exe, 0x004DA4E0);
         kill = c > d;
         break;
     case 3: case 8:
         kill = d < c;
         break;
     case 4:
-        if (c < 0x3C) e.alpha += F32(exe, 0x0055DCF4);
-        if (d - 0x1E < c) e.alpha -= F32(exe, 0x0055DD0C);
+        if (c < 0x3C) e.alpha += F32(exe, 0x004DA598);
+        if (d - 0x1E < c) e.alpha -= F32(exe, 0x004DBC4C);
         kill = d < c;
         break;
     case 5:
@@ -138,7 +143,7 @@ void World::Impl::TaskSpriteFx(Task& t) {
         kill = d < c;
         break;
     case 7:
-        if (d - 0x1E < c) e.alpha -= F32(exe, 0x0055DD0C);
+        if (d - 0x1E < c) e.alpha -= F32(exe, 0x004DBC4C);
         kill = c > d;
         break;
     default: break;
@@ -147,18 +152,13 @@ void World::Impl::TaskSpriteFx(Task& t) {
     ++s.counter;
 }
 
-// 0x004021D0: every context's position / target = 0x0059C990 (zeros), tick 0, 0x00403BA0, active context 0,
+// 0x004021D0: every context's position / target = 0 (a block of zeros in the exe), tick 0, 0x00403BA0, active context 0,
 // Cam mode 0/0 (0x00403BD0: rail = 0x0041EBB0), 0x009C6F2C / 2D / 0x009C6FD8 cleared, lights 0x0041DBA0 (renderer)
 void World::Impl::CameraReset() {
     CameraDirector& c = runner->camera;
-    for (CameraContext& x : c.ctx) {  // 6 dwords from 0x0059C990 to +0xC0 (pos, pitch, yaw, roll) and to +0xD8 (target)
-        for (int k = 0; k < 3; ++k) {
-            x.pos[k] = F32(exe, 0x0059C990 + 4 * k);
-            x.target[k] = F32(exe, 0x0059C990 + 4 * k);
-        }
-        x.pitch = static_cast<int>(exe.U32(0x0059C99C));
-        x.yaw = static_cast<int>(exe.U32(0x0059C9A0));
-        x.roll = static_cast<int>(exe.U32(0x0059C9A4));
+    for (CameraContext& x : c.ctx) {  // pos, pitch, yaw, roll and target all start at zero
+        for (int k = 0; k < 3; ++k) x.pos[k] = x.target[k] = 0.0f;
+        x.pitch = x.yaw = x.roll = 0;
     }
     c.tick = 0;
     c.ctx2Mode = 0;
@@ -183,7 +183,7 @@ void World::Impl::BuildViews() {
     UpdateCamera();
 }
 
-// 0x00460E60: game-over camera (camera path 0x1F at the task's tick, from 10)
+// 0x00460E60: Hod2 game-over camera (cp_gmovr at the task's tick, from 10); Tod_e has no such camera (gameover-ids.md)
 void World::Impl::TaskGoCamera(Task& t) {
     GoCameraTask& g = t.As<GoCameraTask>();
     CameraDirector& c = runner->camera;
@@ -191,7 +191,7 @@ void World::Impl::TaskGoCamera(Task& t) {
     CameraContext& x = c.ctx[0];
     float pos[3], tg[3];
     int roll = 0;
-    if (cameraBank.Evaluate(0x1F, static_cast<float>(c.tick), pos, tg, &roll, false)) {  // Cam_Evaluate 0x004041E0
+    if (cameraBank.Evaluate(0x2F, static_cast<float>(c.tick), pos, tg, &roll, false)) {  // Hod2 path only (not used with the typing reference): Tod_e's game-over scene (0x4518F0) has no camera call at all (cp_gmovr 0x2F is not evaluated by it); see docs/tod-parity/phase3/gameover-ids.md
         memcpy(x.pos, pos, 12);
         memcpy(x.target, tg, 12);
     }
@@ -200,9 +200,28 @@ void World::Impl::TaskGoCamera(Task& t) {
     BuildViews();
 }
 
-// 0x00460CD0: the "GAME OVER" letters (sprite effects 0x43A..0x43D), 0xA5 frames
+// 0x00460CD0: the "GAME OVER" letters (sprite effects 0x43A..0x43D), 0xA5 frames.
+// Typing build (Tod_e text task 0x451B90, created by the sub-state 2 root 0x451B50): the same effect task 0x4AAA80 with the Tod
+// sprites 0x4A7..0x4AA (file 0x172, tables 0x5BC050/0x5BFE20); counters 0 / 0x122 / 0x127 / 0x12C / 0x131 / 0x136 / 0x13B,
+// the task is killed at 0x159 (0x451D0F -> 0x4BDCE0). Arguments (id, x, y, sx, sy, alpha, duration, scale mode, alpha mode)
+// are read off the push sequences at 0x451B9C..0x451CFE.
 void World::Impl::TaskGoText(Task& t) {
     GoTextTask& g = t.As<GoTextTask>();
+    if (typingReferenceActive) {
+        switch (g.counter) {
+        case 0x000: SpawnSpriteFx(0x4A7, 320.0f, 240.0f, 1.0f, 1.0f, 0.0f, 0x12C, 0, 2); break;
+        case 0x122: SpawnSpriteFx(0x4A8, 340.0f, 260.0f, 1.0f, 1.0f, 1.0f, 0x14, 0, 0); break;
+        case 0x127: SpawnSpriteFx(0x4A9, 310.0f, 250.0f, 2.0f, 1.5f, 1.0f, 0x14, 0, 0); break;
+        case 0x12C: SpawnSpriteFx(0x4AA, 320.0f, 230.0f, 1.0f, 1.0f, 1.0f, 0x14, 0, 0); break;
+        case 0x131: SpawnSpriteFx(0x4A8, 290.0f, 210.0f, 1.0f, 1.0f, 1.0f, 0x14, 0, 0); break;
+        case 0x136: SpawnSpriteFx(0x4AA, 350.0f, 270.0f, 1.0f, 1.0f, 1.0f, 0x14, 0, 0); break;
+        case 0x13B: SpawnSpriteFx(0x4A7, 320.0f, 240.0f, 1.0f, 1.0f, 1.0f, 0x14, 1, 1); break;
+        default: break;
+        }
+        if (g.counter == 0x159) ts.KillCurrent();
+        ++g.counter;
+        return;
+    }
     switch (g.counter) {
     case 0x00: SpawnSpriteFx(0x43A, 320.0f, 240.0f, 1.0f, 1.0f, 0.0f, 0x82, 0, 2); break;
     case 0x78: SpawnSpriteFx(0x43B, 340.0f, 260.0f, 1.0f, 1.0f, 1.0f, 0x14, 0, 0); break;
@@ -224,7 +243,7 @@ void World::Impl::CreatePlayerTasks() {
     PlayerBodyInit(0);
     PlayerBodyInit(1);
     for (int p = 0; p < 2; ++p) {
-        const uint32_t f = exe.U32(0x00579CD0 + 0x14 * static_cast<uint32_t>(player[p].state));
+        const uint32_t f = exe.U32(0x005B4598 + 0x14 * static_cast<uint32_t>(player[p].state));
         Task* tk = ts.Create(WorldTramp<&Impl::TaskPlayer>, std::make_unique<PlayerTask>());
         PlayerTask& d = tk->As<PlayerTask>();
         d.fn = f;
@@ -234,283 +253,75 @@ void World::Impl::CreatePlayerTasks() {
     NewTask<WTask>(WorldTramp<&Impl::TaskPlayerCount>, fn::kPlayerCount);
 }
 
-// =====================================================================================================================
-// Map screen (sub-states 4 / 5): the agents walk the route of the stages played over a scrolling map
-// =====================================================================================================================
-
-namespace {
-struct MapAgentTask : EnemyTask {  // 0x004614C0 / 0x004618C0 (block 0x13F4)
-    int endMotion = 0;             // +0x1350 motion blended to when the walk ends
-    int xOffset = 0;               // +0x1354
-    int timer = 0;                 // +0x1358
-    int frames = 0;                // +0x1320
-};
-struct FootprintTask : WTask {     // 0x00461AC0 (block 0x48, created by 0x00461A90)
-    int x = 0, y = 0;              // +0x34 / +0x38
-    int counter = 0;               // +0x3C
-    int mode = 0;                  // +0x40 (0: y + scroll, 1: scroll - y, 2: y)
-};
-}  // namespace
-
-// 0x00460F00
-void World::Impl::MapInit() {
-    for (const Request& r : resQueue) ProcessRequest(r);  // Res_FlushRequests 0x0041D970
-    resQueue.clear();
-    // no route recorded (or the first stage's second entry is scene 0): the default route 0x0059351C (6 rows)
-    if (routeRec[0][0] == 0xFF || routeRec[0][1] == 0) {
-        for (int row = 0; row < 6; ++row)
-            for (int i = 0; i < 16; ++i) {
-                const uint8_t v = static_cast<uint8_t>(exe.S16(0x0059351C + static_cast<uint32_t>(row * 16 + i)) & 0xFF);
-                routeRec[row][i] = v;
-                if (v == 0xFF) break;
-            }
-    }
-    MapState& m = map;
-    m.scene = static_cast<int8_t>(routeRec[0][0]);  // 0x007DCCE8
-    m.mapY = -0x92;                                 // 0x007DCCF4
-    m.scroll = 0;                                   // 0x007DCCD8
-    m.mapX = -0x10;                                 // 0x007DCCFE
-    m.screenY = 0x92;                               // 0x007DCCFC
-    m.dir = 8;                                      // 0x007DCCEA
-    m.idx = m.step = m.stage = m.state = 0;         // 0x007DCCEE / EC / E6 / E4
-    const uint32_t e = 0x00567A04 + static_cast<uint32_t>(m.scene * 0x18);
-    m.targetX = exe.S16(e);                         // 0x007DCCF8
-    m.targetY = exe.S16(e + 2);                     // 0x007DCCFA
-    // Task_InitRoot(0x00460FF0)
-    ts.FreeDead();
-    NewTask<WTask>(WorldTramp<&Impl::TaskMapViews>, 0x00482C40);  // 0x004610D0: Cam_BuildViews thunk task
-    CameraReset();
-    runner->camera.ctx[0].pos[2] = -7.0f;  // 0x009A60C8
-    CreatePlayerTasks();
-    m.footprint = 0x14C2;  // 0x007DCCE0
-    const bool out1 = player[0].state == 6, out2 = player[1].state == 6;
-    auto agent = [&](int kind, int motion, int endMotion, int xOff) {  // 0x004613C0
-        MapAgentTask* a = NewTask<MapAgentTask>(WorldTramp<&Impl::TaskMapAgent>, 0x004614C0);
-        a->anim.kind = static_cast<int16_t>(kind);  // game type 1: the chosen character's skeleton
-        a->anim.motion[0] = motion;
-        EnemyInitPose(*a);  // 0x00410440
-        a->nodeCb = 0x00411050;
-        a->anim.rotOrder = 1;
-        a->parts = 0;       // 0x00412440: no part list
-        a->flags34 |= 0x80000;
-        a->pos[0] = a->pos[1] = 0;
-        a->pos[2] = -100.0f;
-        a->rot[0] = 0x4000;
-        a->rot[1] = a->rot[2] = 0;
-        a->frames = 0;
-        a->endMotion = endMotion;
-        a->xOffset = xOff;
-        a->timer = 0;
-    };
-    if (out1 == out2) {  // both out (or neither): agents 0x39 and 0x3A walk side by side
-        agent(0x39, 0x35B, 0x338, 0x18);
-        MapAgentTask* a = NewTask<MapAgentTask>(WorldTramp<&Impl::TaskMapAgent>, 0x004618C0);  // 0x004617F0
-        a->anim.kind = 0x3A;
-        a->anim.motion[0] = 0x358;
-        EnemyInitPose(*a);
-        a->nodeCb = 0x00411050;
-        a->anim.rotOrder = 1;
-        a->parts = 0;
-        a->pos[0] = a->pos[1] = 0;
-        a->flags34 |= 0x80000;
-        a->pos[2] = -100.0f;
-        a->rot[0] = 0x4000;
-        a->anim.counter[0] = 0x10;
-        // (both agents: CONFIRMED on build\scene_capture_2p_gameover.txt, notes/agents/twoplayer2.md)
-    } else if (out1) {
-        agent(0x39, 0x35B, 0x338, 0);
-    } else {
-        agent(0x3A, 0x358, 0x339, 0);
-        m.footprint = 0x14D2;
-    }
-    NewTask<WTask>(WorldTramp<&Impl::TaskMapRoute>, 0x00461180);  // 0x00461160
-    ++subState;
-}
-
-// 0x004610F0
-void World::Impl::MapFrame() {
-    ts.RunFrame();
-    if (pressed & 0x20002) map.state = -1;  // reload: end
-    if (map.state != -1) return;
-    // players in state 6: 0x0041EBB0 (no-op); 0x00406FD0: 0x00407030(0) (free play 0x009C8E70 = 0, credits 0) and the
-    // credit slots 0x009C8E60.. = 0, coin states 0x00407060 (the mode select sets them again for the next game);
-    // 0x00413CB0 -> 0x0049DFD0, 0x0040E960: Game_SetState(0x004E1014[mode 7]) = 3 (title). 2p_gameover 11373.
-    cfg.freePlay = false;
-    cfg.credits = 0;
-    SetGameMode(static_cast<int>(static_cast<int8_t>(exe.S16(0x004E1014 + 7) & 0xFF)));
-}
-
 // 0x00482C40: Cam_BuildViews every frame
 void World::Impl::TaskMapViews(Task&) { BuildViews(); }
 
-// 0x00461180: walks the route record (0x009A5920: one row of scenes per stage) through the path table 0x00567A04
-// ({x, y} s16 points, 6 per (stage, scene), stage rows of 0x27 scenes, -1 ends) and draws the map tiles (sprites
-// 0x005679FC[0..3] + 0..74, 5 x 15 tiles of 128 x 32 per map, scrolled by 0x007DCCD8)
-void World::Impl::TaskMapRoute(Task&) {
-    MapState& m = map;
-    auto point = [&](int step) {
-        return 0x00567A04 + static_cast<uint32_t>((step + (m.stage * 0x27 + m.scene) * 6) * 4);
-    };
-    for (;;) {
-        if (m.mapX != m.targetX || m.mapY != m.targetY) break;
-        ++m.step;
-        bool next = true;
-        if (exe.S16(point(m.step)) == -1) {
-            m.step = 0;
-            ++m.idx;
-            m.scene = static_cast<int8_t>(routeRec[m.stage][m.idx & 15]);
-            if (m.scene == -1) {
-                next = false;
-                if (m.stage != 5) {
-                    ++m.stage;
-                    m.idx = 0;
-                    m.scene = static_cast<int8_t>(routeRec[m.stage][0]);
-                    next = m.scene != -1;
-                }
-                if (!next) {
-                    m.step = 0;
-                    m.state = 1;
-                    break;
-                }
-            }
-        }
-        if (m.stage == 4 && m.idx == 0 && m.step == 0) {
-            for (int i = 0; i < 16; ++i)
-                if (routeRec[3][i] == 0x19) {
-                    m.step = 3;
-                    break;
-                }
-        }
-        m.targetX = exe.S16(point(m.step));
-        m.targetY = exe.S16(point(m.step) + 2);
-    }
-    // map tiles 0x005679FC[0..3] + row * 5 + col (0x0041C6D0, depth 120): the HUD port's RouteMapBackground(scroll)
-    routeMapScroll = m.scroll;
+// Tod_e game mode 7 (mode function 0x4518F0, sub-states 0..4 via the table 0x451968), entered after the report (0x47E2BE:
+// push 7, 0x4718E0) when the run was not the ending: a 2D scene, no camera and no 3D model. Verified against the original
+// running on Wine (black screen, the GAME OVER sprite fading in, then the letter flurry, then the title).
+//   0x451980 sub 0: resource reset, file 0x172 queued (0x495760 type 6; = the file of sprites 0x4A7..0x4AA), root task
+//        0x451A70, players in state 4 -> 6, timer 0xA39F98 = 0xC8, sound 0x10000009
+//   0x451A40 sub 1: tasks, timer-- ; below 0xBE -> sub 2
+//   0x451A80 sub 2: root task 0x451B50 (the text task 0x451B90 above), timer = 0x168
+//   0x451AB0 sub 3: tasks; below 0xAF a reload (0x2 / 0x20000) sets the timer to 1; timer-- == 0: game types 2..4 -> mode 6
+//        (0x451B35 push 6), otherwise sub 4
+//   0x451915 sub 4: sounds stopped, credits cleared, next mode from the table 0x5B3798[game type][7] = 3 (the title)
+void World::Impl::StartTypingGameOver() {
+    ts.Reset();
+    resQueue.clear();
+    targets.clear(); targetCopy.clear();
+    draws.clear(); hudSprites.clear();
+    hud.menuText.clear(); hud.menuPanels.clear();
+    typingResultsActive = false;
+    letterbox = letterboxCounter = 0;
+    SoundStopAll();
+    Sound(0x10000009);
+    for (Player& P : player)  // 0x4519D5..0x4519EB: a player still on the continue countdown (state 4) -> state 6 (0x483910)
+        if (P.state == 4) P.state = 6;
+    flags5900 &= ~2u;  // 0x451A04: 0xA0F828 &= ~2 (the credit line of an idle player is off)
+    goTimer = 200;
+    subState = kTypingGoSub;
 }
 
-// 0x004614C0 (agent 1) / 0x004618C0 (agent 2, both players out)
-void World::Impl::TaskMapAgent(Task& t) {
-    MapAgentTask& a = t.As<MapAgentTask>();
-    MapState& m = map;
-    const bool second = a.fn == 0x004618C0;
-    if (!second) {
-        m.dir = 0;
-        switch (m.state) {
-        case 0:
-            if (m.mapY != m.targetY) m.dir = m.targetY <= m.mapY ? 2 : 8;
-            if (m.mapX != m.targetX) m.dir = m.targetX <= m.mapX ? 6 : 4;
-            break;
-        case 1:
-            a.timer = 0;
-            AnimBlendTo(a, a.endMotion, 0, 10);  // 0x004119A0
-            m.state = 2;
-            break;
-        case 2: case 3:
-            if (a.timer == 0x78) m.state = -1;
-            ++a.timer;
-            break;
-        default: break;
-        }
-        switch (m.dir) {
-        case 2:
-            m.screenY += 4;
-            m.mapY -= 4;
-            a.rot[1] = 0x8000;
-            break;
-        case 4:
-            m.mapX += 4;
-            a.rot[1] = 0x4000;
-            break;
-        case 6:
-            m.mapX -= 4;
-            a.rot[1] = -0x4000;
-            break;
-        case 8:
-            m.mapY += 4;
-            if (m.mapY < 0x578 && m.screenY < 1) m.scroll += 4;
-            else m.screenY -= 4;
-            a.rot[1] = 0;
-            break;
-        default: break;
-        }
-        if (m.dir != 0) {  // 0x00461A90: a footprint
-            int y, mode;
-            if (m.mapY < 0x578) {
-                if (m.screenY < 1) { y = m.scroll; mode = 1; }
-                else { y = m.screenY; mode = 0; }
-            } else {
-                y = m.screenY;
-                mode = 2;
-            }
-            FootprintTask* f = NewTask<FootprintTask>(WorldTramp<&Impl::TaskFootprint>, 0x00461AC0);
-            f->x = m.mapX;
-            f->y = y;
-            f->mode = mode;
-            f->counter = 0;
-        }
-    } else {
-        if (m.state == 2) {
-            AnimBlendTo(a, 0x339, 0, 10);
-            m.state = 3;
-        }
-        switch (m.dir) {
-        case 2: a.rot[1] = 0x8000; break;
-        case 4: a.rot[1] = 0x4000; break;
-        case 6: a.rot[1] = -0x4000; break;
-        case 8: a.rot[1] = 0; break;
-        default: break;
-        }
+void World::Impl::TypingGameOverFrame() {
+    switch (subState) {
+    case kTypingGoSub:  // 0x451A40
+        ts.RunFrame();
+        if (--goTimer < 0xBE) subState = kTypingGoSub + 1;
+        return;
+    case kTypingGoSub + 1:  // 0x451A80
+        ts.FreeDead();
+        NewTask<GoTextTask>(WorldTramp<&Impl::TaskGoText>, 0x00451B90);
+        goTimer = 0x168;
+        subState = kTypingGoSub + 2;
+        return;
+    default:  // 0x451AB0
+        ts.RunFrame();
+        if (goTimer < 0xAF && (pressed & 0x20002)) goTimer = 1;
+        if (--goTimer != 0) return;
+        cfg.freePlay = false;
+        cfg.credits = 0;
+        const int gt = runner ? runner->cfg.gameType : 0;
+        const int next = gt >= 2 && gt <= 4 ? 6 : 3;
+        for (Player& P : player)
+            if (next == 6 && P.state == 6) P.state = 0;
+        if (frontEnd) front.modeRequest = next;
+        else SetGameMode(next);
+        return;
     }
-    const float k = F32(exe, 0x00564514);  // -100
-    const int sx = second ? m.mapX - 0x18 : a.xOffset + m.mapX;
-    const int sy = second ? m.screenY + 0x18 : m.screenY;
-    const float fx = (static_cast<float>(sx) * k) / focal, fy = (static_cast<float>(sy) * k) / focal;
-    {  // placed in front of the camera: (fx, fy, -100) x camera matrix
-        const float local[3] = { fx, fy, -100.0f };
-        mx::Transform(cam.inverse, local, a.pos);
-    }
-    // marker 0x145B under the agent (view space, pass-1 mode 0xF)
-    Mat4 mk = Mat4::Identity();
-    mx::Translate(mk, fx, fy, -99.5f);  // 0xC2C70000
-    mx::RotX(mk, 0x4000);
-    mx::Scale(mk, 3.0f, 3.0f, 3.0f);
-    Draw(0x145B, mk, 0xF, -1.0f, false, -1, true);
-    AnimDraw(a);  // 0x00411090 (flags 0x80000: no shadow; light 0x0041DC70 / 0x0041DCC0: renderer)
-    ++a.anim.counter[0];
-    ++a.frames;
-}
-
-// 0x00461AC0: a footprint (view space, scale 0.2, 1000 frames)
-void World::Impl::TaskFootprint(Task& t) {
-    FootprintTask& f = t.As<FootprintTask>();
-    const float k = F32(exe, 0x00568FF4);  // -101
-    int px = f.x, py = 0;
-    bool draw = true;
-    if (f.mode == 0) py = f.y + map.scroll;
-    else if (f.mode == 1) py = map.scroll - f.y;
-    else if (f.mode == 2) py = f.y;
-    else draw = false;
-    if (draw) {
-        const float fx = (static_cast<float>(px) * k) / focal, fy = (static_cast<float>(py) * k) / focal;
-        Mat4 m = Mat4::Identity();
-        mx::Translate(m, fx, fy, -101.0f);
-        mx::Scale(m, 0.2f, 0.2f, 0.2f);
-        Draw(map.footprint, m, 8, -1.0f, false, -1, true);
-    }
-    if (++f.counter > 1000) ts.KillCurrent();
 }
 
 // Game mode 7, 0x00460960
 void World::Impl::GameOverFrame() {
     if (cfg.portTyping && typingReferenceActive) {
         if (subState==0) StartTypingReport(*this,false);
+        else if (subState>=kTypingGoSub) TypingGameOverFrame();
         else TypingReportFrame(*this);
         return;
     }
     switch (subState) {
     case 0: {
         if(runner&&runner->cfg.gameType<2)
-            PortLeaderboardComplete(*this,runner->cfg.gameType,0,std::min(cfg.eventMode,6));
         ts.Reset();  // Mem_Init 0x004A7310 (0x0041D510 / 0x0041D540: models freed, request ring cleared)
         resQueue.clear();
         if (residency) {
@@ -560,8 +371,6 @@ void World::Impl::GameOverFrame() {
         ts.RunFrame();  // 0x004A7240
         if (goTimer != 0xC6) {
             if (goTimer < 0xA5 && (pressed & 0x20002)) goTimer = 1;
-        } else if (runner->cfg.gameType == 1) {
-            ModesSaveItems(*this);  // the inventory 0x009C90C0 -> 0x009C9F3D, Game_Save 0x004011F0 (world_modes_items.cpp)
         }
         if (--goTimer == 0) subState = 2;
         return;
@@ -591,16 +400,14 @@ void World::Impl::GameOverFrame() {
                 front.modeRequest = 6;
                 return;
             }
-            subState = 4;
+            // 0x00413CB0 -> 0x0049DFD0, 0x0040E960: Game_SetState(0x004E1014[mode 7]) = 3 (the title); the credits are cleared
+            // (0x00406FD0: free play off, credits 0; the mode select sets them again for the next game)
+            cfg.freePlay = false;
+            cfg.credits = 0;
+            SetGameMode(3);
         }
         return;
     }
-    case 4:
-        MapInit();  // 0x00460F00
-        return;
-    case 5:
-        MapFrame();  // 0x004610F0
-        return;
     default:
         Note("game mode 7 sub-state " + std::to_string(subState) + " not ported");
         return;

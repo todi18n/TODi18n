@@ -1,5 +1,8 @@
+#include "game/tod_tables.h"
 #include "game/world_typing_drill_result_visuals.h"
 #include "game/world_internal.h"
+#include "game/world_modes.h"
+#include "game/typing_report.h"
 #include "game/shoot_camera.h"
 #include "game/typing_names.h"
 #include "game/typing_language.h"
@@ -23,6 +26,8 @@ namespace {
 using DrillPiece = std::array<uint32_t,9>;
 #include "game/typing_drill_result_layout.inc"
 #include "game/typing_drill_book_layout.inc"
+using Piece = DrillPiece;
+#include "game/typing_ranking_layout.inc"
 constexpr std::array<int,13> kSourceExercise = {0,1,2,6,7,8,3,4,5,9,10,11,12};
 constexpr std::array<int,13> kNativeExercise = {0,1,2,6,7,8,3,4,5,9,10,11,12};
 constexpr std::array<int,13> kBookUnits = {5,2,6,0,5,2,1,0,5,3,4,0,5};
@@ -61,11 +66,11 @@ void BeginBookEnvironment(World::Impl& world) {
 }
 
 int Model(World::Impl& world,int raw) {
-    const int model=world.typingReference.SourceModel(raw);
+    const int model=raw;
     if (model<=0) return 0;
     if (model>=int(world.modelLoaded.size()) || !world.modelLoaded[model]) {
         int file=world.typingReference.ModelFile(model);
-        if (file<0 && model<0x4000) file=world.exe.S16(0x004E83B4+uint32_t(model)*2);
+        if (file<0 && model<9285) file=world.exe.S16(tod::kModelToPolfile+uint32_t(model)*2);
         if (file>=0) world.ProcessRequest({0x52,uint32_t(file)});
     }
     return model<int(world.modelLoaded.size()) && world.modelLoaded[model] ? model : 0;
@@ -83,12 +88,10 @@ void Page(World::Impl& world,int model,int angle,float brightness) {
                     &draw->light.pitch,&draw->light.yaw);
     }
 }
-bool Book(World::Impl& world,bool records) {
+bool Book(World::Impl& world,const std::array<int,4>& pages,bool records) {
     if (!world.cfg.portTyping || !world.typingReferenceActive) return false;
     // Source0x4978F0 book data: two spreads, their front/back model pairs,
     // and the five staggered leaves used when opening and closing.
-    const std::array<int,4> pages=records?std::array<int,4>{0x1566,0x1567,0x1566,0x1567}:
-        std::array<int,4>{0x156E,0x1571,0x156E,0x1567};
     const int coverLeft=Model(world,0x2A5),coverRight=Model(world,0x2A6);
     std::array<int,4> models;
     for(int i=0;i<4;++i)models[i]=Model(world,pages[i]);
@@ -144,6 +147,9 @@ bool Book(World::Impl& world,bool records) {
             fraction>.85f?std::clamp((fraction-.85f)*6.6666665f,0.f,1.f):0;
     }
     return true;
+}
+bool Book(World::Impl& world,bool records) {
+    return Book(world,records?std::array<int,4>{0x1566,0x1567,0x1566,0x1567}:std::array<int,4>{0x156E,0x1571,0x156E,0x1567},records);
 }
 void SubmitAt(World::Impl& world,const DrillPiece& piece,int index,float x,float y,float scale=1) {
     const size_t before=world.hudSprites.size();
@@ -604,6 +610,107 @@ TypingDrillBookAction TypingDrillRecordsFrame(World::Impl& world,uint32_t button
     const int page=(ui.recordPage%13+13)%13;
     world.typingDrill.record=kNativeExercise[page];
     TypingDrillRecordsVisuals(world);
+    return TypingDrillBookAction::None;
+}
+
+namespace {
+// Rankings pages 5 (AC Chapter Result, 0x004A1D30) and 6 (Boss, 0x004A1EB0): two tables per spread, ten rows of
+// score / time and name, the banner (0x004931F0) and the portrait (0x004A25E0) above each.
+constexpr std::array<int,5> kChapterBanner = {0xAC6,0xAC7,0xAC8,0xAC9,0xACA};
+constexpr std::array<int,5> kChapterPortrait = {0xAB3,0xAB4,0xAB5,0xAB6,0xAB7};
+constexpr std::array<int,10> kBossBanner = {0xAD2,0xAD0,0xAD1,0xAE1,0xAE2,0xADF,0xAE0,0xAD3,0xACD,0xACE};
+constexpr std::array<int,10> kBossPortrait = {0xA9C,0xA9D,-0xA9D,0xA9E,-0xA9E,0xA9F,-0xA9F,0xAA0,0xAA1,0xAA2};
+constexpr DrillPiece kAcModeLabel = {0x27,0x50,0x3F440000u,0x3D200086u,0x3F697FFAu,0x3D8BFFCEu,0x3E160419u,0x3CF0068Eu,0x10000u};
+constexpr DrillPiece kDcModeLabel = {0x27,0x50,0x3F440000u,0x3B7FFBCEu,0x3F697FFAu,0x3D07FFDEu,0x3E160419u,0x3CF0068Eu,0x10000u};
+
+void RankBannerAndPortrait(World::Impl& world,int banner,int portrait,int block) {
+    const float alpha=world.typingDrill.bookUi.alpha;
+    world.TypingSprite(banner,float(62+block*299),34,alpha,30.2f,5,0x004931F0);
+    const bool mirror=portrait<0;
+    const size_t before=world.hudSprites.size();
+    world.TypingSprite(mirror?-portrait:portrait,float(block*300+0xD4),31,alpha,30.2f,mirror?7:5,0x004A25E0);
+    if (world.hudSprites.size()!=before) world.hudSprites.back().sx=world.hudSprites.back().sy=mirror?-.75f:.75f;
+}
+template<size_t N> void ShowStatic(Layout<N>& layout,int count) {
+    for (int i=1;i<count;++i) layout.show(i);
+}
+void RankChapterVisuals(World::Impl& world) {
+    Layout layout(kRankChapter);
+    ShowStatic(layout,int(kRankChapter.size()));
+    const auto& tables=world.typing.chapterRanks();
+    const int first=((world.typingDrill.bookUi.recordPage%5)+5)%5;
+    constexpr int digits[2]={22,143},names[2]={72,193};
+    for (int side=0;side<2;++side) {
+        const int chapter=(first+side)%5;
+        RankBannerAndPortrait(world,kChapterBanner[size_t(chapter)],kChapterPortrait[size_t(chapter)],side);
+        for (int row=0;row<10;++row) {
+            const auto& rank=tables[size_t(chapter)][size_t(row)];
+            layout.number(digits[side]+row*5,4,unsigned(std::max(0,rank.score)),kDrillSmallDigits);
+            for (int c=0;c<5;++c) { const int cell=names[side]+row*5+c; layout.visible[size_t(cell)]=false; }
+            LayoutText(layout,names[side]+row*5,5,rank.name);
+        }
+    }
+    layout.visible[0]=false;
+    layout.draw(world);
+    Submit(world,kAcModeLabel,0);
+}
+void RankBossVisuals(World::Impl& world) {
+    Layout layout(kRankBoss);
+    ShowStatic(layout,int(kRankBoss.size()));
+    const int first=((world.typingDrill.bookUi.recordPage%10)+10)%10;
+    constexpr int times[2]={143,223},names[2]={22,93};
+    for (int side=0;side<2;++side) {
+        const int boss=(first+side)%10;
+        RankBannerAndPortrait(world,kBossBanner[size_t(boss)],kBossPortrait[size_t(boss)],side);
+        for (int row=0;row<10;++row) {
+            const RankEntry& rank=world.modes->tables[2+boss][row];
+            Metric(layout,times[side]+row*8,5,unsigned(std::max(0,rank.score)),kDrillSmallDigits);
+            for (int c=0;c<5;++c) { const int cell=names[side]+row*5+c; layout.visible[size_t(cell)]=false; }
+            LayoutText(layout,names[side]+row*5,5,rank.text[0]?std::string_view(rank.text):std::string_view(rank.name));
+        }
+    }
+    layout.visible[0]=false;
+    layout.draw(world);
+    Submit(world,kDcModeLabel,0);
+}
+} // namespace
+
+TypingDrillBookAction TypingRankingBookFrame(World::Impl& world,int page,uint32_t buttons) {
+    auto& ui=world.typingDrill.bookUi;
+    if(ui.kind!=2){
+        BeginBookEnvironment(world);
+        ui={};ui.kind=2;
+        world.TypingSound(0x000036A9u);
+    }
+    const int count=page==4?16:page==5?5:10;
+    if(ui.phase==0) {
+        if(++ui.ticks>60){ui.phase=1;ui.ticks=0;}
+        ui.position=ui.phase==0?ui.ticks/60.f:1;
+    } else if(ui.phase==2) {
+        if(++ui.ticks>60){ui={};return TypingDrillBookAction::Select;}
+        ui.position=2+ui.ticks/60.f;
+    } else if(ui.recordTurn) {
+        ui.ticks+=ui.recordTurn;
+        if(std::abs(ui.ticks)==30)ui.recordPage+=2*ui.recordTurn;
+        ui.position=(ui.recordTurn>0?1.f:2.f)+ui.ticks/60.f;
+        if(std::abs(ui.ticks)>=60){ui.recordTurn=0;ui.ticks=0;ui.position=1;}
+    } else {
+        ui.position=1;
+        if(buttons&2u){ui.phase=2;ui.ticks=0;world.TypingSound(0x000236A9u);}
+        else if(buttons&(0x40u|0x88u)) {
+            ui.recordTurn=buttons&0x40u?-1:1;
+            ui.ticks=ui.recordTurn;
+            world.TypingSound(0x000136A9u);
+        }
+    }
+    ui.recordPage=((ui.recordPage%count)+count)%count;
+    const std::array<int,4> models=page==4?std::array<int,4>{0x156F,0x156B,0x156F,0x156B}:std::array<int,4>{0x1568,0x1569,0x1568,0x1569};
+    if (Book(world,models,false)) {
+        if (page==4) {
+            const int rank=ui.recordPage/2;   // 0x004A19A0: one record per spread
+            TypingRankingPlayersPage(world,world.typing.finalRecords()[size_t(rank)],rank,ui.alpha);
+        } else if (page==5) RankChapterVisuals(world); else RankBossVisuals(world);
+    }
     return TypingDrillBookAction::None;
 }
 } // namespace game

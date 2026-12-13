@@ -4,7 +4,7 @@
 // 0xF4C bytes at 0x009C9120 that Game_Save 0x004011F0 -> 0x004A0BD0 checksums (0x004A06C0, stored at 0x009CA068),
 // scrambles (0x004A06F0) and writes as four 0x3DB-byte files disguised as game data (0x004A05C0: names 0x005985C4,
 // time stamps copied from pol\st_adver07.bin); Game_Load 0x004A0B60 reads them (0x004A0540) or falls back to the
-// defaults 0x00401060 / 0x00401130. notes/agents/modes.md section 2.
+// defaults 0x00401060 / 0x00401130. the old modes note (removed) section 2.
 //
 // The port reads the original's files read-only (LoadOriginal) and keeps its own copy in a separate file (LoadNative /
 // SaveNative): the game's files are never written.
@@ -31,9 +31,6 @@ class SaveData {
 public:
     static constexpr uint32_t kBase = 0x009C9120, kSize = 0xF4C;
     static constexpr int kTables = 12;
-
-    // The four files of the original (0x005985C4), relative to the game directory.
-    static const char* const kFiles[4];
 
     // Decodes the original's files (read-only). false (and Defaults) when a file is missing or the checksum / magic
     // 0x009CA05F == 7 fails, as Game_Load 0x004A0B60 does.

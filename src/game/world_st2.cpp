@@ -1,5 +1,5 @@
 // game::World - later stages of a game (stage 2 and on): the mid-game stage start and the stage-2 objects.
-// notes/agents/stage2.md describes the stage boundary, the carried state and how it was verified against
+// the old stage2 note (removed) describes the stage boundary, the carried state and how it was verified against
 // build\scene_capture_auto_st2.txt.
 
 #include <cstdio>
@@ -11,7 +11,7 @@
 namespace game {
 
 namespace {
-constexpr uint32_t kPlayerStateFn = 0x00579CD0;  // task function per player state (row stride 0x14)
+constexpr uint32_t kPlayerStateFn = 0x005B4598;  // task function per player state (row stride 0x14)
 }  // namespace
 
 // The stage switch of game mode 6: the stage-end sub-states 5 / 6 (0x00460390 / 0x004603B0) count 0x007DCCCC down,
@@ -39,15 +39,8 @@ void World::Impl::ApplyCarry() {
         P.credit3 = q.credit[3];
         P.nextState = static_cast<int16_t>(q.nextState);
         P.flags12C = q.flags12C;
-        P.aim[0] = q.aim[0];
-        P.aim[1] = q.aim[1];
-        P.ammo = static_cast<int16_t>(q.ammo);
-        P.empty = static_cast<int16_t>(q.empty);
-        P.reloadBlink = static_cast<int16_t>(q.reloadBlink);
         P.outTimer = q.outTimer;
         P.contTimer = q.contTimer;
-        P.crosshair[0] = q.crosshair[0];
-        P.crosshair[1] = q.crosshair[1];
         if (q.hitTimer >= 0) P.hitTimer = q.hitTimer;
         // streak / shots / hits (+0x22..+0x26): Stage_ResetState clears them (Player{} already did)
         if (P.task && P.task->data) P.task->As<PlayerTask>().fn = exe.U32(kPlayerStateFn + 0x14 * static_cast<uint32_t>(state));
@@ -60,18 +53,14 @@ void World::Impl::ApplyCarry() {
     rankPrevPlayers = c.rankPrevPlayers;
     route = c.route;
     if (c.haveFlags5900) flags5900 = c.flags5900;
-    if (c.haveRouteRec) memcpy(routeRec, c.routeRec, sizeof(routeRec));
     if (c.haveKomono40) memcpy(komono40Intact, c.komono40, sizeof(komono40Intact));
-    if (c.haveCivilians) {  // stage 6 (notes/agents/stage6.md)
+    if (c.haveCivilians) {  // stage 6 (the old stage6 note (removed))
         rescueTotal = c.rescueTotal;
         civTotal = c.civTotal;
         memcpy(rescueCount, c.rescueCount, sizeof(rescueCount));
         memcpy(rescueKinds, c.rescueKinds, sizeof(rescueKinds));
         memcpy(civCount, c.civCount, sizeof(civCount));
     }
-    if (c.haveTracers)
-        for (int p = 0; p < 2; ++p)
-            for (int i = 0; i < 6; ++i) player[p].tracer[i].roll = c.tracerRoll[p][i];
 }
 
 
@@ -93,17 +82,9 @@ WorldCarry World::Impl::MakeCarry() const {
         q.credit[3] = P.credit3;
         q.nextState = P.nextState;
         q.flags12C = P.flags12C;
-        q.aim[0] = P.aim[0];
-        q.aim[1] = P.aim[1];
-        q.ammo = P.ammo;
-        q.empty = P.empty;
-        q.reloadBlink = P.reloadBlink;
         q.outTimer = P.outTimer;
         q.contTimer = P.contTimer;
-        q.crosshair[0] = P.crosshair[0];
-        q.crosshair[1] = P.crosshair[1];
         q.hitTimer = P.hitTimer;
-        for (int i = 0; i < 6; ++i) c.tracerRoll[p][i] = P.tracer[i].roll;
     }
     c.rank = rank;
     c.rankTimer = rankTimer;
@@ -113,9 +94,6 @@ WorldCarry World::Impl::MakeCarry() const {
     c.route = route;
     c.haveFlags5900 = true;
     c.flags5900 = flags5900;
-    c.haveRouteRec = true;
-    memcpy(c.routeRec, routeRec, sizeof(c.routeRec));
-    c.haveTracers = true;
     c.haveKomono40 = true;
     memcpy(c.komono40, komono40Intact, sizeof(c.komono40));
     c.haveCivilians = true;

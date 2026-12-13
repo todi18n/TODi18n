@@ -7,10 +7,14 @@
 
 #include "game/camera.h"
 #include "game/mstack.h"
+#include "game/tod_globals.h"
+#include "game/tod_tables.h"
 
 namespace game {
 
 namespace {
+
+constexpr uint32_t kRouteTable = 0x005E45B0;  // Tod_e FUN_0044E360: ptr per Tod stage mode -> s16 route words (4 per scene)
 
 float AsFloat(uint32_t w) {
     float f;
@@ -56,10 +60,10 @@ void CameraDirector::SetMode(int mode, int sub) {
     SubmodeSetup(mode, sub);
 }
 
-// Table 0x00576C14[mode * 9 + sub]; unlisted entries are 0x00402710 (an endless loop in the original).
+// Table Tod_e 0x00593080[mode * 9 + sub]; unlisted entries are 0x00402710 (an endless loop in the original).
 void CameraDirector::SubmodeSetup(int mode, int sub) {
     const int k = mode * 9 + sub;
-    if (exe_ && k >= 0 && k < 27) setupFn = exe_->U32(0x00576C14 + 4 * static_cast<uint32_t>(k));
+    if (exe_ && k >= 0 && k < 27) setupFn = exe_->U32(tod::kCameraSetupFns + 4 * static_cast<uint32_t>(k));
     ++setupCount;
     switch (k) {
     case 0 * 9 + 0: rail = Rail::Nop; break;        // 0x00403970
@@ -191,16 +195,16 @@ void CameraDirector::ProcessQueue() {
                 mem_.Read(block + 8 + 4 * i, &w);
                 args[i] = static_cast<int32_t>(w);
             }
-            if (static const bool camLog = getenv("HOTD2_CAMLOG") != nullptr; camLog) {
+            if (static const bool camLog = getenv("TOD_CAMLOG") != nullptr; camLog) {
                 fprintf(stderr, "CAMBLOCK type %u mode %d args", type, modeCur);
                 for (int i = 0; i < 8; ++i) fprintf(stderr, " %d", args[i]);
                 fprintf(stderr, "\n");
-                if (static bool has = false; !has && bank_ && getenv("HOTD2_CAMSCAN")) {
+                if (static bool has = false; !has && bank_ && getenv("TOD_CAMSCAN")) {
                     has = true;
                     for (int id : { 0x151, 0x173, 0x4151, 0x4173, 0x4000 + 0x151 + 0x22 })
                         fprintf(stderr, "CAMHAS 0x%X %d\n", id, bank_->Has(id) ? 1 : 0);
                 }
-                if (static bool scanned = false; !scanned && bank_ && getenv("HOTD2_CAMSCAN_FULL")) {
+                if (static bool scanned = false; !scanned && bank_ && getenv("TOD_CAMSCAN_FULL")) {
                     scanned = true;
                     for (int id = 0; id < 0x4400; ++id)
                         for (int t = 0; t <= 300; t += 25) {
@@ -240,8 +244,8 @@ void CameraDirector::Call() {
         SetMode(modeReq, args[0]);
         Complete();
         return;
-    case Cmd::SetPlayerFn:  // 0x00403780: player functions 0x009A5CE0 / 0x009A5E10 = 0x00579E90[arg]
-        if (exe_) playerFn = exe_->U32(0x00579E90 + 4 * static_cast<uint32_t>(args[0]));
+    case Cmd::SetPlayerFn:  // 0x00403780: player functions 0x009A5CE0 / 0x009A5E10 = Tod_e 0x005B4760[arg]
+        if (exe_) playerFn = exe_->U32(tod::kPlayerFnRouteBlock + 4 * static_cast<uint32_t>(args[0]));
         ++playerFnCount;
         Complete();
         return;
@@ -259,10 +263,10 @@ void CameraDirector::Call() {
         smoothFollow = true;
         Complete();
         return;
-    case Cmd::Preset:  // 0x004032E0: pos + pitch/yaw/roll = 24-byte pose 0x00576CF0[args[1]]; args[0] frames (0 = forever)
+    case Cmd::Preset:  // 0x004032E0: pos + pitch/yaw/roll = 24-byte pose Tod_e 0x00593158[args[1]]; args[0] frames (0 = forever)
         settled = true;
         if (exe_) {
-            const uint32_t p = 0x00576CF0 + args[1] * 0x18;
+            const uint32_t p = tod::kCameraPresets + args[1] * 0x18;
             for (int k = 0; k < 3; ++k) c.pos[k] = AsFloat(exe_->U32(p + 4 * k));
             c.pitch = static_cast<int32_t>(exe_->U32(p + 12));
             c.yaw = static_cast<int32_t>(exe_->U32(p + 16));
@@ -290,7 +294,7 @@ void CameraDirector::Call() {
     }
     case Cmd::Seg:  // 0x00403360
         if (args[0] == args[1]) {  // 0x004033B0: single pose
-            camId = host_.SegmentCamera(args[2], true);
+            camId = args[2];
             tick = args[0];
             int r = 0;
             Evaluate(camId, static_cast<float>(args[0]), c.pos, c.target, &r);
@@ -308,7 +312,7 @@ void CameraDirector::Call() {
                 playTick = railTick;
                 endTick = railEnd;
             } else {
-                camId = host_.SegmentCamera(args[2], false);
+                camId = args[2];
                 if (args[0] == -1) {
                     playTick = tick;
                 } else {
@@ -736,7 +740,7 @@ void EventRunner::NextVariant() {
     auto routeWord = [&](int word, int16_t& value) {
         if (mem_.TypingDialect()) return mem_.SceneRoute(mode, word, &value);
         if (!exe_) return false;
-        value = exe_->S16(exe_->U32(0x00597890 + 4 * mode) + word * 2);
+        value = exe_->S16(exe_->U32(kRouteTable + 4 * TodEventMode(mode)) + word * 2);
         return true;
     };
     ++variant;
@@ -746,18 +750,18 @@ void EventRunner::NextVariant() {
         if (!routeWord(scene * 4, kind)) { Fail("op 0x4F has no scene routing table"); halted = true; return; }
         if (kind == 0) {
             if (!routeWord(scene * 4 + 1, next)) { Fail("scene destination outside routing table"); return; }
-            if (getenv("HOTD2_EVTRACE")) fprintf(stderr, "ROUTE f=%d scene %d kind 0 -> %d\n", frame, scene, int(next));
+            if (getenv("TOD_EVTRACE")) fprintf(stderr, "ROUTE f=%d scene %d kind 0 -> %d\n", frame, scene, int(next));
             scene = next;
         } else if (kind == 1) {
-            if (const char* e = getenv("HOTD2_ROUTE")) {  // debug: "scene:branch,scene:branch" forces a branch (default: the game's own)
+            if (const char* e = getenv("TOD_ROUTE")) {  // debug: "scene:branch,scene:branch" forces a branch (default: the game's own)
                 for (const char* q = e; *q;) { int sc = -1, br = -1, n = 0; if (sscanf(q, "%d:%d%n", &sc, &br, &n) < 2) break; if (sc == scene) camera.routeBranch = br; q += n; if (*q == ',') ++q; }
             }
             if (!routeWord(camera.routeBranch + scene * 4 + 1, next)) { Fail("route branch outside routing table"); return; }
-            if (getenv("HOTD2_EVTRACE")) { int16_t c0=-9,c1=-9,c2=-9; routeWord(scene*4+1,c0); routeWord(scene*4+2,c1); routeWord(scene*4+3,c2); fprintf(stderr, "ROUTE f=%d scene %d kind 1 branch %d -> %d (candidates %d %d %d)\n", frame, scene, camera.routeBranch, int(next), int(c0), int(c1), int(c2)); }
+            if (getenv("TOD_EVTRACE")) { int16_t c0=-9,c1=-9,c2=-9; routeWord(scene*4+1,c0); routeWord(scene*4+2,c1); routeWord(scene*4+3,c2); fprintf(stderr, "ROUTE f=%d scene %d kind 1 branch %d -> %d (candidates %d %d %d)\n", frame, scene, camera.routeBranch, int(next), int(c0), int(c1), int(c2)); }
             scene = next;
         }
-        else if (kind == 2) { if (getenv("HOTD2_EVTRACE")) fprintf(stderr, "ROUTE f=%d scene %d kind 2 -> %d\n", frame, scene, scene + 1); scene = scene + 1; }
-        else if (getenv("HOTD2_EVTRACE")) fprintf(stderr, "ROUTE f=%d scene %d kind %d (unhandled)\n", frame, scene, int(kind));
+        else if (kind == 2) { if (getenv("TOD_EVTRACE")) fprintf(stderr, "ROUTE f=%d scene %d kind 2 -> %d\n", frame, scene, scene + 1); scene = scene + 1; }
+        else if (getenv("TOD_EVTRACE")) fprintf(stderr, "ROUTE f=%d scene %d kind %d (unhandled)\n", frame, scene, int(kind));
         variant = 1;
     }
     uint32_t sceneList = 0, level = 0;
@@ -765,7 +769,7 @@ void EventRunner::NextVariant() {
     if (level) mem_.Read(level + scene * 4, &sceneList);
     if (sceneList == 0xFFFFFFFFu) {  // end of the mode's scenes: 0x0045ED90, then comevtbl[7][0][0]
         host_.StageEnd();
-        if (cfg.gameType == 2) scene = static_cast<int>(globals[0x009A2BBC]);
+        if (cfg.gameType == 2) scene = static_cast<int>(globals[tod::g::kSceneAfterEnd]);
         else {
             int16_t next = 0;
             if (routeWord(scene * 4 - 3, next)) scene = next;
@@ -787,7 +791,6 @@ void EventRunner::Start(int mode_, int scene_, const Config& c) {
     mode = mode_;
     scene = scene_;
     if (cfg.gameMode == 5 || cfg.gameMode == 9) variant = 0;
-    else if (cfg.gameType == 1 && mode == 0) variant = 5;
     else if (cfg.gameType == 2 || cfg.gameType == 3) variant = 0;
     else variant = 1;
     camera.routeBranch = 0;
@@ -795,9 +798,9 @@ void EventRunner::Start(int mode_, int scene_, const Config& c) {
     waitCounter = -1;
     yield = false;
     skippable = skipping = inTimedWait = timedSkip = false;
-    globals[0x009C8E40] = 2;  // 0x00408D60
-    globals[0x009C8E44] = 3;
-    globals[0x009C8E48] = 4;
+    globals[tod::g::kEvtValues] = 2;  // 0x00408D60
+    globals[tod::g::kEvtValues + 4] = 3;
+    globals[tod::g::kEvtValues + 8] = 4;
     camera.Init();  // also resets the queue like Evt_Init does
     halted = error = false;
     trace.clear();
@@ -824,10 +827,10 @@ void EventRunner::RunEvents() {
             mem_.Read(script, &op);
         }
         trace.push_back({ frame, op, script });
-        if (mode == 8 && getenv("HOTD2_TUT_OPS")) fprintf(stderr, "op frame %d @%08X %02X  %X %X %X flags f1=%d f2=%d f6=%d f7=%d\n", frame, script, op, W(1), W(2), W(3), flags[0xF1], flags[2], flags[6], flags[7]);
-        if (static const char* opl = getenv("HOTD2_OPLOG"); opl && frame >= atoi(opl))
+        if (mode == 8 && getenv("TOD_TUT_OPS")) fprintf(stderr, "op frame %d @%08X %02X  %X %X %X flags f1=%d f2=%d f6=%d f7=%d\n", frame, script, op, W(1), W(2), W(3), flags[0xF1], flags[2], flags[6], flags[7]);
+        if (static const char* opl = getenv("TOD_OPLOG"); opl && frame >= atoi(opl))
             fprintf(stderr, "OP frame %d @%08X %02X  %X %X %X %X\n", frame, script, op, W(1), W(2), W(3), W(4));
-        if (static const bool et = getenv("HOTD2_EVTRACE") != nullptr; et) fprintf(stderr, "EV f=%d m=%d sc=%d v=%d @%08X %02X %s %X %X %X %X\n", frame, mode, scene, variant, script, op, EventOpName(op), W(1), W(2), W(3), W(4));
+        if (static const bool et = getenv("TOD_EVTRACE") != nullptr; et) fprintf(stderr, "EV f=%d m=%d sc=%d v=%d @%08X %02X %s %X %X %X %X\n", frame, mode, scene, variant, script, op, EventOpName(op), W(1), W(2), W(3), W(4));
         Exec(op);
         if (error || halted) return;
         if (yield) return;
@@ -859,27 +862,27 @@ void EventRunner::Exec(uint32_t op) {
         SpawnList(0x0B, true);
         return;
     case 0x0E:  // 0x00408D10: table 0x009A2BE0[i] = 3 words (4 entries; defaults 0x004C4CD0 restored by 0x4D)
-        for (int k = 0; k < 3; ++k) globals[0x009A2BE0 + a1 * 12 + 4 * k] = W(2 + k);
+        for (int k = 0; k < 3; ++k) globals[tod::g::kApproachTable + a1 * 12 + 4 * k] = W(2 + k);
         script += 24;
         return;
     case 0x0F:    // 0x00408C80: values -> 0x009C8E40.. (dword each)
     case 0x12: {  // 0x00408CC0: same, then first += 1 when 0x009C8E80 == 2
-        uint32_t a = script + 4, w = 0, dst = 0x009C8E40;
+        uint32_t a = script + 4, w = 0, dst = tod::g::kEvtValues;
         while (mem_.Read(a, &w) && w != 0xFFFFFFFFu) { globals[dst] = w; dst += 4; a += 4; }
-        if (op == 0x12 && cfg.players == 2) globals[0x009C8E40] += 1;
+        if (op == 0x12 && cfg.players == 2) globals[tod::g::kEvtValues] += 1;
         script = a + 4;
         return;
     }
     case 0x10:  // 0x0045F130
-        globals[0x009A1A14] = script + 4;
+        globals[tod::g::kCollListA] = script + 4;
         SkipList();
         return;
     case 0x11:  // 0x0045F160
-        globals[0x009A34D8] = script + 4;
+        globals[tod::g::kCollListB] = script + 4;
         SkipList();
         return;
     case 0x13: {  // 0x0045F190: [0] value, [1..4] pointers to dwords
-        static const uint32_t kDst[5] = { 0x009A5FE0, 0x009A1A0C, 0x009A21BC, 0x009A21B4, 0x009A2444 };
+        static const uint32_t kDst[5] = { tod::g::kOp13Panel, tod::g::kOp13A, tod::g::kOp13B, tod::g::kOp13C, tod::g::kOp13D };
         uint32_t a = script + 4, w = 0;
         for (int i = 0; mem_.Read(a, &w) && w != 0xFFFFFFFFu; ++i, a += 4) {
             if (i == 0) globals[kDst[0]] = w;
@@ -888,10 +891,10 @@ void EventRunner::Exec(uint32_t op) {
         script = a + 4;
         return;
     }
-    case 0x14: globals[0x009A2BB4] = static_cast<uint32_t>(static_cast<int8_t>(a1)); script += 8; return;
-    case 0x15: globals[0x009C8D4C] = static_cast<uint32_t>(static_cast<int8_t>(a1)); script += 8; return;
+    case 0x14: globals[tod::g::kAltModels] = static_cast<uint32_t>(static_cast<int8_t>(a1)); script += 8; return;
+    case 0x15: globals[tod::g::kFlashlightOn] = static_cast<uint32_t>(static_cast<int8_t>(a1)); script += 8; return;
     case 0x16:  // 0x00480D20: three dwords through pointers
-        for (int k = 0; k < 3; ++k) { uint32_t v = 0; mem_.Read(W(1 + k), &v); globals[0x009C71D4 + 4 * k] = v; }
+        for (int k = 0; k < 3; ++k) { uint32_t v = 0; mem_.Read(W(1 + k), &v); globals[tod::g::kTableAmbient + 4 * k] = v; }
         script += 16;
         return;
     case 0x17: {  // 0x0045F2A0: light-angle task (host)
@@ -913,16 +916,16 @@ void EventRunner::Exec(uint32_t op) {
     case 0x1A: {  // 0x0045F2D0
         uint32_t v = 0;
         mem_.Read(a1, &v);
-        globals[0x009C8E58] = v;
+        globals[tod::g::kGround] = v;
         memcpy(&camera.eyeHeight, &v, 4);
         script += 8;
         return;
     }
-    case 0x1B: globals[0x009A2C34] = a1; script += 8; return;
-    case 0x1C: globals[0x009CA090] = a1; script += 8; return;
-    case 0x1D: globals[0x009C8E50] = a1; script += 8; return;
-    case 0x1E: globals[0x009C8A78] = static_cast<uint32_t>(static_cast<int16_t>(a1)); script += 8; return;
-    case 0x1F: globals[0x009CA0F4] = a1 & 0xFF; script += 8; return;
+    case 0x1B: globals[tod::g::kSkyType] = a1; script += 8; return;
+    case 0x1C: globals[tod::g::kSkyMode] = a1; script += 8; return;
+    case 0x1D: globals[tod::g::kRainFlag] = a1; script += 8; return;
+    case 0x1E: globals[tod::g::kOp1EValue] = static_cast<uint32_t>(static_cast<int16_t>(a1)); script += 8; return;
+    case 0x1F: globals[tod::g::kLetterbox] = a1 & 0xFF; script += 8; return;
     case 0x28: {  // 0x00401670
         const int s = static_cast<int16_t>(a1);
         if (s == section) host_.Section(0x28, section, prevSection);
@@ -939,7 +942,7 @@ void EventRunner::Exec(uint32_t op) {
     case 0x2B: host_.PlayerBonus(); script += 4; return;
     case 0x2C:  // 0x0045FD90
         if (timedSkip) { skipping = false; timedSkip = false; }
-        if (a1 != 0) { globals[0x009A2230] = 0; skippable = true; }
+        if (a1 != 0) { globals[tod::g::kSkippableNoSkip] = 0; skippable = true; }
         else { skippable = false; skipping = false; }
         script += 8;
         return;
@@ -947,12 +950,12 @@ void EventRunner::Exec(uint32_t op) {
         if (mem_.TypingDialect()) host_.TypingVoice(static_cast<int16_t>(a1)); else host_.Voice(static_cast<int16_t>(a1));
         script += 8; return;
     case 0x2E: if (skipping) { host_.Sound(0x80000002u); host_.SkipStoppedVoice(); } script += 4; return;
-    case 0x2F: globals[0x009A5C48] = static_cast<uint32_t>(static_cast<int16_t>(a1)); script += 8; return;
+    case 0x2F: globals[tod::g::kHitsNotCounted] = static_cast<uint32_t>(static_cast<int16_t>(a1)); script += 8; return;
     case 0x30: {  // 0x0045F7F0
         const uint32_t len = static_cast<uint32_t>((s1 / 16) * 4 + 8);
         if (!skipping) {
             camera.QueueBlock(script);
-            if (s1 == 0x21) globals[0x009A34F0] = 0;
+            if (s1 == 0x21) globals[tod::g::kQueueFlag] = 0;
         }
         script += len;
         return;
@@ -975,7 +978,7 @@ void EventRunner::Exec(uint32_t op) {
         script += 12;
         return;
     case 0x35: camera.rollEnable = s1; script += 8; return;
-    case 0x36: globals[0x009C70F4] = a1; camera.eyeMode = s1; script += 8; return;
+    case 0x36: globals[tod::g::kEyeMode] = a1; camera.eyeMode = s1; script += 8; return;
     case 0x37: camera.railForce = s1; script += 8; return;
     case 0x38:
         if (mem_.TypingDialect()) host_.TypingSound(a1); else host_.Sound(a1);
@@ -1044,9 +1047,9 @@ void EventRunner::Exec(uint32_t op) {
         if (mem_.TypingDialect()) {
             // English PC reference 0x0044EE70 has no extra gun-engine wait
             // counter. 0x00811D9C is its explicit one-shot override flag.
-            if ((host_.LiveEnemies() <= s1 && running && camera.settled) || globals[0x00811D9C] == 1) {
+            if ((host_.LiveEnemies() <= s1 && running && camera.settled) || globals[tod::g::kEvtOneShot] == 1) {
                 if (host_.LiveEnemies() == 0) host_.TypingSceneClear();
-                globals[0x00811D9C] = 0;
+                globals[tod::g::kEvtOneShot] = 0;
                 yield = false; script += 8;
             }
             return;
@@ -1076,12 +1079,16 @@ void EventRunner::Exec(uint32_t op) {
     case 0x49: case 0x4A: case 0x4B: PerPlayer(op); return;
     case 0x4D:  // 0x0045EEC0
         camera.ResetForStage();
-        globals[0x009A5C50] = 0;
-        globals[0x009A5C48] = 0;
-        globals[0x009C70F4] = 0;
+        globals[tod::g::kOp4DCleared] = 0;
+        globals[tod::g::kHitsNotCounted] = 0;
+        globals[tod::g::kEyeMode] = 0;
         camera.eyeMode = 0;
-        globals[0x009C8A74] = 0;
-        if (exe_) for (uint32_t k = 0; k < 12; ++k) globals[0x009A2BE0 + 4 * k] = exe_->U32(0x004C4CD0 + 4 * k);
+        globals[tod::g::kGroupCount] = 0;
+        {  // 0x009A2BE0[12]: float constants 25, 38, 51, 25, 38, 51, 37, 48, 51, 25, 38, 51 (equal to Tod_e's pool 0x004DBC80, which 0x0044E200 copies)
+            static const uint32_t kInit[12] = { 0x41C80000, 0x42180000, 0x424C0000, 0x41C80000, 0x42180000, 0x424C0000,
+                                                0x42140000, 0x42400000, 0x424C0000, 0x41C80000, 0x42180000, 0x424C0000 };
+            for (uint32_t k = 0; k < 12; ++k) globals[tod::g::kApproachTable + 4 * k] = kInit[k];
+        }
         script += 4;
         return;
     case 0x4E:  // 0x0045EFF0: yields forever

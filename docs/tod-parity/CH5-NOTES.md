@@ -35,7 +35,7 @@ same patch, so apply it once after their work, or on top of their patched banks 
 
 ## Verified
 
-Port, patched bank, `--arcade 5` / `--arcade 6`, autotype at warp 4 (`HOTD2_WARP=4 HOTD2_AUTOTYPE=1 HOTD2_LIVES=5`), poll of `ctl state`
+Port, patched bank, `--arcade 5` / `--arcade 6`, autotype at warp 4 (`TOD_WARP=4 TOD_AUTOTYPE=1 TOD_LIVES=5`), poll of `ctl state`
 (`~/s82-work/mon.sh`): chapter 5 runs through all sections (1 to 9), chapter 6 runs through to the ending programs and the result screen (stage 9).
 No stall in either (one run each; routes are random). Chapter 3 gate/boat scenes were not rerun (s78 verified).
 
@@ -58,7 +58,7 @@ Chapter 6 scene 0 (the door, "At last you've come ... The door of fate shall ope
 
 ```
 cd ~/projects/hotd2-re-s82/tools/pi/local/session; . ./env.sh            # env.local.sh: S=s82 :827 / :828, SW=~/s82-work
-export TOD_BANK=$SW/s82.bank HOTD2_WARP=4 HOTD2_AUTOTYPE=1 HOTD2_LIVES=5
+export TOD_BANK=$SW/s82.bank TOD_WARP=4 TOD_AUTOTYPE=1 TOD_LIVES=5
 ./start_port_tod.sh --arcade 5          # or 6; $SW/mon.sh 200 prints section / script changes and "NO CHANGE 60s"
 ```
 Original: `~/s82-work/orig.sh 5 3` restarts Todus on :827 and picks chapter 5 (the select screen starts on chapter 1, Right = previous chapter, 6 is locked;

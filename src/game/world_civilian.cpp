@@ -83,11 +83,11 @@ void World::Impl::CivCreate(CivTask& c) {
     c.actorSlot = -1;
     c.slot120 = -1;
     c.civilian = true;
-    c.anim.motion[0] = 0x294;
+    c.anim.motion[0] = 0x2BD;
     c.anim.kind = static_cast<int16_t>(c.record.ParamS8(0));
     EnemyInitPose(c);  // Anim_InitEnemy 0x00410440 (+ actor slot 0x00409270)
     const uint32_t script = typingReferenceActive ? typingReference.CivilianScript(c.record.params[1]) :
-                            exe.U32(0x005702A8 + 4 * static_cast<uint32_t>(c.record.params[1]));
+                            exe.U32(0x00512F30 + 4 * static_cast<uint32_t>(c.record.params[1]));
     CivRunScript(c, script);
     c.anim.drawFlags |= 4;
     c.anim.rotOrder = 1;
@@ -100,7 +100,7 @@ void World::Impl::CivCreate(CivTask& c) {
     case 0x2E: case 0x2F: case 0x30: k.attachSlot = 3; break;
     default: k.attachSlot = 5; break;
     }
-    c.radius = c.anim.kind >= 0 && c.anim.kind < 0x48 ? F32(exe, 0x004C4D28 + 4 * c.anim.kind) : 0.0f;
+    c.radius = c.anim.kind >= 0 && c.anim.kind < 0x48 ? F32(exe, 0x004E2438 + 4 * c.anim.kind) : 0.0f;
     c.radius128 = 1.0f;
     c.target = -1;
     c.slot120 = -1;
@@ -118,13 +118,13 @@ void World::Impl::CivCreate(CivTask& c) {
             const int16_t id = static_cast<int16_t>((a & 2) ? (w >> 16) : (w & 0xFFFF));
             if (id < 0) break;
             if (id < 0x24) {
-                const uint32_t def = exe.U32(0x004EC748 + 4 * id);
+                const uint32_t def = exe.U32(0x005132C8 + 4 * id);
                 const int node = static_cast<int>(exe.U32(def)) & 15;
                 c.anim.nodes[node].model = static_cast<int32_t>(exe.U32(def + 4));
             }
             // 0x0041D5D0 (ids > 0x11): a load request for the part's model (queue entry type = its pol file
             // 0x004E83B4[model] != 0xE7; both types load: 0x00588C20[0/1] = 0x00418B80)
-            if (id > 0x11 && residency) resQueue.push_back({ 0x50, exe.U32(exe.U32(0x004EC748 + 4 * id) + 4) });
+            if (id > 0x11 && residency) resQueue.push_back({ 0x50, exe.U32(exe.U32(0x005132C8 + 4 * id) + 4) });
         }
     }
     if (c.hp != 0) {  // +0x11C != 0: riding on another actor (0x0048B140)
@@ -151,17 +151,13 @@ void World::Impl::CivCreate(CivTask& c) {
                     // other lessons keep the record's hp
                     static const int kIdx[5] = { 0, 0, 2, 4, 7 };
                     const int d = runner->cfg.playerVariant;
-                    if (TrainLesson(*this) != 0) {
-                        ch->hp = ch->hpMax;
-                        continue;
-                    }
                     if (d == 0) {
                         ch->hpMax = ch->hp = 1;
                         continue;
                     }
                     idx = kIdx[d < 0 || d > 4 ? 0 : d];
                 }
-                const int pct = exe.S16(0x0056B0E4 + static_cast<uint32_t>(idx)) & 0xFF;
+                const int pct = exe.S16(0x0050DC00 + static_cast<uint32_t>(idx)) & 0xFF;
                 int16_t m = static_cast<int16_t>((pct * ch->hp) / 100);
                 if (m < 1) m = 1;
                 ch->hpMax = m;
@@ -236,7 +232,7 @@ void World::Impl::CivUpdate(CivTask& c) {
         // 0x0048DA20: fall (set by 0x0048D9F0): floor under pos + 0x004C43B0, y velocity += y acceleration, y += it;
         // at or below the floor: y = floor, +0x18 = 1 (condition 0x400), back to the no-op function
         int mat = 0;
-        const float g = FloorHeight(c.pos[0], c.pos[1] + F32(exe, 0x004C43B0), c.pos[2], &mat);  // 0x00409D40
+        const float g = FloorHeight(c.pos[0], c.pos[1] + F32(exe, 0x004DA898), c.pos[2], &mat);  // 0x00409D40
         c.vel[1] = c.acc[1] + c.vel[1];
         c.pos[1] = c.vel[1] + c.pos[1];
         if (g >= c.pos[1]) {  // (fcom: unordered keeps falling)
@@ -310,7 +306,7 @@ void World::Impl::CivUpdate(CivTask& c) {
         }
         CivVoice(*this, c);  // 0x0048D140
         if (k.lookMode != 0) k.lookMode = 6;
-        if (runner->cfg.gameType == 2) runner->globals[0x009A2234] = 1;  // training: the lesson is failed
+        if (runner->cfg.gameType == 2) runner->globals[tod::g::kCoinDrillResult] = 1;  // training: the lesson is failed
     };
     if (k.altScript == 0 || modeCur != 2) {
         c.flags34 &= ~0xEu;
@@ -385,7 +381,7 @@ void World::Impl::CivUpdate(CivTask& c) {
     // lifetime
     const PropWorld w = PropState();
     auto destroy = [&] {
-        if (getenv("HOTD2_CIVLOG")) fprintf(stderr, "CIV f=%d destroy civ kind %d life %d children %d flags %X onscreen %d mode %d\n", int(frame), int(c.anim.kind), int(k.lifeTimer), int(k.children), k.flags, int(CivOnScreen(c)), int(modeCur));
+        if (getenv("TOD_CIVLOG")) fprintf(stderr, "CIV f=%d destroy civ kind %d life %d children %d flags %X onscreen %d mode %d\n", int(frame), int(c.anim.kind), int(k.lifeTimer), int(k.children), k.flags, int(CivOnScreen(c)), int(modeCur));
         if (!(k.flags2 & 1)) --countA0E8;
         ReleasePartModels(c.parts);  // 0x004124B0
         if (!k.childList.empty() && ts.Current() && ts.Current()->data.get() == &c)
@@ -399,7 +395,7 @@ void World::Impl::CivUpdate(CivTask& c) {
             ch->flags136C |= 1;
         }
     };
-    if (GlobalInt(0x009A2230, 0) != 0 && !(k.flags & 0x20000000)) {
+    if (GlobalInt(tod::g::kSkippableNoSkip, 0) != 0 && !(k.flags & 0x20000000)) {
         k.lifeTimer = 1;
         childFlags();
         return;
@@ -469,7 +465,7 @@ bool World::Impl::CivRunScript(CivTask& c, uint32_t addr) {
         case 7: {
             k.path = 1;
             const double r = static_cast<double>(static_cast<int32_t>(A(1))) * mx::kToRad;
-            const double d = F32(exe, 0x004C43B0);
+            const double d = F32(exe, 0x004DA898);
             k.target[0] = static_cast<float>(c.pos[0] - std::sin(r) * d);
             k.target[1] = c.pos[1];
             k.target[2] = static_cast<float>(c.pos[2] - std::cos(r) * d);
@@ -489,18 +485,18 @@ bool World::Impl::CivRunScript(CivTask& c, uint32_t addr) {
         case 0x10:
             if (A(1) == 0) {
                 k.perFrameFn = 0x0041EBB0;
-            } else if (A(1) == 0x0048DA90) {  // returns the next op; sets +0x5C = 0x0048DAB0 (look at the children)
+            } else if (A(1) == 0x004825C0) {  // returns the next op; sets +0x5C = 0x0048DAB0 (look at the children)
                 k.perFrameFn = 0x0048DAB0;
                 k.c18 = 0;
-            } else if (A(1) == 0x0048D9F0) {  // returns the next op; +0x5C = 0x0048DA20 (fall), y velocity 0, y acc
+            } else if (A(1) == 0x00482520) {  // returns the next op; +0x5C = 0x0048DA20 (fall), y velocity 0, y acc
                 k.perFrameFn = 0x0048DA20;
                 c.vel[1] = 0.0f;
                 c.acc[1] = BitsF(0xBCDF0123u);
-            } else if (A(1) == 0x0048DBD0) {  // +0x5C = 0x0048DC10 (move by a local velocity), velocity = 3 words
+            } else if (A(1) == 0x004826E0) {  // +0x5C = 0x0048DC10 (move by a local velocity), velocity = 3 words
                 k.perFrameFn = 0x0048DC10;
                 for (int i = 0; i < 3; ++i) c.vel[i] = BitsF(A(2 + i));
                 next = addr + 20;
-            } else if (A(1) == 0x0048DB90) {  // +0x5C = 0x0048DBC0 (rise), y velocity = 1 word, +0x34 | 0x80000
+            } else if (A(1) == 0x004826A0) {  // +0x5C = 0x0048DBC0 (rise), y velocity = 1 word, +0x34 | 0x80000
                 k.perFrameFn = 0x0048DBC0;
                 c.vel[1] = BitsF(A(2));
                 c.flags34 |= 0x80000;
@@ -525,7 +521,7 @@ bool World::Impl::CivRunScript(CivTask& c, uint32_t addr) {
             for (int i = 0; i < 3; ++i) c.pos[i] = CivFloat(A(1) + 4 * i);
             for (int i = 0; i < 3; ++i) c.rot[i] = static_cast<int32_t>(CivWord(A(1) + 0xC + 4 * i));
             break;
-        case 0x19: if (getenv("HOTD2_CIVLOG")) fprintf(stderr, "CIV f=%d op 0x19 routeBranch=%d civ kind %d scene %d\n", int(frame), int(static_cast<int16_t>(A(1))), int(c.anim.kind), runner->scene); runner->camera.routeBranch = static_cast<int16_t>(A(1)); break;  // 0x009C88A4 (look table entry)
+        case 0x19: if (getenv("TOD_CIVLOG")) fprintf(stderr, "CIV f=%d op 0x19 routeBranch=%d civ kind %d scene %d\n", int(frame), int(static_cast<int16_t>(A(1))), int(c.anim.kind), runner->scene); runner->camera.routeBranch = static_cast<int16_t>(A(1)); break;  // 0x009C88A4 (look table entry)
         case 0x1A:
             if (k.children != 0) {
                 k.c2C = static_cast<int16_t>(A(1));
@@ -535,13 +531,13 @@ bool World::Impl::CivRunScript(CivTask& c, uint32_t addr) {
         case 0x1B:
             if (cfg.gameMode != 10) letterbox = static_cast<int8_t>(A(1));
             break;
-        case 0x1C: if (getenv("HOTD2_CIVLOG")) fprintf(stderr, "CIV f=%d op 0x1C flag %d civ kind %d scene %d\n", int(frame), int(A(1) & 0xFF), int(c.anim.kind), runner->scene); runner->flags[A(1) & 0xFF] = 1; break;
+        case 0x1C: if (getenv("TOD_CIVLOG")) fprintf(stderr, "CIV f=%d op 0x1C flag %d civ kind %d scene %d\n", int(frame), int(A(1) & 0xFF), int(c.anim.kind), runner->scene); runner->flags[A(1) & 0xFF] = 1; break;
         case 0x1D:
             if ((skip2230 != 0 && (k.flags & 0x20000000)) || k.lifeTimer == 0)
                 TypingVoice(static_cast<int16_t>(A(1)));  // source/native dialogue selector follows the active bank
             break;
         case 0x1E: k.jump = A(1); break;
-        case 0x1F: k.jump = GlobalInt(0x009A2226, front.menuCursor) == 1 ? A(2) : A(1); break;  // mode-select cursor 1 = original mode
+        case 0x1F: k.jump = GlobalInt(tod::g::kMenuCursor, front.menuCursor) == 1 ? A(2) : A(1); break;  // mode-select cursor 1 = original mode
         case 0x20: k.flagIdx = static_cast<int16_t>(A(1)); break;
         case 0x21:
             k.sound = A(1);
@@ -606,7 +602,7 @@ bool World::Impl::CivRunScript(CivTask& c, uint32_t addr) {
                 // rescue bonus: 0x009CA0EC += 1, per-stage list 0x009C89C0 / 0x009C8EC0 (skeleton kinds), +400 for
                 // the rescuer +0x6C (-1: both)
                 ++rescueTotal;
-                if (getenv("HOTD2_RESCUELOG")) fprintf(stderr, "RESCUE total %d kind %d tick %d\n", rescueTotal, int(c.anim.kind), int(runner ? runner->camera.tick : -1));  // debug
+                if (getenv("TOD_RESCUELOG")) fprintf(stderr, "RESCUE total %d kind %d tick %d\n", rescueTotal, int(c.anim.kind), int(runner ? runner->camera.tick : -1));  // debug
                 const int st = cfg.eventMode >= 0 && cfg.eventMode < 10 ? cfg.eventMode : 0;
                 const int n = rescueCount[st]++;
                 ResultRescue(k.scorePlayer);
@@ -671,7 +667,7 @@ uint32_t World::Impl::CivDryRun(CivTask& c, uint32_t addr) {
         case 7: {
             k.path = 1;
             const double r = static_cast<double>(static_cast<int32_t>(A(1))) * mx::kToRad;
-            const double d = F32(exe, 0x004C43B0);
+            const double d = F32(exe, 0x004DA898);
             k.target[0] = static_cast<float>(c.pos[0] - std::sin(r) * d);
             k.target[1] = c.pos[1];
             k.target[2] = static_cast<float>(c.pos[2] - std::cos(r) * d);
@@ -687,17 +683,17 @@ uint32_t World::Impl::CivDryRun(CivTask& c, uint32_t addr) {
             next = addr + 12;
             break;
         case 0x10:
-            if (A(1) == 0x0048DA90) {  // called (returns the next op), then +0x5C = 0x0041EBB0
+            if (A(1) == 0x004825C0) {  // called (returns the next op), then +0x5C = 0x0041EBB0
                 k.perFrameFn = 0x0041EBB0;
-            } else if (A(1) == 0x0048D9F0) {  // its side effects stay (y velocity 0, y acc), then +0x5C = 0x0041EBB0
+            } else if (A(1) == 0x00482520) {  // its side effects stay (y velocity 0, y acc), then +0x5C = 0x0041EBB0
                 c.vel[1] = 0.0f;
                 c.acc[1] = BitsF(0xBCDF0123u);
                 k.perFrameFn = 0x0041EBB0;
-            } else if (A(1) == 0x0048DBD0) {  // side effects stay, then +0x5C = 0x0041EBB0
+            } else if (A(1) == 0x004826E0) {  // side effects stay, then +0x5C = 0x0041EBB0
                 for (int i = 0; i < 3; ++i) c.vel[i] = BitsF(A(2 + i));
                 k.perFrameFn = 0x0041EBB0;
                 next = addr + 20;
-            } else if (A(1) == 0x0048DB90) {
+            } else if (A(1) == 0x004826A0) {
                 c.vel[1] = BitsF(A(2));
                 c.flags34 |= 0x80000;
                 k.perFrameFn = 0x0041EBB0;
@@ -872,14 +868,14 @@ bool World::Impl::CivWait(CivTask& c) {
 }
 
 // 0x0048C310: start the motion at anim +0x20 from tick `start` (blend over +0x0E frames unless flag 0x200000)
-// Alignment (stage 1 auto-play capture, notes/agents/stage1b.md): flags 0x18000 turn the body (+0x68) by the yaw
+// Alignment (stage 1 auto-play capture, the old stage1b note (removed)): flags 0x18000 turn the body (+0x68) by the yaw
 // difference of the root + node 1 forward vectors (current angles vs the new motion's frame start / 2); 0x20000 moves
 // the position so node 1 stays where it is (the original takes node 1's model-view matrix through the camera; the
 // native node matrix is already world); 0x10000 / 0x8000 then set / rotate the node angles the blend starts from.
 void World::Impl::CivSetMotion(CivTask& c, uint32_t entryFlags, int start) {
     CivCtl& k = c.c;
     const uint32_t f = k.flags;
-    const int nodes = exe.S16(0x004E0724 + c.anim.kind * 2);
+    const int nodes = exe.S16(0x004FE590 + c.anim.kind * 2);
     const Motion* m = EnemyMotion(c.anim.motion[0], nodes);
     float root[3] = {};
     int16_t r0[3] = {}, r1[3] = {};
@@ -920,7 +916,7 @@ void World::Impl::CivSetMotion(CivTask& c, uint32_t entryFlags, int start) {
         c.rot[1] += d;
     }
     if (f & 0x20000) {
-        const uint32_t sk = exe.U32(exe.U32(0x004E0430 + 4 * static_cast<uint32_t>(c.anim.kind)) + 0x18);
+        const uint32_t sk = exe.U32(exe.U32(0x004FE298 + 4 * static_cast<uint32_t>(c.anim.kind)) + 0x18);
         const float s = c.anim.scale;
         float cur[3];
         {  // 0x004A9230(camera); 0x004A92A0(node 1 +0x130 = its model-view): node 1 x camera matrix (not exactly the
@@ -1014,7 +1010,7 @@ bool World::Impl::CivOnScreen(const CivTask& c) {
     const float x1 = s * ex, y1 = s * ey;
     const float x2 = -((focal * v[0]) / v[2]);
     const float y2 = -((focal * v[1]) / v[2]);
-    const float kx = F32(exe, 0x004C49CC), kx2 = F32(exe, 0x004D1D10), ky = F32(exe, 0x004C49C8), ky2 = F32(exe, 0x004C4D00);
+    const float kx = F32(exe, 0x004DA6D8), kx2 = F32(exe, 0x004E21D4), ky = F32(exe, 0x004DAF3C), ky2 = F32(exe, 0x004E21D0);
     if ((x1 < kx || x2 < kx) && (kx2 < x1 || kx2 < x2) && (y1 < ky || y2 < ky)) {
         if (y1 <= ky2 && y2 <= ky2) return false;
         return true;
@@ -1056,7 +1052,7 @@ void World::Impl::CivDrawNode(EnemyTask& e, int idx, const Mat4& m) {
     if (idx == 2) {
         if (k.lookMode != 0 && CivHeadLook(c)) drawMv = &c.anim.nodes[2].mv;
         if (k.faceMode != 6) {
-            const uint32_t tab = 0x0056B950 + static_cast<uint32_t>(k.faceMode) * 8;
+            const uint32_t tab = 0x0050E45C + static_cast<uint32_t>(k.faceMode) * 8;
             const int count = static_cast<int>(exe.U32(tab + 4));
             if (count > 0) {
                 const int i = ((k.faceFrame % count) + count) % count;
@@ -1071,23 +1067,10 @@ void World::Impl::CivDrawNode(EnemyTask& e, int idx, const Mat4& m) {
                     k.faceFrame = count - 1;
                 } else {
                     k.faceMode = 3;
-                    k.faceTimer = static_cast<int32_t>(exe.U32(0x0056B950 + 3 * 8 + 4));
+                    k.faceTimer = static_cast<int32_t>(exe.U32(0x0050E45C + 3 * 8 + 4));
                     k.faceFrame = 0;
                 }
             }
-        }
-    }
-    // game type 1 with item 0xC (0x009C88AC): the head scaled (1.5, 1, 1.5) (0x0048D888), the hands / feet (nodes 5 / 8 /
-    // 0xC / 0xF) (2, 2, 2) (0x0048D24C) on the matrix stack top before the node's draw
-    if (runner->cfg.gameType == 1 && modes && modes->itemFlags[4] != 0) {
-        const bool head = idx == 2, limb = idx == 5 || idx == 8 || idx == 0xC || idx == 0xF;
-        if (head || limb) {
-            Mat4 s = drawMv ? *drawMv : m;
-            if (head) mx::Scale(s, 1.5f, 1.0f, 1.5f);
-            else mx::Scale(s, 2.0f, 2.0f, 2.0f);
-            if (drawMv) Draw(model, s, 8, -1.0f, altModels != 0, idx, true);
-            else Draw(model, s, 8, -1.0f, altModels != 0, idx);
-            return;
         }
     }
     if (drawMv) Draw(model, *drawMv, 8, -1.0f, altModels != 0, idx, true);
@@ -1236,7 +1219,7 @@ void World::Impl::ReleasePartModels(uint32_t parts) {
         if (!mem.Read(a & ~3u, &wd)) break;
         const int16_t id = static_cast<int16_t>((a & 2) ? (wd >> 16) : (wd & 0xFFFF));
         if (id < 0) break;
-        if (id > 0x11) resQueue.push_back({ 0x51, exe.U32(exe.U32(0x004EC748 + 4 * static_cast<uint32_t>(id)) + 4) });
+        if (id > 0x11) resQueue.push_back({ 0x51, exe.U32(exe.U32(0x005132C8 + 4 * static_cast<uint32_t>(id)) + 4) });
     }
 }
 
@@ -1248,17 +1231,12 @@ void World::Impl::DrawParts(EnemyTask& e) {
         const int16_t id = static_cast<int16_t>((a & 2) ? (w >> 16) : (w & 0xFFFF));
         if (id < 0) break;
         if (id < 0x24) continue;
-        const uint32_t def = exe.U32(0x004EC748 + 4 * id);
+        const uint32_t def = exe.U32(0x005132C8 + 4 * id);
         const int node = static_cast<int>(exe.U32(def)) & 15;
-        // 0x004A9230(node +0x28): the node's model-view matrix (a civilian's head as turned by the look); game type 1
-        // with item 0xC (0x009C88AC): parts of node 2 scaled (1.5, 1, 1.5), of nodes 5 / 8 / 12 / 15 (2, 1, 2)
+        // 0x004A9230(node +0x28): the node's model-view matrix (a civilian's head as turned by the look)
         Mat4 q = e.anim.nodes[node].mv;
         const int pn = static_cast<int>(exe.U32(def));
-        constexpr bool kHandOrFoot[16] = {0,0,0,0,0,1,0,0,1,0,0,0,1,0,0,1};   // nodes 5, 8, 12, 15
-        if (runner->cfg.gameType == 1 && modes && modes->itemFlags[4] != 0) {
-            if (pn == TypingMeatScale::HeadNode) mx::Scale(q, 1.5f, 1.0f, 1.5f);
-            else if (pn >= 0 && pn < 16 && kHandOrFoot[pn]) mx::Scale(q, 2.0f, 1.0f, 2.0f);
-        } else if (pn == TypingMeatScale::HeadNode) {
+        if (pn == TypingMeatScale::HeadNode) {
             // With Balloon Head Meat the parts of node 2 (hair, caps) are drawn with the scale of the head they sit on, so
             // they stay on the enlarged face: civilians (1.5, 1, 1.5), every other character like AnimNode scales its head
             // (2.0, kind 14: 1.8, 1.8, 1.0). Actor 0x24 characters (the old man falling from the window in chapter 2) are not

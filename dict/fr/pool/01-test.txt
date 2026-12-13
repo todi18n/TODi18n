@@ -1,0 +1,42 @@
+# French test words: every extra letter in both cases where it has a cell
+# (È Ô Ù ... are written in lower case: "Où" shows as "où"), the ligature
+# œ, apostrophes and hyphens. Not a full dictionary yet: for Drill mode,
+# encode it as one list and copy that to every word/Z000L*.bin:
+#   grep -v -e "^#" -e "^$" dict/fr/pool/01-test.txt | sed "s/^/auto\t/" > fr.txt
+#   tools/todwords.py build --lang fr fr.txt Z.bin
+
+École
+Été
+Être
+Êtes-vous prêt ?
+fenêtre
+forêt
+Noël
+À bientôt !
+À demain
+Âge
+château
+Ça va ?
+garçon
+leçon
+Île
+naïf
+maïs
+hôpital
+côte
+sûr
+goût
+Où es-tu ?
+déjà
+très
+père
+capharnaüm
+aigüe
+œuf
+cœur
+Œuvre
+sœur
+l'élève
+c'est-à-dire
+crème brûlée
+Ôter

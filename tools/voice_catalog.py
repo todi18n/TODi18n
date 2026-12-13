@@ -16,7 +16,7 @@ plus the keys the other tools need to find the line again:
 
 Re-running keeps every existing `translation` (and a hand-edited `description` / `english`): rows are merged by (id, language).
 
-  ~/.whisper-env/bin/python tools/voice_catalog.py BANK lang/voice-lines.json [--language de] [--model medium] [--no-transcribe]
+  ~/.whisper-env/bin/python tools/voice_catalog.py BANK lang/voice-lines.json --game TODDIR [--language de] [--model medium] [--no-transcribe]
 
 BANK is game/typing_reference.bank of a built install. Needs numpy-free stdlib only, plus faster_whisper for the transcription.
 """
@@ -26,30 +26,26 @@ from pathlib import Path
 PLACEHOLDER = "TODO"
 
 
-def read_bank_voices(bank_path):
-    """-> {sound id: path} for the instructor lines (0x20xxxxxx, tod_*), {path: wav bytes}."""
+def read_bank_voices(bank_path, game_dir):
+    """-> {sound id: path} for the instructor lines (0x20xxxxxx, tod_*) listed in the bank, {path: wav bytes} read from the game folder
+    (the bank no longer carries the WAVs; its paths are "sound/voice/org/tod_*.wav", the files' case differs, so they are found case-blind)."""
     data = Path(bank_path).read_bytes()
     ids = {}
-    for m in re.finditer(rb"TypingSound/voice/org/tod_[A-Za-z0-9_./ -]+\.wav", data, re.I):
+    for m in re.finditer(rb"sound/voice/org/tod_[A-Za-z0-9_./ -]+\.wav", data, re.I):
         s = m.start()
         if s < 12 or struct.unpack_from("<I", data, s - 4)[0] != len(m.group(0)):
             continue
         sid, _flags = struct.unpack_from("<II", data, s - 12)
         if sid >> 24 == 0x20:
             ids[sid] = m.group(0).decode()
-    # payloads: blob(path) blob(wav) pairs
     wavs = {}
     for path in set(ids.values()):
-        needle = struct.pack("<I", len(path)) + path.encode()
-        at = data.find(needle + struct.pack("<I", 0)[:0])
-        while at >= 0:
-            p = at + len(needle)
-            if p + 8 <= len(data):
-                size = struct.unpack_from("<I", data, p)[0]
-                if data[p + 4:p + 8] == b"RIFF" and p + 4 + size <= len(data):
-                    wavs[path] = data[p + 4:p + 4 + size]
-                    break
-            at = data.find(needle, at + 1)
+        here = Path(game_dir)
+        for part in path.split("/"):
+            hit = next((e for e in here.iterdir() if e.name.lower() == part.lower()), None) if here.is_dir() else None
+            here = hit if hit else here / part
+        if here.is_file():
+            wavs[path] = here.read_bytes()
     return ids, wavs
 
 
@@ -115,13 +111,14 @@ def transcribe_all(wavs, model_name):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("bank"); ap.add_argument("json")
+    ap.add_argument("--game", required=True, help="the TOD install folder (holds sound/voice/...)")
     ap.add_argument("--language", default="de")
     ap.add_argument("--model", default="medium")
     ap.add_argument("--no-transcribe", action="store_true")
     ap.add_argument("--export-wavs", help="also write the original WAVs to this directory (input for the voice cloning reference)")
     args = ap.parse_args()
 
-    ids, wavs = read_bank_voices(args.bank)
+    ids, wavs = read_bank_voices(args.bank, args.game)
     print(f"{len(ids)} instructor ids, {len(wavs)} payloads", file=sys.stderr)
     target = Path(args.json)
     old = json.loads(target.read_text(encoding="utf-8")) if target.exists() else []
@@ -138,7 +135,7 @@ def main():
         path = ids[sid]
         key = (f"0x{sid:08x}", args.language)
         r = by_key.get(key, {})
-        file = path.removeprefix("TypingSound/")
+        file = path.removeprefix("sound/")
         rows.append({
             "id": key[0],
             "file": file,
@@ -151,7 +148,7 @@ def main():
     target.write_text(json.dumps(rows, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     if args.export_wavs:
         for path, blob in wavs.items():
-            dst = Path(args.export_wavs) / path.removeprefix("TypingSound/")
+            dst = Path(args.export_wavs) / path.removeprefix("sound/")
             dst.parent.mkdir(parents=True, exist_ok=True); dst.write_bytes(blob)
     print(f"wrote {len(rows)} rows to {target}", file=sys.stderr)
 

@@ -3,13 +3,13 @@
 
 Nothing is compiled on the Pi: cross-build `play` (see docs/tod-parity/config-mode/SPIKES.md, "Raspberry Pi"), copy it with
 `lang/`, `game`, `scenes` and a `tut.bank` into a private directory <dir> on the Pi (default ~/h2s43, never the shared ~/h2bench:
-another session may run the game there), put `username=XX` into its hotd2re_settings.ini (the `play` target blocks on a username
+another session may run the game there), put `username=XX` into its todi18n_settings.ini (the `play` target blocks on a username
 prompt otherwise) and run, with the laptop's `dictionary_markers` (tests/dictionary_markers_tool.cpp, built natively):
 
     python3 -I tools/pi/check_config_pi.py --markers ~/s43-work/dictionary_markers --lang en,hi,ko,ar --out ~/s43-work/pi-check
 
 Per language: A. `play --config` (ini language=CODE): Enter (editor opens), shot of the editor; Escape; Left+Enter = Import of the
-marker file (HOTD2_DIALOG_AUTO=<dir>/dialog) -> the user override file must appear.  B. `--drill 1`, `--arcade 1`, `--boss 1`:
+marker file (TOD_DIALOG_AUTO=<dir>/dialog) -> the user override file must appear.  B. `--drill 1`, `--arcade 1`, `--boss 1`:
 the prompts that appear are collected; for the Drill every prompt must be a marker word's cell string. Frame rate (ctl `frame`
 delta) and peak RSS (VmHWM) are recorded for the editor and the Drill. --video offscreen (default) renders with the Pi's GLES2
 into an off-screen EGL surface, which is what to use while someone else holds the HDMI output (KMSDRM allows only one DRM master).
@@ -49,7 +49,7 @@ def main():
 
     def start(*args, env=''):
         stop()
-        ssh('cd %s && (SDL_VIDEO_DRIVER=%s HOTD2_CTL=%s/s43.ctl HOTD2_LOBBY=127.0.0.1:9 %s setsid nohup ./play game --audio --renderer gles2 '
+        ssh('cd %s && (SDL_VIDEO_DRIVER=%s TOD_CTL=%s/s43.ctl %s setsid nohup ./play game --audio --renderer gles2 '
             '--width 640 --height 480 --typing --tod-front --typing-reference tut.bank %s > play.log 2>&1 < /dev/null &)' %
             (R, a.video, R, env, ' '.join(args)))
         for _ in range(120):
@@ -78,7 +78,7 @@ def main():
             time.sleep(0.5)
         return seen
 
-    base_ini = ssh('cat %s/hotd2re_save.bin.typing.ini' % R)
+    base_ini = ssh('cat %s/todi18n_save.bin.typing.ini' % R)
     results = {}
     try:
         for code in a.lang.split(','):
@@ -90,11 +90,11 @@ def main():
             ini = ''.join(l + '\n' for l in base_ini.splitlines() if not l.startswith('language='))
             if code != 'en': ini += 'language=%s\n' % code
             r = {'notes': []}
-            uf = '%s/hotd2re_save.bin.typing.lang-%s.json' % (R, fcode)
-            ssh("cat > %s/hotd2re_save.bin.typing.ini <<'EOF'\n%sEOF\nrm -f %s; mkdir -p %s/dialog; rm -f %s/dialog/todi18n-%s.json" % (R, ini, uf, R, R, fcode))
+            uf = '%s/todi18n_save.bin.typing.lang-%s.json' % (R, fcode)
+            ssh("cat > %s/todi18n_save.bin.typing.ini <<'EOF'\n%sEOF\nrm -f %s; mkdir -p %s/dialog; rm -f %s/dialog/todi18n-%s.json" % (R, ini, uf, R, R, fcode))
             subprocess.run(['scp', '-q', os.path.join(tmp, 'markers.json'), '%s:%s/dialog/todi18n-%s.json' % (a.host, R, fcode)])
             # A. editor + import
-            start('--config', env='HOTD2_DIALOG_AUTO=%s/dialog' % R)
+            start('--config', env='TOD_DIALOG_AUTO=%s/dialog' % R)
             time.sleep(a.boot_wait)
             ctl('press', 'enter'); time.sleep(2)      # language chosen -> action strip (Import, Export, Edit)
             ctl('press', 'enter'); time.sleep(a.editor_wait)   # Edit -> editor
@@ -126,7 +126,7 @@ def main():
             print(code, json.dumps({k: v for k, v in r.items() if not k.endswith('prompts')}, ensure_ascii=False), flush=True)
     finally:
         stop()
-        ssh("cat > %s/hotd2re_save.bin.typing.ini <<'EOF'\n%sEOF" % (R, base_ini))
+        ssh("cat > %s/todi18n_save.bin.typing.ini <<'EOF'\n%sEOF" % (R, base_ini))
         json.dump(results, open(os.path.join(a.out, 'results.json'), 'w'), indent=1, ensure_ascii=False)
 
 if __name__ == '__main__':

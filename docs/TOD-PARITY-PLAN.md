@@ -5,9 +5,9 @@ The older "Status ..." sections further down are **history**: their "Open" / "Ne
 
 ## Status 2026-11-13 (state of the whole project) — read this first
 
-`linux-port` is pushed to `dasrapboard/linux-port` (last pushed 6a63e23, 2026-11-16; 4ac7715 and the three commits before it are local); all session branches except `tod-parity-s54` (debug CAMFORCE only, deliberately unmerged) are merged into it
+`linux-port` is pushed (last pushed 6a63e23, 2026-11-16; 4ac7715 and the three commits before it are local); all session branches except `tod-parity-s54` (debug CAMFORCE only, deliberately unmerged) are merged into it
 (the old `tod-parity-s5` branch, an older copy of the session scripts, was deleted; `codex/typing-test-build` is the maintainer's old experimental branch, deliberately not merged).
-All merged session branches and the worktrees s18..s22 were deleted on 2026-11-10 (local and `dasrapboard`); only `linux-port` and `main` remain (plus the unmerged `codex/typing-test-build`).
+All merged session branches and the worktrees s18..s22 were deleted on 2026-11-10 (local and remote); only `linux-port` and `main` remain (plus the unmerged `codex/typing-test-build`).
 Recipe for parallel sessions: `docs/tod-parity/PARALLEL-SESSIONS.md`.
 
 ### Goal check
@@ -36,11 +36,11 @@ Recipe for parallel sessions: `docs/tod-parity/PARALLEL-SESSIONS.md`.
   stage 1 monkey (three words, hands, box rules) (s17), Accuracy 1 mistyped-zombie walk-out (d0acff8).
 - **Chapter 3 boat rescue (s78, 2026-11-20, local commits c917de2 / 981a0e5, not merged)**: scene stall (NPC exact-tick block), agents' scripts after a player-count branch and the boat zombies' jump list were unconverted
   by the importer; needs a patched bank (`tools/typing_bank_stage_patch.py`, `~/tod-work/bank-ext/tut-ch3fix.bank`). Notes, measurements and open items: `tod-parity/CH3-BOAT-SCENE.md`.
-- **Upstream**: merged releases 1.9 - 2.1 (e15464a): Naomi graphics default, fetch the banks by hand on Linux, use `--graphics-mode pc` for parity.
+- **Upstream**: merged releases 1.9 - 2.1 (e15464a): Naomi graphics were removed in the extraction.
 
 - **2026-11-09/10 (s18-s22)**: record names in any script (s18), Boss select unlock levels + staff-roll entries and the timer-speed check (s19; the
-  credits renderer is deliberately not ported, findings in `tod-parity/boss/STAFF-ROLL.md`), civilians' items + monkey death + `HOTD2_WARP` /
-  `HOTD2_AUTOTYPE` test switches (s20), RANK popup light (s21), Drill result book leaves and record chart points, `--drill` shortcut (s22).
+  credits renderer is deliberately not ported, findings in `tod-parity/boss/STAFF-ROLL.md`), civilians' items + monkey death + `TOD_WARP` /
+  `TOD_AUTOTYPE` test switches (s20), RANK popup light (s21), Drill result book leaves and record chart points, `--drill` shortcut (s22).
 
 - **2026-11-12/13 (s51-s52, direct commits)**: Special Keys drill 1 / 3 (drill scenes 1 and 23) axe throwers follow Todus.exe 0x00448340 (typing behaviour 33):
   a throw claims the player's target slot for a hit-count countdown (0x004ABA10: 60/55/50/45/40/30 frames, 120 in scene 23), the next thrower waits for it,
@@ -76,7 +76,7 @@ Recipe for parallel sessions: `docs/tod-parity/PARALLEL-SESSIONS.md`.
    **New: reproduce / explain the Pi segfault in Drill** (see the s66 block above) and re-run the whole-drill chain on pi3 with the current build.
 2. **Drill / quiz / result screens for the glyph languages** (s63: weakness caps and placeholder banks done; HOME/NUMBER/SYMBOL/ZERO_KEYS prompts still English) and the English built-ins (SYMBOL_KEYS / NUMBER_KEYS / HOME_KEYS); packaging of
    `lang/` (~16 MB); bank gaps (ZE01L199, ZE07* dropped for German). Non-Latin record names are done (s18, `TOD-LANGUAGES.md`); the Drill result book opening/closing and record chart were matched to the original in s22.
-3. Model-id audit leftovers: fountain, "Need to hurry." first frames, ~40 unreviewed single-model skips beyond chapters 1-3.
+3. Model-id audit leftovers: fountain water effect (the frogs' scene is fixed), "Need to hurry." first frames, ~40 unreviewed single-model skips beyond chapters 1-3.
 4. Menu: original ranking list pages, Password Entry, library backdrop; Boss select STAFF ROLL entries (Return only plays the 'no' sound, needs the credits renderer); remove the online leftovers in the `tod` build (mostly done in s55, see section 6; the `game` library texts remain).
 5. Tutorial polish: Final Test differences (fall-in motion, wave wipes, overlapping popups), case material in lesson 4, voices.
 6. Real-hardware checks: pi3 run of the whole first scene with the current build (acceptance of section 0.4 was met on 2026-11-04, not repeated since),
@@ -100,14 +100,14 @@ Working rules that still apply: nested Xephyr displays, never xdotool focus stea
 
 Title screen and menu carousel of the original are in the port (`--tod-front`, default in the `tod` target): see "Implemented in the
 port" in `docs/tod-parity/menu/ORIGINAL-MENU-FLOW.md` (commit 7471668, local). Open: intro, attract / how-to-play and the demo bot
-(need TOD's lesson / adv event tables imported, section "Not done yet" there), the original select screens, and the Night Shift look of
-Drill / Rankings / Options.
+(need TOD's lesson / adv event tables imported, section "Not done yet" there), the original select screens, and the original look of
+Drill / Rankings (still drawn with menu panels, `world_tod_menu.cpp`).
 
 ## Status 2026-11-05 (end of session 4)
 
 Setup is unchanged from session 3 (nested Xephyr displays: original on `:7`, port on `:8`, everything under `~/tod-work`; never
 use xdotool / focus stealing; `pkill -x play`, never `pkill -f`). **User rule: only run `rm`/`rm -rf` with absolute paths.**
-Everything up to c34d849 is **pushed** to `dasrapboard/linux-port` (2026-11-05). Ask before pushing new work.
+Everything up to c34d849 is **pushed** to `linux-port` (2026-11-05). Ask before pushing new work.
 
 New tooling this session:
 - **Chapter 4 boss, remaining diffs (s63, 2026-11-15):** `St4` walked with the wrong motion (TOD numbers 0x6B..0x7C two higher: Todus 0x6D = port 0x6B), the typed-hit flinch always chose state 20 (0x14/0x15 by the feet), the head model never followed the damage, the death spot was set at tick 0x46 instead of the state's start, state 6 / 17 / 20 differences. All measured against the original (Arcade + Boss mode, warp 8) and ported; findings, the measurements and what is unreachable (phase 0x11 / path 0xDC) in `docs/tod-parity/BOSS4-DIFF.md`.
@@ -155,7 +155,7 @@ on *nested X displays* (Xephyr) so the user's keyboard and focus are never touch
 | What | Where |
 |---|---|
 | Original under portable Wine 11.20 (no apt) | `~/tod-work/{wine,prefix,install,cd}`; display `:7` (Xephyr 1024x768 `-glamor`), start Xephyr from a shell whose own `DISPLAY` is the host one |
-| Port (x86, GLES2) | `~/build/hotd2-linux-full/src/port/play game --renderer gles2 --width 640 --height 480 --typing`, cwd `~/tod-work/port` (symlinks to `~/dl/hotd2re-1.9-data/hotd2re/game` and `scenes`), display `:8`, `HOTD2_CTL=$PWD/hotd2.ctl`; rebuild with `cmake --build ~/build/hotd2-linux-full --target play -j20` |
+| Port (x86, GLES2) | `~/build/hotd2-linux-full/src/port/play game --renderer gles2 --width 640 --height 480 --typing`, cwd `~/tod-work/port` (symlinks to `~/dl/hotd2re-1.9-data/hotd2re/game` and `scenes`), display `:8`, `TOD_CTL=$PWD/tod.ctl`; rebuild with `cmake --build ~/build/hotd2-linux-full --target play -j20` |
 | Keys into a nested display | `tools/pi/xkeys.py :7 Return` via the venv `~/tod-work/xvenv` (python-xlib, XTEST); the port needs X focus first: `tools/pi/local/focus.py :8` |
 | Original driver | `~/tod-work/xvenv/bin/python -I tools/pi/local_arcade_capture.py OUT SECS [--start] [--stop-after-pickup]` (reads word boxes from `/proc/PID/mem` through todi18n's `curword.Game`, types one character per loop, auto-presses Return on the skip hint, `--start` presses Return until the in-play "PRESS ENTER KEY / CREDIT(S)" text shows) |
 | Audio | muted: Wine audio driver set to none; `wpctl set-mute` for a running stream |
@@ -194,7 +194,7 @@ per spot, #6 extra life, #7 boss countdown, #8 no box after the big boss, #9 PER
 `TOD-DIFFERENCES.md`); `state.tick` always 0 (wrong field).
 Procedures: refbox start = menu Return, then Return after each of the two select screens (they must have appeared; 3 s
 apart works), then `tools/pi/refbox_arcade_capture.py` (copy to `~/tod-work/` on refbox, runs next to curword/vkbd; ini
-language=en for English words, restore `de` afterwards). pi3: restart `play`, wait for `hotd2.ctl`, then
+language=en for English words, restore `de` afterwards). pi3: restart `play`, wait for `tod.ctl`, then
 `python3 ctl.py autotype --cps 12 --stop-when "s['resShown']" --log X.jsonl --shots DIR`.
 Decisions: language choice with all todi18n languages comes after the original menu (section 6b); English base = US
 dictionary.
@@ -204,7 +204,7 @@ dictionary.
 1. Bring the native TOD (Typing of the Dead) behaviour of this port to parity with the original game, starting with
    **Arcade mode**.
 2. Give the TOD part the **original's menu** (title, mode select Network / Arcade / Original / Tutorial / Drill / Boss /
-   Rankings / Options / Password), not the port's night-shift menu.
+   Rankings / Options / Password), not a port-made menu.
 3. Offer a **dedicated TOD build** without House of the Dead 2 and without the HOTD2 menu.
 4. Acceptance for the tooling stage: an unattended run that **types through the whole first scene of Arcade mode on
    pi3** (Raspberry Pi 3 B+, aarch64, monitor + keyboard + headphones attached).
@@ -214,7 +214,7 @@ Order: tooling (done, section 1) -> first-scene run and state completeness (2) -
 
 ## 1. Done: test control socket and `ctl.py`
 
-Commit 7804429. `play` listens on a Unix socket when `HOTD2_CTL=<path>` is set (POSIX only, windowed runs only;
+Commit 7804429. `play` listens on a Unix socket when `TOD_CTL=<path>` is set (POSIX only, windowed runs only;
 `src/port/tools/ctl_server.h`, handler in `tools/play.cpp` just before the main loop). One request line, one reply line:
 
 | Request | Effect |
@@ -236,12 +236,12 @@ cmake --build ~/build/hotd2-pi3 --target play -j20
 ~/dl/bootlin-aarch64-2026.08/x/bin/aarch64-buildroot-linux-gnu-strip -o /tmp/play-pi3 ~/build/hotd2-pi3/src/port/play
 scp /tmp/play-pi3 pi3:h2bench/play; scp tools/pi/ctl.py pi3:h2bench/
 # pi3: detached, uses the monitor
-cd ~/h2bench && HOTD2_CTL=$PWD/hotd2.ctl HOTD2_LOBBY=127.0.0.1:9 setsid nohup ./play game --audio \
+cd ~/h2bench && TOD_CTL=$PWD/tod.ctl TOD_LOBBY=127.0.0.1:9 setsid nohup ./play game --audio \
   --renderer gles2 --width 640 --height 480 --typing > play.log 2>&1 < /dev/null &
 python3 ctl.py state | python3 ctl.py shot /tmp/s.png     # then scp the PNG back and look at it
 ```
 
-Gotchas learned: `--audio` is mandatory for sound; `hotd2re_settings.ini` must say `render=1` (the default 2 renders
+Gotchas learned: `--audio` is mandatory for sound; `todi18n_settings.ini` must say `render=1` (the default 2 renders
 1280x960 internally); only one `play` can hold the display (a second one fails with "No available video device");
 `SDL_VIDEODRIVER=offscreen` runs a second instance for audio/perf checks without the monitor.
 
@@ -285,10 +285,10 @@ building them (only GLES2 and the Linux build are exercised on pi3).
 
 **Status 2026-11-09: implemented** (see the status block at the top and `docs/tod-parity/menu/ORIGINAL-MENU-FLOW.md`); the text below is the original plan.
 
-The port's front end for typing is the night-shift menu (`world_nightshift.cpp`, `play/night_shift_menu.cpp`,
-`kModernEntry` in `world_front.cpp`). The original menu is the game's own mode select (`menuCursor`: 0 arcade, 1
+The port's former front end for typing was a panel-based menu (removed 2026-12-02; the original menu is now the only one,
+the Drill and Rankings pages still use `play/menu_panels.cpp`). The original menu is the game's own mode select (`menuCursor`: 0 arcade, 1
 original, 2 training, 3 boss, 4 ranking ...; labels `tex\hod2title00..11`). Questions to settle first: which of the
-original's front-end screens the port already reproduces for HOTD2 (`notes/agents/frontend.md`), and what has to be
+original's front-end screens the port already reproduces for HOTD2, and what has to be
 different for TOD (entries, background, music, sounds). Reference: refbox's screenshots and recordings of the original menu.
 
 ## 6. Dedicated TOD build
@@ -304,7 +304,7 @@ different for TOD (entries, background, music, sounds). Reference: refbox's scre
   - **score submission and shared leaderboards** (`play/score_submission_queue.*`, `play/local_leaderboard.*` where it
     is only a front for the shared table, `net/leaderboard.cpp`, the H2RK uploads, `SetPortTypingLeaderboard` /
     `SetPortSharedLeaderboard`, the pending-scores file);
-  - the **lobby / netplay / home-lobby** code (`net/netplay.cpp`, `HOTD2_LOBBY`, `--host` / `--join`, the in-game lobby
+  - the **lobby / netplay / home-lobby** code (`net/netplay.cpp`, `TOD_LOBBY`, `--host` / `--join`, the in-game lobby
     page, desync handling) and the **update check** (`play/update_prompt.*`, `src/port/update`);
   - the port's own **Online options tab** and "Network" leftovers in the port menus.
   Keep: the original's name entry (high score / drill name) and its local rankings. The original TOD menu's own "Network" entry
@@ -312,18 +312,18 @@ different for TOD (entries, background, music, sounds). Reference: refbox's scre
   Method: compile-time exclusion in the TOD target (the sources simply are not linked), so nothing can phone home.
 
 **Status 2026-11-05:** target `tod` exists (root `CMakeLists.txt` end + `src/port/CMakeLists.txt`): same `play.cpp` with
-`HOTD2_TOD_BUILD`, linked against `port_play_tod` + inert stubs (`src/port/tod/net_stub.cpp`, `update_stub.cpp`) instead of
+`TOD_BUILD`, linked against `port_play_tod` + inert stubs (`src/port/tod/net_stub.cpp`, `update_stub.cpp`) instead of
 `port_net` / `port_update`; the username / update prompts and score queue are inert headers (`src/port/tod/shadow`); lobby
-pages, lobby server address, update check, data download and score upload are `#ifndef HOTD2_TOD_BUILD` in `play.cpp`.
+pages, lobby server address, update check, data download and score upload are `#ifndef TOD_BUILD` in `play.cpp`.
 Still present as strings (they live in shared libs / the port's own menus and go with the menu work, section 5): the world's
 Network/lobby texts in `game`, the pause menu's "Return to Lobby", the `lobby=` settings key, `OpenReleasePage` in
 `platform_sdl.cpp`. **TODO (user, 2026-11-05): remove these leftovers once the original TOD menu replaces the port's menus.**
 
 **Update 2026-11-13 (s55):** the `tod` binary no longer carries the netplay messages / `netplay` code (`netplay` is an inert
-`NoNetplay` in the TOD build, the `--host/--join/--code/--peer/--lobby/--port` options are `#ifndef HOTD2_TOD_BUILD`), the release URL
+`NoNetplay` in the TOD build, the `--host/--join/--code/--peer/--lobby/--port` options are `#ifndef TOD_BUILD`), the release URL
 (`Platform::OpenReleasePage` moved to `platform/platform_release.cpp`, linked into `play` only), nor the pause menu's lobby wording and
-`lobby=` key (`port_play_tod` now defines `HOTD2_TOD_BUILD`). Checked with `strings tod`. **Still in the binary** because they live in
-the shared `game` library: Night Shift menu texts (ONLINE / ONLINE LEADERBOARD / ONLINE LOBBIES), mode 15's original "MULTIPLAYER LOBBY"
+`lobby=` key (`port_play_tod` now defines `TOD_BUILD`). Checked with `strings tod`. **Still in the binary** because they live in
+the shared `game` library: mode 15's original "MULTIPLAYER LOBBY"
 screen with its port hooks, `NetworkDesync` HUD text, `LOBBY SERVICE UNAVAILABLE`. All unreachable at run time; removing them needs a
 second `game` library variant (or a runtime-free split), which is a bigger job.
 

@@ -20,18 +20,18 @@ Port: `tod --arcade 1` with the patched bank (`~/tod-work/bank-ext/tut.bank` == 
   for 50 s while running): seeds 22/23/25 (5, 6, 5 cps) played the whole chapter to the result book; 2.5 / 4 / 8 cps runs lost all lives
   at the Judgment boss (the game, not a stall). No stall. A quiet period of ~75-95 s in section 9 with a live enemy and no prompt is the boss
   walking in / attacking (the original has the same lull).
-- **Notes the engine raised in a whole chapter** (`HOTD2_NOTE_FRAMES=1`): only `item drop slot 16 ... not ported` for the breakable props at
+- **Notes the engine raised in a whole chapter** (`TOD_NOTE_FRAMES=1`): only `item drop slot 16 ... not ported` for the breakable props at
   (-26,1,-350) scene 1 and the barrels (model 2641) in scene 6 — the typing pickup card is shown anyway, no visible loss; and the missing
   `pol/bg_adv19.bin` save-data note at frame 0. The note now carries the prop model / position / scene.
-- Behaviours in chapter 1 (`HOTD2_ENEMYLOG=1`): kinds 7/8/0x13, behaviours 1 13 15 18 26 33 34 35 37 39; all implemented (no "not ported" note), the
+- Behaviours in chapter 1 (`TOD_ENEMYLOG=1`): kinds 7/8/0x13, behaviours 1 13 15 18 26 33 34 35 37 39; all implemented (no "not ported" note), the
   kind 0x13 variant 7 behaviour 33 throwers (bridge zombies) run through the hand-over without hanging.
 
 ## Recipe
 ```sh
 cd ~/projects/hotd2-re-sNN/tools/pi/local/session && . ./env.sh
 ./start_port_tod.sh --arcade 1            # needs the patched bank (default tut.bank)
-python3 -I ../../../ctl.py --sock $HOTD2_CTL autotype --human --cps 5 --typo-rate 0.03 --seed 3 --seconds 900 --stop-when "s['results']"
+python3 -I ../../../ctl.py --sock $TOD_CTL autotype --human --cps 5 --typo-rate 0.03 --seed 3 --seconds 900 --stop-when "s['results']"
 # the original: ./start_original.sh, Return x9 at 2.5 s starts chapter 1 on a fresh profile (todi18n.ini autotype=1, warp=1)
 ```
-`HOTD2_NOTE_FRAMES=1 HOTD2_ENEMYLOG=1 HOTD2_CIVLOG=1` before `start_port_tod.sh` log notes / enemies / civilian ops into `$SW/play.log`.
+`TOD_NOTE_FRAMES=1 TOD_ENEMYLOG=1 TOD_CIVLOG=1` before `start_port_tod.sh` log notes / enemies / civilian ops into `$SW/play.log`.
 Note: in `--arcade 1` the chapter select is forced, so after the result book chapter 1 starts again (not a bug).

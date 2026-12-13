@@ -1,7 +1,7 @@
 // game::World - actor type 0x40 variants 0 / 1 (0x0043BD30): a group of flying creatures (bats, skeleton 0x1D) that
 // circle over a grid of target cells, take turns diving at the players (0x0043D4F0) and fly back up; shot: blood
 // 0x00430BD0, a falling body (0x0043DA20) and a ripple / splash effect (0x0043E4C0 -> 0x0043E540 -> 0x0043E650).
-// First reached in the auto-play capture at 6898 (stage 1 scene 3, 8 bats, group type 0). See notes/agents/stage1b.md.
+// First reached in the auto-play capture at 6898 (stage 1 scene 3, 8 bats, group type 0). See the old stage1b note (removed).
 // CONFIRMED = frame-exact against the auto-play capture (rand, tasks, players, lock-on). The creatures are leech-like
 // worms (skeleton 0x1D, mol.bin models 0x136E..0x1381: seven body segments and two jaws), drawn by the second animation
 // system (0x0040EAE0 init, 0x0040F4F0 -> Anim_DrawSkeleton 0x0040F520 draw, 0x0040F840 / 0x0040F860 motion switch)
@@ -29,12 +29,6 @@ float F32(const ExeImage& exe, uint32_t va) {
     return f;
 }
 
-double F64(const ExeImage& exe, uint32_t va) {
-    double d = 0;
-    exe.Read(va, &d, 8);
-    return d;
-}
-
 int8_t S8(const ExeImage& exe, uint32_t va) {
     int8_t v = 0;
     exe.Read(va, &v, 1);
@@ -60,7 +54,7 @@ struct BatAnimNode {
 struct BatAnim {
     int time = 0;               // +0x00 frames (the bat task adds 1 after each draw)
     int tick = 0;               // +0x04 motion tick
-    int motion = 0x218;         // +0x08
+    int motion = 0x241;         // +0x08
     int8_t blendLen = 0;        // +0x0C blend frames + 1
     uint8_t flags = 0;          // +0x0D 1 blending, 2 end reached, 4 blend finished
     float rootS1[3] = {};       // +0x10 root position at the blend start
@@ -186,7 +180,7 @@ static void BatAnimInit(World::Impl& w, BatAnim& a, int wing) {
     a.blendLen = 0;
     a.flags = 0;
     const Skeleton& s = w.EnemySkeleton(a.skeleton);
-    const Motion* m = w.EnemyMotion(a.motion, w.exe.S16(0x004E0724 + a.skeleton * 2));
+    const Motion* m = w.EnemyMotion(a.motion, w.exe.S16(0x004FE590 + a.skeleton * 2));
     const bool ok = m && m->data.size() >= 4 + 0x18 + 6 * 10;
     if (ok) memcpy(a.root, &m->data[4 + 0xC], 12);
     for (size_t n = 0; n < s.nodes.size(); ++n) {
@@ -196,7 +190,7 @@ static void BatAnimInit(World::Impl& w, BatAnim& a, int wing) {
         int16_t r[3] = {};
         if (ok) memcpy(r, &m->data[4 + 0x18 + static_cast<size_t>(slot) * 6], 6);
         for (int k = 0; k < 3; ++k) d.cur[k] = r[k];
-        if (n != 0) d.model = w.exe.S16(0x004E1F88 + static_cast<uint32_t>(slot + wing * 10) * 2);
+        if (n != 0) d.model = w.exe.S16(0x004FFEC0 + static_cast<uint32_t>(slot + wing * 10) * 2);
     }
 }
 
@@ -253,9 +247,9 @@ static void BatAnimNodeWalk(World::Impl& w, BatTask& b, const Skeleton& s, const
         }
         // the jaws (slots 8 / 9) open while the creature dives (+0x34 & 0x10000000), game mode 6 only
         if (w.gameMode == 6 && a.skeleton == 0x1D && (b.flags34 & 0x10000000)) {
-            if (slot == 8) ang[0] = 0xFFFF - static_cast<int>(b.diveT * F32(w.exe, 0x004E1FB8));
+            if (slot == 8) ang[0] = 0xFFFF - static_cast<int>(b.diveT * 16384.0f);
             if (slot == 9)
-                ang[0] = (static_cast<int>(b.diveT * F32(w.exe, 0x004E1FB4)) - static_cast<int>(b.diveT * F32(w.exe, 0x004E1FB0))) - 0xFFFF;
+                ang[0] = (static_cast<int>(b.diveT * 2.048e+04f) - static_cast<int>(b.diveT * -16384.0f)) - 0xFFFF;
         }
     }
     mx::RotZ(m, ang[2]);
@@ -281,7 +275,7 @@ static void BatEditNodeModel(World::Impl& w, BatTask& b, int slot) {
     const BatAnimNode& d = a.node[slot];
     auto e = std::make_shared<ModelEdit>();
     if (slot < 8) {
-        const uint32_t ent = 0x004E1D48 + static_cast<uint32_t>(slot) * 0x40;
+        const uint32_t ent = 0x004FFC80 + static_cast<uint32_t>(slot) * 0x40;
         float pts[128][3] = {};
         auto transform = [&](uint32_t points, int ref, uint32_t list) {
             if (ref < 0 || ref >= 10) return;
@@ -297,7 +291,7 @@ static void BatEditNodeModel(World::Impl& w, BatTask& b, int slot) {
             }
         };
         transform(exe.U32(ent), S8(exe, ent + 4), ent + 0x29);
-        if (slot == 7) transform(exe.U32(0x004E1F08), S8(exe, 0x004E1F4C), 0x004E1F39);
+        if (slot == 7) transform(exe.U32(0x004FFE40), S8(exe, 0x004FFE84), 0x004FFE71);
         int moved = 0;
         const bool first = b.f1358 == 0;
         int recorded = 0;  // local_6d0 (A entries written by this call)
@@ -307,7 +301,7 @@ static void BatEditNodeModel(World::Impl& w, BatTask& b, int slot) {
                 // first draw, slots < 6: the vertices listed at 0x004E1DB1 + slot * 0x40 record their normal in A
                 if (first && slot < 6) {
                     for (uint32_t n = 0; n < 64; ++n) {
-                        const int8_t c = S8(exe, 0x004E1DB1 + static_cast<uint32_t>(slot) * 0x40 + n);
+                        const int8_t c = S8(exe, 0x004FFCE9 + static_cast<uint32_t>(slot) * 0x40 + n);
                         if (c == -1) break;
                         if (c != v) continue;
                         if (recorded < 35) {
@@ -358,7 +352,7 @@ static void BatEditNodeModel(World::Impl& w, BatTask& b, int slot) {
     auto nx = w.batNormalX.find(d.model);  // normal-x writes of first draws stay in the model data
     if (nx != w.batNormalX.end())
         for (const auto& [v, src] : nx->second) e->normalX.push_back({ v, src.model, src.index });
-    const bool lit = w.runner->scene == 0x15 || d.m.m[14] <= F32(exe, 0x004E1FD8);
+    const bool lit = w.runner->scene == 0x15 || d.m.m[14] <= -515.0f;
     e->diffuse = lit ? 1.0f : 0.6f;  // 0x3F19999A
     w.modelEdits[d.model] = std::move(e);
 }
@@ -388,7 +382,7 @@ static void BatSkelDraw(World::Impl& w, BatTask& b) {
         a.flags = static_cast<uint8_t>((a.flags & 0xF8) | 4);
     }
     const Skeleton& s = w.EnemySkeleton(a.skeleton);
-    const Motion* mo = w.EnemyMotion(a.motion, exe.S16(0x004E0724 + a.skeleton * 2));
+    const Motion* mo = w.EnemyMotion(a.motion, exe.S16(0x004FE590 + a.skeleton * 2));
     if (!mo || mo->data.empty() || s.nodes.empty() || a.tick / 2 + 1 >= mo->StoredFrames()) {
         w.Note("bat skeleton draw: motion " + std::to_string(a.motion) + " missing");
         return;
@@ -403,7 +397,7 @@ static void BatSkelDraw(World::Impl& w, BatTask& b) {
         if (a.tick & 1) {
             float nx[3];
             mo->RootPosition(a.tick / 2 + 1, nx);
-            const float h = F32(exe, 0x004C43AC);  // 0.5
+            const float h = 0.5f;  // 0.5
             for (int k = 0; k < 3; ++k) root[k] = (nx[k] - root[k]) * h + root[k];
         }
         for (int k = 0; k < 3; ++k) ang[k] = r0[k];
@@ -426,7 +420,7 @@ static void BatSkelDraw(World::Impl& w, BatTask& b) {
         mx::RotX(m, b.rot[0]);
     }
     mx::Scale(m, b.scale, b.scale, b.scale);
-    if (b.dying != 0) mx::Scale(m, 1.0f, static_cast<float>(0x3D - b.counter) * F32(exe, 0x004E1FBC), 1.0f);
+    if (b.dying != 0) mx::Scale(m, 1.0f, static_cast<float>(0x3D - b.counter) * 0.016393442f, 1.0f);
     mx::Translate(m, root[0], root[1], root[2]);
     for (int k = 0; k < 3; ++k) a.node[0].cur[k] = ang[k];
     mx::RotZ(m, ang[2]);
@@ -443,16 +437,16 @@ static void BatSkelDraw(World::Impl& w, BatTask& b) {
         const float x = d.m.m[12];  // world x of the node (0x009A6040 x node matrix)
         bool show = (b.flags34 & 0x8000000) || w.runner->scene != 0x19;
         if (!show) {
-            const float lim = i >= 7 ? F32(exe, 0x004E1FD4) : i <= 2 ? F32(exe, 0x004E1FD0) : i <= 4 ? F32(exe, 0x004E1FCC)
-                                                                                                    : F32(exe, 0x004E1FC8);
+            const float lim = i >= 7 ? -540.8f : i <= 2 ? -542.0f : i <= 4 ? -542.5f
+                                                                                                    : -544.0f;
             show = x <= lim;
         }
         if (show) {
             WorldDraw* body = nullptr;
             if (b.f1338 != 0) {
-                body = w.Draw(d.model, d.m, 8, (F32(exe, 0x004E1FC4) - static_cast<float>(b.counter)) * F32(exe, 0x004E1FC0), false, i);
+                body = w.Draw(d.model, d.m, 8, (8e+01f - static_cast<float>(b.counter)) * 0.0125f, false, i);
             } else if (b.state == 6 && i == 7) {
-                body = w.Draw(b.wing == 0 ? 0x1371 : 0x1370, d.m, 8, -1.0f, false, i);  // (0x0041EBB0 debug no-op before)
+                body = w.Draw(b.wing == 0 ? 0x13BF : 0x13BE, d.m, 8, -1.0f, false, i);  // (0x0041EBB0 debug no-op before)
             } else {
                 body = w.Draw(d.model, d.m, 8, -1.0f, false, i);
             }
@@ -466,32 +460,32 @@ static void BatSkelDraw(World::Impl& w, BatTask& b) {
 
 // 0x0042DFD0(seg, t): uniform quadratic B-spline weights ((1-t)^2/2, (1-t)t + 1/2, t^2/2)
 static void SplineWeights(const ExeImage& exe, float t, float w[3]) {
-    const float h = F32(exe, 0x004C43AC);  // 0.5
-    const float u = F32(exe, 0x004C4380) - t;
+    const float h = 0.5f;  // 0.5
+    const float u = 1.0f - t;
     w[0] = u * u * h;
     w[1] = u * t + h;
     w[2] = t * t * h;
 }
 
 static uint32_t SplinePoints(const BatTask& b) {  // 0x0055E200 + (seg + (idx + group * 10) * 8) * 2: s8 (x, z) points
-    return 0x0055E200 + static_cast<uint32_t>((b.c.seg + (b.idx + b.c.group * 10) * 8) * 2);
+    return 0x004DBE88 + static_cast<uint32_t>((b.c.seg + (b.idx + b.c.group * 10) * 8) * 2);
 }
 
 // Target point in the grid cell (b.c.cell): x = ((base + start) - size * 0.5) + rand() % (size + 1) + cell * size
 static void BatPickTarget(World::Impl& w, BatTask& b, uint32_t siteX, uint32_t siteZ) {
     const ExeImage& exe = w.exe;
     const uint32_t g = static_cast<uint32_t>(b.c.group) * 2;
-    const float half = F32(exe, 0x004C4CA0);
+    const float half = 4.0f;
     {
-        const int size = S8(exe, 0x0055E574 + g);
+        const int size = S8(exe, 0x004DC1FC + g);
         const int r = w.Rand(siteX) % (size + 1);
-        const float base = static_cast<float>(S8(exe, 0x0055E568 + g)) + b.c.start[0];
+        const float base = static_cast<float>(S8(exe, 0x004DC1F0 + g)) + b.c.start[0];
         b.c.target[0] = (static_cast<float>(r) + (base - static_cast<float>(size) * half)) + static_cast<float>(b.c.cell[0] * size);
     }
     {
-        const int size = S8(exe, 0x0055E575 + g);
+        const int size = S8(exe, 0x004DC1FD + g);
         const int r = w.Rand(siteZ) % (size + 1);
-        const float base = static_cast<float>(S8(exe, 0x0055E569 + g)) + b.c.start[1];
+        const float base = static_cast<float>(S8(exe, 0x004DC1F1 + g)) + b.c.start[1];
         b.c.target[1] = (static_cast<float>(r) + (base - static_cast<float>(size) * half)) + static_cast<float>(b.c.cell[1] * size);
     }
 }
@@ -524,7 +518,6 @@ static int BatStartDive(World::Impl& w, BatTask& b) {
         }
     }
     b.c.diveOff[0] = b.c.diveOff[1] = 0;
-    if (w.horde) HordeBatDive(w, b.c.diveOff);  // port only: the dive ends at a barrel of the row (world_horde.cpp)
     if (w.players == 2) b.target = static_cast<int8_t>(w.Rand(0x0043D5E9) & 1);
     else if (w.playersInGame == 0) b.target = 0;
     else if (w.playersInGame == 1) b.target = 1;
@@ -534,7 +527,7 @@ static int BatStartDive(World::Impl& w, BatTask& b) {
     const int yaw = b.rot[1];
     const int d = a - yaw;
     const int ad = d < 0 ? yaw - a : d;
-    const float k = F32(w.exe, 0x005643F4);
+    const float k = 0.0018310546f;
     if (ad < 0x8001) {
         b.c.turnFrames = static_cast<float>(ad) * k;
         b.c.turn = yaw < a ? 0x222 : -0x222;
@@ -567,54 +560,52 @@ static void TaskBatBlood(Task& t) {
 static void TaskBatSplash(Task& t) {
     World::Impl& w = *CurrentWorld();
     BatSplashTask& k = t.As<BatSplashTask>();
-    const ExeImage& exe = w.exe;
     if (k.fn == 0x0043E540) {
         if (--k.timer == 0) k.fn = 0x0043E650;
         Mat4 m = Mat4::Identity();
         mx::Translate(m, k.pos[0], k.pos[1], k.pos[2]);
         mx::RotY(m, k.yaw);
-        const int a = static_cast<int>(static_cast<float>(k.timer) * F32(exe, 0x004C4CA4));
+        const int a = static_cast<int>(static_cast<float>(k.timer) * 136.53334f);
         // (the timer was read again after the decrement: the same value)
-        const float s1 = static_cast<float>(static_cast<float>(CosA(a) * k.scale) * F32(exe, 0x004C49C0));
+        const float s1 = static_cast<float>(static_cast<float>(CosA(a) * k.scale) * 3.0f);
         Mat4 q = m;
         mx::Scale(q, s1, 1.0f, s1);
-        w.Draw(0x1A38, q);
+        w.Draw(0x1AEC, q);
         const float s2 = static_cast<float>(SinA(a) * k.scale);
         mx::Scale(m, s2, s2, s2);
-        w.Draw(static_cast<int>(w.seedCounter % 30u) + 0x15E4, m);
+        w.Draw(static_cast<int>(w.seedCounter % 30u) + 0x166E, m);
         return;
     }
     if (0x1D < ++k.timer && 0x1D < ++k.fade) w.ts.KillCurrent();
     Mat4 m = Mat4::Identity();
     mx::Translate(m, k.pos[0], k.pos[1], k.pos[2]);
     mx::RotY(m, k.yaw);
-    const float s = static_cast<float>(k.scale * F64(exe, 0x0055CB00));
+    const float s = static_cast<float>(k.scale * 3.0);
     mx::Scale(m, s, 1.0f, s);
-    w.Draw(0x1A38, m, 8, static_cast<float>(0x28 - k.fade) * F32(exe, 0x005643F8));
+    w.Draw(0x1AEC, m, 8, static_cast<float>(0x28 - k.fade) * 0.025f);
 }
 
 // 0x0043DA20: shot bat falling to the floor, removed after 60 frames
 static void TaskBatDead(Task& t) {
     World::Impl& w = *CurrentWorld();
     BatTask& b = t.As<BatTask>();
-    const ExeImage& exe = w.exe;
     if (0x3B < b.counter++) {
         w.batList[b.idx] = nullptr;
         b.flags34 = (b.flags34 & ~1u) | 0x80018000u;  // Actor_Destroy 0x00409CC0
         w.ts.KillCurrent();
     }
-    if (b.c.group != 2 || b.idx < 3 || b.pos[0] < F32(exe, 0x005643F0)) {
-        const float floor = w.ground + F32(exe, 0x004C4380);
+    if (b.c.group != 2 || b.idx < 3 || b.pos[0] < -504.0f) {
+        const float floor = w.ground + 1.0f;
         if (b.pos[1] <= floor) {
             b.pos[1] = floor;
         } else {
-            const float vy = b.vy - F32(exe, 0x0055D7C0);
+            const float vy = b.vy - 0.01633f;
             b.vy = vy;
             b.pos[1] = vy + b.pos[1];
             if (b.pos[1] < w.ground) b.pos[1] = w.ground;
         }
     }
-    if (b.c.group != 2 || b.pos[0] <= b.c.start[0] - F32(exe, 0x004C43A0) || (b.flags34 & 0x8000000)) {
+    if (b.c.group != 2 || b.pos[0] <= b.c.start[0] - 8.0f || (b.flags34 & 0x8000000)) {
         b.rot[1] += 0x8000;
         BatSkelDraw(w, b);  // 0x0040F4F0
         b.rot[1] -= 0x8000;
@@ -642,16 +633,16 @@ static void TaskBat(Task& t) {
     BatCtl& c = b.c;
     if (w.runner->camera.camId == Cam(w.typingReferenceActive, 0x47, 0x57)) return;  // Todus.exe 0x00429F70
     if (b.lock) b.slot120 = static_cast<int8_t>(b.lock->slot);  // +0x120 is written by the table task 0x00408DD0
-    const float k5643f0 = F32(exe, 0x005643F0);
+    const float k5643f0 = -504.0f;
     // ---- shot
     if ((b.flags34 & 8) && b.state != 0 &&
-        (b.state != 1 || S8(exe, 0x0055E534 + static_cast<uint32_t>(c.group * 10 + b.idx)) <= b.counter)) {
+        (b.state != 1 || S8(exe, 0x004DC1BC + static_cast<uint32_t>(c.group * 10 + b.idx)) <= b.counter)) {
         {  // 0x00430C50: blood at the view-space point (+0x70)
             BatBloodTask* k = w.NewTask<BatBloodTask>(TaskBatBlood, 0x00430BD0);
             memcpy(k->pos, b.viewPos, 12);
             k->model = 0x3A;
         }
-        BatAnimBlend(c.anim, 0x219, 0, 4);  // 0x0040F860
+        BatAnimBlend(c.anim, 0x242, 0, 4);  // 0x0040F860
         --w.liveEnemies;
         --w.attackers;
         if (w.cfg.eventMode == 0) w.Sound((w.Rand(0x0043C4E6) & 1) ? 0x1D18A9u : 0x1E18A9u);
@@ -663,12 +654,12 @@ static void TaskBat(Task& t) {
         ++w.player[p].hits;
         {  // 0x0043E4C0: splash effect
             float y, s = 1.0f;
-            const float k4cc0 = F32(exe, 0x004C4CC0);
+            const float k4cc0 = 0.01f;
             if (c.group == 2 && b.idx >= 3 && !(b.pos[0] < k5643f0)) {
-                y = static_cast<float>(b.idx) * k4cc0 + F32(exe, 0x005643EC);
+                y = static_cast<float>(b.idx) * k4cc0 + 40.4f;
                 s = 0.75f;
             } else if (c.group == 2) {
-                y = (static_cast<float>(b.idx) * k4cc0 + w.ground) + F32(exe, 0x005643E8);
+                y = (static_cast<float>(b.idx) * k4cc0 + w.ground) + 0.51f;
             } else {
                 y = static_cast<float>(b.idx) * k4cc0 + w.ground;
             }
@@ -730,16 +721,16 @@ static void TaskBat(Task& t) {
             b.rot[1] = d / 4 + b.rot[1];
         }
         if (c.group == 2 && b.idx >= 3) {
-            if (!(b.pos[1] < F32(exe, 0x005643E4)) && b.pos[0] < k5643f0) {
+            if (!(b.pos[1] < 41.4f) && b.pos[0] < k5643f0) {
                 const uint32_t u = 0xBCDEFC7Au;
                 memcpy(&b.vy, &u, 4);
             }
             if (b.vy < 0.0f) {
-                const float vy = b.vy - F32(exe, 0x0055CB10);
+                const float vy = b.vy - 0.02722f;
                 b.rot[0] -= 0x180;
                 b.vy = vy;
                 b.pos[1] = vy + b.pos[1];
-                const float floor = w.ground + F32(exe, 0x004C4380);
+                const float floor = w.ground + 1.0f;
                 if (b.pos[1] < floor) {
                     b.pos[1] = floor;
                     b.vy = 0;
@@ -748,7 +739,7 @@ static void TaskBat(Task& t) {
             }
         }
         c.t = c.t + c.tStep;
-        if (!(c.t < F32(exe, 0x005643E0))) {
+        if (!(c.t < 0.99f)) {
             c.t = 0;
             if (5 < ++c.seg) {
                 if (c.group == 2 && b.idx < 3) {
@@ -764,8 +755,8 @@ static void TaskBat(Task& t) {
     }
     case 2: {
         b.rot[1] += c.turn;
-        c.turnCount = c.turnCount + F32(exe, 0x004C4380);
-        const double k = F64(exe, 0x005643D8);
+        c.turnCount = c.turnCount + 1.0f;
+        const double k = 0.1;
         const float x = static_cast<float>(static_cast<float>(SinA(b.rot[1]) * k) + b.pos[0]);
         b.pos[0] = x;
         b.pos[2] = static_cast<float>(static_cast<float>(CosA(b.rot[1]) * k) + b.pos[2]);
@@ -779,31 +770,30 @@ static void TaskBat(Task& t) {
             b.diveT = 0;
             const uint32_t u = 0x3CDD2F1Bu;
             memcpy(&b.diveDt, &u, 4);
-            BatAnimBlend(c.anim, 0x217, 0, 4);  // 0x0040F860
-            b.radius = b.scale * F32(exe, 0x0055E174);
+            BatAnimBlend(c.anim, 0x240, 0, 4);  // 0x0040F860
+            b.radius = b.scale * 2.4f;
         }
         break;
     }
     case 3: {
-        if (b.diveT < F32(exe, 0x005643D0)) {
+        if (b.diveT < 0.55f) {
 
-            const float k1a8 = F32(exe, 0x0055E1A8);
+            const float k1a8 = 1.6f;
             b.pos[0] = ((w.cam.pos[0] + c.diveOff[0]) - c.dive[0]) * b.diveT * k1a8 + c.dive[0];
-            const int a = static_cast<int>(b.diveT * F32(exe, 0x004E1FE0)) & 0xFFFF;
+            const int a = static_cast<int>(b.diveT * 32768.0f) & 0xFFFF;
             const float s1 = static_cast<float>(SinA(a) * static_cast<double>(w.cam.pos[1] - c.dive[1]));
             const float s2 = static_cast<float>(SinA(w.cam.pitch));
-            b.pos[1] = static_cast<float>(static_cast<float>((s2 + s2) + s1) * F64(exe, 0x005643C8)) + c.dive[1];
+            b.pos[1] = static_cast<float>(static_cast<float>((s2 + s2) + s1) * 0.8999999761581421) + c.dive[1];
             b.pos[2] = ((w.cam.pos[2] + c.diveOff[1]) - c.dive[2]) * b.diveT * k1a8 + c.dive[2];
-            b.rot[0] = static_cast<int>((F32(exe, 0x004C4380) - b.diveT) * F32(exe, 0x005643C0));
+            b.rot[0] = static_cast<int>((1.0f - b.diveT) * 8192.0f);
 
         }
-        const float dt = b.diveDt - F32(exe, 0x005643BC);
+        const float dt = b.diveDt - 0.0005f;
         b.diveDt = dt;
         b.diveT = dt + b.diveT;
-        if (dt <= F32(exe, 0x004C4CC0)) {
+        if (dt <= 0.01f) {
             const int p = b.target;
-            if (w.horde) HordeBatStrike(w);  // port only: the barrel takes the bite (world_horde.cpp)
-            else if (p >= 0 && p < 2 && w.player[p].state == 5) w.PlayerTakeHit(p, 1, 10);  // 0x00415300
+            if (p >= 0 && p < 2 && w.player[p].state == 5) w.PlayerTakeHit(p, 1, 10);  // 0x00415300
             if (!(b.flags34 & 0x8000000) && b.idx < 3) b.flags34 |= 0x8000000;
             b.state = 4;
             c.yawRate = -0x240;
@@ -814,13 +804,13 @@ static void TaskBat(Task& t) {
         break;
     }
     case 4: {
-        const float vy = b.vy - F32(exe, 0x004C4D04);
+        const float vy = b.vy - 0.04f;
         b.vy = vy;
         b.pos[1] = vy + b.pos[1];
         b.rot[0] += c.yawRate;
-        c.yawRate = static_cast<int>(static_cast<float>(c.yawRate) * F32(exe, 0x005643B8));
+        c.yawRate = static_cast<int>(static_cast<float>(c.yawRate) * 1.01f);
         if (b.rot[0] < 0x2000) b.rot[0] = 0x2000;
-        b.diveT = b.diveT * F32(exe, 0x004C43A8);
+        b.diveT = b.diveT * 0.8f;
         if (b.pos[1] <= c.dive[1]) {
             b.diveT = 0;
             b.flags34 &= ~0x10000000u;
@@ -841,7 +831,7 @@ static void TaskBat(Task& t) {
             b.circleCount = 0;
             BatAnimSet(c.anim, 0x218);  // 0x0040F840
             c.speed = 2.0f;
-            b.radius = b.scale * F32(exe, 0x004C4CA0);
+            b.radius = b.scale * 4.0f;
         }
         break;
     }
@@ -855,7 +845,7 @@ static void TaskBat(Task& t) {
         if (0x8000 < ad) d = yaw - ty;
         b.rot[1] = d / 32 + yaw;
         const int cc = b.circleCount++;
-        const float sp = c.speed * F32(exe, 0x004C4CC8);
+        const float sp = c.speed * 0.1f;
         const float dx = static_cast<float>(SinA(b.rot[1]) * sp);
         const float dz = static_cast<float>(CosA(b.rot[1]) * sp);
         bool collided = false;
@@ -863,7 +853,7 @@ static void TaskBat(Task& t) {
         bool loop = false;
         if (cc > 0x1E && c.count > 0) {
             loop = true;
-            const float k8c = F32(exe, 0x004C4C8C), kr = F32(exe, 0x0055E1C8);
+            const float k8c = 2e+01f, kr = 6.0f;
             for (int i = 0; i < c.count; ++i) {
                 if (i == b.idx || !w.batList[i]) continue;
                 BatTask& o = *static_cast<BatTask*>(w.batList[i]);
@@ -894,7 +884,7 @@ static void TaskBat(Task& t) {
                 b.pos[0] = dx + b.pos[0];
                 b.pos[2] = dz + b.pos[2];
             } else if (b.bumped == 0) {
-                const float kr = F32(exe, 0x0055E1C8);
+                const float kr = 6.0f;
                 c.target[0] = static_cast<float>(SinA(newDir) * kr) + b.pos[0];
                 c.target[1] = static_cast<float>(CosA(newDir) * kr) + b.pos[2];
             } else {
@@ -908,7 +898,7 @@ static void TaskBat(Task& t) {
         }
         const int c2 = b.counter++;
         const float ez = c.target[1] - b.pos[2], ex = c.target[0] - b.pos[0];
-        if (c2 > 600 || std::sqrt(ex * ex + ez * ez) < F32(exe, 0x0055D2B4)) {
+        if (c2 > 600 || std::sqrt(ex * ex + ez * ez) < 5.0f) {
             const int r1 = w.Rand(0x0043D07A) & 7;
             const int r2 = w.Rand(0x0043D08E) & 7;
             c.cell[0] = static_cast<int8_t>(r1 + 1);
@@ -930,7 +920,7 @@ static void TaskBat(Task& t) {
         break;
     }
     // ---- draw: the skeleton (yaw + 0x8000), in stage 1 scene 3 its reflection in the water, and the shadow
-    const bool drawn = ((c.group != 2 || b.pos[0] <= c.start[0] - F32(exe, 0x004C43A0) || (b.flags34 & 0x8000000) ||
+    const bool drawn = ((c.group != 2 || b.pos[0] <= c.start[0] - 8.0f || (b.flags34 & 0x8000000) ||
                          b.idx >= 3) &&
                         b.state != 0 && b.state != 6) ||
                        (c.group == 2 && b.idx >= 3 && w.runner->flags[2] == 1);
@@ -945,8 +935,8 @@ static void TaskBat(Task& t) {
             // edits of the draw above (0x0040F960)
             const float y = b.pos[1];
             b.flags34 |= 0x1000000;
-            b.pos[1] = (c.dive[1] - (y - c.dive[1])) - F32(exe, 0x0055D228);
-            if (b.state == 3) b.pos[1] = b.pos[1] - F32(exe, 0x004C4CA0);
+            b.pos[1] = (c.dive[1] - (y - c.dive[1])) - 1.75f;
+            if (b.state == 3) b.pos[1] = b.pos[1] - 4.0f;
             if (b.state == 2 || b.state == 3) b.rot[0] += 0x8000;
             w.LightChar();  // 0x0041DC70: the reflection uses the body's actor lighting too
             BatSkelDraw(w, b);
@@ -959,12 +949,12 @@ static void TaskBat(Task& t) {
         ++c.anim.time;
         if (c.group != 2 || b.idx < 3 || !(k5643f0 < b.pos[0])) {
             Mat4 m = Mat4::Identity();
-            const float h = c.group == 2 ? F32(exe, 0x005643E8) : F32(exe, 0x004C4CC8);
+            const float h = c.group == 2 ? 0.51f : 0.1f;
             mx::Translate(m, b.pos[0], w.ground + h, b.pos[2]);
             mx::RotY(m, b.rot[1]);
             mx::Translate(m, 0.0f, 0.0f, -1.0f);
             mx::Scale(m, 4.0f, 1.0f, 8.0f);
-            w.Draw(0x10D0, m);
+            w.Draw(0x110D, m);
         }
     }
     mx::Transform(w.cam.view, b.pos, b.viewPos);
@@ -1029,7 +1019,7 @@ static void TaskBatInit(Task& t) {
         }
         float wt[3], wt2[3];
         SplineWeights(exe, 0.0f, wt);
-        const uint32_t pts = 0x0055E200 + static_cast<uint32_t>((b.idx + c.group * 10) * 16);
+        const uint32_t pts = 0x004DBE88 + static_cast<uint32_t>((b.idx + c.group * 10) * 16);
         const float b0 = S8(exe, pts), b1 = S8(exe, pts + 1), b2 = S8(exe, pts + 2), b3 = S8(exe, pts + 3),
                     b4 = S8(exe, pts + 4), b5 = S8(exe, pts + 5);
         b.pos[0] = ((b2 * wt[1] + b4 * wt[2]) + b0 * wt[0]) + c.start[0];
@@ -1046,8 +1036,8 @@ static void TaskBatInit(Task& t) {
         b.counter = 0;
         b.delay = b.idx * 20;
         b.f1358 = b.dying = b.bumped = 0;
-        c.f14 = static_cast<float>(b.idx + 1) * F32(exe, 0x004C4D10);
-        b.pos[1] = b.pos[1] + F32(exe, 0x004C4380);
+        c.f14 = static_cast<float>(b.idx + 1) * 0.3f;
+        b.pos[1] = b.pos[1] + 1.0f;
         b.flags34 |= 0x8000;
         if (c.group == 2 && b.idx >= 3) {
             b.flags34 |= 0x8000000;
@@ -1068,17 +1058,17 @@ static void TaskBatInit(Task& t) {
     c.dive[1] = b.pos[1];
     c.seg = 0;
     c.t = 0;
-    c.tStep = F32(exe, 0x0055E520 + static_cast<uint32_t>(c.group) * 4);
+    c.tStep = F32(exe, 0x004DC1A8 + static_cast<uint32_t>(c.group) * 4);
     if (c.group == 2) {
         if (b.idx == 1) c.tStep = 0.05f;   // 0x3D4CCCCD
         if (b.idx >= 2) c.tStep = 0.025f;  // 0x3CCCCCCD
     }
     if (c.group == 3 && (b.idx % 2) == 1) c.tStep = 0.06f;  // 0x3D75C28F
     b.slot120 = -1;
-    c.anim.motion = 0x218;
+    c.anim.motion = 0x241;
     BatAnimInit(w, c.anim, b.wing);  // 0x0040EAE0
     c.anim.time = w.Rand(0x0043C395) % 0x33;
-    b.radius = b.scale * F32(exe, 0x004C4CA0);
+    b.radius = b.scale * 4.0f;
     if (c.group != 2) {
         if (b.lock) {
             BatSyncLock(b);
@@ -1135,9 +1125,9 @@ static void TaskTrainBat(Task& t) {
     if (b.lock) b.slot120 = static_cast<int8_t>(b.lock->slot);
     if (b.flags34 & 8) {
         w.SpawnBlood430BD0(b.pos);
-        BatAnimBlend(b.c.anim, 0x219, 0, 4);
+        BatAnimBlend(b.c.anim, 0x242, 0, 4);
         w.Sound((w.Rand(0x0043D84C) & 1) == 0 ? 0x1E18A9u : 0x1D18A9u);
-        w.SpawnSplash43E4C0(b.rot[1], b.pos[0], w.ground + F32(w.exe, 0x004C4CC0), b.pos[2], 1.0f);
+        w.SpawnSplash43E4C0(b.rot[1], b.pos[0], w.ground + 0.01f, b.pos[2], 1.0f);
         b.counter = 0;
         b.dying = 1;
         b.vy = 0;
@@ -1146,8 +1136,8 @@ static void TaskTrainBat(Task& t) {
         b.fn = 0x0043DB70;
         t.fn = TaskTrainBatDead;
     }
-    b.pos[2] -= w.modes->lessonDiff * F32(w.exe, 0x004E3100) + F32(w.exe, 0x004D1D24);
-    if (b.pos[2] < F32(w.exe, 0x0055D2DC)) {
+    b.pos[2] -= w.modes->lessonDiff * 0.02f + 0.2f;
+    if (b.pos[2] < -1.32e+03f) {
         RemoveTrainBat(w, b);
         return;
     }
@@ -1159,7 +1149,7 @@ static void TaskTrainBat(Task& t) {
     mx::Translate(shadow, b.pos[0] - 1.0f, -8.25f, b.pos[2] + 1.0f);
     mx::RotY(shadow, b.rot[1]);
     mx::Scale(shadow, 4.0f, 1.0f, 8.0f);
-    w.Draw(0x10D0, shadow);
+    w.Draw(0x110D, shadow);
     mx::Transform(w.cam.view, b.pos, b.viewPos);
     w.RegisterTarget(&b);
     memcpy(b.lock->point, b.pos, 12);
@@ -1175,7 +1165,7 @@ static void TaskTrainBatInit(Task& t) {  // 0x0043D6E0
     memcpy(b.c.prev, b.pos, 12);
     BatAnimInit(w, b.c.anim, b.wing);
     b.c.anim.time = w.Rand(0x0043D752) % 0x33;
-    b.radius = b.scale * F32(w.exe, 0x004C4CA0);
+    b.radius = b.scale * 4.0f;
     BatSyncLock(b);
     w.lockOn.AddDirect(b.lock);
     b.slot120 = static_cast<int8_t>(b.lock->slot);
@@ -1202,7 +1192,7 @@ void SpawnTrainBat(World::Impl& w, const SpawnRecord& r) {  // 0x0043BE60
 
 // 0x0043BD30 (actor type 0x40 variants 0 / 1): the group (variant 0: 1 bat; 1: 8, 10 with two players; scenes 0xE /
 // 0x12: 6 / 8; scene 0x19: 4)
-void World::Impl::SpawnBatGroup(const SpawnRecord& r, int variant, int count) {
+void World::Impl::SpawnBatGroup(const SpawnRecord& r, int variant) {
     int n = 1;
     if (variant == 1) {
         n = players == 2 ? 10 : 8;
@@ -1225,7 +1215,6 @@ void World::Impl::SpawnBatGroup(const SpawnRecord& r, int variant, int count) {
         const int vacant = static_cast<int>(std::count(std::begin(actorSlots),std::end(actorSlots),nullptr));
         n = std::min(n,vacant);
     }
-    if (count > 0) n = std::min(count, 10);  // port only (the Horde mode's groups)
     batAlive = 0;
     for (auto& p : batList) p = nullptr;
     for (int i = 0; i < n; ++i) {

@@ -1,0 +1,57 @@
+# Egyptian Arabic (Masri) language profile: the letters, cells and joining of
+# lang/ar.toml unchanged; only the name and the word pool (dict/arz/pool,
+# colloquial Cairene) differ. See lang/ar.toml for how right to left, joined
+# letters and the connector work, and lang/de.toml for the field descriptions.
+# Same keyboard as Arabic (X layout `ara`, TOD_KEYBOARD=ar_EG.UTF-8). Spelling is
+# not standardised; the pool uses the common Cairene writing, with the
+# standard 28 letters only (no گ پ چ ڤ).
+
+name = "مصري"
+menu = "Masri"
+weight = 5
+rtl = true
+# rendered at a fixed size (render), not scaled like a Latin letter; the
+# regular weight, as bold fills the loops of ق ة ف م at 13 pixels
+font = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+# every letter cell, so that joined letters meet
+advance = 1.0
+connector = ":"
+
+[letters]
+"ب" = { cell = "A", render = "ب", joins = true }
+"ت" = { cell = "B", render = "ت", joins = true }
+"ث" = { cell = "C", render = "ث", joins = true }
+"ج" = { cell = "D", render = "ج", joins = true }
+"ح" = { cell = "E", render = "ح", joins = true }
+"خ" = { cell = "F", render = "خ", joins = true }
+"س" = { cell = "G", render = "س", joins = true }
+"ش" = { cell = "H", render = "ش", joins = true }
+"ص" = { cell = "I", render = "ص", joins = true }
+"ض" = { cell = "J", render = "ض", joins = true }
+"ط" = { cell = "K", render = "ط", joins = true }
+"ظ" = { cell = "L", render = "ظ", joins = true }
+"ع" = { cell = "M", render = "ع", joins = true }
+"غ" = { cell = "N", render = "غ", joins = true }
+"ف" = { cell = "O", render = "ف", joins = true }
+"ق" = { cell = "P", render = "ق", joins = true }
+"ك" = { cell = "Q", render = "ك", joins = true }
+"ل" = { cell = "R", render = "ل", joins = true }
+"م" = { cell = "S", render = "م", joins = true }
+"ن" = { cell = "T", render = "ن", joins = true }
+"ه" = { cell = "U", render = "ه", joins = true }
+"ي" = { cell = "V", render = "ي", joins = true }
+"ئ" = { cell = "W", render = "ئ", joins = true }
+"ا" = { cell = "1", render = "ا" }
+"أ" = { cell = "2", render = "أ" }
+"إ" = { cell = "3", render = "إ" }
+"آ" = { cell = "4", render = "آ" }
+"د" = { cell = "5", render = "د" }
+"ذ" = { cell = "6", render = "ذ" }
+"ر" = { cell = "7", render = "ر" }
+"ز" = { cell = "8", render = "ز" }
+"و" = { cell = "9", render = "و" }
+"ؤ" = { cell = "0", render = "ؤ" }
+"ة" = { cell = "#", render = "ة" }
+"ى" = { cell = "@", render = "ى" }
+"ء" = { cell = "%", render = "ء" }
+

@@ -91,6 +91,8 @@ public:
     void setDynamicRank(int rank) { dynamicRank_ = rank; }
     void setChapter(int chapter) { chapter_ = chapter; }
     void setDifficulty(TypingDifficulty difficulty) { difficulty_ = difficulty; }
+    // [0x005E569C] of 0x004AD5E0, the factor FUN_004B0280 applies to the word selector.
+    void setWordScale(float scale) { wordScale_ = scale; }
     void setProfilePath(std::string path);
     void noteDamage(bool smallThreat, bool otherTarget);
     TypingFinalEvaluation finalEvaluation(unsigned totalCivilians, unsigned rescuedCivilians, bool cleared) const;
@@ -105,6 +107,11 @@ public:
     int finalRank(const TypingFinalEvaluation& evaluation) const { return profile_.finalRank(evaluation); }
     int storeFinal(const TypingFinalEvaluation& evaluation, std::string_view name);
     const auto& finalRecords() const { return profile_.finalRecords(); }
+    const auto& chapterRanks() const { return profile_.chapterRanks(); }
+    // AC Chapter Result ranking (Todus 0x00491A30 / 0x00491B70): the finished chapter's points against its table of ten.
+    int chapter() const { return chapter_; }
+    int chapterRankOfResult() const;
+    int storeChapterRank(std::string_view name);
     uint64_t currentChapterPoints(unsigned rescuedCivilians) const;
     uint64_t runPoints(unsigned rescuedCivilians) const {
         return stats_.points-std::min(stats_.points,chapterStats_.points)+currentChapterPoints(rescuedCivilians);
@@ -176,6 +183,7 @@ private:
     uint32_t selectedSerial_ = 0, foreignSelectedSerial_ = 0, pinnedSerial_ = 0;
     uint32_t lastMistypeSerial_ = 0;
     int wordGroup_ = 0, wordSelector_ = 100, dynamicRank_ = 1;
+    float wordScale_ = .1f;
     bool fixedWordLevel_ = false;
     bool actorWordOverrides_ = true;
     uint32_t frameCounter_ = 0;

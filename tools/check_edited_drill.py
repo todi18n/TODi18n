@@ -2,9 +2,9 @@
 """Configuration Mode end-to-end check, one language at a time (session s36).
 
 For every installed language (or --lang a,b,c; "en" = the built-in English):
-  A. Export / Import through the real menu (`play --config`, HOTD2_DIALOG_AUTO answers the file dialogs with a folder):
+  A. Export / Import through the real menu (`play --config`, TOD_DIALOG_AUTO answers the file dialogs with a folder):
        - language strip -> Enter -> action strip -> Right, Right = Export: the written todi18n-CODE.json must be byte-identical to
-         the file `dictionary_markers export` makes from the language data (a full export);
+         the file `dictionary_markers export` makes from the language data (Export of an unedited language: the sparse file with no records);
        - Left = Import with a file that replaces every Z000* pool word by "word i + word i+1" (marker words, valid in the language,
          for ja/zh/yue/wuu with their symbols): the user's override file `<save>.typing.lang-CODE.json` must appear and hold
          exactly the Z000* banks of that file.
@@ -21,9 +21,22 @@ import argparse, json, os, shutil, subprocess, sys, time
 E = os.environ
 SB, SW, SR = E['SB'], E['SW'], E['SR']
 SESSION = os.path.join(SR, 'tools/pi/local/session')
-CTL = [sys.executable, '-I', os.path.join(SR, 'tools/pi/ctl.py'), '--sock', E['HOTD2_CTL']]
-PREFIX = os.path.join(SW, 'hotd2re_save.bin')
+CTL = [sys.executable, '-I', os.path.join(SR, 'tools/pi/ctl.py'), '--sock', E['TOD_CTL']]
+PREFIX = os.path.join(SW, 'todi18n_save.bin')
 INI = PREFIX + '.typing.ini'
+
+
+def bank_of(doc, rec):
+    """The bank of a record of a todi18n-translations file: `BANK.0003`, `vi.BANK.0003`, or a local key `de:7f3a` named in "keys"."""
+    key = rec['key']
+    if ':' in key:
+        return {k['name']: k['bank'] for k in doc.get('keys', [])}[key]
+    parts = key.split('.')
+    return parts[-2] if len(parts) == 3 else parts[0]
+
+def records(doc, bank):
+    """The records of one bank (the dicts of the document itself, in file order)."""
+    return [r for r in doc['translations'] if bank_of(doc, r) == bank]
 
 def sh(*a, env=None, check=True, timeout=120):
     e = dict(E); e.update(env or {})
@@ -74,7 +87,7 @@ def check_config(code, tmp, notes, shots):
     dialog = os.path.join(tmp, 'dialog')
     shutil.rmtree(dialog, ignore_errors=True); os.makedirs(dialog)
     target = os.path.join(dialog, 'todi18n-%s.json' % fcode)
-    start('--config', env={'HOTD2_DIALOG_AUTO': dialog})
+    start('--config', env={'TOD_DIALOG_AUTO': dialog})
     time.sleep(2)
     ctl('press', 'enter'); time.sleep(1.5)                     # language chosen -> actions: Edit
     ctl('press', 'right'); time.sleep(1); ctl('press', 'right'); time.sleep(1)   # Export
@@ -84,7 +97,7 @@ def check_config(code, tmp, notes, shots):
     time.sleep(0.5)
     ctl('shot', os.path.join(shots, code + '-export.png'))
     if open(target, 'rb').read() != open(exp_full, 'rb').read():
-        notes.append('export differs from the expected full export'); return False
+        notes.append('export differs from the expected export'); return False
     shutil.copy(marker, target)                                 # the file the "user" imports
     ctl('press', 'left'); time.sleep(1)                         # Import
     ctl('press', 'enter')
@@ -94,14 +107,17 @@ def check_config(code, tmp, notes, shots):
         notes.append('import produced no user file'); return False
     time.sleep(0.5)
     ctl('shot', os.path.join(shots, code + '-import.png'))
-    got = json.load(open(uf, encoding='utf-8'))['banks']
-    want = json.load(open(marker, encoding='utf-8'))['banks']
+    def by_bank(doc):
+        out = {}
+        for r in doc['translations']:
+            out.setdefault(bank_of(doc, r), []).append(r['text'])
+        return out
+    got = by_bank(json.load(open(uf, encoding='utf-8')))
+    want = by_bank(json.load(open(marker, encoding='utf-8')))
     if set(got) != set(want):
         notes.append('user file banks %d != marker banks %d' % (len(got), len(want))); return False
-    if any([r['text'] for r in got[b]] != [r['text'] for r in want[b]] for b in want):
-        # a bank may be re-sorted by measure on save: compare as sets
-        if any(sorted(r['text'] for r in got[b]) != sorted(r['text'] for r in want[b]) for b in want):
-            notes.append('user file texts differ from the imported markers'); return False
+    if any(sorted(got[b]) != sorted(want[b]) for b in want):   # a bank may be re-sorted by measure on save: compare as sets
+        notes.append('user file texts differ from the imported markers'); return False
     return True
 
 def check_drill(code, tmp, notes, shots):

@@ -21,11 +21,9 @@ void World::Impl::BeginStageResults(int bonus) {
 
 bool World::Impl::StageResultsFrame() {
     if (!stageResults.active) return false;
-    for (auto& p : player) { p.pending = 0; p.firedThisFrame = false; }
     if (stageResults.dismiss) {
         stageResults.active = false;
         pressed = 0;  // the confirming input belongs to the results page only
-        for (auto& p : player) p.pending = 0;
         Note("stage results: continue");
         return false;
     }

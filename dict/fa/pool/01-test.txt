@@ -1,0 +1,54 @@
+# Persian test words: every letter of lang/fa.toml, joined and final shapes,
+# and two entries of two words. No lam-alef (ل before ا), as for Arabic. Not
+# a full dictionary: for Drill mode, encode it as one list and copy that to
+# every word/Z000L*.bin:
+#   grep -v -e "^#" -e "^$" dict/fa/pool/01-test.txt | sed "s/^/auto\t/" > fa.txt
+#   tools/todwords.py build --lang fa fa.txt Z.bin
+
+ایران
+فارسی
+کتاب
+خانه
+آب
+نان
+چای
+دوست
+مادر
+پدر
+برادر
+خواهر
+شب
+روز
+خورشید
+ماه
+دریا
+کوه
+گل
+باران
+زندگی
+عشق
+مدرسه
+دانشگاه
+شهر
+ژاله
+پنجره
+چشم
+گربه
+صبح
+ظهر
+نظر
+طوطی
+ضربه
+غذا
+قلم
+ثروت
+ذهن
+ذره
+هوا
+یاد
+مسئله
+مؤمن
+جزء
+حال
+نام من
+زبان فارسی

@@ -1,0 +1,339 @@
+? Was bedeutet Valentinstag für dich?
+1 Folter für alle Singles
+0 Ein romantischer Abend zu zweit
+2 Ich esse Pralinen allein im Keller
+
+? Dein Date hat Spinat im Zahn, du...
+0 sagst es ihm freundlich und leise
+2 isst den Spinat einfach mit
+1 lachst und machst ein Foto
+
+? Beschreibe deinen Chef:
+2 Er riecht nachts nach Moder
+0 Streng, aber eigentlich fair
+1 Ein Faulpelz mit Firmenwagen
+
+? Was machst du, wenn ein Zombie klingelt?
+0 Ich rufe sofort die Polizei
+1 Ich tue so, als wäre ich nicht da
+2 Ich biete ihm Kaffee und Kuchen an
+
+? Der Zug ist 90 Minuten zu spät, du...
+0 liest in Ruhe ein gutes Buch
+2 sprichst mit den Tauben am Gleis
+1 beschwerst dich laut beim Schaffner
+
+? Was isst du am liebsten zum Frühstück?
+2 Kalte Leberwurst direkt aus der Dose
+1 Nichts, ich schlafe bis mittags
+0 Müsli mit frischem Obst
+
+? Dein Nachbar bohrt sonntags um 7 Uhr.
+0 Ich frage höflich, ob es nötig ist
+1 Ich drehe den Schlager auf Anschlag
+2 Ich bohre von meiner Seite zurück
+
+? Was machst du an einem freien Sonntag?
+1 Ich bleibe den ganzen Tag im Bett
+2 Ich grabe im Wald nach Knochen
+0 Ich besuche meine Eltern
+
+? Was sammelst du?
+2 Zehennägel in Einmachgläsern
+1 Pfandflaschen der Nachbarn
+0 Briefmarken und schöne Erinnerungen
+
+? Was tust du bei einem Stromausfall?
+0 Kerzen anzünden und Brettspiele
+1 Den Kühlschrank leer essen
+2 Im Dunkeln Geistern Witze erzählen
+
+? Wie verhältst du dich im Wartezimmer?
+2 Ich huste allen ins Gesicht
+1 Ich drängle mich frech vor
+0 Ich lese still eine Zeitschrift
+
+? Du findest 50 Euro auf der Straße.
+0 Ich bringe sie zum Fundbüro
+2 Ich esse den Schein auf
+1 Ich stecke sie schnell ein
+
+? Die Schwiegermutter kommt zu Besuch.
+0 Ich backe ihr einen Kuchen
+1 Ich bin plötzlich auf Dienstreise
+2 Ich verstecke mich im Kleiderschrank
+
+? Was machst du im Fitnessstudio?
+0 Ein vernünftiges Training
+2 Die Hanteln streicheln
+1 An der Saftbar sitzen
+
+? Beschreibe dein Zimmer mit 15 Jahren:
+2 Schwarz gestrichen mit Altar
+0 Ordentlich mit vielen Büchern
+1 Ein Saustall voller Pizzakartons
+
+? Ein Mann in Lumpen torkelt auf dich zu.
+1 Ich renne und lasse die anderen da
+2 Ich torkle ihm einfach entgegen
+0 Ich frage, ob er Hilfe braucht
+
+? Was sagst du an der Supermarktkasse?
+0 Guten Tag und danke schön
+1 Gar nichts, ich starre aufs Handy
+2 Haben Sie auch Gehirne im Angebot?
+
+? Dein Lieblingsplatz im Haus?
+1 Das Sofa vor dem Fernseher
+0 Die gemütliche Küche
+2 Der feuchte Keller hinter dem Kessel
+
+? Du wirst von einem Vampir gebissen.
+0 Ich gehe sofort zum Arzt
+1 Endlich nie wieder Frühschicht
+2 Ich beiße zur Sicherheit zurück
+
+? Was machst du an Silvester?
+2 Ich gieße Blei in meine Suppe
+1 Um zehn ins Bett, Böller nerven
+0 Mit Freunden gemütlich feiern
+
+? Wie trennst du deinen Müll?
+1 Alles in die Restmülltonne
+2 Ich behalte ihn lieber
+0 Gewissenhaft nach Farben
+
+? Der Bus fährt dir vor der Nase weg.
+0 Ich warte geduldig auf den nächsten
+1 Ich nehme mir ein Taxi auf Firmenkosten
+2 Ich jage ihm auf allen vieren nach
+
+? Wie verbringst du deinen Urlaub?
+2 Auf Friedhöfen in Transsilvanien
+1 Am Pool mit Cocktail, sonst nichts
+0 Wandern in den Alpen
+
+? Was gibst du Kindern an Halloween?
+0 Selbstgebackene Kekse
+1 Nichts, ich mache das Licht aus
+2 Eingelegte Hühnerfüße
+
+? Du hast eine Woche Zeit. Du...
+1 schaust alle Staffeln von vorn
+0 lernst eine neue Sprache
+2 baust einen Sarg aus Pappe
+
+? Was ist dein liebstes Haustier?
+2 Eine zahme Ratte namens Herbert
+1 Ein Goldfisch, der macht keine Arbeit
+0 Ein treuer Hund
+
+? Dein Kollege isst deinen Joghurt.
+0 Ich spreche ihn ruhig darauf an
+1 Ich esse dafür sein Mittagessen
+2 Ich lecke ab jetzt alle Deckel ab
+
+? Wie reagierst du auf Spinnen?
+2 Ich gebe ihnen Namen und Futter
+1 Ich rufe jemanden, der das macht
+0 Ich trage sie vorsichtig raus
+
+? Was ist im Gefrierschrank?
+2 Darüber spreche ich nicht
+0 Gemüse und selbstgekochte Suppe
+1 Nur Tiefkühlpizza und Eis
+
+? Beim Grillen fängt es an zu regnen.
+1 Ich nehme das Fleisch und gehe heim
+2 Ich tanze nackt im Regen
+0 Wir gehen alle in die Garage
+
+? Dein Handy-Akku ist leer. Du...
+0 genießt die Ruhe
+1 leihst dir eins und gibst es nie ab
+2 lädst es an einer Kartoffel auf
+
+? Was ist dein Lebensmotto?
+1 Wer zuerst kommt, mahlt zuerst
+0 Leben und leben lassen
+2 Untot ist auch nur halb tot
+
+? Im Kino redet jemand hinter dir.
+0 Ich bitte ihn höflich um Ruhe
+1 Ich rede einfach noch lauter
+2 Ich drehe mich um und knurre
+
+? Was machst du auf einer Hochzeit?
+2 Ich fange den Brautstrauß mit dem Mund
+1 Ich bin nur wegen des Buffets da
+0 Ich halte eine rührende Rede
+
+? Wie putzt du deine Wohnung?
+0 Jeden Samstag gründlich
+2 Gar nicht, der Schimmel ist mein Freund
+1 Wenn Besuch kommt, unters Sofa
+
+? Ein Formular hat 30 Seiten.
+1 Ich lasse das meinen Partner machen
+2 Ich falte daraus einen Schwan
+0 Ich fülle es sorgfältig aus
+
+? Wo versteckst du dich vor Zombies?
+2 Zwischen den Zombies, als einer
+0 Im Rathaus mit allen Nachbarn
+1 Hinter dem langsamsten Freund
+
+? Was singst du unter der Dusche?
+0 Ein schönes Volkslied
+2 Ich gurgle die Nationalhymne
+1 Nichts, ich dusche nur selten
+
+? Dein bester Freund zieht um.
+2 Ich ziehe in eine seiner Kisten
+1 Ich habe leider Rücken
+0 Ich helfe ihm beim Kistenschleppen
+
+? Wie bestellst du beim Bäcker?
+0 Freundlich und mit Bitte
+1 Ich zeige nur stumm auf die Brötchen
+2 Ich frage nach Brot vom letzten Jahr
+
+? Was machst du, wenn das Licht flackert?
+2 Ich flüstere: Bist du es, Opa?
+1 Ich warte, bis es jemand anders macht
+0 Ich wechsle die Glühbirne
+
+? Beschreibe deinen Kleidungsstil:
+1 Jogginghose, jeden Tag
+0 Schlicht und ordentlich
+2 Ich trage die Gardinen meiner Oma
+
+? Wie feierst du deinen Geburtstag?
+2 Mit einer Kerze auf einem Grab
+1 Ich lasse mich nur beschenken
+0 Mit der Familie und Kuchen
+
+? Was liest du im Wartebereich?
+0 Einen dicken Roman
+2 Das Telefonbuch von 1987
+1 Die Nachrichten anderer Leute
+
+? Was machst du, wenn du dich verläufst?
+0 Ich frage jemanden nach dem Weg
+1 Ich behaupte, das war Absicht
+2 Ich folge dem Geruch von Verwesung
+
+? Dein Auto springt nicht an.
+2 Ich spreche ein ernstes Wort mit ihm
+1 Ich melde mich krank
+0 Ich rufe den Pannendienst
+
+? Was trinkst du am liebsten?
+2 Lauwarme Gurkenbrühe
+0 Ein Glas kühles Wasser
+1 Was andere bezahlen
+
+? Was tust du beim Elternabend?
+0 Ich höre aufmerksam zu
+2 Ich bringe einen Totenkopf mit
+1 Ich schlafe in der letzten Reihe
+
+? Ein Fremder bittet dich um Hilfe.
+1 Was springt für mich dabei raus?
+2 Ich frage zuerst nach seiner Blutgruppe
+0 Ich helfe ihm natürlich gern
+
+? Was machst du mit alten Socken?
+0 Ich stopfe die Löcher
+1 Ich trage sie weiter, wer merkt das?
+2 Ich mache daraus Handpuppen
+
+? Was tust du, wenn es nachts poltert?
+2 Ich poltere zurück
+1 Ich wecke meinen Partner und schlafe
+0 Ich schaue mit einer Taschenlampe nach
+
+? Wie verhältst du dich im Stau?
+0 Ich höre ruhig Radio
+1 Ich fahre über den Standstreifen
+2 Ich steige aus und mache Yoga
+
+? Was ist dein liebstes Märchen?
+2 Ich mag das mit der Hexe im Ofen
+1 Das, in dem der Faule gewinnt
+0 Hänsel und Gretel
+
+? Wie würdest du die Welt retten?
+0 Mit Freundlichkeit und Geduld
+1 Gar nicht, das ist nicht mein Job
+2 Mit einer Armee aus Gartenzwergen
+
+? Dein Partner schnarcht laut.
+2 Ich schnarche zweistimmig mit
+1 Ich nehme mir die ganze Decke
+0 Ich stupse ihn sanft an
+
+? Was machst du in der Mittagspause?
+0 Ein kurzer Spaziergang
+2 Ich schlafe unter meinem Schreibtisch
+1 Zwei Stunden, keiner merkt es
+
+? Wie gehst du mit Kritik um?
+2 Ich schreibe sie mir auf den Arm
+0 Ich nehme sie mir zu Herzen
+1 Ich gebe den anderen die Schuld
+
+? Dein Hund bringt einen Knochen heim.
+2 Ich koche daraus eine Brühe
+1 Egal, Hauptsache er ist beschäftigt
+0 Ich frage den Nachbarn, wem er gehört
+
+? Was machst du an einem Regentag?
+1 Im Bett liegen und nichts tun
+2 Regenwürmer zählen
+0 Tee trinken und ein Buch lesen
+
+? Wie gibst du Trinkgeld?
+1 Nie, die verdienen genug
+0 Zehn Prozent, immer
+2 In Form von Knöpfen
+
+? Was hast du immer in der Tasche?
+2 Einen eingelegten Fisch
+0 Ein Taschentuch und ein Pflaster
+1 Die Kekse aus dem Büro
+
+? Du wachst in einem Sarg auf. Du...
+2 machst es dir richtig gemütlich
+1 schläfst einfach weiter
+0 klopfst und rufst laut um Hilfe
+
+? Was machst du bei der Steuererklärung?
+1 Ich schiebe sie bis zur Mahnung auf
+2 Ich setze den Hamster als Kind ab
+0 Ich mache sie pünktlich im März
+
+? Wie begrüßt du neue Kollegen?
+1 Gar nicht, die gehen eh bald wieder
+0 Mit einem Händedruck und Lächeln
+2 Ich schnuppere kurz an ihnen
+
+? Was tust du, wenn der Chef dich lobt?
+1 Ich frage gleich nach mehr Gehalt
+2 Ich weine und umarme den Drucker
+0 Ich bedanke mich bescheiden
+
+? Was für ein Gast bist du?
+0 Ich bringe Blumen und helfe beim Spülen
+2 Ich bleibe drei Wochen im Keller
+1 Ich esse alles und gehe dann sofort
+
+? Im Wald hörst du ein Heulen.
+1 Ich schubse meinen Freund nach vorn
+0 Ich gehe zügig zurück zum Auto
+2 Ich heule zurück, so gut ich kann
+
+? Wie siehst du dich in zehn Jahren?
+0 Mit Familie und Häuschen
+2 Als Gespenst in diesem Gebäude
+1 Reich, ohne viel zu arbeiten

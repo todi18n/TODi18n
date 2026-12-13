@@ -1,5 +1,5 @@
 // game::World - stage-2 actors (st2evtbl.bin). Each function names the original it ports; CONFIRMED / CODE status and
-// the verification are in notes/agents/stage2.md (world_test --stage-start 14659 on build\scene_capture_auto_st2.txt).
+// the verification are in the old stage2 note (removed) (world_test --stage-start 14659 on build\scene_capture_auto_st2.txt).
 
 #include <cmath>
 #include <cstdio>
@@ -34,9 +34,8 @@ bool PcDrill(const World::Impl& w) {
     return w.cfg.portTyping && w.cfg.eventMode == 7 && w.cfg.gameType == 2;
 }
 
-// PC Actor21's data-only path/visibility tables, 0x4EE0B8 / 0x4EE12A..
-// These keys are source camera ids in the prepared namespace, not HOD aliases.
-constexpr int kDrill21Path[11] = {0x416A,0x4170,0x416F,0x41BC,0x41BD,0x41BE,0x41BF,0x41C0,0x41C1,0x41C2,0x41C3};
+// Actor21's path/visibility tables in Tod_e: paths 0x004EE0B8, start 0x004EE12A, hide 0x004EE15A, sound 0x004EE16A (the arrays below
+// are the drill's copies of them, plain Tod camera path ids).
 constexpr int kDrill21Start[11] = {775,940,1005,60,200,320,440,580,700,850,900};
 constexpr int kDrill21Wait[11] = {625,760,795,60,230,380,530,700,850,1020,1040};
 constexpr int kDrill21Hide[11] = {850,1020,1040,227,369,490,609,757,878,1018,1069};
@@ -44,13 +43,7 @@ constexpr int kDrill21Sound[11] = {878,1018,1069,120,260,380,500,630,750,910,960
 constexpr int kDrill21End[11] = {200,370,130,260,400,520,640,780,900,1050,1100};
 
 int Actor21PathId(const World::Impl& w, int index) {
-    // PC440780/4407E0 share4EE0B8 with Drill, including its first three
-    // campaign paths. Prepared cameras are not aliases for HOD2's paths.
-    return w.typingReferenceActive || PcDrill(w) ? kDrill21Path[index] : w.exe.S16(0x00565EF4 + uint32_t(index) * 2);
-}
-
-int Actor21Camera(const World::Impl& w, int native) {
-    return w.typingReferenceActive ? native + 0x4010 : native;
+    return w.exe.S16(0x004EE0B8 + uint32_t(index) * 2);
 }
 
 // 0x00401EC0(a, b, num, den): a moved toward b by num / (num + den) of the shorter way
@@ -113,7 +106,7 @@ struct VehicleTask : WTask {  // 0x00452150 / 0x004521B0 / 0x004522A0 (object 0x
 void Actor21Draw(World::Impl& w, Actor21Task& a) {
     float v[3];
     mx::Transform(w.cam.view, a.pos, v);
-    if (v[2] < F32(w.exe, 0x004C436C)) {  // 0x00411090: skeleton + shadow 0x0040A590 (lights 0x0041DC70 / 0x0041DCC0: renderer)
+    if (v[2] < F32(w.exe, 0x004DA49C)) {  // 0x00411090: skeleton + shadow 0x0040A590 (lights 0x0041DC70 / 0x0041DCC0: renderer)
         w.AnimDraw(a);
         w.EnemyShadow(a);
     }
@@ -155,7 +148,7 @@ void TaskActor21(Task& t);
 
 // 0x00451D20: escaped (cam 0x39 tick > 0x121): follows the path until cam 0x39 tick 0x181
 void Actor21Escaped(World::Impl& w, Task& t, Actor21Task& a) {
-    if (w.runner->flags[0] == 1 || (w.runner->camera.camId == Actor21Camera(w,0x39) && w.runner->camera.tick == 0x181)) {
+    if (w.runner->flags[0] == 1 || (w.runner->camera.camId == 0x49 && w.runner->camera.tick == 0x181)) {
         w.EnemyDestroy(a);
         return;
     }
@@ -174,7 +167,7 @@ void Actor21Alive(World::Impl& w, Task& t, Actor21Task& a) {
         w.EnemyDestroy(a);
         return;
     }
-    if (w.typingReferenceActive && w.runner->camera.camId == 0x4049) {
+    if (w.typingReferenceActive && w.runner->camera.camId == 0x49) {
         // PC440331..44037E: this event camera permits the rider's word only
         // during100..219. Flag200 bypasses the ordinary cutscene input gate.
         if (w.runner->camera.tick == 100) a.typingFlags |= 0x200u;
@@ -239,7 +232,7 @@ void Actor21Alive(World::Impl& w, Task& t, Actor21Task& a) {
         memcpy(a.rot, r, 12);
         a.anim.rotOrder = 2;
         a.slide = 0;
-        w.AnimBlendTo(a, 0x3CC, 0xF, 5);  // 0x004119A0
+        w.AnimBlendTo(a, 0x405, 0xF, 5);  // 0x004119A0
         if (a.actorSlot >= 0 && a.actorSlot < 14) w.actorSlots[a.actorSlot] = nullptr;
         a.actorSlot = -1;
         --w.liveEnemies;
@@ -254,7 +247,7 @@ void Actor21Alive(World::Impl& w, Task& t, Actor21Task& a) {
     Actor21PathStep(w, a);
     Actor21Draw(w, a);
     ++a.anim.counter[0];
-    if (w.runner->camera.camId == Actor21Camera(w,0x39) && w.runner->camera.tick > 0x121) {  // escaped
+    if (w.runner->camera.camId == 0x49 && w.runner->camera.tick > 0x121) {  // escaped
         --w.liveEnemies;
         --w.attackers;
         if (a.slot120 != -1 && a.lock) w.lockOn.Remove(a.lock);
@@ -281,8 +274,8 @@ bool TrainWait(World::Impl& w, int& count, int idx) {
     if (count != 0 && w.runner->flags[0xF2] == 0) ++count;
     if (w.runner->camera.tick == 0x3C) count = 0x3C;
     const uint32_t k = static_cast<uint32_t>(idx + w.runner->cfg.playerVariant * 8) * 2;
-    if (count != w.exe.S16(0x00565F46 + k)) return false;
-    count = w.exe.S16(0x00565F66 + static_cast<uint32_t>(idx) * 2);
+    if (count != w.exe.S16(0x004EE10A + k)) return false;
+    count = w.exe.S16(0x004EE12A + static_cast<uint32_t>(idx) * 2);
     return true;
 }
 
@@ -295,7 +288,7 @@ void Actor21Release(World::Impl& w, Actor21Task& a) {
 }
 
 // 0x004525C0 (game type 2): on path 0x00565EF4[idx] at the count; hits take the hp (no score), a kill counts in
-// 0x009A244A; at count 0x00565F96[idx] the lesson is failed (0x009A2234 = 1); removed at the path's end
+// 0x009A244A; at count 0x00565F96[idx] the lesson is failed (0x00A0C910 = 1); removed at the path's end
 void Actor21Train(World::Impl& w, Actor21Task& a) {
     if (w.runner->flags[0xF2] != 0) {
         Actor21Draw(w, a);
@@ -314,9 +307,9 @@ void Actor21Train(World::Impl& w, Actor21Task& a) {
         }
     }
     const bool pcDrill = PcDrill(w);
-    const int path = pcDrill ? kDrill21Path[a.pathIdx] : w.exe.S16(0x00565EF4 + static_cast<uint32_t>(a.pathIdx) * 2);
+    const int path = Actor21PathId(w, a.pathIdx);
     if (a.hp < 1) {
-        w.runner->globals[0x009A244A] = static_cast<uint32_t>(w.GlobalInt(0x009A244A, 0) + 1);
+        w.runner->globals[tod::g::kKillCounter] = static_cast<uint32_t>(w.GlobalInt(tod::g::kKillCounter, 0) + 1);
         if (pcDrill) ++w.typingDrillGame.reflexWaves; // source 0x834248.
         w.EnemyVoice(a, 1);
         int r[3];
@@ -324,7 +317,7 @@ void Actor21Train(World::Impl& w, Actor21Task& a) {
         memcpy(a.rot, r, 12);
         a.anim.rotOrder = 2;
         a.slide = 0;
-        w.AnimBlendTo(a, 0x3CC, 0xF, 5);  // 0x004119A0
+        w.AnimBlendTo(a, 0x405, 0xF, 5);  // 0x004119A0
         Actor21Release(w, a);
         Actor21Slide(w, a);
         Actor21Draw(w, a);
@@ -334,8 +327,8 @@ void Actor21Train(World::Impl& w, Actor21Task& a) {
         if (pcDrill) {
             if (a.count == kDrill21Hide[a.pathIdx])
                 a.typingFlags = (a.typingFlags & ~0x200u) | 0x400u;
-        } else if (w.exe.S16(0x00565F96 + static_cast<uint32_t>(a.pathIdx) * 2) <= a.count)
-            w.runner->globals[0x009A2234] = 1;
+        } else if (w.exe.S16(0x004EE15A + static_cast<uint32_t>(a.pathIdx) * 2) <= a.count)
+            w.runner->globals[tod::g::kCoinDrillResult] = 1;
         float p[3];
         int ang[3];
         if (EvalPath(w, path, static_cast<float>(a.count), p, ang)) {  // 0x004042D0
@@ -348,7 +341,7 @@ void Actor21Train(World::Impl& w, Actor21Task& a) {
         mx::Transform(w.cam.view, a.body, a.viewPos);
         a.flags34 &= ~8u;
         w.RegisterTarget(&a);  // 0x00405160
-        const int end = pcDrill ? kDrill21End[a.pathIdx] : static_cast<int32_t>(w.exe.U32(0x00576D38 + static_cast<uint32_t>(path) * 4));
+        const int end = pcDrill ? kDrill21End[a.pathIdx] : static_cast<int32_t>(w.exe.U32(0x005931A0 + static_cast<uint32_t>(path) * 4));
         if (end <= a.count) {
             Actor21Release(w, a);
             w.EnemyDestroy(a);  // 0x00409CC0
@@ -382,7 +375,7 @@ void TaskActor21(Task& t) {
             Mat4 m = Mat4::Identity();  // push, identity, T(pos), RotY(yaw); (0, f, f) with f = 50.0 - tick
             mx::Translate(m, a.pos[0], a.pos[1], a.pos[2]);
             mx::RotY(m, a.rot[1]);
-            const float f = static_cast<float>(F64(w.exe, 0x00565FC0) - static_cast<double>(w.runner->camera.tick));
+            const float f = static_cast<float>(F64(w.exe, 0x004EE180) - static_cast<double>(w.runner->camera.tick));
             const float local[3] = { 0.0f, f, f };
             mx::Transform(m, local, a.pos);
             if (w.runner->camera.tick >= 0x32) ++a.sub;
@@ -425,7 +418,7 @@ void TaskActor21(Task& t) {
             w.EnemyDestroy(a);
             return;
         }
-        a.pos[1] = a.pos[1] - F32(w.exe, 0x004C4D04);
+        a.pos[1] = a.pos[1] - F32(w.exe, 0x004DBE4C);
         Actor21Draw(w, a);
         if (--a.sinkTimer == 0) w.EnemyDestroy(a);
         return;
@@ -440,14 +433,9 @@ void TaskActor21(Task& t) {
 
 // 0x00452320: vehicle body + steered front wheel, then the wheel pair with the roll limited to +-0x3800
 void VehicleDraw(World::Impl& w, VehicleTask& v) {
-    const uint32_t row = 0x00565F2C + static_cast<uint32_t>(v.broken) * 0x10;
-    // PC4EE0F0: the intact/broken body, front wheel and wheel pair. Unlike
-    // enemy skeleton draws, this helper has no semantic model binding scope.
-    static constexpr int sourceModels[2][4] = {{0x2D,0x2F,0x34,0x31},{0x2E,0x30,0x35,0x32}};
-    const auto model = [&](int part) {
-        return w.typingReferenceActive ? w.typingReference.SourceModel(sourceModels[v.broken][part])
-                                       : static_cast<int>(w.exe.U32(row + uint32_t(part)*4));
-    };
+    const uint32_t row = 0x004EE0F0 + static_cast<uint32_t>(v.broken) * 0x10;
+    // Tod_e 0x004EE0F0: intact / broken body, front wheel, wheel pair (Tod model ids)
+    const auto model = [&](int part) { return static_cast<int>(w.exe.U32(row + uint32_t(part) * 4)); };
     auto bits = [](uint32_t u) {
         float f;
         memcpy(&f, &u, 4);
@@ -517,24 +505,22 @@ void TaskVehicle(Task& t) {
             memcpy(v.rot, ang, 12);
         }
         VehicleDraw(w, v);
-        const int end = pcDrill ? kDrill21End[v.param] : static_cast<int32_t>(w.exe.U32(0x00576D38 + static_cast<uint32_t>(path) * 4));
+        const int end = pcDrill ? kDrill21End[v.param] : static_cast<int32_t>(w.exe.U32(0x005931A0 + static_cast<uint32_t>(path) * 4));
         if (end <= v.count) {
             w.ts.KillCurrent();  // Task_Kill 0x004A7040
             return;
         }
-        if (v.count == (pcDrill ? kDrill21Sound[v.param] : w.exe.S16(0x00565FA6 + static_cast<uint32_t>(v.param) * 2))) w.Sound(0x719A9);
+        if (v.count == (pcDrill ? kDrill21Sound[v.param] : w.exe.S16(0x004EE16A + static_cast<uint32_t>(v.param) * 2))) w.Sound(0x719A9);
         ++v.count;
         return;
     }
     if (v.fn == 0x004521B0) {  // on the cutscene paths 0x148 / 0x14E / 0x14D of cameras 0x38 / 0x39 / 0x3A
         v.wheelAngle += 0x1000;
         const int cam = w.runner->camera.camId, tick = w.runner->camera.tick;
-        const int which = cam == Actor21Camera(w,0x38) ? 0 : cam == Actor21Camera(w,0x39) ? 1 : cam == Actor21Camera(w,0x3A) ? 2 : -1;
-        const int path = which < 0 ? -1 : w.typingReferenceActive ? kDrill21Path[which]
-                                                                               : which == 0 ? 0x148 : which == 1 ? 0x14E : 0x14D;
+        const int which = cam == 0x48 ? 0 : cam == 0x49 ? 1 : cam == 0x4A ? 2 : -1;
+        const int path = which < 0 ? -1 : Actor21PathId(w, which);
         if (path < 0) w.Note("vehicle 0x004521B0 outside cameras 0x38..0x3A (path from a stale register)");
-        const int end = path < 0 ? 0 : w.typingReferenceActive ? kDrill21End[which]
-                                                             : static_cast<int>(w.exe.U32(0x00576D38 + uint32_t(path) * 4));
+        const int end = path < 0 ? 0 : static_cast<int>(w.exe.U32(0x005931A0 + uint32_t(path) * 4));
         if (which == 1) {
             if (tick >= end) {
                 v.broken = 1;
@@ -562,16 +548,9 @@ void TaskVehicle(Task& t) {
     if (c > 0 && c < 0x28) {
         float p[3];
         int ang[3];
-        if (EvalPath(w, w.typingReferenceActive ? 0x4175 : 0x153, static_cast<float>(c) + F32(w.exe, 0x004C43B0), p, ang)) v.steer = 0x4000 - ang[1];
+        if (EvalPath(w, 0x175, static_cast<float>(c) + F32(w.exe, 0x004DA898), p, ang)) v.steer = 0x4000 - ang[1];
     }
     VehicleDraw(w, v);
-}
-
-// 0x00452090 in game type 1 with item 0x15: node 2 scaled (2, 2, 2)
-void Actor21BigHeadNode(World::Impl& w, EnemyTask& e, int idx, const Mat4& m) {
-    Mat4 s = m;
-    if (idx == 2 && ItemFlag(w, 0)) mx::Scale(s, 2.0f, 2.0f, 2.0f);
-    w.Draw(e.anim.nodes[idx].model, s, 8, -1.0f, false, idx);
 }
 
 // 0x00451720
@@ -588,7 +567,7 @@ void SpawnActor21(World::Impl& w, Task& t, const SpawnRecord& r) {
     d->anim.kind = r.ParamS8(0);  // op 0x09 (0x004088A0): +0x1F4 = P byte 0, +0x130C = P byte 1
     d->variant = r.ParamS8(1);
     d->slot120 = -1;
-    d->anim.motion[0] = 0x3E6;
+    d->anim.motion[0] = 0x41F;
     if (PcDrill(w)) { // PC 0x4400D9: eight paths; occasional large/small rider.
         // PC 0x440056 consumes this initial pose random even when game type3
         // skips its first AnimInit. It draws a second pose random below.
@@ -608,11 +587,7 @@ void SpawnActor21(World::Impl& w, Task& t, const SpawnRecord& r) {
     d->anim.drawFlags &= ~2u;
     d->anim.counter[0] = w.Rand(0x00451768) % 10;
     d->nodeCb = 0x00411050;  // 0x00452090: the node model (game type 0)
-    d->radius = F32(w.exe, 0x004C4D28 + static_cast<uint32_t>(d->anim.kind) * 4);
-    if (w.runner->cfg.gameType == 1 && ItemFlag(w, 0)) {  // item 0x15 (0x009C88A8 == 1): head radius x 2, head drawn x 2
-        d->anim.nodes[2].radius = d->anim.nodes[2].radius + d->anim.nodes[2].radius;
-        d->nodeFn = Actor21BigHeadNode;  // 0x00452090 in game type 1
-    }
+    d->radius = F32(w.exe, 0x004E2438 + static_cast<uint32_t>(d->anim.kind) * 4);
     ++w.attackers;
     ++w.liveEnemies;
     if (w.runner->cfg.gameType == 2) {  // training lesson 7: path index = the record's state, hp 2, 0x00452540
@@ -627,7 +602,7 @@ void SpawnActor21(World::Impl& w, Task& t, const SpawnRecord& r) {
         TaskActor21(t);
         return;
     }
-    d->hp = w.typingReferenceActive ? 3 : w.exe.S16(0x00565F0C + static_cast<uint32_t>(w.rank) * 2);  // PC440097 / native rank table
+    d->hp = w.typingReferenceActive ? 3 : w.exe.S16(0x004EE0D0 + static_cast<uint32_t>(w.rank) * 2);  // PC440097 / native rank table
     w.CountCivilian();  // 0x009A21BA / 0x009C9100[stage]
     d->pathIdx = 0;
     // 0x009A21BA / 0x009C9100[stage] spawn statistics: not modelled
@@ -738,17 +713,17 @@ void Actor33Move(World::Impl& w, Actor33PathTask& a) {
         }
         a.model = r.ParamS32(0);
         a.path = r.ParamS32(12);
-        a.flame[0] = 0x24A;
-        a.flame[1] = 0x260;
+        a.flame[0] = 0x279;
+        a.flame[1] = 0x28F;
         a.spin = 0;
         a.t = static_cast<float>(w.runner->camera.tick - 1);  // 0x009A6110
         a.end = ParamF(r, 16);
-        if (a.model == 0x1B0E) w.Sound(0x423A9);
+        if (a.model == 0x1E53) w.Sound(0x423A9);
         ++a.sub;
     } else if (a.sub != 1) {
         return;
     }
-    const float t = a.t + F32(w.exe, 0x004C4380);
+    const float t = a.t + F32(w.exe, 0x004DA4F0);
     a.t = t;
     if (a.end <= t) {
         ++a.sub;
@@ -764,13 +739,13 @@ void Actor33Move(World::Impl& w, Actor33PathTask& a) {
     a.rot[2] = ang[2] & 0xFFFF;
     a.rot[1] = ang[1] & 0xFFFF;
     a.scale = 1.0f;
-    if (a.model == 0x1A35) {
+    if (a.model == 0x1AE9) {
         a.scale = 2.5f;
-    } else if (a.model == 0x1A36) {
+    } else if (a.model == 0x1AEA) {
         a.scale = 2.5f;
         a.rot[1] = ang[1] + 0x4000;
-    } else if (a.model == 0x1B0E) {
-        a.pos[0] = p[0] - F32(w.exe, 0x0055D2B4);
+    } else if (a.model == 0x1E53) {
+        a.pos[0] = p[0] - F32(w.exe, 0x004DA6BC);
     }
 }
 
@@ -787,7 +762,7 @@ void TaskActor33Path(Task& t) {
     if (flags[r.params[0x20]] == 1 || static_cast<float>(r.ParamS32(0x18)) == a.t) a.flags34 |= 0x10000000;
     const float blk[3] = { ParamF(r, 0x24), ParamF(r, 0x28), ParamF(r, 0x2C) };
     if (r.ParamS32(0x14) != static_cast<int32_t>(0xBF800000u) && a.t == ParamF(r, 0x14)) {
-        if (a.model == 0x1B0E) {
+        if (a.model == 0x1E53) {
             w.Sound(0x523A9);
             w.SpawnEffectAt(blk, r.ParamS32(0x30), r.ParamS32(0x34), 0x45, 2, -1);  // 0x00407340
         } else {
@@ -799,8 +774,8 @@ void TaskActor33Path(Task& t) {
     if (a.flags34 & 0x40000000) {
         if (++a.counter1334 == 0x14) {
             a.flags34 |= 0x200000;
-            a.fire[0] = a.fire[1] = 0x1AAB;
-            a.fire[2] = 0x1AD2;
+            a.fire[0] = a.fire[1] = 0x1D71;
+            a.fire[2] = 0x1D98;
             w.Sound(0x723A9);
         }
         if (a.flags34 & 0x200000) {  // fire billboard facing the camera (pitch 0)
@@ -835,7 +810,7 @@ void TaskActor33Path(Task& t) {
     mx::MulRight(a.m150, w.cam.view);
     mx::Transform(w.cam.view, a.pos, a.viewPos);
     w.RegisterTarget(&a);  // 0x00405160
-    if (a.model == 0x1B0E) {
+    if (a.model == 0x1E53) {
         auto part = [&](float x, float y, float z, int rx, int model) {
             Mat4 p = Mat4::Identity();
             frame(p);
@@ -850,19 +825,19 @@ void TaskActor33Path(Task& t) {
             mx::RotZ(p, 0);
             mx::RotY(p, 0);
             mx::RotX(p, static_cast<int>(0xFFFFD2C6u));
-            w.Draw(0x899, p);
+            w.Draw(0x8CA, p);
         }
         a.spin += 0x2000;
-        part(0.0f, Bits(0x4062CBFB), Bits(0x4188398C), a.spin, 0x8CB);
-        part(0.0f, Bits(0x4062CBFB), Bits(0xC14624DD), a.spin, 0x8CB);
+        part(0.0f, Bits(0x4062CBFB), Bits(0x4188398C), a.spin, 0x8FC);
+        part(0.0f, Bits(0x4062CBFB), Bits(0xC14624DD), a.spin, 0x8FC);
         Mat4 p = Mat4::Identity();
         frame(p);
         mx::Translate(p, 10.0f, Bits(0x40C6E979), Bits(0x40DC1893));
-        w.Draw(0x1B0A, p);
+        w.Draw(0x1E4F, p);
         p = Mat4::Identity();
         frame(p);
         mx::Translate(p, -10.0f, Bits(0x40C6E979), Bits(0x40DC1893));
-        w.Draw(0x1B0D, p);
+        w.Draw(0x1E52, p);
         return;
     }
     if (a.sub == 1) {  // two flame sprites 0x24A..0x25F / 0x260..0x275, 25 ahead
@@ -872,7 +847,7 @@ void TaskActor33Path(Task& t) {
             mx::Translate(p, 0.0f, 0.0f, 25.0f);
             mx::Scale(p, Bits(0x3F19999A), 0.5f, Bits(0x3F333333));
             w.Draw(a.flame[i], p);  // light scale 1 (0x0041EBB0)
-            if ((i == 0 ? 0x25F : 0x275) < ++a.flame[i]) a.flame[i] = i == 0 ? 0x24A : 0x260;
+            if ((i == 0 ? 0x28E : 0x2A4) < ++a.flame[i]) a.flame[i] = i == 0 ? 0x279 : 0x28F;
         }
     }
 }
@@ -913,19 +888,19 @@ void Actor27Draw(World::Impl& w, Actor27Task& a) {  // 0x00432B10
         int pitch = 0, yaw = 0;
         mx::DirToAngles(w.cam.pos[0] - a.pos[0], 0.0f, w.cam.pos[2] - a.pos[2], &pitch, &yaw);  // 0x004016B0
         Mat4 f = Mat4::Identity();
-        mx::Translate(f, a.pos[0], a.pos[1] + F32(w.exe, 0x0055D2B4), a.pos[2]);
+        mx::Translate(f, a.pos[0], a.pos[1] + F32(w.exe, 0x004DA6BC), a.pos[2]);
         mx::RotY(f, yaw);
-        w.Draw(a.fire < 0x28 ? a.fire % 0x28 + 0x1433 : a.fire % 0x28 + 0x1AAB, f);
+        w.Draw(a.fire < 0x28 ? a.fire % 0x28 + 0x1482 : a.fire % 0x28 + 0x1D71, f);
         mx::Translate(f, 0.0f, 0.0f, 5.0f);
         mx::Scale(f, 5.0f, 5.0f, 5.0f);
-        w.Draw(a.fire % 8 + 0xB67, f);
+        w.Draw(a.fire % 8 + 0xB9E, f);
     }
 }
 
 void TaskActor27(Task& t) {
     World::Impl& w = *CurrentWorld();
     Actor27Task& a = t.As<Actor27Task>();
-    const uint32_t path = w.exe.U32(0x00589AE8 + static_cast<uint32_t>(a.hp) * 4);
+    const uint32_t path = w.exe.U32(0x00593D18 + static_cast<uint32_t>(a.hp) * 4);
     auto place = [&](float time) {
         float p[3];
         int ang[3];
@@ -977,7 +952,6 @@ struct Prop17Task : ActorTask {
     const int* Rot64() const override { return rot; }
     int16_t model = 0;        // +0x28C
     int flagKill = -1;        // +0x2A4
-    Prop17Type1 t1;           // +0x192 / +0x194 / +0x11C / +0x1DC / +0x2A0 / +0x2A8..+0x2B0 / items (game type 1)
 };
 
 void TaskProp17(Task& t) {
@@ -992,13 +966,10 @@ void TaskProp17(Task& t) {
     if (a.flagKill >= 0 && w.runner->flags[a.flagKill & 0xFF] == 1) return destroy();
     if (w.cfg.eventMode == 1) {
         if (w.runner->flags[0x77] != 0) return destroy();
-    } else if (w.cfg.eventMode == 2 && w.runner->scene == 2 && a.t1.shot == 0) {
+    } else if (w.cfg.eventMode == 2 && w.runner->scene == 2 ) {
         w.runner->flags[0x15] = 1;
     }
-    if (w.runner->cfg.gameType == 1 && !Prop17GameType1(w, a, a.t1, a.pos, a.rot)) return destroy();
-    bool draw = true;
-    if (a.t1.t2A8 > 0x3B) draw = (a.t1.t2AC % 2) == 0;
-    if (draw) {
+    {
         auto ops = [&](Mat4& m) {
             mx::Translate(m, a.pos[0], a.pos[1], a.pos[2]);
             mx::RotY(m, a.yaw);
@@ -1011,7 +982,7 @@ void TaskProp17(Task& t) {
         ops(m);
         Mat4 mv = w.cam.view;  // the same ops on the view: +0x150 = model-view (0x004A8CA0)
         ops(mv);
-        const bool alt = w.altModels != 0 && w.runner->camera.camId != Cam(w.typingReferenceActive, 0x46, 0x56);
+        const bool alt = w.altModels != 0 && w.runner->camera.camId != 0x56;
         w.Draw(a.model, m, 8, -1.0f, alt);
         a.m150 = mv;
     }
@@ -1044,7 +1015,7 @@ void TaskKomono66(Task& t) {
         }
         k.area = static_cast<int8_t>(w.runner->variant);
     }
-    if (k.model == 0x10DC || k.model == 0x10DD || k.model == 0x10DE) {
+    if (k.model == 0x1119 || k.model == 0x111A || k.model == 0x111B) {
         if (k.flags34 & 8) {
             const uint32_t f = k.flags34 & ~8u;
             k.flags34 = f;
@@ -1052,8 +1023,8 @@ void TaskKomono66(Task& t) {
             int p;
             if ((f & 2) && (f & 4)) p = w.Rand(0x00465106) & 1;
             else p = (f & 2) ? 0 : 1;
-            if (w.GlobalInt(0x009A5C48, 0) == 0) ++w.player[p].hits;
-            w.SpawnSpark(k.viewPos[2], (k.flags34 & 2) == 0 ? 1 : 0, 1.0f, k.pos[2]);  // 0x004666B0
+            if (w.GlobalInt(tod::g::kHitsNotCounted, 0) == 0) ++w.player[p].hits;
+            w.SpawnSpark(k.viewPos[2], 1.0f, k.pos[2]);  // 0x004666B0
             w.Sound(0x1116A9);
             k.spin = w.Rand(0) % 0x201 + 0x600;
         }
@@ -1070,11 +1041,11 @@ void TaskKomono66(Task& t) {
     k.flags34 &= ~6u;
     Mat4 m = Mat4::Identity();
     mx::Translate(m, k.pos[0], k.pos[1], k.zOff + k.pos[2]);
-    if (k.model == 0x10DE) mx::Translate(m, 0.0f, 1.5f, 0.0f);
+    if (k.model == 0x111B) mx::Translate(m, 0.0f, 1.5f, 0.0f);
     mx::RotZ(m, k.rot[2]);
     mx::RotY(m, k.rot[1]);
     mx::RotX(m, k.rot[0]);
-    if (k.model == 0x10DE) mx::Translate(m, 0.0f, -1.5f, 0.0f);
+    if (k.model == 0x111B) mx::Translate(m, 0.0f, -1.5f, 0.0f);
     mx::Scale(m, k.scale[0], k.scale[1], k.scale[2]);
     w.Draw(k.model, m);
 }
@@ -1082,7 +1053,7 @@ void TaskKomono66(Task& t) {
 void SpawnKomono66(World::Impl& w, const SpawnRecord& r) {
     const bool big = r.ParamS8(0) > 0;  // +0x1F4
     const int n = big ? 0x1D : 0x14;
-    const uint32_t tab = big ? 0x005953D8 : 0x00595158;
+    const uint32_t tab = big ? 0x005B1E90 : 0x005B1C10;
     for (int i = 0; i < n; ++i) {
         const uint32_t e = tab + static_cast<uint32_t>(i) * 32;
         Komono66Task* k = w.NewTask<Komono66Task>(TaskKomono66, 0x0046FE00);
@@ -1095,11 +1066,11 @@ void SpawnKomono66(World::Impl& w, const SpawnRecord& r) {
         k->radius = 4.0f;
         k->life = static_cast<int16_t>(r.state);
         k->hitY = -3.5f;
-        if (k->model == 0x10DC) {
+        if (k->model == 0x1119) {
             k->radius = 6.5f;
             k->hitY = -5.0f;
         }
-        if (k->model == 0x10B1) k->rot[0] = static_cast<int>(0xFFFFC000u);
+        if (k->model == 0x10EE) k->rot[0] = static_cast<int>(0xFFFFC000u);
         k->flags34 = 0x80000001u;
     }
 }
@@ -1122,14 +1093,14 @@ void TaskActor53(Task& t) {
     ++c;
     ++a.age;
     const uint32_t row = static_cast<uint32_t>(a.row) * 5;
-    if (c == w.MotionTicks(w.exe.S16(0x00589A64 + (row + static_cast<uint32_t>(a.idx)) * 2)) - 1) {
+    if (c == w.MotionTicks(w.exe.S16(0x00593B80 + (row + static_cast<uint32_t>(a.idx)) * 2)) - 1) {
         c = 0;
         ++a.loops;
-        const int n = w.exe.S16(0x00589AA0 + (static_cast<uint32_t>(a.idx) + row) * 2);
+        const int n = w.exe.S16(0x00593BBC + (static_cast<uint32_t>(a.idx) + row) * 2);
         if (n != -2 && n == a.loops) {
             ++a.idx;
-            if (w.exe.S16(0x00589A64 + (static_cast<uint32_t>(a.idx) + row) * 2) == -1) a.idx = 0;
-            a.anim.motion[0] = w.exe.S16(0x00589A64 + (static_cast<uint32_t>(a.idx) + row) * 2);
+            if (w.exe.S16(0x00593B80 + (static_cast<uint32_t>(a.idx) + row) * 2) == -1) a.idx = 0;
+            a.anim.motion[0] = w.exe.S16(0x00593B80 + (static_cast<uint32_t>(a.idx) + row) * 2);
             c = 0;
             a.loops = 0;
         }
@@ -1137,40 +1108,6 @@ void TaskActor53(Task& t) {
     if (1000 < a.age) w.EnemyDestroy(a);
 }
 
-// 0x00431430 (actor 0x53 with P s16 1 >= 2, game type 1): removed by event flag 0x83; motion 0x305, after 200 frames
-// 0x2FA; shot in scene 8 while the route branch is 0: route branch 2, motion 0x2FD (+0x10 = 1); once it is left of
-// x = float 0x0055D7DC it walks on (motion 0x305, +0x10 = 2); a sphere target at its position (0x0043F950)
-void TaskActor53Type1(Task& t) {
-    World::Impl& w = *CurrentWorld();
-    Actor53Task& a = t.As<Actor53Task>();
-    if (w.runner->flags[0x83] == 1) {
-        w.EnemyDestroy(a);
-        return;
-    }
-    const float lim = F32(w.exe, 0x0055D7DC);
-    bool walk = false;
-    if (a.row == 0) {
-        ++a.age;
-        if (a.anim.motion[0] == 0x305 && 199 < a.age) w.AnimBlendTo(a, 0x2FA, 0, 10);
-        if ((a.flags34 & 8) && w.runner->camera.routeBranch == 0 && w.runner->scene == 8) {
-            w.runner->camera.routeBranch = 2;  // 0x009C88A4
-            w.AnimBlendTo(a, 0x2FD, 0, 10);
-            a.row = 1;
-        }
-        walk = !(lim <= a.pos[0]);
-    } else if (a.row == 1) {
-        walk = !(lim <= a.pos[0]);
-    }
-    if (walk) {
-        a.row = 2;
-        w.AnimBlendTo(a, 0x305, 0, 10);
-    }
-    w.AnimDraw(a);  // 0x00411090 (lights 0x0041DC70 / 0x0041DCC0: renderer)
-    w.EnemyShadow(a);
-    ++a.anim.counter[0];
-    mx::Transform(w.cam.view, a.pos, a.viewPos);  // 0x0043F950
-    w.RegisterTarget(&a);
-}
 // A task whose first run is Actor_Destroy 0x00409CC0 (komono kinds 70 / 72 outside game type 1: 0x004675A0)
 struct SelfDestroyTask : ActorTask {};
 void TaskSelfDestroy(Task& t) {
@@ -1208,12 +1145,12 @@ void SpawnHanging2(World::Impl& w, const SpawnRecord& r) {
     for (int n = 0; n < 2; ++n, side += 2, yaw += 0x8000) {
         Hanging2Task* h = w.NewTask<Hanging2Task>(TaskHanging2, 0x00473CF0);
         HangingProp& p = h->p;
-        const float local[3] = { static_cast<float>(side) * F32(w.exe, 0x00569018), 11.5f, 22.68f };
+        const float local[3] = { static_cast<float>(side) * F32(w.exe, 0x004F4468), 11.5f, 22.68f };
         mx::Transform(m, local, p.pos);
         p.rot[1] = 0;
         p.baseRot[1] = yaw + r.rot[1];
         p.flags |= 0x51;
-        p.model = static_cast<int16_t>(0x1794 + n);
+        p.model = static_cast<int16_t>(0x1848 + n);
         p.hitId = r.ParamS32(8);
         p.amp = side;
         p.kind = 2;
@@ -1244,18 +1181,6 @@ template <class T> bool KomonoAlive(World::Impl& w, T& k) {
     return true;
 }
 
-// Komono kind 77 (generic ctor, task 0x004717A0): game type 0 -> sound 0x800A9 and Actor_Destroy on the first run
-struct Komono77Task : ActorTask {};
-void TaskKomono77(Task& t) {
-    World::Impl& w = *CurrentWorld();
-    Komono77Task& a = t.As<Komono77Task>();
-    w.Sound(0x800A9);
-    a.flags34 = (a.flags34 & ~1u) | 0x80018000u;
-    for (World::Impl::Target& tg : w.targetCopy)
-        if (tg.obj == &a) tg.obj = nullptr;
-    w.ts.KillCurrent();
-}
-
 // Komono kind 35 (generic ctor, task 0x0046B320): two shutters 0x1812 / 0x1813 that flap while event flag 0x68 is set
 // and 0x69 clear (sound 0x1C16A9 at frames 20 / 50)
 struct Komono35Task : ActorTask {
@@ -1283,7 +1208,7 @@ void TaskKomono35(Task& t) {
             p += p < 0x4000 ? 0x2000 : 0x1000;
             k.phase = p;
             double k2pi = 0;
-            w.exe.Read(0x004C4370, &k2pi, 8);
+            w.exe.Read(0x004DA510, &k2pi, 8);
             // fild; fmul qword 2pi/65536; fsin; fmul qword 1536.0 (0x005690B0); __ftol (24-bit: products rounded to float)
             const float a = static_cast<float>(static_cast<double>(p) * k2pi);
             k.yaw = static_cast<int>(static_cast<float>(std::sin(static_cast<double>(a)) * 1536.0));
@@ -1304,11 +1229,11 @@ void TaskKomono35(Task& t) {
     Mat4 m = Mat4::Identity();
     mx::Translate(m, bits(0xC41B2354), bits(0x4284966D), bits(0xC4797ED9));
     mx::RotY(m, k.yaw);
-    w.Draw(0x1812, m);
+    w.Draw(0x18C6, m);
     m = Mat4::Identity();
     mx::Translate(m, bits(0xC41B2354), bits(0x4284966D), bits(0xC475345A));
     mx::RotY(m, -k.yaw);
-    w.Draw(0x1813, m);
+    w.Draw(0x18C7, m);
 }
 
 // Komono kind 37 (0x004632F0): two stacked boxes (task 0x0046B5F0, model 0x17A9, prop skeleton 7 / break motion
@@ -1329,7 +1254,7 @@ struct Komono37Task : ActorTask {
     int8_t corner = 0;        // +0x198 corner index (0x00593E40 rows)
     int settled = 0;          // +0x2A0 axes come to rest
     PropAnim anim;            // +0x324 skeleton, +0x328 motion, +0x32C frame
-    int16_t model = 0x17A9;   // +0x28C
+    int16_t model = 0x185D;   // +0x28C
 };
 int g_boxesLeft = 0;          // 0x007DCD05 (per world; set by the ctor)
 Komono37Task* g_boxes[2] = {};  // 0x007DCDC4[idx] (refreshed by each box every frame)
@@ -1337,7 +1262,7 @@ Komono37Task* g_boxes[2] = {};  // 0x007DCDC4[idx] (refreshed by each box every 
 // 0x00593E40: the box's 8 corners (s16 x, y, z) * 0x0055D2B0
 void BoxCorner(const World::Impl& w, int i, float out[3]) {
     for (int c = 0; c < 3; ++c)
-        out[c] = static_cast<float>(w.exe.S16(0x00593E40 + static_cast<uint32_t>(i * 6 + c * 2))) * F32(w.exe, 0x0055D2B0);
+        out[c] = static_cast<float>(w.exe.S16(0x005B0860 + static_cast<uint32_t>(i * 6 + c * 2))) * F32(w.exe, 0x004DA5B0);
 }
 
 void TaskKomono37(Task& t) {
@@ -1352,10 +1277,10 @@ void TaskKomono37(Task& t) {
         if ((f & 2) && (f & 4)) p = w.Rand(0x00465106) & 1;
         else p = (f & 2) ? 0 : 1;
         w.AddScore(p, 10);
-        if (w.GlobalInt(0x009A5C48, 0) == 0) ++w.player[p].hits;
+        if (w.GlobalInt(tod::g::kHitsNotCounted, 0) == 0) ++w.player[p].hits;
         k.state = 3;
         w.Sound(0x1D16A9);
-        w.SpawnSpark(k.viewPos[2], (k.flags34 & 2) == 0 ? 1 : 0, 1.5f, k.pos[2]);  // 0x004666B0
+        w.SpawnSpark(k.viewPos[2], 1.5f, k.pos[2]);  // 0x004666B0
         if (k.idx == 0 && g_boxesLeft == 2 && g_boxes[1]) {  // the upper box falls off, spinning +-(0x80..0x100)
             Komono37Task& u = *g_boxes[1];
             u.state = 1;
@@ -1381,7 +1306,7 @@ void TaskKomono37(Task& t) {
         }
     }
     if (k.state == 1) {  // falling and spinning until a corner reaches the ground (+0x1B8)
-        const float vy = k.vy - F32(w.exe, 0x0055CB10);
+        const float vy = k.vy - F32(w.exe, 0x004DA4E4);
         k.rot[0] += k.spin[0];
         k.vy = vy;
         k.rot[2] += k.spin[1];
@@ -1399,7 +1324,7 @@ void TaskKomono37(Task& t) {
                 k.pivot[1] = k.ground;
                 k.pivot[0] = o[0] + k.pos[0];
                 k.pivot[2] = o[2] + k.pos[2];
-                const float s = F32(w.exe, 0x005690EC);
+                const float s = F32(w.exe, 0x004F4534);
                 k.spin[0] = static_cast<int>(static_cast<float>(k.spin[0]) * s);  // __ftol
                 k.spin[1] = static_cast<int>(static_cast<float>(k.spin[1]) * s);
                 k.settled = 0;
@@ -1470,7 +1395,7 @@ void TaskKomono37(Task& t) {
             if (d.model != 0) w.Draw(d.model, d.world, 8, -1.0f, d.alt);
         }
     }
-    const float p[3] = { k.pos[0], k.pos[1] + F32(w.exe, 0x0055E1C8), k.pos[2] };
+    const float p[3] = { k.pos[0], k.pos[1] + F32(w.exe, 0x004DBE50), k.pos[2] };
     mx::Transform(w.cam.view, p, k.viewPos);
     w.RegisterTarget(&k);
 }
@@ -1479,7 +1404,7 @@ void SpawnKomono37(World::Impl& w, const SpawnRecord& r) {
     for (int n = 0; n < 2; ++n) {
         Komono37Task* k = w.NewTask<Komono37Task>(TaskKomono37, 0x0046B5F0);
         k->life = static_cast<int16_t>(r.state);
-        const float f = static_cast<float>(n) * F32(w.exe, 0x004C4C88);
+        const float f = static_cast<float>(n) * F32(w.exe, 0x004DA4E0);
         k->slot = r.ParamS8(0);
         k->area = static_cast<int8_t>(w.runner->variant);
         k->areaCount = 0;
@@ -1487,14 +1412,14 @@ void SpawnKomono37(World::Impl& w, const SpawnRecord& r) {
         k->state = 0;
         k->pos[0] = f + r.pos[0];
         k->pos[2] = f + r.pos[2];
-        k->pos[1] = static_cast<float>(n) * F32(w.exe, 0x0056900C) + r.pos[1];
+        k->pos[1] = static_cast<float>(n) * F32(w.exe, 0x004F445C) + r.pos[1];
         k->ground = r.pos[1];
         k->rot[1] = r.rot[1];
         k->radius = 6.0f;
-        k->model = 0x17A9;
+        k->model = 0x185D;
         k->flags34 = 0x80000001u;
         k->anim.skeleton = 7;
-        k->anim.motion = 0x1D5;
+        k->anim.motion = 0x1FC;
         if (k->slot > 0) {
             if (r.rot[0] < 2) w.itemCounter[k->slot & 15] = 1;
             else w.itemCounter[k->slot & 15] = static_cast<uint8_t>(w.Rand(0) % r.rot[0] + 1);
@@ -1536,24 +1461,11 @@ bool World::Impl::SpawnStage2(Task& t, SpawnTask& s) {
         d->anim.kind = 0x1A;
         d->anim.rotOrder = 1;
         d->row = r.ParamS16(0);
-        d->anim.motion[0] = exe.S16(0x00589A64 + static_cast<uint32_t>(d->row) * 10);
+        d->anim.motion[0] = exe.S16(0x00593B80 + static_cast<uint32_t>(d->row) * 10);
         const int v = r.ParamS16(2);
-        if (v >= 2) {  // game type 1 only
-            if (runner->cfg.gameType != 1) {
-                d->flags34 = (d->flags34 & ~1u) | 0x80018000u;
-                ts.KillCurrent();
-                return true;
-            }
-            d->anim.motion[0] = 0x305;  // 0x00431430: a target in stage-2 scene 8
-            d->radius = 4.0f;
-            d->row = 0;
-            d->age = 0;
-            EnemyInitPose(*d);
-            d->flags34 &= ~0x80u;
-            d->nodeCb = 0x00411050;
-            d->fn = 0x00431430;
-            t.data = std::move(d);
-            t.fn = TaskActor53Type1;
+        if (v >= 2) {  // (game type 1 only: not in Tod)
+            d->flags34 = (d->flags34 & ~1u) | 0x80018000u;
+            ts.KillCurrent();
             return true;
         }
         if (v == 1) d->flags38 |= 8;
@@ -1609,10 +1521,7 @@ bool World::Impl::SpawnStage2(Task& t, SpawnTask& s) {
             ts.KillCurrent();
             return true;
         }
-        if (r.ParamS8(1) == 77) {  // generic ctor 0x00461CF0 (radius 6) -> 0x004717A0
-            Komono77Task* k = NewTask<Komono77Task>(TaskKomono77, 0x004717A0);
-            k->flags34 = 0x80000001u;
-            k->radius = 6.0f;
+        if (r.ParamS8(1) == 77) {  // Tod_e has no kind-77 task (0x005AFF98[77] is the null handler 0x004BD820)
             ts.KillCurrent();
             return true;
         }
@@ -1627,11 +1536,6 @@ bool World::Impl::SpawnStage2(Task& t, SpawnTask& s) {
         }
         if (r.ParamS8(1) == 37) {  // 0x004632F0
             SpawnKomono37(*this, r);
-            ts.KillCurrent();
-            return true;
-        }
-        if (runner->cfg.gameType == 1 && modes && r.ParamS8(1) >= 70 && r.ParamS8(1) <= 72) {  // game type 1: the item
-            SpawnStageItem(*this, r);  // world_modes_items.cpp
             ts.KillCurrent();
             return true;
         }
@@ -1672,11 +1576,6 @@ bool World::Impl::SpawnStage2(Task& t, SpawnTask& s) {
             }
             p->model = r.ParamS16(4);
             p->objMesh = r.ParamS32(8);
-            p->t1.c1DC = r.ParamS32(12);
-            p->t1.kind = r.ParamS8(0);
-            p->t1.flag2A0 = r.ParamS8(0x10);
-            for (int i = 0; i < 4; ++i) p->t1.items[i] = r.ParamS8(0x20 + i);
-            Prop17Created(*this);
             p->flagKill = r.ParamS8(0x11);
             for (int c = 0; c < 3; ++c) memcpy(&p->scale[c], &r.params[0x14 + 4 * c], 4);
             ts.KillCurrent();

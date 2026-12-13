@@ -1,5 +1,6 @@
 #include "game/skin.h"
 #include "game/mstack.h"
+#include "game/tod_tables.h"
 
 #include <cstring>
 #include <unordered_map>
@@ -48,8 +49,8 @@ bool LoadSkinDef(const ExeImage& exe, uint32_t defVa, SkinDef& out) {
 
 std::map<int, uint32_t> SkinDefsByModel(const ExeImage& exe) {
     std::map<int, uint32_t> out;
-    for (int kind = 0; kind < 0x60; ++kind) {
-        const uint32_t t = exe.U32(0x0052ED08 + kind * 4);
+    for (int kind = 0; kind < 86; ++kind) {  // Tod_e: 86 kinds, entries beyond are junk
+        const uint32_t t = exe.U32(tod::kSkinDefTable + kind * 4);
         if (!exe.InData(t)) continue;
         const uint32_t n = exe.U32(t), arr = exe.U32(t + 4);
         if (n == 0 || n > 32 || !exe.InData(arr)) continue;  // (skeleton 0x4C has 18)

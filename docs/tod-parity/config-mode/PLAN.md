@@ -224,9 +224,9 @@ Three kinds of language, one editor flow differing in the **edit step**:
 
 | Kind | Examples | Typed line | Shown line | Edit step |
 |---|---|---|---|---|
-| Latin (incl. extra letters via cells) | en de fr es pt ro tr ha yo vi | the text | same | one field |
+| Latin (incl. extra letters via cells) | en de fr es pt ro tr ha yo | the text | same | one field |
 | Own-script, typed directly | ar fa ur pa hi mr te ta bn ru ka ko jv | the native letters | same (shaped by akshara / joining) | one field, keys = layout letters |
-| Reference line + Latin typing | ja zh yue wuu (`reference_only 1`) | romaji / pinyin / Jyutping | kanji / kana / hanzi above it | **two fields: symbols, then transliteration** |
+| Reference line + Latin typing | ja zh yue wuu vi (`reference_only 1`) | romaji / pinyin / Jyutping / Telex | kanji / kana / hanzi / Vietnamese letters above it | **two fields: symbols, then transliteration** (vi: the Telex is derived, see TOD-LANGUAGES.md) |
 
 Owner's decisions for the third kind:
 - Editing never accepts glyphs that cannot be displayed or typed. A glyph is "supported" iff it is in the language's
@@ -254,6 +254,9 @@ pinyin letters + tone digits if used, ...): taken from the same table the game u
 One file per language, named `todi18n-<code>.json` (code = the `lang/` code, e.g. `todi18n-ja.json`,
 `todi18n-en.json`). UTF-8, no BOM, human-readable (indented). A full export contains every bank so a file can replace
 a dictionary; a partial file (only edited banks) is also valid import input.
+
+> **Superseded (2026-12-11):** the whole-bank `todi18n-dictionary` format described below, its schema and `tools/make_dictionary_schema.py` are gone. Files are
+> now the sparse `todi18n-translations` by key (`docs/DICTIONARY-KEYS.md`). The text is kept for the reasoning behind the rules.
 
 ```json
 {
@@ -299,7 +302,7 @@ a dictionary; a partial file (only edited banks) is also valid import input.
 
 ## 6. System dialogs
 
-SDL3 is the platform layer (`HOTD2_SDL3=ON`) and provides `SDL_ShowOpenFileDialog` and `SDL_ShowOpenFolderDialog`
+SDL3 is the platform layer (`TOD_SDL3=ON`) and provides `SDL_ShowOpenFileDialog` and `SDL_ShowOpenFolderDialog`
 (present in the vendored SDL, `SDL_dynapi.sym`). They are asynchronous (callback on another thread / main loop) and may
 be unavailable (no portal / no desktop; the Pi build runs on a bare console). Plan:
 - A small `FileDialog` service in `src/port/platform/` with `OpenFile(filters, cb)` / `OpenFolder(cb)` that marshals

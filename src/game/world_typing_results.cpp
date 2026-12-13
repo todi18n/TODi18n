@@ -3,6 +3,7 @@
 #include <bit>
 #include <cstdio>
 #include <cstdlib>
+#include <vector>
 
 #include "game/typing_results.h"
 #include "game/world_internal.h"
@@ -11,6 +12,7 @@ namespace game {
 namespace {
 using Piece = std::array<uint32_t,9>;
 #include "game/typing_result_layout.inc"
+#include "game/typing_result2p_layout.inc"
 float F(uint32_t bits) { return std::bit_cast<float>(bits); }
 
 struct Layout {
@@ -97,10 +99,157 @@ void ScoreGraph(World::Impl& world,Layout& layout,float alpha,bool showCurrent) 
         draw.uv[2]=1; draw.uv[3]=(float(at)+span)/512;
     }
 }
+// ---- two players (Tod_e 0x00491F70 with task+0x36 == 2, state handlers 0x00490830 / 0x00490F40 / 0x00491050 / 0x00491950) ----
+// The left table 0x5B8CFC is the category page (both columns, states 0 and 1), the right table 0x5BB814 the WIN / LOSE score
+// card (every later state). Number slots per side = the three-element arrays of the reveal functions 0x490190 .. 0x490710
+// (index 1 and 2 of each array; index 0 is the one-player table).
+struct Table2 {
+    std::vector<Piece> pieces;
+    std::vector<bool> visible;
+    template<size_t N,size_t M> Table2(const std::array<Piece,N>& source,const std::array<uint8_t,M>& initial)
+        : pieces(source.begin(),source.end()), visible(N,false) {
+        for (uint8_t at : initial) visible[at]=true;
+    }
+    template<size_t N> void link(int at,const std::array<Piece,N>& font,unsigned glyph) {
+        if (at<0 || at>=int(pieces.size()) || glyph>=font.size()) return;
+        std::copy(font[glyph].begin()+2,font[glyph].end(),pieces[at].begin()+2);
+        visible[at]=true;
+    }
+    template<size_t N> void number(int at,int digits,uint64_t value,const std::array<Piece,N>& font) {
+        for (int index=digits-1;index>=0;--index) {
+            link(at+index,font,unsigned(value%10));
+            visible[at+index]=index==digits-1 || value!=0;
+            value/=10;
+        }
+    }
+};
+constexpr int kBase2[2]={112,211}, kRescuePoints2[2]={107,206}, kRescueCount2[2]={118,217};
+constexpr int kAccuracyPoints2[2]={98,197}, kAccuracyPercent2[2]={102,201}, kRankStart2[2]={45,144};
+constexpr int kRevealFrames2=347;                      // 215 + 1 + 0x82 + 1: the category page ends 0x4907E0(task, 0x82) after the last row (one player: 0x1E)
+constexpr int kCardFrames2=314;                        // state 2 sub-states 0..8 (0x491050): 55 + 30 + 29 + 40 + 100 + 60
+constexpr int kCardDecoration[]={2,4,6,8,11,15,18,21,23,25,27};             // first group (right pieces 91+i, 34+i)
+constexpr int kCardGrade[]={87,89,91,93,96,100,103,106,108,110,112,114};    // second group (right pieces 102+i, 45+i)
+constexpr int kWinLoseAge2=154, kLifeBonusAge2=254;
+struct SideScore { uint64_t total=0, running=0; };
+
+void ScoreGraph2(World::Impl& world,Table2& left,Table2& right,float alpha,bool showCurrent,const uint64_t running[2]) {
+    // Source490950 with task+0x36 == 2: the axis marks, best and mean markers sit in both tables, one gauge per side
+    const unsigned best=world.typing.chapterBest();
+    const int levels=int(best/1000+1);
+    const int spacing=400/std::max(1,levels);
+    for (Table2* table : {&left,&right})
+        for (int i=0;i<std::min(10,levels);++i)
+            for (int at : {5+i,15+i}) {
+                table->visible[at]=true;
+                table->pieces[at][1]=uint32_t(440-spacing*(i+1)-10);
+            }
+    const float denominator=float(levels*1000);
+    const int bestY=int(440-float(best)/denominator*400);
+    for (int at : {123,124}) { left.visible[at]=true; left.pieces[at][1]=uint32_t(bestY-16); }
+    for (int at : {80,81}) { right.visible[at]=true; right.pieces[at][1]=uint32_t(bestY-16); }
+    for (int at : {121,122}) { left.visible[at]=true; left.pieces[at][1]=uint32_t(bestY-8); }
+    for (int at : {78,79}) { right.visible[at]=true; right.pieces[at][1]=uint32_t(bestY-8); }
+    const int meanY=int(440-world.typing.chapterMean()/denominator*400);
+    for (int at : {223,224}) { left.visible[at]=true; left.pieces[at][1]=uint32_t(meanY); }
+    for (int at : {225,226}) { left.visible[at]=true; left.pieces[at][1]=uint32_t(meanY+5); }
+    for (int at : {133,134}) { right.visible[at]=true; right.pieces[at][1]=uint32_t(meanY); }
+    for (int at : {135,136}) { right.visible[at]=true; right.pieces[at][1]=uint32_t(meanY+5); }
+    for (int side=0;side<2;++side) {
+        const float x=61.f+float(side*518);
+        world.TypingSprite(0xDB5,x,240,alpha,200,0xA,0x00490950);
+        if (!showCurrent) continue;
+        const float height=56+float(std::min<uint64_t>(9999,running[side]))/denominator*400;
+        for (int at=0;float(at)<height;at+=32) {
+            const float span=std::min(32.f,height-float(at));
+            const size_t before=world.hudSprites.size();
+            world.TypingSprite(0xDB6,x,496.f-float(at),alpha,.401f,0xE,0x0048FE60);
+            if (world.hudSprites.size()==before) continue;
+            auto& draw=world.hudSprites.back();
+            draw.sx=1; draw.sy=span/512; draw.atlas=true;
+            draw.uv[0]=0; draw.uv[1]=float(at)/512;
+            draw.uv[2]=1; draw.uv[3]=(float(at)+span)/512;
+        }
+    }
+}
+void DrawTwoPlayerResults(World::Impl& world,int phase,int remaining,float alpha) {
+    world.hud.menuPanels.clear();
+    world.hud.menuText.clear();
+    std::array<uint64_t,2> total{}, base{}, civilian{}, accuracy{}, running{};
+    std::array<unsigned,2> civilians{}, percent{};
+    std::array<std::array<unsigned,5>,2> ranks{};
+    for (int side=0;side<2;++side) {
+        auto& controller=world.TypingController(side);
+        const auto& score=controller.chapterScore();
+        base[side]=score.basePoints; civilian[side]=score.civilianBonus; accuracy[side]=score.accuracyBonus;
+        civilians[side]=unsigned(score.civilianBonus/150);
+        percent[side]=unsigned(controller.chapterStats().accuracy());
+        for (int rank=0;rank<5;++rank) ranks[side][rank]=controller.scoreBuckets().rankCounts[rank];
+        total[side]=std::min<uint64_t>(9999,score.total());
+    }
+    Table2 left(kResult2L,kResult2LVisible), right(kResult2R,kResult2RVisible);
+    const unsigned chapterNumber=unsigned(std::clamp(world.cfg.eventMode+1,1,6));
+    left.number(2,1,chapterNumber,kChapterDigits);
+    right.number(2,1,chapterNumber,kChapterDigits);
+    // phases 0 / 1: the category page; a later phase shows the card
+    const int age=phase==1 ? kRevealFrames2-remaining : phase>1 ? 1000 : -1;
+    constexpr int reveal[] = {215,215,180,150,120}; // A..E
+    for (int side=0;side<2;++side) {
+        if (age>=0) { left.number(kBase2[side],4,base[side],kOrdinaryDigits); running[side]=base[side]; }
+        if (age>=35) {
+            left.number(kRescuePoints2[side],4,civilian[side],kOrdinaryDigits);
+            left.number(kRescueCount2[side],1,civilians[side],kOrdinaryDigits);
+            running[side]+=civilian[side];
+        }
+        if (age>=70) {
+            left.number(kAccuracyPoints2[side],4,accuracy[side],kOrdinaryDigits);
+            left.number(kAccuracyPercent2[side],3,percent[side],kOrdinaryDigits);
+            running[side]+=accuracy[side];
+        }
+        for (int rank=0;rank<5;++rank) if (age>=reveal[rank]) {
+            const int start=kRankStart2[side]+rank*10;
+            const uint64_t points=uint64_t(ranks[side][rank])*TypingRankBonus(TypingRank(rank));
+            left.number(start,4,points,kSmallDigits);
+            left.number(start+5,2,ranks[side][rank],kSmallDigits);
+            left.number(start+7,2,TypingRankBonus(TypingRank(rank)),kSmallDigits);
+            running[side]+=points;
+        }
+    }
+    const int cardAge=phase==2 ? kCardFrames2-remaining : phase>2 ? kCardFrames2 : -1;
+    for (int i=0;i<11;++i) if (cardAge>=kCardDecoration[i]) { right.visible[91+i]=true; right.visible[34+i]=true; }
+    if (cardAge>=55) {
+        right.number(126,4,total[0],kLargeDigits);
+        right.number(69,4,total[1],kLargeDigits);
+        right.visible[120]=right.visible[63]=true;
+    }
+    for (int i=0;i<12;++i) if (cardAge>=kCardGrade[i]) { right.visible[102+i]=true; right.visible[45+i]=true; }
+    if (cardAge>=kWinLoseAge2) {
+        // Source491520: equal points are two WINs; the better side reads WIN!! (glyph 0), the other LOSE (glyph 1)
+        right.link(151,kWinLoseGlyphs,total[0]<total[1] ? 1u : 0u);
+        right.link(152,kWinLoseGlyphs,total[0]>total[1] ? 1u : 0u);
+    }
+    if (cardAge>=kLifeBonusAge2) {
+        // Source4913B0: the better side gets the life (x1), the other x0; both x1 when equal
+        right.link(132,kLifeBonusGlyphs,total[0]>=total[1] ? 1u : 0u);
+        right.link(75,kLifeBonusGlyphs,total[1]>=total[0] ? 1u : 0u);
+        right.visible[131]=right.visible[74]=true;
+    }
+    if (phase==2 && (cardAge==55 || cardAge==kWinLoseAge2 || cardAge==kLifeBonusAge2)) world.TypingSound(0x000716A9u);
+    ScoreGraph2(world,left,right,alpha,phase!=0,running.data());
+    Table2& shown=phase<2 ? left : right;
+    for (size_t i=0;i<shown.pieces.size();++i)
+        if (shown.visible[i]) Submit(world,shown.pieces[i],int(i),alpha);
+    if (phase<2) for (int side=0;side<2;++side) {
+        const size_t before=world.hudSprites.size();
+        world.TypingSprite(side,side ? 482.f : 155.f,115,alpha,.1f,0xA,0x00490830);
+        if (world.hudSprites.size()!=before) world.hudSprites.back().sx=world.hudSprites.back().sy=.25f;
+    }
+}
 }
 
-void DrawTypingChapterResults(World::Impl& world, int phase, int remaining, float alpha) {
+
+void DrawTypingChapterResults(World::Impl& world, int phase, int remaining, float alpha, bool twoPlayers) {
     if (!world.cfg.portTyping || !world.typingReferenceActive) return;
+    if (twoPlayers) { DrawTwoPlayerResults(world,phase,remaining,alpha); return; }
     world.hud.menuPanels.clear();
     world.hud.menuText.clear();
     Layout layout;
@@ -149,9 +298,9 @@ void DrawTypingChapterResults(World::Impl& world, int phase, int remaining, floa
     ScoreGraph(world,layout,alpha,phase!=0);
     for (size_t i=0;i<layout.pieces.size();++i)
         if (layout.visible[i]) Submit(world,layout.pieces[i],int(i),alpha);
-    if (getenv("HOTD2_RESLOG")) {
+    if (getenv("TOD_RESLOG")) {
         static int last = -1;
-        const auto* sprite = world.typingReference.SourceSprite(0x4000 + 0x240);
+        const auto* sprite = world.typingReference.SourceSprite(0x240);
         int visible = 0; for (bool v : layout.visible) visible += v;
         if (world.frame != last && world.frame % 30 == 0) {
             last = world.frame;

@@ -1,0 +1,26 @@
+# Turkish test words covering ç ğ ı İ ö ş ü in both cases. Not a full
+# dictionary yet: for Drill mode, encode it as one list and copy that to
+# every word/Z000L*.bin:
+#   grep -v -e "^#" -e "^$" dict/tr/pool/01-test.txt | sed "s/^/auto\t/" > tr.txt
+#   tools/todwords.py build --lang tr tr.txt Z.bin
+
+Çiçek
+Şeker
+Işık
+İstanbul
+Öğretmen
+Üzüm
+Ağaç
+Kuş
+Göz
+Güneş
+Çay
+Dağ
+Ilık
+İğne
+Şişe
+Böcek
+Çocuk
+Söğüt
+Kılıç
+Ölüm

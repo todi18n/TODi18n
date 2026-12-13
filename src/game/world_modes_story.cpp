@@ -1,6 +1,5 @@
-// game::World - actors of the story sequences (game modes 10 / 11): the mode-11 title card (actor 0x60 -> 0x00434DA0)
-// and the 2D caption actor type 0x50 (0x004997E0 -> 0x004998A0 / 0x00499A80, sprite-effect tasks 0x00499C60).
-// notes/agents/modes.md section 8; verified with frontend_test --resync on build\scene_capture_attract_loop.txt.
+// game::World - actors of the story sequences (game modes 10 / 11): the mode-11 title card (actor 0x60, Tod_e 0x004231E0),
+// the parked car of mode 10 (actor 0x26, Tod_e 0x004846E0)
 
 #include <cstring>
 
@@ -18,8 +17,8 @@ float F32(const ExeImage& exe, uint32_t va) {
 }
 
 // Actor 0x60 in game mode 11 (0x004342E0 -> 0x00434DA0, same block): 200 frames of a 5 x 15 tile picture (Spr_DrawSimple
-// 0x0041C6D0, depth 2); the tile set cycles with 0x009A32A0 % 10 (table 0x0055DD64, frames 60..72 of the count 0x0055DD70);
-// at the end event flag 0xF8, 0x0041D710(0x192), 0x009A5900 &= ~0x20, Task_Kill
+// depth 2); the tile set cycles with seedCounter % 10 (Tod_e table 0x004DBCFC, frames 60..72 of the table 0x004DBD08);
+// at the end event flag 0xF8, texture 0x1FD released, flags &= ~0x20, Task_Kill
 struct StoryTitle : WTask {
     int16_t timer = 0;  // +0x11C
     int16_t step = 0;   // +0x1312
@@ -34,73 +33,25 @@ void TaskStoryTitle(Task& tk) {
     }
     if (t.step == 1) {
         const uint32_t pick = static_cast<uint32_t>(static_cast<int32_t>(w.seedCounter) % 10) & ~1u;  // byte offset
-        const uint32_t table = (t.timer < 0x49 && 0x3B < t.timer) ? 0x0055DD70 : 0x0055DD64;
+        const uint32_t table = (t.timer < 0x49 && 0x3B < t.timer) ? 0x004DBD08 : 0x004DBCFC;
         const int base = w.exe.S16(table + pick);
         for (int row = 0, k = 0; row < 0x1E0; row += 0x20, k += 5)
             for (int col = 0, c = 0; col < 0x280; col += 0x80, ++c) {
-                SpriteDef d;
-                d.id = base + k + c;
-                d.x = static_cast<float>(col);
-                d.y = static_cast<float>(row);
-                d.depth = 2.0f;
-                d.source = 0x00434DA0;
-                w.hudSprites.push_back(d);
+                const size_t n = w.hudSprites.size();
+                w.TodSprite(base + k + c, static_cast<float>(col), static_cast<float>(row), 2.0f, 0);
+                if (w.hudSprites.size() > n) w.hudSprites.back().source = 0x004231E0;
             }
     }
     if (--t.timer < 1) {
         w.runner->flags[0xF8] = 1;  // 0x009C72F8
-        // 0x0041D710(0x192): the picture's texture released (resources are not modelled here)
+        // the picture's texture (0x1FD) released (resources are not modelled here)
         w.flags5900 &= ~0x20u;
         w.ts.KillCurrent();
     }
 }
 
-// Actor type 0x50 (0x004997E0): a 0x18-byte block {kind = params dword 0, base sprite id, count, state, 1.0, 1.0}; kinds
-// 0x0C..0x0F (bases 0x20 / 0x24 / 0x28 / 0x2C) run 0x004998A0, kind 0x10 (base 0x1C) 0x00499A80. Each spawns sprite
-// effects (0x00499C60) at counts 0 / 0x78 / 0x7D / 0x82 / 0x87 / 0x8C / 0x91 around the record position (+0x40 / +0x44)
-// and ends after count 0xA0.
-struct Caption : WTask {
-    int kind = 0;     // block +0
-    int base = 0;     // block +4
-    int count = 0;    // block +8
-    int state = 0;    // block +0xC (record state, +0x11C)
-    float x = 0, y = 0;
-};
-
-void TaskCaption(Task& tk) {
-    World::Impl& w = *CurrentWorld();
-    Caption& c = tk.As<Caption>();
-    const ExeImage& exe = w.exe;
-    const float x = c.x, y = c.y, a = F32(exe, 0x004C4C8C), b = F32(exe, 0x004C43A4), d = F32(exe, 0x0055CCD4);
-    const int id = c.base;
-    if (c.fn == 0x004998A0) {
-        switch (c.count) {
-        case 0: w.SpawnSpriteFx(id, x, y, 1.0f, 1.0f, 0.0f, 0x82, 0, 2); break;
-        case 0x78: w.SpawnSpriteFx(id + 1, x + a, y + a, 1.0f, 1.0f, 1.0f, 0x14, 0, 0); break;
-        case 0x7D: w.SpawnSpriteFx(id + 2, x - b, y + b, 2.0f, 1.5f, 1.0f, 0x14, 0, 0); break;
-        case 0x82: w.SpawnSpriteFx(id + 3, x, y - b, 1.0f, 1.0f, 1.0f, 0x14, 0, 0); break;
-        case 0x87: w.SpawnSpriteFx(id + 1, x - d, y - d, 1.0f, 1.0f, 1.0f, 0x14, 0, 0); break;
-        case 0x8C: w.SpawnSpriteFx(id + 3, x + d, y + d, 1.0f, 1.0f, 1.0f, 0x14, 0, 0); break;
-        case 0x91: w.SpawnSpriteFx(id, x, y, 1.0f, 1.0f, 1.0f, 0x14, 1, 1); break;
-        default: break;
-        }
-    } else {  // 0x00499A80
-        switch (c.count) {
-        case 0: w.SpawnSpriteFx(id + 3, x, y, 1.0f, 1.0f, 0.0f, 0x82, 0, 2); break;
-        case 0x78: w.SpawnSpriteFx(id, x + a, y + a, 1.0f, 1.0f, 1.0f, 0x14, 0, 0); break;
-        case 0x7D: w.SpawnSpriteFx(id + 1, x - b, y + b, 1.0f, 1.0f, 1.0f, 0x14, 0, 0); break;
-        case 0x82: w.SpawnSpriteFx(id + 2, x, y - a, 1.0f, 1.0f, 1.0f, 0x14, 0, 0); break;
-        case 0x87: w.SpawnSpriteFx(id, x + b, y + a, 1.0f, 1.0f, 1.0f, 0x14, 0, 0); break;
-        case 0x8C: w.SpawnSpriteFx(id + 1, x - a, y - b, 1.0f, 1.0f, 1.0f, 0x14, 0, 0); break;
-        case 0x91: w.SpawnSpriteFx(id + 3, x, y, 1.0f, 1.0f, 1.0f, 0x14, 1, 1); break;
-        default: break;
-        }
-    }
-    if (0xA0 < ++c.count) w.ts.KillCurrent();
-}
-
-// Actor 0x26 state 0 (0x0048E290 -> 0x0048E350, story mode 10): the players' car parked at (-64.02, 0, 137.48),
-// its lights and parts, and a sign facing the camera (models 0x1433.. / 0x1AAB.. by the frame count, 0xB67 + count % 8);
+// Actor 0x26 state 0 (Tod_e 0x004846E0, story mode 10): the players' car parked at (-64.02, 0, 137.48),
+// its lights and parts, and a sign facing the camera (models 0x1482.. / 0x1D71.. by the frame count, 0xB9E + count % 8);
 // removed by event flag 0xE0
 struct ParkedCar : WTask {
     float pos[3] = {};
@@ -134,38 +85,82 @@ void TaskParkedCar(Task& tk) {
     Mat4 base = Mat4::Identity();
     mx::Translate(base, c.pos[0], c.pos[1], c.pos[2]);
     mx::RotY(base, c.rot[1]);
-    w.Draw(0x1579, base);
-    w.Draw(0x157E, base);
+    w.Draw(0x1603, base);
+    w.Draw(0x1608, base);
     Mat4 m = base;
     mx::Translate(m, 0.0f, Bits(0x412BD2F2), Bits(0x41366F00));
     mx::RotX(m, -0x1C00);
     mx::RotZ(m, 0x4000);
     mx::RotX(m, 0x1C00);
-    w.Draw(0x8CC, m);
+    w.Draw(0x8FD, m);
     m = base;
     mx::Translate(m, Bits(0xC1211F8A), Bits(0x40C5AC71), Bits(0x40DB35A8));
-    w.Draw(0x157C, m, 0xC);  // 0x004A79F0(0xC)
-    w.Draw(0x157D, m, 0xC);
+    w.Draw(0x1606, m, 0xC);  // 0x004A79F0(0xC)
+    w.Draw(0x1607, m, 0xC);
     m = base;
     mx::Translate(m, Bits(0x41213B64), Bits(0x40C6C083), Bits(0x40DA9100));
-    w.Draw(0x157A, m);
-    w.Draw(0x157B, m);
+    w.Draw(0x1604, m);
+    w.Draw(0x1605, m);
     m = base;
     mx::Translate(m, 0.0f, Bits(0x4076617C), Bits(0x4181CA8C));
-    w.Draw(0x157F, m);
+    w.Draw(0x1609, m);
     m = base;
     mx::Translate(m, 0.0f, Bits(0x4076617C), Bits(0xC14AC56D));
-    w.Draw(0x1580, m);
+    w.Draw(0x160A, m);
     ++c.count;
     int pitch = 0, yaw = 0;
     mx::DirToAngles(w.cam.pos[0] - c.pos[0], 0.0f, w.cam.pos[2] - c.pos[2], &pitch, &yaw);  // 0x004016B0
     m = Mat4::Identity();
-    mx::Translate(m, c.pos[0], c.pos[1] + F32(w.exe, 0x0055D2B4), c.pos[2]);
+    mx::Translate(m, c.pos[0], c.pos[1] + F32(w.exe, 0x004DA6BC), c.pos[2]);
     mx::RotY(m, yaw);
-    w.Draw(c.count < 0x28 ? c.count % 0x28 + 0x1433 : c.count % 0x28 + 0x1AAB, m);
+    w.Draw(c.count < 0x28 ? c.count % 0x28 + 0x1482 : c.count % 0x28 + 0x1D71, m);
     mx::Translate(m, 0.0f, 0.0f, 5.0f);
     mx::Scale(m, 5.0f, 5.0f, 5.0f);
-    w.Draw(c.count % 8 + 0xB67, m);
+    w.Draw(c.count % 8 + 0xB9E, m);
+}
+
+// Actor 0x50 (Tod_e 0x004AA5E0, spawned by op 0x0C): the name cards of the story intro ("James", "Gary", ...; kinds 12..15,
+// sprite bases 0x2D / 0x31 / 0x35 / 0x39) and the date caption ("2000 2 26" on the clouds; kind 16, base 0x29). The
+// actor (position = the record's x / y, params[0] = kind) counts frames and creates sprite effects (0x004AAA80, the
+// same task as the game-over letters' 0x00499C60) at 0 / 0x78 / 0x7D / 0x82 / 0x87 / 0x8C / 0x91 (kinds 12..15:
+// 0x004AA6A0, kind 16: 0x004AA890); it ends after frame 0xA0.
+struct NameCard : WTask {
+    float x = 0, y = 0;
+    int base = 0;
+    bool date = false;  // kind 16 (0x004AA890)
+    int count = 0;      // +8 of the actor's block 0x18
+};
+
+void TaskNameCard(Task& tk) {
+    World::Impl& w = *CurrentWorld();
+    NameCard& c = tk.As<NameCard>();
+    const float a = F32(w.exe, 0x004DB124), b = F32(w.exe, 0x004DA5D4), d = F32(w.exe, 0x004DB310);
+    const int id = c.base;
+    const float x = c.x, y = c.y;
+    if (c.date) {
+        switch (c.count) {
+        case 0x00: w.SpawnSpriteFx(id + 3, x, y, 1, 1, 0, 0x82, 0, 2); break;
+        case 0x78: w.SpawnSpriteFx(id, x + a, y + a, 1, 1, 1, 0x14, 0, 0); break;
+        case 0x7D: w.SpawnSpriteFx(id + 1, x - b, y + b, 1, 1, 1, 0x14, 0, 0); break;
+        case 0x82: w.SpawnSpriteFx(id + 2, x, y - a, 1, 1, 1, 0x14, 0, 0); break;
+        case 0x87: w.SpawnSpriteFx(id, x + b, y + a, 1, 1, 1, 0x14, 0, 0); break;
+        case 0x8C: w.SpawnSpriteFx(id + 1, x - a, y - b, 1, 1, 1, 0x14, 0, 0); break;
+        case 0x91: w.SpawnSpriteFx(id + 3, x, y, 1, 1, 1, 0x14, 1, 1); break;
+        default: break;
+        }
+    } else {
+        switch (c.count) {
+        case 0x00: w.SpawnSpriteFx(id, x, y, 1, 1, 0, 0x82, 0, 2); break;
+        case 0x78: w.SpawnSpriteFx(id + 1, x + a, y + a, 1, 1, 1, 0x14, 0, 0); break;
+        case 0x7D: w.SpawnSpriteFx(id + 2, x - b, y + b, 2.0f, 1.5f, 1, 0x14, 0, 0); break;
+        case 0x82: w.SpawnSpriteFx(id + 3, x, y - b, 1, 1, 1, 0x14, 0, 0); break;
+        case 0x87: w.SpawnSpriteFx(id + 1, x - d, y - d, 1, 1, 1, 0x14, 0, 0); break;
+        case 0x8C: w.SpawnSpriteFx(id + 3, x + d, y + d, 1, 1, 1, 0x14, 0, 0); break;
+        case 0x91: w.SpawnSpriteFx(id, x, y, 1, 1, 1, 0x14, 1, 1); break;
+        default: break;
+        }
+    }
+    if (++c.count > 0xA0) w.ts.KillCurrent();  // Task_Kill 0x004BDCE0
 }
 
 }  // namespace
@@ -176,41 +171,31 @@ bool SpawnStory(World::Impl& w, Task& t, SpawnTask& s) {
     if (r.type == 0x60 && w.gameMode == 11 && w.runner->cfg.gameType != 3) {
         w.flags5900 |= 0x20;  // 0x004342E0
         auto d = std::make_unique<StoryTitle>();
-        d->fn = 0x00434DA0;
+        d->fn = 0x004231E0;
         t.data = std::move(d);
         t.fn = TaskStoryTitle;
         TaskStoryTitle(t);
         return true;
     }
+    if (r.type == 0x50) {  // 0x004AA5E0
+        const uint32_t kind = static_cast<uint32_t>(r.ParamS32(0));
+        if (kind < 0xC || kind > 0x10) return false;
+        auto d = std::make_unique<NameCard>();
+        d->fn = 0x004AA5E0;
+        d->x = r.pos[0];
+        d->y = r.pos[1];
+        d->date = kind == 0x10;
+        d->base = kind == 0x10 ? 0x29 : 0x2D + 4 * static_cast<int>(kind - 0xC);
+        t.data = std::move(d);
+        t.fn = TaskNameCard;
+        return true;
+    }
     if (r.type == 0x26 && r.state == 0) {  // 0x0048E290 -> 0x0048E350 (runs at once)
         auto d = std::make_unique<ParkedCar>();
-        d->fn = 0x0048E350;
+        d->fn = 0x004846E0;
         t.data = std::move(d);
         t.fn = TaskParkedCar;
         TaskParkedCar(t);
-        return true;
-    }
-    if (r.type == 0x50) {  // 0x004997E0: only sets the block and the function (first update next frame)
-        auto d = std::make_unique<Caption>();
-        d->kind = r.ParamS32(0);
-        d->state = static_cast<int16_t>(r.state);
-        d->x = r.pos[0];
-        d->y = r.pos[1];
-        switch (d->kind) {
-        case 0xC: d->base = 0x20; break;
-        case 0xD: d->base = 0x24; break;
-        case 0xE: d->base = 0x28; break;
-        case 0xF: d->base = 0x2C; break;
-        case 0x10: d->base = 0x1C; break;
-        default:
-            // the original keeps 0x004997E0 as the function (a new block every frame): not reached by the captures
-            w.Note("actor type 0x50 kind " + std::to_string(d->kind) + " (0x004997E0 default) not ported");
-            t.fn = [](Task&) {};
-            return true;
-        }
-        d->fn = d->kind == 0x10 ? 0x00499A80 : 0x004998A0;
-        t.data = std::move(d);
-        t.fn = TaskCaption;
         return true;
     }
     return false;

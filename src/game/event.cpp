@@ -6,7 +6,7 @@ namespace game {
 
 namespace {
 
-// Length kinds (from the handlers, see notes/agents/events.md):
+// Length kinds (from the handlers, see the old events note (removed)):
 //   Fixed      constant size
 //   List       opcode + words up to and including a -1 terminator
 //   Env20      0x20/0x24 Env_SetChannel 0x0040B3F0: sub 5/9 -> 20, sub 0..10 -> 12, other -> 8

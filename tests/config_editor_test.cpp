@@ -122,6 +122,20 @@ int main(int argc, char** argv) {
         e.Key(EditorKey::Escape); e.Key(EditorKey::Escape);
         CHECK(e.State() == EditorState::Entries);
     }
+    {   // typing a number in a list jumps to that row (rows are numbered from 1); any key ends the number
+        e.Text('1'); e.Text('2');
+        CHECK(e.View().list.cursor == 11 && e.View().message == "Go to 12");
+        e.Text('9');
+        CHECK(e.View().list.cursor == 128 && e.View().list.cursor >= e.View().list.offset && e.View().list.cursor < e.View().list.offset + e.View().list.visible);
+        e.Text('9');                                              // 1299 is past the last row: starts again with this digit
+        CHECK(e.View().list.cursor == 8);
+        e.Text('0'); CHECK(e.View().list.cursor == 89);          // 90
+        e.Key(EditorKey::Up);                                     // a key ends the number
+        e.Text('7'); CHECK(e.View().list.cursor == 6);
+        e.Key(EditorKey::Down); e.Text('0'); CHECK(e.TextRejected() && e.View().list.cursor == 7); e.ClearRejected();   // row 0 does not exist
+        e.Key(EditorKey::Home);
+        CHECK(e.State() == EditorState::Entries && e.View().list.cursor == 0);
+    }
     e.Key(EditorKey::Home); e.Key(EditorKey::Enter);            // "Hi": an edit, nothing is left to delete
     Type(e, "d");
     CHECK(e.State() == EditorState::EntryView && !e.View().message.empty());
@@ -135,7 +149,7 @@ int main(int argc, char** argv) {
         for (DictRecord r; DictionaryEntry("Z000L010", hi, r) && r.text != "Hi"; ++hi) {}
         for (size_t i = 0; i < hi; ++i) e.Key(EditorKey::Down);
         e.Key(EditorKey::Enter);
-        CHECK(hi > 0 && hi < 395);
+        CHECK(hi < 395);   // an edited word sorts among the words of its measure by its key, here still first
     }
     CHECK(e.State() == EditorState::EntryView && e.View().lines[0] == "Hi" && !DictionaryDeletable("Z000L010", 0));
     Type(e, "d");

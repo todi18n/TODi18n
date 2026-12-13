@@ -1,6 +1,6 @@
 # Pickup spots per Arcade chapter (s67, 2026-11-16)
 
-Port run of `--arcade N` with `HOTD2_WARP=16 HOTD2_AUTOTYPE=1 HOTD2_PICKUPLOG=1`. Lines are `section kind item fn`; `item` is the value after the roll (a random spot shows different items between runs), kinds 4 = barrel, 40 = civilian, 50/12/1/31/34 etc. are komono / enemy records whose first parameter is not always a pickup. Only the type-0x41 records with item != 0 are listed, one line per distinct value.
+Port run of `--arcade N` with `TOD_WARP=16 TOD_AUTOTYPE=1 TOD_PICKUPLOG=1`. Lines are `section kind item fn`; `item` is the value after the roll (a random spot shows different items between runs), kinds 4 = barrel, 40 = civilian, 50/12/1/31/34 etc. are komono / enemy records whose first parameter is not always a pickup. Only the type-0x41 records with item != 0 are listed, one line per distinct value.
 
 
 ## Chapter 1

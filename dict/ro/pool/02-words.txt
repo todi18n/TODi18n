@@ -1,0 +1,480 @@
+# Romanian pool: words and short phrases. Letters of lang/ro.toml, spaces and
+# . , ? ! - ' : ( ) " only (no digits: the digit cells hold ă â î ș ț);
+# 41 characters at most.
+
+# --- short words
+da
+nu
+eu
+tu
+el
+ea
+noi
+voi
+ei
+ele
+și
+sau
+dar
+cu
+la
+de
+în
+pe
+din
+mai
+foarte
+prea
+aici
+acolo
+acum
+apoi
+azi
+ieri
+mâine
+sus
+jos
+bine
+rău
+mult
+puțin
+tot
+nimic
+ceva
+cine
+ce
+cum
+unde
+când
+cât
+de ce
+ochi
+nas
+gură
+mână
+deget
+picior
+cap
+față
+păr
+ureche
+braț
+umăr
+inimă
+burtă
+spate
+dinte
+limbă
+# --- family and people
+mamă
+tată
+frate
+soră
+bunic
+bunică
+unchi
+mătușă
+văr
+copil
+fată
+băiat
+femeie
+bărbat
+prieten
+prietenă
+vecin
+vecină
+profesor
+elev
+doctor
+soră medicală
+bucătar
+pescar
+soldat
+poliție
+rege
+regină
+# --- home
+casă
+cameră
+bucătărie
+baie
+dormitor
+scară
+ușă
+fereastră
+acoperiș
+perete
+podea
+masă
+scaun
+pat
+pernă
+pătură
+dulap
+oglindă
+lampă
+cheie
+lacăt
+perdea
+covor
+frigider
+aragaz
+cuptor
+farfurie
+lingură
+furculiță
+cuțit
+pahar
+ceașcă
+oală
+tigaie
+sticlă
+# --- food and drink
+pâine
+unt
+brânză
+lapte
+ou
+carne
+pește
+supă
+ciorbă
+sarmale
+mămăligă
+cârnați
+salată
+roșie
+castravete
+ceapă
+usturoi
+cartofi
+morcov
+varză
+ardei
+fasole
+mazăre
+orez
+paste
+măr
+pară
+prună
+cireașă
+căpșună
+struguri
+piersică
+lămâie
+portocală
+banană
+nucă
+miere
+zahăr
+sare
+piper
+ulei
+oțet
+cafea
+ceai
+apă
+suc
+vin
+bere
+prăjitură
+clătite
+papanași
+înghețată
+ciocolată
+bomboană
+tort
+# --- animals
+câine
+pisică
+cal
+vacă
+oaie
+capră
+porc
+găină
+cocoș
+rață
+gâscă
+iepure
+șoarece
+șobolan
+urs
+lup
+vulpe
+cerb
+mistreț
+leu
+tigru
+elefant
+maimuță
+șarpe
+broască
+rechin
+balenă
+delfin
+vultur
+bufniță
+cuc
+rândunică
+barză
+albină
+muscă
+țânțar
+fluture
+furnică
+păianjen
+melc
+# --- nature and weather
+soare
+lună
+stea
+cer
+nor
+ploaie
+ninsoare
+vânt
+furtună
+ceață
+fulger
+tunet
+curcubeu
+gheață
+zăpadă
+munte
+deal
+vale
+pădure
+câmp
+râu
+lac
+mare
+plajă
+insulă
+peșteră
+stâncă
+nisip
+piatră
+floare
+copac
+iarbă
+frunză
+rădăcină
+grădină
+# --- time
+secundă
+minut
+oră
+zi
+noapte
+dimineață
+seară
+săptămână
+an
+primăvară
+vară
+toamnă
+iarnă
+luni
+marți
+miercuri
+joi
+vineri
+sâmbătă
+duminică
+ianuarie
+februarie
+martie
+aprilie
+iunie
+iulie
+august
+septembrie
+octombrie
+noiembrie
+decembrie
+# --- colours and qualities
+alb
+negru
+roșu
+verde
+albastru
+galben
+portocaliu
+violet
+cenușiu
+maro
+mic
+lung
+scurt
+înalt
+scund
+gros
+subțire
+greu
+ușor
+cald
+rece
+fierbinte
+dulce
+sărat
+acru
+amar
+nou
+vechi
+tânăr
+bătrân
+frumos
+urât
+curat
+murdar
+iute
+încet
+tare
+vesel
+trist
+obosit
+flămând
+însetat
+fericit
+supărat
+mândru
+sărac
+bogat
+# --- verbs
+a fi
+a avea
+a face
+a merge
+a veni
+a vedea
+a auzi
+a vorbi
+a citi
+a scrie
+a mânca
+a bea
+a dormi
+a alerga
+a sări
+a înota
+a cânta
+a dansa
+a râde
+a plânge
+a iubi
+a gândi
+a învăța
+a înțelege
+a ști
+a putea
+a vrea
+a da
+a lua
+a pune
+a găsi
+a pierde
+a cumpăra
+a vinde
+a deschide
+a închide
+a începe
+a termina
+a aștepta
+a ajuta
+a întreba
+a răspunde
+a căuta
+a construi
+a călători
+a găti
+# --- places and things
+oraș
+sat
+stradă
+piață
+magazin
+școală
+spital
+biserică
+muzeu
+teatru
+cinema
+parc
+pod
+gară
+tren
+autobuz
+mașină
+bicicletă
+avion
+vapor
+barcă
+drum
+hartă
+bilet
+valiză
+telefon
+calculator
+televizor
+radio
+carte
+revistă
+ziar
+scrisoare
+creion
+pix
+hârtie
+ceas
+ochelari
+umbrelă
+pălărie
+cămașă
+fustă
+rochie
+pantaloni
+pantofi
+cizme
+șosete
+mănuși
+fular
+jachetă
+geantă
+bani
+poartă
+turn
+castel
+cetate
+mănăstire
+# --- phrases
+bună ziua
+bună dimineața
+bună seara
+noapte bună
+la revedere
+mulțumesc
+mulțumesc frumos
+cu plăcere
+îmi pare rău
+scuze
+te rog
+poftim
+poftă bună
+noroc
+sănătate
+drum bun
+succes
+bine ai venit
+ce faci?
+cum te cheamă?
+unde ești?
+cât costă?
+nu înțeleg
+nu știu
+mă bucur
+La mulți ani!
+Crăciun fericit!
+Paște fericit!
+An nou fericit!

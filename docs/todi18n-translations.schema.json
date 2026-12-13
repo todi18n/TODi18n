@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/todi18n/TODi18n-translations/main/schema/todi18n-translations.schema.json",
+  "title": "todi18n translations",
+  "description": "The file written by Configuration mode's Export (todi18n-CODE.json) and read by its Import. Sparse: only the entries a translator changed, each addressed by a key. The game does the full check (keys against the registry, letters against the language's table); this schema describes the shape.",
+  "type": "object",
+  "required": ["format", "version", "language", "translations"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "todi18n-translations" },
+    "version": { "const": 1 },
+    "language": {
+      "description": "Language code of lang/CODE.lang. The file name is todi18n-CODE.json.",
+      "enum": ["apc", "ar", "arz", "bn", "de", "en-GB", "en-US", "es", "es-MX", "fa", "fr", "ha", "hi", "it", "ja", "jv", "ka", "ko", "mr", "pa", "pt", "pt-BR", "ro", "ru", "ta", "te", "tr", "ur", "vi", "wuu", "yo", "yue", "zh"]
+    },
+    "keys": {
+      "description": "Keys the translator added (a new entry in a list that may grow). Every local key listed here needs a translation, and every local key used in \"translations\" must be listed here.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "bank"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "$ref": "#/$defs/localKey" },
+          "bank": { "type": "string", "minLength": 1, "description": "The bank the entry belongs to, e.g. Z000L010 or SHORT." }
+        }
+      }
+    },
+    "translations": {
+      "description": "One record per translated entry. A key appears at most once.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "text"],
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "description": "English key (SHORT.0014), the language's own pack key (fr.SHORT.0014, vi.Z000L010.0007) or a local key (fr:7f3a) listed in \"keys\".",
+            "oneOf": [ { "$ref": "#/$defs/englishKey" }, { "$ref": "#/$defs/packKey" }, { "$ref": "#/$defs/localKey" } ]
+          },
+          "text": { "type": "string", "minLength": 1, "description": "The translated text as real Unicode, never cell codes." },
+          "measure": { "type": "integer", "minimum": 0, "maximum": 65535, "description": "The word's weight in a pool; the game fills it in when absent." },
+          "flags": { "type": "integer", "minimum": 0, "maximum": 65535 },
+          "symbols": {
+            "description": "Reference-line languages (ja zh yue wuu vi, Indic, Korean): the character shown over cells [start, end) of the typed text, as \"symbol:start:end\".",
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "pattern": "^.+:[0-9]+:[0-9]+$" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "englishKey": { "type": "string", "pattern": "^[^.:]+\\.[0-9]{1,9}$" },
+    "packKey": { "type": "string", "pattern": "^[^.:]+\\.[^.:]+\\.[0-9]{1,9}$" },
+    "localKey": { "type": "string", "pattern": "^[^.:]+:[^.:]+$" }
+  }
+}

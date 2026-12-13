@@ -1,4 +1,4 @@
-// game::World - enemy behaviours (table 0x00592AE8) first reached in stage 2. Verification: notes/agents/stage2.md.
+// game::World - enemy behaviours (table 0x00592AE8) first reached in stage 2. Verification: the old stage2 note (removed).
 
 #include <cmath>
 #include <cstring>
@@ -26,7 +26,7 @@ void Beh21(World::Impl& w, EnemyTask& e) {
     ++e.sub;
     e.flags34 &= ~0x4000u;
 play:
-    if (e.anim.motion[0] == 0x39B && e.anim.tick[0] == 0x26) e.flags34 &= ~0x100u;
+    if (e.anim.motion[0] == 0x3C6 && e.anim.tick[0] == 0x26) e.flags34 &= ~0x100u;
     if (w.MotionTicks(e.anim.motion[0]) - 1 <= e.anim.tick[0]) {
         e.sub = 0;
         e.flags34 &= ~0x2000u;
@@ -39,6 +39,7 @@ play:
 
 // 0x004584E0 (behaviour 27): rise (motion 0xB9 hold for P word 1 frames, hidden when P byte 3 == 1), then motion P
 // word 2 (0xB2: splashes 0x62 / 0x61 at ticks 0x16 / 0x23), then behaviour 1
+// Tod_e 0x00446EA0 (Hod2 0x004584E0): motion ids are the Tod ones (0xBB wait pose, 0xB4 jump; Hod2 literals 0xB9 / 0xB2)
 void Beh27(World::Impl& w, EnemyTask& e) {
     switch (e.sub) {
     case 0: {
@@ -57,7 +58,7 @@ void Beh27(World::Impl& w, EnemyTask& e) {
             e.flags34 |= 0x90000;
             e.anim.drawFlags &= ~1u;
         }
-        w.AnimSetMotion(e, 0xB9);
+        w.AnimSetMotion(e, 0xBB);
         e.counter1330 = e.P(1);
         ++e.sub;
         memcpy(e.jumpTarget, e.pos, 12);  // +0x13CC
@@ -72,7 +73,7 @@ void Beh27(World::Impl& w, EnemyTask& e) {
         ++e.sub;
         // fallthrough
     case 2:
-        if (e.P(2) == 0xB2) {
+        if (e.P(2) == 0xB4) {
             if (e.anim.tick[0] == 0x16) w.SpawnEffectAt(e.pos, 0, 0, 0x62, 1, -1);  // 0x00407340
             else if (e.anim.tick[0] == 0x23) w.SpawnEffectAt(e.pos, 0, 0, 0x61, 1, -1);
         }
@@ -90,18 +91,19 @@ void Beh27(World::Impl& w, EnemyTask& e) {
     }
 }
 
-// Weapons held for behaviour 33 (node 5 / node 8 models of skeletons 1 / 0x13 / 0x14): 0x1BA9 / 0x1BA5, 0x1ECE / 0x1ECA,
-// 0x1EF9 / 0x1EF5; held5 / held8 = still in hand
+// Weapons held for behaviour 33 (Tod_e 0x00447C0D / 0x004483xx: the weapon models are ranges, one model per weapon variety):
+// node 5 / node 8 models of skeletons 1: 0x1EF4..0x1EF6 / 0x1EEE..0x1EF0, 0x13: 0x221F..0x2223 / 0x2217..0x221B,
+// 0x14: 0x2251..0x2254 / 0x224A..0x224D; held5 / held8 = still in hand
 bool Weapons(const EnemyTask& e, bool* held5, bool* held8) {
-    int m5, m8;
+    int lo5, hi5, lo8, hi8;
     switch (e.anim.kind) {
-    case 1: m5 = 0x1BA9; m8 = 0x1BA5; break;
-    case 0x13: m5 = 0x1ECE; m8 = 0x1ECA; break;
-    case 0x14: m5 = 0x1EF9; m8 = 0x1EF5; break;
+    case 1: lo5 = 0x1EF4; hi5 = 0x1EF6; lo8 = 0x1EEE; hi8 = 0x1EF0; break;
+    case 0x13: lo5 = 0x221F; hi5 = 0x2223; lo8 = 0x2217; hi8 = 0x221B; break;
+    case 0x14: lo5 = 0x2251; hi5 = 0x2254; lo8 = 0x224A; hi8 = 0x224D; break;
     default: *held5 = *held8 = false; return false;
     }
-    *held5 = e.anim.nodes[5].model == m5;
-    *held8 = e.anim.nodes[8].model == m8;
+    *held5 = e.anim.nodes[5].model >= lo5 && e.anim.nodes[5].model <= hi5;
+    *held8 = e.anim.nodes[8].model >= lo8 && e.anim.nodes[8].model <= hi8;
     return true;
 }
 
@@ -165,7 +167,7 @@ void Beh33(World::Impl& w, EnemyTask& e) {
     auto drillGap = [&]() { return drillScene == 1 ? DrillThrowGap(w.player[w.typingPlayer].hits) : 0x78; };
     const int m0 = w.EnemyMotionSet(e, 0);
     auto entry = [&]() {
-        const uint32_t tab = w.exe.U32(w.exe.U32(0x00592F18 + static_cast<uint32_t>(e.anim.kind) * 4) + static_cast<uint32_t>(e.variant) * 4);
+        const uint32_t tab = w.exe.U32(w.exe.U32(0x0059D238 + static_cast<uint32_t>(e.anim.kind) * 4) + static_cast<uint32_t>(e.variant) * 4);
         return tab + static_cast<uint32_t>(static_cast<int>(e.attack131A)) * 0x10;
     };
     auto idle = [&](uint32_t site) {  // hold the stand motion
@@ -351,7 +353,7 @@ void Beh11(World::Impl& w, EnemyTask& e) {
         e.flags136C |= 0x100000;
         if (e.variant == 4) {
             const int r = w.Rand(0x00454BDD);
-            w.AnimBlendTo(e, 0x41D, r % 5, 5);  // 0x004119A0
+            w.AnimBlendTo(e, 0x456, r % 5, 5);  // 0x004119A0
             const uint32_t u = 0xBDA740DAu;
             memcpy(&e.acc[1], &u, 4);
         } else {
@@ -370,15 +372,15 @@ void Beh11(World::Impl& w, EnemyTask& e) {
         if (f < e.pos[1] + e.vel[1]) return;
         e.pos[1] = f;
         if (e.variant == 4) {
-            float v = e.vel[1] * F32At(exe, 0x004C4D0C);
+            float v = e.vel[1] * F32At(exe, 0x004DBE80);
             e.vel[1] = v;
-            if (v < 0.0f) v = v * F32At(exe, 0x004C4C64);
-            if (F32At(exe, 0x004C4D08) < v) {
+            if (v < 0.0f) v = v * F32At(exe, 0x004DA5B8);
+            if (F32At(exe, 0x004DA4EC) < v) {
                 w.Sound(0x2A16A9);
                 return;
             }
         } else if (e.hp < 1) {
-            w.AnimBlendTo(e, 0x3BA, 0xF, 1);
+            w.AnimBlendTo(e, 0x3E6, 0xF, 1);
         }
         for (int k = 0; k < 3; ++k) e.acc[k] = e.vel[k] = 0;  // 0x0044E120
         e.pos[1] = f;
@@ -452,11 +454,11 @@ void World::Impl::EnemySetupKind12(EnemyTask& e) {
     e.flags136C |= 0x80u;
     if (e.variant != 4) return;
     float k;
-    exe.Read(0x0056798C, &k, 4);
+    exe.Read(0x004DA894, &k, 4);
     e.radius128 = e.radius128 * k;
     e.flags136C |= 0x6000080u;
-    NodesOff(*this, e, exe.U32(exe.U32(0x004E0430 + 4 * static_cast<uint32_t>(e.anim.kind)) + 0x1C));
-    e.anim.nodes[9].model = 0x1DA3;  // +0x71C
+    NodesOff(*this, e, exe.U32(exe.U32(0x004FE298 + 4 * static_cast<uint32_t>(e.anim.kind)) + 0x1C));
+    e.anim.nodes[9].model = 0x20F0;  // +0x71C
 }
 
 }  // namespace game

@@ -1,0 +1,12 @@
+# Vietnamese language profile; see lang/de.toml for the field descriptions.
+# The words are shown as Vietnamese, one glyph per letter with its marks,
+# in the yellow line of the two-line word box (the kanji records of
+# font.bin, tools/todviet.py), and typed as Telex, which is shown in the
+# white line: aa â, aw ă, ee ê, oo ô, ow ơ, uw ư, dd đ, and the tone key at
+# the end of the syllable (s sắc, f huyền, r hỏi, x ngã, j nặng). Telex is
+# plain ASCII, so no extra letters and any keyboard layout works.
+
+name = "Tiếng Việt"
+menu = "Vietnam."
+weight = 5
+vietnamese = true

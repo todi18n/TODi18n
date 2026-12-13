@@ -1,4 +1,4 @@
-# Porting HOTD2RE to a Raspberry Pi 1
+# Porting todi18n to a Raspberry Pi 1
 
 Status: plan, 2026-11-04, updated the same day with measurements on a real Pi 1. **Phase 1 done the same day: the GLES2 renderer (`--renderer gles2`) exists and matches the Vulkan renderer on the laptop (section 4.1a). First real Pi 1 run: correct but too slow (section 4.6); next step is a measurement on a Pi 3.** Nothing in here has been built for
 ARM yet except a CPU benchmark. Numbers marked **(measured)** come from the Linux x86-64 build on the development
@@ -54,7 +54,7 @@ Consequences:
 
 ## 3. What exists today
 
-On branch `linux-port` (`dasrapboard/hotd2-re`):
+On branch `linux-port`:
 - GCC-clean Linux x86-64 build of `play`; SDL3 with X11/Wayland/Pulse.
 - SDL_GPU renderer on Vulkan with SPIR-V for the six base shaders (model, sprite, present).
   Optional effects (SMAA, FSR, TAA, AO, shadow maps, scene effects) are reported unavailable on Linux.
@@ -79,7 +79,7 @@ Game data on disk: textures 70 MB, models 80 MB, motions 4.8 MB, SE 31 MB, voice
 Add `render/gles2_device.cpp` implementing `GpuDevice` (`render/gpu_device.h`), next to `d3d11_device.cpp` and
 `sdl_gpu_device.cpp`. Platform glue creates it for `--renderer gles2`.
 
-The interface the game needs (from `notes/agents/platform.md`): `CreateTexture`, `SetStatic/Dynamic/SpriteVertices`,
+The interface the game needs: `CreateTexture`, `SetStatic/Dynamic/SpriteVertices`,
 `BeginFrame`, `Submit(GpuDrawList)`, `EndFrame`, `ReadPixels`. Two fixed pipelines: Model (triangle list of
 `game::ModelVertex`) and Sprite (4-vertex strip of `game::TLVertex`), with a D3D7-style `GpuState` (blend factors,
 compare function, z-write, point/linear, address modes).
@@ -119,7 +119,7 @@ involved), compare screenshots with the Vulkan renderer at the same frame number
 ### 4.1a GLES2 renderer: status (2026-11-04)
 
 `render/gles2_device.cpp` + `gles2_shaders.h` + `gles2_api.h`, selected with `--renderer gles2` (CMake option
-`HOTD2_GLES2`, default ON). No GL headers or link-time GL library: the ES 2.0 functions are loaded with
+`TOD_GLES2`, default ON). No GL headers or link-time GL library: the ES 2.0 functions are loaded with
 `SDL_GL_GetProcAddress`, so the same source builds for the laptop and the ARMv6 cross build. Implemented: model and
 sprite pipelines with the full D3D7 state (blend, depth compare, z-write, cull, wrap, point/linear/mip filters), vertex
 lighting with up to 8 local lights, fog, alpha test, RGBA8 textures with the mip chains, an off-screen RGBA8 + 24-bit
@@ -169,7 +169,7 @@ measuring on a VideoCore IV (vertex-light loop, uniform upload cost).
   The laptop spent about 0.46 ms per game frame including start-up **(measured, upper bound)**; times 14-48 that is
   roughly 6-22 ms, so the logic fits the 16.7 ms frame only marginally. Memory bandwidth is the worst ratio: per-frame
   vertex and texture uploads must stay small (a few hundred KB). Profile the real game with `perf` is not possible
-  on the Pi (not installed and no tools there), so time sections inside `play` (`HOTD2_PLAY_TIMING`) instead.
+  on the Pi (not installed and no tools there), so time sections inside `play` (`TOD_PLAY_TIMING`) instead.
   Hot spots to expect: model skinning, `crt_qsort` ordering, per-draw constants, PVR texture decode (`AssetStore`,
   on prefetch threads; one core means threads only add overhead, so make the count configurable).
 - **Fallback for CPU shortfall**: keep the logic at exactly 60 Hz (changing it breaks determinism) but render every
@@ -220,18 +220,18 @@ PulseAudio/PipeWire.
 | 1920x1080 (default on KMSDRM) | 52 | 829 of 3702 (about 12 fps on screen) |
 | `--width 640 --height 480` | 55 | 1567 of 3700 (about 23 fps) |
 
-The logic keeps up; the renderer does not. Per frame in the stage demo (about 150 draws, 640x480, `HOTD2_GLES2_STATS=1`):
+The logic keeps up; the renderer does not. Per frame in the stage demo (about 150 draws, 640x480, `TOD_GLES2_STATS=1`):
 logic about 11 ms (p50, `logic_bench`) + GL submit CPU 10-16 ms (of which `glDrawArrays` itself 10 ms, uniforms 0.8,
 textures 1.8, state 0.7) + GPU about 7 ms + present pass 3.7 ms GPU + 0.8 CPU + swap 1.4 ms. All CPU work is on the one
 core, so about 22 ms of CPU per frame caps the Pi 1 near 45 fps even with a free GPU.
 
-**Deterministic A/B (`HOTD2_GLES2_BENCH=1`: the first list with 140+ draws, re-drawn 60 times; draw-call CPU per frame):**
+**Deterministic A/B (`TOD_GLES2_BENCH=1`: the first list with 140+ draws, re-drawn 60 times; draw-call CPU per frame):**
 
 | Model program | `glDrawArrays` CPU |
 |---|---|
-| original, `local[40]` light array in every draw | 26.2 ms (`HOTD2_GLES2_FORCE_LOCAL=1`) |
+| original, `local[40]` light array in every draw | 26.2 ms (`TOD_GLES2_FORCE_LOCAL=1`) |
 | second program without the array for draws with no local lights (now the default) | 15.3 ms |
-| trivial one-matrix constant-colour shader (`HOTD2_GLES2_TINY=1`, the Mesa floor) | 6.1 ms |
+| trivial one-matrix constant-colour shader (`TOD_GLES2_TINY=1`, the Mesa floor) | 6.1 ms |
 
 So a dynamically indexed uniform array costs about 11 ms of CPU per frame on this driver/CPU, and the remaining model
 shader uniforms about 9 ms more. (Bench GPU times are not meaningful: the repeats do not clear.)
@@ -248,20 +248,20 @@ Estimate (not measured): logic 2.5 ms + draw calls 3 ms + GPU 5 ms, so a 640x480
 2. The user installs the Mesa libraries on pi3 (`sudo apt install --no-install-recommends libgbm1 libegl1 libgles2
    libgl1-mesa-dri`; no sudo for Claude there).
 3. pi3 may have no monitor: use `SDL_VIDEODRIVER=offscreen` (built into SDL) with the render node for
-   `HOTD2_GLES2_BENCH=1`, or `--screenshot` runs; interactive `--run-frames` needs a connected display.
+   `TOD_GLES2_BENCH=1`, or `--screenshot` runs; interactive `--run-frames` needs a connected display.
 4. Compare with the Pi 1 table above. If a Pi 3 holds 60 fps at 640x480, the work items below pay off; if not, stop.
 
-**Pi 3 B+ (pi3) measurement, 2026-11-04** (aarch64 cross build, `tools/pi/aarch64-pi.cmake`, needs `-DHOTD2_ALLOW_64BIT=ON`;
+**Pi 3 B+ (pi3) measurement, 2026-11-04** (aarch64 cross build, `tools/pi/aarch64-pi.cmake`, needs `-DTOD_ALLOW_64BIT=ON`;
 `SDL_VIDEODRIVER=offscreen`, no monitor; stage-1 attract demo only): 640x480 holds 60 fps (1797/1800 presented), 1280x720 about
 54 fps. Per frame at 640x480: submit CPU 2.5 ms (draw calls 1.75 ms, vs 10-15 ms on the Pi 1), GPU 12.7 ms + present pass 2.8 ms,
 so the VC4 GPU is now the limit. Untested: real KMSDRM scanout, busier scenes, audio.
 
-**Correction and direct rendering (2026-11-04, later):** `play` defaults to `render=2` in `hotd2re_settings.ini` (internal
+**Correction and direct rendering (2026-11-04, later):** `play` defaults to `render=2` in `todi18n_settings.ini` (internal
 frame 2x = 1280x960), so *every* Pi measurement above, including the Pi 1 ones, rendered 1280x960 and downscaled in the
 present pass, whatever `--width/--height` said. With `render=1` (640x480) on the Pi 3 B+ the scene GPU time falls from
 12.7 ms to 3.6 ms. New: when the frame fills the window 1:1 and crt is off (so render=1 with a 640x480 window), the GLES2
-backend draws straight into the window's back buffer and skips the present pass (-2.6 ms GPU); `HOTD2_GLES2_DIRECT=0`
-turns it off, `HOTD2_GLES2_DUMP=file.ppm` writes frame 300 of the back buffer (verified identical orientation/content).
+backend draws straight into the window's back buffer and skips the present pass (-2.6 ms GPU); `TOD_GLES2_DIRECT=0`
+turns it off, `TOD_GLES2_DUMP=file.ppm` writes frame 300 of the back buffer (verified identical orientation/content).
 Pi 3 640x480 render=1 direct: submit CPU 1.6 ms + GPU 3.6 ms per frame, 60 fps with large headroom. **The Pi 1 verdict
 must be re-measured with `render=1`.**
 
@@ -271,8 +271,8 @@ fewer model-shader uniforms (precompute `world * viewProj` on the CPU; a variant
 16-bit texture upload (memory), render every second frame (logic stays 60 Hz), find the 1 % logic spikes (300 ms-1.9 s).
 Run `play` with `--width 640 --height 480` on KMSDRM; the default window is the 1080p desktop mode.
 
-Debug switches in the GLES2 backend: `HOTD2_GLES2_STATS=1` (per-120-frame stage timing with glFinish; changes pacing),
-`HOTD2_GLES2_BENCH=1` (repeat bench), `HOTD2_GLES2_FORCE_LOCAL=1`, `HOTD2_GLES2_TINY=1`.
+Debug switches in the GLES2 backend: `TOD_GLES2_STATS=1` (per-120-frame stage timing with glFinish; changes pacing),
+`TOD_GLES2_BENCH=1` (repeat bench), `TOD_GLES2_FORCE_LOCAL=1`, `TOD_GLES2_TINY=1`.
 
 ## 5. Phases
 

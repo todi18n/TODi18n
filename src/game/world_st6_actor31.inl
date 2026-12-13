@@ -1,5 +1,5 @@
 // game::World - actor type 0x31 with skeleton 0x18 (stage 6): included by world_st2_actor31.cpp (it uses that file's
-// helpers), before TaskActor31. Setup, node draw and behaviour 5 of skeleton 0x18 are the stage-5 agent's (in that file). Status and verification: notes/agents/stage6.md.
+// helpers), before TaskActor31. Setup, node draw and behaviour 5 of skeleton 0x18 are the stage-5 agent's (in that file). Status and verification: the old stage6 note (removed).
 
 namespace {
 
@@ -19,7 +19,7 @@ void Beh30(World::Impl& w, Actor31Task& a) {
     switch (a.sub) {
     case 0: {
         a.flags34 |= 0x2000;
-        const int motion = PoseMotion(a, 0x208, 0x1FD, 0x1F3, 0x205);
+        const int motion = PoseMotion(a, 0x231, 0x226, 0x21C, 0x22E);
         if (a.anim.motion[0] != motion) w.AnimBlendTo(a, motion, 0, 5);
         a.f1384 = 0.0f;
         a.flags136C |= 0x8000000;
@@ -28,7 +28,7 @@ void Beh30(World::Impl& w, Actor31Task& a) {
     }
     case 1: {
         if (a.flags136C & 0x8000000) return;
-        const uint32_t table = w.exe.U32(0x004D032C + static_cast<uint32_t>(a.anim.kind) * 4);
+        const uint32_t table = w.exe.U32(0x004EC828 + static_cast<uint32_t>(a.anim.kind) * 4);
         auto restore = [&](int hand, int empty, int armed) {
             EnemyNode& node = a.anim.nodes[hand];
             if (node.model != empty) return;
@@ -36,7 +36,7 @@ void Beh30(World::Impl& w, Actor31Task& a) {
             const uint32_t row = table + static_cast<uint32_t>(hand - 1) * 0x14;
             node.radius = F32(w.exe, row + 0x10);
             for (int i = 0; i < 3; ++i) node.local[i] = F32(w.exe, row + 4 + i * 4);
-            const uint32_t bit = w.exe.U32(0x004C4D18 + static_cast<uint32_t>(hand)) & 0x1F;
+            const uint32_t bit = w.exe.U32(0x004E2428 + static_cast<uint32_t>(hand)) & 0x1F;
             a.lostParts = static_cast<uint8_t>(a.lostParts & ~(1u << bit));
         };
         restore(5, 0x1FF1, 0x1FF3);
@@ -73,10 +73,10 @@ void Beh34(World::Impl& w, Actor31Task& a) {
         a.flags34 |= 0x100;
         int motion = 0;
         switch (PoseIdx(a.flags136C)) {
-        case 0: motion = 0x208; break;
-        case 1: motion = 0x1FD; break;
-        case 2: motion = 0x1F3; break;
-        case 3: motion = 0x205; break;
+        case 0: motion = 0x231; break;  // Tod_e 0x0043FD60 (behaviour 34): same pose set as behaviour 30
+        case 1: motion = 0x226; break;
+        case 2: motion = 0x21C; break;
+        case 3: motion = 0x22E; break;
         default: w.Note("actor 0x31 behaviour 34 with pose index > 3 (0x00451480)"); break;
         }
         w.AnimBlendTo(a, motion, 0, 4);  // 0x004119A0
@@ -100,7 +100,7 @@ void Beh34(World::Impl& w, Actor31Task& a) {
             Mat4 m = Mat4::Identity();
             mx::Translate(m, a.from[0], a.from[1], a.from[2]);
             mx::RotY(m, a.rot[1]);
-            const float l[3] = { 0.0f, 0.0f, a.f1348 * F32(w.exe, 0x0055CCD4) };
+            const float l[3] = { 0.0f, 0.0f, a.f1348 * F32(w.exe, 0x004DB310) };
             mx::Transform(m, l, a.pos);  // 0x004A8A80
             ++a.sub;
             a.f1344 = 30.0f;
@@ -157,7 +157,7 @@ int KnockVelocity(World::Impl& w, Actor31Task& a, int dir) {
     const int i1 = i + 1;
     a.jumpFrame = i1;
     if (n <= i) return 0;
-    const float g = F32(w.exe, 0x00565E1C), g1 = F32(w.exe, 0x00565E20), neg = F32(w.exe, 0x004C4C64);
+    const float g = F32(w.exe, 0x004EDFE8), g1 = F32(w.exe, 0x004EDFEC), neg = F32(w.exe, 0x004DA5B8);
     const float fn = static_cast<float>(n);
     auto arc = [&](float d) {
         return static_cast<float>(i1) * g1 + (static_cast<float>(n * n) * g + d + d) / static_cast<float>(n * 2);
@@ -246,14 +246,14 @@ bool PoseSurface(World::Impl& w, Actor31Task& a, float out[3]) {
 
 // 33: 0x00450E40 shot (skeleton 0x18): knocked off its surface along the pose's "down", lands, recovers (7) or dies
 void Beh33(World::Impl& w, Actor31Task& a) {
-    const float bounce = F32(w.exe, 0x0055D2D8), half = F32(w.exe, 0x004C43AC), still = F32(w.exe, 0x004C4D08),
-                off = F32(w.exe, 0x00565DE8), neg = F32(w.exe, 0x004C4C64);
+    const float bounce = F32(w.exe, 0x004DB47C), half = F32(w.exe, 0x004DA508), still = F32(w.exe, 0x004DA4EC),
+                off = F32(w.exe, 0x004EDFC0), neg = F32(w.exe, 0x004DA5B8);
     switch (a.sub) {
     case 0: {
         const uint32_t f = a.flags136C;
         a.flags136C = f | 0x180000;
         a.flags34 = (a.flags34 & ~0x4000u) | 0x200000;
-        const int m = PoseMotion(a, 0x215, 0x1FE, 0x1F4, 0x206);
+        const int m = PoseMotion(a, 0x23E, 0x227, 0x21D, 0x22F);
         if (!(f & 0x400000)) {
             StopMoving(a);  // 0x0044E120
             w.AnimBlendTo(a, m, 0, 5);
@@ -361,7 +361,7 @@ void Beh33(World::Impl& w, Actor31Task& a) {
     case 3:
         if (!(a.flags34 & 0x4000000) && a.landMaterial != 0x5A) {
             if (0 < --a.jumpFrame) return;
-            w.AnimBlendTo(a, PoseMotion(a, 0x216, 0x1FF, 0x1F5, 0x207), 0, 5);
+            w.AnimBlendTo(a, PoseMotion(a, 0x23F, 0x228, 0x21E, 0x230), 0, 5);
             ++a.sub;
             a.flags34 &= ~0x4000u;
         } else {

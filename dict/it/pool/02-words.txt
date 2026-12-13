@@ -1,0 +1,407 @@
+# Italian pool: words and short phrases. Letters of lang/it.toml, spaces and
+# . , ? ! - ' : ( ) " only; 41 characters at most. Every accented capital
+# (À È É Ì Ò Ù) has a cell.
+
+# --- short words
+sì
+no
+io
+tu
+lui
+lei
+noi
+voi
+un
+una
+il
+la
+lo
+le
+gli
+mio
+tuo
+suo
+piede
+mano
+dito
+braccio
+gamba
+testa
+occhio
+naso
+bocca
+dente
+lingua
+viso
+capelli
+pane
+latte
+formaggio
+burro
+acqua
+vino
+birra
+caffè
+tè
+zucchero
+sale
+pepe
+olio
+aceto
+pasta
+riso
+pizza
+carne
+pesce
+pollo
+uovo
+frutta
+mela
+pera
+arancia
+limone
+fragola
+uva
+pesca
+banana
+verdura
+insalata
+pomodoro
+patata
+carota
+cipolla
+aglio
+fungo
+gelato
+torta
+biscotto
+cioccolato
+casa
+stanza
+cucina
+bagno
+camera
+salotto
+giardino
+porta
+finestra
+tetto
+muro
+scala
+tavolo
+sedia
+letto
+armadio
+divano
+lampada
+specchio
+libro
+penna
+matita
+carta
+quaderno
+zaino
+chiave
+telefono
+orologio
+borsa
+scarpa
+calza
+giacca
+camicia
+gonna
+cappello
+cappotto
+maglione
+pantaloni
+vestito
+sole
+luna
+stella
+cielo
+nuvola
+pioggia
+neve
+vento
+nebbia
+temporale
+fulmine
+tuono
+mare
+lago
+fiume
+monte
+collina
+valle
+bosco
+prato
+fiore
+albero
+foglia
+sasso
+sabbia
+spiaggia
+isola
+strada
+piazza
+ponte
+città
+paese
+villaggio
+chiesa
+castello
+mercato
+negozio
+scuola
+ospedale
+stazione
+aeroporto
+treno
+autobus
+macchina
+bicicletta
+nave
+aereo
+motorino
+biglietto
+valigia
+viaggio
+vacanza
+cane
+gatto
+cavallo
+mucca
+maiale
+pecora
+capra
+gallina
+topo
+coniglio
+lupo
+orso
+volpe
+leone
+tigre
+elefante
+scimmia
+serpente
+rana
+farfalla
+ape
+formica
+ragno
+uccello
+aquila
+civetta
+delfino
+balena
+squalo
+tartaruga
+madre
+padre
+figlio
+figlia
+fratello
+sorella
+nonno
+nonna
+zio
+zia
+cugino
+amico
+amica
+marito
+moglie
+bambino
+ragazza
+ragazzo
+uomo
+donna
+signore
+signora
+maestro
+medico
+cuoco
+pittore
+cantante
+pompiere
+avvocato
+contadino
+rosso
+verde
+giallo
+azzurro
+bianco
+nero
+grigio
+rosa
+viola
+arancione
+marrone
+grande
+piccolo
+alto
+basso
+lungo
+corto
+largo
+stretto
+caldo
+freddo
+nuovo
+vecchio
+giovane
+bello
+brutto
+buono
+cattivo
+felice
+triste
+stanco
+forte
+debole
+veloce
+lento
+facile
+difficile
+vuoto
+pieno
+dolce
+amaro
+uno
+due
+tre
+quattro
+cinque
+sei
+sette
+otto
+nove
+dieci
+undici
+dodici
+venti
+trenta
+cento
+mille
+lunedì
+martedì
+mercoledì
+giovedì
+venerdì
+sabato
+domenica
+gennaio
+febbraio
+marzo
+aprile
+maggio
+giugno
+luglio
+agosto
+settembre
+ottobre
+novembre
+dicembre
+primavera
+estate
+autunno
+inverno
+mattina
+sera
+notte
+oggi
+ieri
+domani
+adesso
+presto
+tardi
+sempre
+mai
+spesso
+ancora
+già
+più
+così
+però
+perché
+perciò
+cioè
+città
+università
+verità
+libertà
+felicità
+qualità
+quantità
+virtù
+gioventù
+tribù
+ciò
+può
+giù
+laggiù
+lassù
+Ahimè!
+Che cos'è?
+Com'è?
+Dov'è?
+Che bello!
+Che peccato!
+Che fortuna!
+Buongiorno!
+Buonasera!
+Buonanotte!
+Ciao!
+Arrivederci!
+A presto!
+Grazie mille!
+Prego.
+Scusi!
+Mi dispiace.
+Per favore.
+Con permesso.
+Buon appetito!
+Salute!
+Auguri!
+Buon compleanno!
+Buon viaggio!
+Buon Natale!
+Buon anno!
+In bocca al lupo!
+Crepi il lupo!
+Non lo so.
+Va bene.
+D'accordo.
+Certo che sì.
+Niente da fare.
+Che c'è di nuovo?
+Come stai?
+Tutto bene.
+Così così.
+È tardi.
+È presto.
+È vero.
+È tutto.
+È ora di andare.
+È un sogno.
+È la verità.
+È stato bello.
+Perché no?
+Perché sì.
+Più o meno.
+Più tardi.
+Il caffè è caldo.
+La città è grande.
+Ciò che conta.
+Così è la vita.
+Dov'è il bagno?
+Che ore sono?
+Quanto costa?
+Chi è?
+Cos'è successo?
+Fa freddo.
+Fa caldo.
+Piove.
+Nevica.
+C'è il sole.

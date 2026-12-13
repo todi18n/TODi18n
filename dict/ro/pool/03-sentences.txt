@@ -1,0 +1,222 @@
+# Romanian sentences, proverbs and phrases, 41 characters at most.
+
+# --- short sentences
+Bună, ce mai faci?
+Mă numesc Ioana.
+Sunt student.
+Ea este medic.
+El este inginer.
+Aceasta este casa mea.
+Unde este baia?
+Cât costă asta?
+Nu vorbesc românește.
+Vorbiți engleza?
+Nu înțeleg.
+Mai spune o dată, te rog.
+Mulțumesc mult!
+Cu plăcere!
+Îmi pare rău.
+Nu face nimic.
+Ce oră este?
+Este ora trei.
+Aș vrea o cafea.
+Aș vrea apă, te rog.
+Nota de plată, vă rog.
+Sunt foarte obosit.
+Mi-e foame.
+Mi-e sete.
+Mi-e frig.
+Mi-e cald.
+Mă doare capul.
+Am nevoie de ajutor.
+Unde este gara?
+Cum ajung în centru?
+Mergi drept înainte.
+Faci la dreapta.
+Faci la stânga.
+Este departe de aici?
+Este aproape.
+Ne vedem mâine.
+Ne vedem diseară.
+Pe curând!
+Drum bun!
+Somn ușor!
+Sărbători fericite!
+Felicitări!
+Ce frumos!
+Ce păcat!
+Ce bine!
+Ce zi frumoasă!
+Cine este acolo?
+Intră, te rog.
+Stai jos.
+Așteaptă puțin.
+Vino aici!
+Pleacă acasă!
+Nu te supăra.
+Fii atent!
+Ai grijă!
+Să trăiți!
+Noroc și sănătate!
+# --- everyday life
+Mă trezesc la ora șapte.
+Beau o cafea fierbinte dimineața.
+Mănânc pâine cu unt și miere.
+Merg la școală cu autobuzul.
+Copiii se joacă în curte.
+Mama gătește supă de legume.
+Tata citește ziarul în sufragerie.
+Bunica coace o prăjitură bună.
+Câinele doarme sub masă.
+Pisica sare pe fereastră.
+Plouă de dimineață.
+Astăzi este foarte cald.
+Mâine va ninge în munți.
+Vântul bate tare noaptea.
+Soarele răsare la est.
+Luna strălucește pe cer.
+Ne plimbăm prin parc după-amiază.
+Vecinul meu are o grădină mare.
+Merele din pom sunt coapte.
+Florile înfloresc primăvara.
+Vara mergem la mare.
+Toamna frunzele cad din copaci.
+Iarna ne jucăm în zăpadă.
+Trenul pleacă la ora opt.
+Mașina s-a oprit în fața casei.
+Am pierdut cheile de la casă.
+Telefonul sună în geantă.
+Îmi place să citesc seara.
+Ascult muzică în fiecare zi.
+Învăț o limbă nouă.
+Fratele meu cântă la chitară.
+Sora mea dansează foarte bine.
+Ne întâlnim în piața mare.
+Cumpărăm legume proaspete de la piață.
+Masa este gata, veniți la cină!
+Pune farfuriile pe masă, te rog.
+Deschide fereastra, este cald.
+Închide ușa, vine frigul.
+Spală-te pe mâini înainte de masă.
+Mi-am uitat umbrela acasă.
+Cartea este pe scaun.
+Ceasul din perete merge înainte.
+Am o întâlnire la prânz.
+Restaurantul se închide la miezul nopții.
+Doamna din față vinde flori.
+Domnul acela este profesorul meu.
+Toți copiii sunt în clasă.
+Lecția începe la ora nouă.
+Citește textul cu voce tare.
+Scrie răspunsul pe hârtie.
+Fiecare elev primește o carte.
+Examenul a fost ușor.
+# --- questions
+Cum te cheamă?
+Câți ani ai?
+De unde ești?
+Unde locuiești?
+Ce lucrezi?
+Ce îți place să faci?
+Ai frați sau surori?
+Cât este ceasul?
+Ce mănânci la prânz?
+Vrei puțin ceai?
+Poți să mă ajuți?
+Ai timp mâine?
+Cine a venit?
+De ce pleci?
+Când ajungem acasă?
+Unde ai pus cheia?
+Cum a fost ziua ta?
+Ți-a plăcut filmul?
+Știi drumul spre gară?
+Care este numele tău?
+Ce vrei să bei?
+Cât timp durează drumul?
+Aveți o cameră liberă?
+Unde pot să cumpăr bilete?
+Ce înseamnă acest cuvânt?
+# --- proverbs and sayings
+Fapta bună se întoarce.
+Cine se scoală devreme, departe ajunge.
+Mai bine mai târziu decât niciodată.
+Cine sapă groapa altuia cade în ea.
+Cine are carte, are parte.
+Graba strică treaba.
+Nu lăuda ziua până seara.
+Banul este ochiul dracului.
+Lupul își schimbă părul, dar năravul ba.
+Apa trece, pietrele rămân.
+Cine fuge după doi iepuri nu prinde unul.
+Vorba dulce mult aduce.
+Gura bate fundul sacului.
+Tot răul spre bine.
+Răbdarea este mama înțelepciunii.
+Ce-ți place ție, altuia nu-i dori.
+Câinele care latră nu mușcă.
+Unde-s mulți, puterea crește.
+Cine se aseamănă se adună.
+Haina nu face pe om.
+Ziua bună se cunoaște de dimineață.
+Omul sfințește locul.
+Zeci de picături umplu un butoi.
+Vrabia din mână e mai bună decât cioara.
+Ochii care nu se văd se uită.
+Prietenul la nevoie se cunoaște.
+Ce poți face azi, nu lăsa pe mâine.
+Cum e turma, așa e și câinele.
+Fierul se bate cât e cald.
+Dragostea trece prin stomac.
+# --- longer sentences
+Într-o zi am găsit o pisică pe stradă.
+Pisica era mică, albă și foarte flămândă.
+Am luat-o acasă și i-am dat lapte.
+De atunci locuiește la noi în casă.
+Dimineața începe cu o cană de cafea.
+Bunicii locuiesc la țară, lângă pădure.
+Acolo aerul este curat și e liniște.
+Seara stăm pe prispă și ascultăm greieri.
+România are munți, dealuri și mare.
+Dunărea se varsă în Marea Neagră.
+Bucureștiul este capitala țării.
+Brașovul este înconjurat de munți înalți.
+Delta Dunării este plină de păsări rare.
+Castelul Peleș se află în Sinaia.
+Vara, mulți turiști vin pe litoral.
+Iarna, schiorii merg la Predeal.
+Sarmalele se mănâncă cu mămăligă.
+La Crăciun, familia se adună la masă.
+De Paște se vopsesc ouă roșii.
+Mărțișorul se oferă la început de martie.
+Ștefan cel Mare a zidit mănăstiri.
+Mihai Viteazul a unit trei țări române.
+Ion Creangă a scris povești pentru copii.
+Mihai Eminescu este un mare poet român.
+Brâncuși a fost un sculptor celebru.
+Îmi place să călătoresc cu trenul.
+Mâine dimineață mergem împreună la munte.
+Dacă ploaia nu se oprește, rămânem acasă.
+Cât ai fost plecat, grădina a crescut.
+Când eram mic, mă jucam toată ziua afară.
+Nu știu dacă voi reuși, dar voi încerca.
+Ne bucurăm că ați venit la noi.
+Vă mulțumim pentru ajutor.
+Rugăm pasagerii să se îmbarce acum.
+Țineți-vă bine, urmează o curbă!
+Cine citește mult, învață multe.
+Cartea m-a făcut să râd și să plâng.
+Cântecul acesta îmi amintește de vară.
+Pădurea e plină de ciuperci după ploaie.
+Un șarpe verde s-a ascuns între pietre.
+Barza și-a făcut cuibul pe coșul casei.
+Ursul doarme iarna în peștera lui.
+Vulpea cea șireată a păcălit corbul.
+Ceasul bate miezul nopții în turn.
+Fața ei strălucea de fericire.
+Mâinile îi erau reci, inima bătea tare.
+În spatele casei este o fântână veche.
+Țăranul își duce calul la apă.
+Șoferul a oprit mașina lângă pod.
+Încă o înghețată, te rog!
+Îți mulțumesc din inimă pentru tot!

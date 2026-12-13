@@ -1,0 +1,85 @@
+# Russian language profile; see lang/de.toml for the field descriptions.
+# 33 letters in two cases need 66 of the 80 cells. 26 pairs take the Latin
+# letter cells, so the game picks the case as for English; the other seven
+# take the digits 0-7 and the symbols # $ & * @ /, with `case` partners.
+# The punctuation . , ? ! " ' - ( ) : % stays.
+# Letters shaped like a Latin one keep its glyph (`base`, on its own cell
+# where it can); the others are rendered at the font's size (scale), and
+# `like` gives the width and position of a letter whose cell's own do not
+# fit, and makes д р у ф ц щ hang below the line: they sit on cells the
+# game draws lower (g p q u w y; u and w get that from `like`).
+# Without a Russian keyboard layout the words cannot be typed (no ASCII
+# spellings: the Latin letters are all cells).
+
+name = "Русский"
+menu = "Russian"
+weight = 5
+scale = "font"
+
+[letters]
+"а" = { cell = "a", base = "a" }
+"А" = { cell = "A", base = "A" }
+"в" = { cell = "b", render = "в" }
+"В" = { cell = "B", base = "B" }
+"с" = { cell = "c", base = "c" }
+"С" = { cell = "C", base = "C" }
+"б" = { cell = "d", render = "б" }
+"Б" = { cell = "D", render = "Б" }
+"е" = { cell = "e", base = "e" }
+"Е" = { cell = "E", base = "E" }
+"п" = { cell = "f", render = "п" }
+"П" = { cell = "F", render = "П" }
+"д" = { cell = "g", render = "д", like = "g" }
+"Д" = { cell = "G", render = "Д" }
+"н" = { cell = "h", render = "н" }
+"Н" = { cell = "H", base = "H" }
+"и" = { cell = "i", render = "и", like = "n" }
+"И" = { cell = "I", render = "И", like = "N" }
+"ь" = { cell = "j", render = "ь", like = "b" }
+"Ь" = { cell = "J", render = "Ь", like = "B" }
+"к" = { cell = "k", render = "к" }
+"К" = { cell = "K", base = "K" }
+"л" = { cell = "l", render = "л", like = "n" }
+"Л" = { cell = "L", render = "Л" }
+"м" = { cell = "m", render = "м" }
+"М" = { cell = "M", base = "M" }
+"я" = { cell = "n", render = "я" }
+"Я" = { cell = "N", render = "Я" }
+"о" = { cell = "o", base = "o" }
+"О" = { cell = "O", base = "O" }
+"р" = { cell = "p", base = "p" }
+"Р" = { cell = "P", base = "P" }
+"ф" = { cell = "q", render = "ф", like = "q" }
+"Ф" = { cell = "Q", render = "Ф" }
+"г" = { cell = "r", render = "г" }
+"Г" = { cell = "R", render = "Г" }
+"ы" = { cell = "s", render = "ы", like = "m" }
+"Ы" = { cell = "S", render = "Ы", like = "M" }
+"т" = { cell = "t", render = "т" }
+"Т" = { cell = "T", base = "T" }
+"ц" = { cell = "u", render = "ц", like = "p" }
+"Ц" = { cell = "U", render = "Ц" }
+"ч" = { cell = "v", render = "ч" }
+"Ч" = { cell = "V", render = "Ч" }
+"щ" = { cell = "w", render = "щ", like = "p" }
+"Щ" = { cell = "W", render = "Щ" }
+"х" = { cell = "x", base = "x" }
+"Х" = { cell = "X", base = "X" }
+"у" = { cell = "y", base = "y" }
+"У" = { cell = "Y", render = "У" }
+"з" = { cell = "z", render = "з" }
+"З" = { cell = "Z", render = "З" }
+"ё" = { cell = "#", base = "e", marks = ["diaeresis"], case = "Ё" }
+"Ё" = { cell = "$", base = "E", marks = ["diaeresis"], case = "ё" }
+"й" = { cell = "7", render = "й", like = "n", case = "Й" }
+"Й" = { cell = "&", render = "Й", like = "N", case = "й" }
+"ж" = { cell = "@", render = "ж", like = "m", case = "Ж" }
+"Ж" = { cell = "/", render = "Ж", like = "M", case = "ж" }
+"ш" = { cell = "*", render = "ш", like = "m", case = "Ш" }
+"Ш" = { cell = "0", render = "Ш", like = "M", case = "ш" }
+"ъ" = { cell = "1", render = "ъ", like = "b", case = "Ъ" }
+"Ъ" = { cell = "2", render = "Ъ", like = "B", case = "ъ" }
+"э" = { cell = "3", render = "э", like = "e", case = "Э" }
+"Э" = { cell = "4", render = "Э", like = "E", case = "э" }
+"ю" = { cell = "5", render = "ю", like = "m", case = "Ю" }
+"Ю" = { cell = "6", render = "Ю", like = "M", case = "ю" }

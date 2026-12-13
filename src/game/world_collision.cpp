@@ -37,8 +37,11 @@ bool World::Impl::CollLoad() {
     const char* names[2] = { "coli0.bin", nullptr };
     char other[32];
     snprintf(other, sizeof(other), "coli%d.bin", cfg.eventMode + 1);  // 0x0048A3B0: coli0 + coli<0x009A1A08 + 1>
-    if (cfg.eventMode == 6) snprintf(other, sizeof(other), "coliT.bin");
     names[1] = other;
+    // Tod_e 0x0047CDD0 (the collision loader, callers 0x4094B6 / 0x44E1D7 / 0x451315): only the stage modes 0..6 load files, coli0 (table
+    // 0x004F0B50[0]) and table[mode + 1]; the training (7), lesson (8), ending (11) and intro (12 / 13) modes load none (coliT.bin, table
+    // entry 8, is never read: it would need mode 7, which the `cmp $6; jg` skips). The port's stage modes 0..5 are Tod's 0..5.
+    if (TodEventMode(cfg.eventMode) > 6 && !(cfg.portTyping && cfg.eventMode == 7)) names[0] = names[1] = nullptr;
     if(cfg.portTyping&&cfg.eventMode==7) {
         if(cfg.scene==3||cfg.scene==23)names[1]="coli2.bin";
         else if(cfg.scene==11||cfg.scene==13)names[1]="coli1.bin";
@@ -351,76 +354,6 @@ uint32_t World::Impl::MeshSphere(const float c[3], float r, uint32_t mesh) {
     return best;
 }
 
-// Hit_TestLevel 0x00404B80: the shot ray of player p (world: camera matrix 0x009A6040 x the view-space ray of
-// Shot_BuildRay 0x00406110, origin 0) from 1000 units out back to the eye, against both level lists; each hit is a
-// candidate (0x00404CB0: key = ftol(-(view z) * 10), flags 0x10).
-void World::Impl::ShotLevel(int p, std::vector<LevelShotHit>& out) {
-    Mat4 rot = cam.inverse;
-    rot.m[12] = rot.m[13] = rot.m[14] = 0.0f;  // 0x004A9FD0(0)
-    float dir[3], origin[3];
-    const float zero[3] = { 0, 0, 0 };
-    mx::Transform(cam.inverse, zero, origin);
-    mx::Transform(rot, player[p].ray.dir, dir);
-    const float s[3] = { dir[0] * 1000.0f + origin[0], dir[1] * 1000.0f + origin[1], dir[2] * 1000.0f + origin[2] };
-    for (int w = 0; w < 2; ++w)
-        for (uint32_t m : collList[w]) {
-            if (MeshSegment(s, origin, m) == 0) continue;
-            LevelShotHit h;
-            h.pos[0] = cac54;
-            h.pos[1] = cac58;
-            h.pos[2] = cac50;
-            memcpy(h.n, cac64, 12);
-            h.material = cac40;
-            float v[3];
-            mx::Transform(cam.view, h.pos, v);
-            h.key = static_cast<int32_t>(-(v[2] * 10.0f));
-            out.push_back(h);
-        }
-}
-
-// Hit_TestObjectMesh 0x00404A00: the shot segment (0x00404AD0) against the object's mesh (0x00404F60); the normal is
-// rotated by the object's angles +0x64..+0x6C (RotZ, RotY, RotX); candidate 0x00404B50 (flags | 0x40) -> 0x00404CB0
-bool World::Impl::ShotObjMesh(int p, ActorTask& a, LevelShotHit& out) {
-    Mat4 rot = cam.inverse;
-    rot.m[12] = rot.m[13] = rot.m[14] = 0.0f;
-    float dir[3], origin[3];
-    const float zero[3] = { 0, 0, 0 };
-    mx::Transform(cam.inverse, zero, origin);
-    mx::Transform(rot, player[p].ray.dir, dir);
-    const float s[3] = { dir[0] * 1000.0f + origin[0], dir[1] * 1000.0f + origin[1], dir[2] * 1000.0f + origin[2] };
-    if (ObjMeshSegment(a, s, origin) == 0) return false;
-    int ang[3] = { 0, 0, 0 };
-    if (const int* r = a.Rot64()) memcpy(ang, r, 12);
-    Mat4 m = Mat4::Identity();
-    mx::RotZ(m, ang[2]);
-    mx::RotY(m, ang[1]);
-    mx::RotX(m, ang[0]);
-    mx::Transform(m, cac64, out.n);
-    out.pos[0] = cac54;
-    out.pos[1] = cac58;
-    out.pos[2] = cac50;
-    out.material = cac40;
-    out.obj = &a;
-    float v[3];
-    mx::Transform(cam.view, out.pos, v);
-    out.key = static_cast<int32_t>(-(v[2] * 10.0f));
-    return true;
-}
-
-// Hit_RecordImpact 0x00405260 for a level hit: impact record 0x009A2C40 + p * 0x1C (not modelled) and the effect
-// of the face material (0x00407340: angles of the face normal; face mode 1 for materials 5 / 0x37, else 0)
-void World::Impl::ShotImpact(int p, const LevelShotHit& h) {
-    if (p >= 0 && p < 2) {  // the impact record (read by the stage-4 boss, world_st4_boss.cpp)
-        memcpy(impactPos[p], h.pos, 12);
-        memcpy(impactN[p], h.n, 12);
-        impactMat[p] = h.material;
-    }
-    int pitch = 0, yaw = 0;
-    mx::DirToAngles(h.n[0], h.n[1], h.n[2], &pitch, &yaw);  // Cam_DirToAngles 0x004016B0
-    const int type = static_cast<int>(h.material);
-    SpawnEffectAt(h.pos, pitch, yaw, type, (type == 5 || type == 0x37) ? 1 : 0, p);
-}
-
 // 0x004057F0(centre, radius): collision-mesh objects other than the current actor (auto_st1 7992..8010: the leapers
 // 0x00449910 against the animated prop 0x00474120, pushed on the original's frames; positions within 1e-4 because the
 // prop's +0x150 is an ulp off and mx::Inverse is not the 24-bit 0x004A8D20) and the level list 0x009C7040 (CONFIRMED;
@@ -438,7 +371,7 @@ bool World::Impl::MeshPush(const float c[3], float r) {
         float lc[3];
         mx::Transform(inv, c, lc);
         if (MeshSphere(lc, r, static_cast<uint32_t>(a->objMesh)) == 0) continue;
-        if (getenv("HOTD2_PUSHDBG")) {
+        if (getenv("TOD_PUSHDBG")) {
             fprintf(stderr, "%d push serial %u fn %X by %X r %.9g c %.9g %.9g %.9g m150", frame, CurrentSerial(), CurrentTask() ? CurrentTask()->fn : 0, a->fn, r, c[0], c[1], c[2]);
             for (float v : a->m150.m) fprintf(stderr, " %08X", *reinterpret_cast<const uint32_t*>(&v));
             fprintf(stderr, " lc %.9g %.9g %.9g pt %.9g %.9g %.9g n %.9g %.9g %.9g\n", lc[0], lc[1], lc[2], cac54, cac58, cac50, cac64[0], cac64[1], cac64[2]);

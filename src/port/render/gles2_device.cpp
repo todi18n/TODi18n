@@ -134,14 +134,14 @@ private:
     };
     static bool LeanEligible(const ModelConstants& c);
     static void FoldLean(const ModelConstants& c, LeanConstants* l);
-    bool leanAllowed_ = true;  // HOTD2_GLES2_LEAN=0 turns the lean program off
+    bool leanAllowed_ = true;  // TOD_GLES2_LEAN=0 turns the lean program off
     Program lean_;
     Program model_, modelPlain_, modelTiny_, sprite_, present_prog_;  // modelPlain_: no local lights
     GLuint fbo_ = 0, colorTex_ = 0, depthRb_ = 0;
     bool captureWanted_ = false;
     std::vector<uint8_t> captured_;
     int capW_ = 0, capH_ = 0;
-    bool directAllowed_ = true;  // HOTD2_GLES2_DIRECT=0 forces the off-screen target + present pass
+    bool directAllowed_ = true;  // TOD_GLES2_DIRECT=0 forces the off-screen target + present pass
     bool direct_ = false;        // this frame renders straight into the window's back buffer (no present pass)
     GLuint staticVb_ = 0, dynVb_ = 0, spriteVb_ = 0, fullscreenVb_ = 0;
     size_t staticCount_ = 0;
@@ -160,7 +160,7 @@ private:
     bool curSprite_ = false, stateValid_ = false;
     bool warnedThread_ = false;
 
-    // HOTD2_GLES2_STATS=1: per-frame timing printed every 120 frames. glFinish after each stage separates the CPU cost
+    // TOD_GLES2_STATS=1: per-frame timing printed every 120 frames. glFinish after each stage separates the CPU cost
     // of issuing GL calls from the GPU time (this changes pacing; use it for measurements only).
     bool tiny_ = false, stats_ = false, bench_ = false, benchDone_ = false, forceLocal_ = false;
     double tUpload_ = 0, tState_ = 0, tTex_ = 0, tDraw_ = 0, tBind_ = 0;
@@ -248,12 +248,12 @@ bool Gles2Device::CompileProgram(Program& p, const char* vsSource, const char* f
 
 bool Gles2Device::Init(const GpuDeviceDesc& desc, std::string* error) {
     thread_ = std::this_thread::get_id();
-    bench_ = SDL_getenv("HOTD2_GLES2_BENCH") != nullptr;
-    forceLocal_ = SDL_getenv("HOTD2_GLES2_FORCE_LOCAL") != nullptr;
-    tiny_ = SDL_getenv("HOTD2_GLES2_TINY") != nullptr;  // bench only: a one-matrix constant-colour shader for every model draw
-    directAllowed_ = !(SDL_getenv("HOTD2_GLES2_DIRECT") && SDL_getenv("HOTD2_GLES2_DIRECT")[0] == '0');
-    leanAllowed_ = !(SDL_getenv("HOTD2_GLES2_LEAN") && SDL_getenv("HOTD2_GLES2_LEAN")[0] == '0');
-    stats_ = bench_ || SDL_getenv("HOTD2_GLES2_STATS") != nullptr;
+    bench_ = SDL_getenv("TOD_GLES2_BENCH") != nullptr;
+    forceLocal_ = SDL_getenv("TOD_GLES2_FORCE_LOCAL") != nullptr;
+    tiny_ = SDL_getenv("TOD_GLES2_TINY") != nullptr;  // bench only: a one-matrix constant-colour shader for every model draw
+    directAllowed_ = !(SDL_getenv("TOD_GLES2_DIRECT") && SDL_getenv("TOD_GLES2_DIRECT")[0] == '0');
+    leanAllowed_ = !(SDL_getenv("TOD_GLES2_LEAN") && SDL_getenv("TOD_GLES2_LEAN")[0] == '0');
+    stats_ = bench_ || SDL_getenv("TOD_GLES2_STATS") != nullptr;
     width_ = desc.width;
     height_ = desc.height;
     follow_ = desc.followWindowSize;
@@ -262,7 +262,7 @@ bool Gles2Device::Init(const GpuDeviceDesc& desc, std::string* error) {
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
     window_ = static_cast<SDL_Window*>(desc.nativeWindow);
     if (!window_) {
-        window_ = SDL_CreateWindow("hotd2-re gles2", std::max(1, desc.width), std::max(1, desc.height),
+        window_ = SDL_CreateWindow("todi18n gles2", std::max(1, desc.width), std::max(1, desc.height),
                                    SDL_WINDOW_OPENGL | SDL_WINDOW_HIDDEN);
         ownWindow_ = true;
         if (!window_) {
@@ -285,7 +285,7 @@ bool Gles2Device::Init(const GpuDeviceDesc& desc, std::string* error) {
         if (error && !missing) *error = std::string("OpenGL ES function missing: ") + #name;               \
         missing = true;                                                                                    \
     }
-    HOTD2_GLES2_FUNCTIONS(X)
+    TOD_GLES2_FUNCTIONS(X)
 #undef X
     if (missing) return false;
 
@@ -604,8 +604,8 @@ void Gles2Device::Submit(const GpuDrawList& list) {
     BindTarget();
     ClearIfNeeded();
     Run(list, t0);
-    // HOTD2_GLES2_BENCH=1: the first list with 140+ draws is drawn 60 more times and the stage costs of those identical
-    // repeats are printed (a deterministic A/B for shader and state changes; HOTD2_GLES2_FORCE_LOCAL=1 uses the
+    // TOD_GLES2_BENCH=1: the first list with 140+ draws is drawn 60 more times and the stage costs of those identical
+    // repeats are printed (a deterministic A/B for shader and state changes; TOD_GLES2_FORCE_LOCAL=1 uses the
     // local-light program for every draw).
     if (bench_ && !benchDone_ && list.draws.size() >= 140) {
         benchDone_ = true;
@@ -830,7 +830,7 @@ void Gles2Device::EndFrame() {
             capW_ = winW;
             capH_ = winH;
         }
-        if (const char* dump = SDL_getenv("HOTD2_GLES2_DUMP")) {  // debug: write frame 300 of the window back buffer as a PPM
+        if (const char* dump = SDL_getenv("TOD_GLES2_DUMP")) {  // debug: write frame 300 of the window back buffer as a PPM
             static int n = 0;
             if (++n == 300) {
                 std::vector<uint8_t> px(size_t(winW) * winH * 4);

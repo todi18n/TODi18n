@@ -3,7 +3,7 @@
 // feeds it the live prompts and applies its action to slot 1's controller.
 #include "world_internal.h"
 #include "typing_vscpu_driver.h"
-#include "world_nightshift.h"
+#include "world_tod_menu.h"
 #include <cstdio>
 #include <cstdlib>
 
@@ -18,7 +18,7 @@ void World::Impl::VsCpuAddWord(int p, int base, int bonus) {
 
 void World::Impl::VsCpuDamage(int p) {
     const int cost = std::min(100, vsCpuBase[p]);
-    if (std::getenv("HOTD2_VSCPU_TRACE"))
+    if (std::getenv("TOD_VSCPU_TRACE"))
         std::fprintf(stderr, "vscpu damage p=%d f%d cost=%d score=%d lives=%d\n", p, int(frame), cost, player[p].score, player[p].lives);
     if (cost <= 0) return;
     vsCpuScoreOpen = true;
@@ -46,7 +46,7 @@ void World::Impl::VsCpuChapterEnd() {
     // 0x4A57C5: the chapter counts only if the human ends with strictly more lives (the winner's extra life above).
     const bool won = vscpu::humanWon(player[0].lives, player[1].lives);
     const bool isNew = won && TodVsCpuRecordWin(*this, cfg.vsCpuOpponent, cfg.eventMode + 1);
-    if (std::getenv("HOTD2_VSCPU_TRACE"))
+    if (std::getenv("TOD_VSCPU_TRACE"))
         std::fprintf(stderr, "vscpu result human=%d cpu=%d winner=%s lives %d/%d cleared=%d new=%d\n", human, cpu, winner == 0 ? "human" : "cpu",
                      int(player[0].lives), int(player[1].lives), int(won), int(isNew));
 }
@@ -87,7 +87,7 @@ void World::Impl::VsCpuFrame() {
                 if (hp.serial == p.serial) { v.humanProgress = hp.progress; break; }
         views.push_back(std::move(v));
     }
-    if (static const bool kills = std::getenv("HOTD2_VSCPU_TRACE") != nullptr; kills) {
+    if (static const bool kills = std::getenv("TOD_VSCPU_TRACE") != nullptr; kills) {
         static int startFrame = -1, lastScore = 0;
         if (running && startFrame < 0) startFrame = frame;
         if (startFrame >= 0 && player[kCpu].score != lastScore) {
@@ -96,7 +96,7 @@ void World::Impl::VsCpuFrame() {
             lastScore = player[kCpu].score;
         }
     }
-    if (static const bool stretchTrace = std::getenv("HOTD2_VSCPU_TRACE") != nullptr; stretchTrace) {   // gameRunning() stretches, as refbox's poll_s100b.py
+    if (static const bool stretchTrace = std::getenv("TOD_VSCPU_TRACE") != nullptr; stretchTrace) {   // gameRunning() stretches, as refbox's poll_s100b.py
         static int start = -1;
         bool any = false;
         for (const auto& v : views) if (!v.text.empty() && v.progress < v.text.size()) any = true;
@@ -116,11 +116,11 @@ void World::Impl::VsCpuFrame() {
         vsCpuScene = runner->scene;
         vsCpuSceneCleared = false;
         vsCpuSceneStart = int(frame);
-        if (std::getenv("HOTD2_VSCPU_TRACE")) std::fprintf(stderr, "vscpu scene %d (chapter %d) f%d\n", vsCpuScene, cfg.eventMode, int(frame));
+        if (std::getenv("TOD_VSCPU_TRACE")) std::fprintf(stderr, "vscpu scene %d (chapter %d) f%d\n", vsCpuScene, cfg.eventMode, int(frame));
     }
     const vscpu::SceneContext sc = vscpu::SceneFlags(cfg.eventMode, vsCpuScene, int(frame) - vsCpuSceneStart,
                                                           vsCpuBossBarFrame < 0 ? -1 : int(frame) - vsCpuBossBarFrame);
-    if (static const bool flagTrace = std::getenv("HOTD2_VSCPU_TRACE") != nullptr; flagTrace) {
+    if (static const bool flagTrace = std::getenv("TOD_VSCPU_TRACE") != nullptr; flagTrace) {
         static bool lastScript = false, lastHold = false;
         if (sc.scriptTyping != lastScript || sc.sceneHold != lastHold)
             std::fprintf(stderr, "vscpu flags f%d chapter %d script=%d hold=%d\n", int(frame), cfg.eventMode, int(sc.scriptTyping), int(sc.sceneHold));
@@ -129,7 +129,7 @@ void World::Impl::VsCpuFrame() {
     // [0xA377C8] == 1 (camera mode 1 = a scripted event, ops 0x31/0x32): the brain resets its WAIT counter and returns (0x4A5E40).
     const bool sceneState1 = runner->camera.modeCur == 1;
     if (sceneState1) vsCpuSceneCleared = false;   // the next scene's controller exists again (flag 0x20 cleared at creation, 0x4B2AAF)
-    if (static const bool stateTrace = std::getenv("HOTD2_VSCPU_TRACE") != nullptr; stateTrace) {   // same fields as refbox-tools/poll_s104.py
+    if (static const bool stateTrace = std::getenv("TOD_VSCPU_TRACE") != nullptr; stateTrace) {   // same fields as refbox-tools/poll_s104.py
         static int lastMode = -1, lastSub = -1, lastWord = -1;
         const int word = (human.hasWord() || cpu.hasWord()) ? 1 : 0;
         if (runner->camera.modeCur != lastMode || runner->camera.subCur != lastSub || word != lastWord)
@@ -137,28 +137,28 @@ void World::Impl::VsCpuFrame() {
         lastMode = runner->camera.modeCur; lastSub = runner->camera.subCur; lastWord = word;
     }
     const vscpu::Action a = vsCpu->step(views, uint32_t(frame), paused || sceneState1, running, {cfg.eventMode, sc.scriptTyping, sc.sceneHold, human.hasWord() || cpu.hasWord(), vsCpuSceneCleared});
-    if (static const bool trace = std::getenv("HOTD2_VSCPU_TRACE") != nullptr; trace && (frame % 60 == 0 || a.select || a.type))
+    if (static const bool trace = std::getenv("TOD_VSCPU_TRACE") != nullptr; trace && (frame % 60 == 0 || a.select || a.type))
         std::fprintf(stderr, "vscpu f%d running=%d views=%zu select=%u type=%d canShoot=%d res=%d blocked=%d\n", frame, int(running), views.size(),
                      a.select, int(a.type), int(canShoot), int(typingResultsActive), int(typingChallenge.inputBlocked));
     if (a.forceLives) {
         player[0].lives = player[kCpu].lives = 3;   // unlimited lives (0x4A5E82)
         player[0].livesShown = player[kCpu].livesShown = 3;
     }
-    static const bool idle = std::getenv("HOTD2_VSCPU_IDLE") != nullptr;   // debug: CPU never selects or types
+    static const bool idle = std::getenv("TOD_VSCPU_IDLE") != nullptr;   // debug: CPU never selects or types
     if (a.select && !idle) {
         // The original lets both slots hold one word (0x4B32D0 checks nothing in game type 6, spec 4.8, measured on refbox 2026-11-23:
         // human and CPU target the same prompt for a few frames); the first to finish scores and retires it for the other.
         if (cpu.selectedSerial() != a.select) {
             const bool shared = human.selectedSerial() == a.select;
             const bool ok = cpu.selectSerial(a.select);
-            if (std::getenv("HOTD2_VSCPU_TRACE")) {
+            if (std::getenv("TOD_VSCPU_TRACE")) {
                 std::string word; bool flagged = false;
                 for (const auto& v : views) if (v.serial == a.select) { word = v.text; flagged = v.ownerSpecial; }
                 std::fprintf(stderr, "vscpu select f%d '%s' ok=%d shared=%d flagged=%d\n", frame, word.c_str(), int(ok), int(shared), int(flagged));
             }
         }
     }
-    if (static const bool sp = std::getenv("HOTD2_VSCPU_TRACE") != nullptr; sp) {   // SPECIAL = the CPU's deliberate wrong key; show its effect for 3 frames
+    if (static const bool sp = std::getenv("TOD_VSCPU_TRACE") != nullptr; sp) {   // SPECIAL = the CPU's deliberate wrong key; show its effect for 3 frames
         static int watch = 0;
         if (a.special) {
             bool flagged = false; for (const auto& v : views) if (v.selectedBy == kCpu) flagged = v.ownerSpecial;

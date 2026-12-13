@@ -1,5 +1,5 @@
 // game::World - stage-6 enemies: Enemy_SetupKind cases 9 / 0x12 (the fading-in enemy and its hit proxy), the proxy's
-// task 0x00453290, the fade nodes of 0x004534A0. Status: notes/agents/stage6.md.
+// task 0x00453290, the fade nodes of 0x004534A0. Status: the old stage6 note (removed).
 
 #include <cmath>
 #include <cstring>
@@ -20,7 +20,7 @@ void World::Impl::EnemySetupKind18(EnemyTask& e) {
         e.fade134C = 100.0f;
         return;
     }
-    // case 0x12: fades in over 100 + 30 frames (node 0x1C6C); a kind-9 copy (task 0x00453290) takes the shots meanwhile
+    // case 0x12: fades in over 100 + 30 frames (node 0x1FB9); a kind-9 copy (task 0x00453290) takes the shots meanwhile
     const uint32_t f = e.flags34;
     e.alpha138C = 0.0f;
     e.fadeStep1388 = Bits(0x3D088889);  // 1 / 30
@@ -100,10 +100,10 @@ void World::Impl::EnemyKind9Update(EnemyTask& e) {
     RegisterTarget(&e);  // 0x00405160
 }
 
-// 0x004534A0 nodes 0x1C6C (kind 0x12 fading in) / 0x1C7C (kind 9 fading out); false: not a fade node
+// 0x004534A0 nodes 0x1FB9 (kind 0x12 fading in) / 0x1FC9 (kind 9 fading out); false: not a fade node
 bool World::Impl::EnemyFadeNode(EnemyTask& e, int base) {
     const float one = 1.0f, zero = 0.0f;
-    if (base == 0x1C7C) {
+    if (base == 0x1FC9) {
         const float f = e.fade134C - one;
         e.fade134C = f;
         if (f < zero) {
@@ -113,7 +113,7 @@ bool World::Impl::EnemyFadeNode(EnemyTask& e, int base) {
         }
         return true;
     }
-    if (base == 0x1C6C) {
+    if (base == 0x1FB9) {
         if (e.flags1368 & 0x20) {
             bool done = false;
             const float f = e.fade134C - one;

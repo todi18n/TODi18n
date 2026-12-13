@@ -44,30 +44,21 @@ void Glyph(World::Impl& world,char32_t c,int index,float alpha) {
     draw.uv[3]=draw.uv[1]-32.f/256;
 }
 void Draw(World::Impl& world,const TypingDrillNameUi& ui) {
-    // Source0x498250 popup art is shared by Drill and the final report.
+    // Tod_e 0x498250 with flags 0x834008 = 0x20, the only state the Drill ever draws it in: the "Is this name OK?" slip over the result
+    // book (0x40889D / 0x4A789B set 0x20, 0x4088CB / 0x4A78C9 draw with param_2 = (state == 2)).  Editing the name happens inline on the
+    // book page ("NAME ENTRY", drawn by the result page itself), never in this popup, so the Arcade report's edit variant (flags 0xB / 0xD:
+    // 0xBC8, 0xBBD / 0xBCB, 0xBBC / 0xBBE, ordinal 0xBB2 + rank) has no Drill counterpart (checked against the original on screen, 2026-12-04).
     Sprite(world,0xE36,0,0,30.185001f,80,60,.5f);
     Sprite(world,0xBC6,320,240,10.185001f,1,1,1,0xA);
     Sprite(world,0xBC7,192,237,10.183f);
-    if (ui.confirmation) {
-        Sprite(world,0xBCA,192,187,10.183f);
-        Sprite(world,0xBCD,289,242,10.183f);
-        Sprite(world,0xBC9,288,268,10.183f);
-        Sprite(world,0xBCC,258,ui.confirmation==1?243.f:270.f,10.184f);
-    } else {
-        Sprite(world,0xBC8,192,178,10.183f);
-        Sprite(world,0xBCB,192,277,10.183f);
-        Sprite(world,0xBBC,256,254,10.183f);
-        Sprite(world,0xBBD,357,261,10.183f);
-    }
+    Sprite(world,0xBCA,192,187,10.183f);
+    Sprite(world,0xBCD,289,242,10.183f);
+    Sprite(world,0xBC9,288,268,10.183f);
+    Sprite(world,0xBCC,258,ui.confirmation==1?243.f:270.f,10.184f);
     const auto cells=NameCodepoints(ui.name);
     for (size_t i=0;i<cells.size();++i) Glyph(world,cells[i],int(i),1);
-    if (!ui.confirmation && cells.size()<5) {
-        const int pulse=std::abs(20-int(world.frameCounter2BAC%40));
-        Glyph(world,'_',int(cells.size()),.19f+float(pulse)*.04f);
-    }
     if (ui.saveFailed) {
         constexpr std::string_view message="CANNOT SAVE NAME - ENTER RETRIES";
-        world.hud.menuText.push_back({180,315,std::string(message),.45f,0xFFFFFFFF});
         MenuTextScaled(world.exe,180,309.6f,std::string(message),0,.45f,world.hudSprites);
     }
 }
@@ -92,7 +83,7 @@ void BeginTypingDrillName(World::Impl& world) {
     ui.active=controller.result().original && !controller.supplementary() && controller.recordRank()>=0;
 }
 bool TypingDrillNameActive(const World::Impl& world) {
-    return world.gameMode==4 && world.front.nightShiftPage==12 && world.typingDrill.view==4 &&
+    return world.gameMode==4 && world.front.menuPage==12 && world.typingDrill.view==4 &&
         world.typingDrill.nameUi.active;
 }
 bool QueueTypingDrillName(World::Impl& world,std::string_view text) {
@@ -129,7 +120,7 @@ bool TypingDrillNameFrame(World::Impl& world,uint32_t buttons) {
     }
     ui.text.clear();
     TypingDrillResultsVisuals(world);
-    if(ui.confirmation || ui.saveFailed)Draw(world,ui);
+    if(ui.confirmation)Draw(world,ui);
     return false;
 }
 } // namespace game

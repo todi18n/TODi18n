@@ -15,7 +15,7 @@ drops letters, poking is more reliable; menu drum order: ... Boss mode, VS CPU m
 | HARRY | 1-3 | 50 48 50 | 7 7 4 | 6 7 3 | 1 0 1 | 5096/2482 5115/1450 4661/2510 | ~15300 |
 AMY's CPU locks sit at rel 8540 / 8742 / 8844 (the chapter boss, scene kind 4), nowhere before.
 
-## Port (`tod` build at bb8b936, trace `HOTD2_VSCPU_TRACE=1`; `selects` counts every `vscpu select` line, i.e. also re-selects)
+## Port (`tod` build at bb8b936, trace `TOD_VSCPU_TRACE=1`; `selects` counts every `vscpu select` line, i.e. also re-selects)
 | opponent | selects | shared | CPU score | human score |
 |---|---|---|---|---|
 | AMY | 9, 7 | 1, 5 | 0, 0 | 2683, 2655 |

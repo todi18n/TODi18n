@@ -4,6 +4,8 @@
 #include <cmath>
 #include <cstring>
 
+#include "tod_tables.h"
+
 namespace game {
 
 namespace {
@@ -26,55 +28,25 @@ int Ftol(float v) { return static_cast<int>(v); }
 }  // namespace
 
 bool EnemyTables::Load(const ExeImage& exe) {
-    for (int i = 0; i < kBehaviourCount; ++i) behaviour[i] = exe.U32(0x00592AE8 + 4 * i);
-    for (int i = 0; i < 5; ++i) hooks[i] = exe.U32(0x00592BC0 + 4 * i);
-    for (int i = 0; i < 5; ++i) hpBonus[i] = exe.S16(0x005776B0 + 4 * i);
-    for (int i = 0; i < 5; ++i) exe.Read(0x005679F4 + i, &initialRank[i], 1);
-    for (int i = 0; i < 0x48; ++i) kindRadius[i] = F32(exe, 0x004C4D28 + 4 * i);
-    exe.Read(0x004C4D18, partBit.data(), partBit.size());
+    for (int i = 0; i < kBehaviourCount; ++i) behaviour[i] = exe.U32(tod::kEnemyBehaviour + 4 * i);
+    for (int i = 0; i < 5; ++i) hooks[i] = exe.U32(tod::kEnemyHooks + 4 * i);
+    for (int i = 0; i < 5; ++i) exe.Read(tod::kEnemyInitialRank + i, &initialRank[i], 1);
+    for (int i = 0; i < 0x48; ++i) kindRadius[i] = F32(exe, tod::kEnemyKindRadius + 4 * i);
+    exe.Read(tod::kEnemyPartBit, partBit.data(), partBit.size());
     kinds.assign(64, {});
     for (int k = 0; k < 64; ++k) {
         Kind& kd = kinds[k];
-        kd.nodeSlots = exe.S16(0x004E0724 + 2 * k);
+        kd.nodeSlots = exe.S16(tod::kEnemyNodeSlots + 2 * k);
         if (kd.nodeSlots <= 0 || kd.nodeSlots > 64) { kd.nodeSlots = 0; continue; }
         // Rows are indexed slot*6 + stage (+1 for the "next" entry); one spare row covers stage overflow reads.
         const int entries = (kd.nodeSlots + 1) * 6 + 1;
-        const uint32_t nodeTab = exe.U32(0x004C7160 + 4 * k);
-        const uint32_t dmgTab = exe.U32(0x004C8350 + 4 * k);
-        const uint32_t rankTab = exe.U32(0x004D0D84 + 4 * k);
+        const uint32_t nodeTab = exe.U32(tod::kEnemyNodeTablePtrs + 4 * k);
         if (exe.InData(nodeTab)) {
             kd.nodeTable.resize(entries);
             exe.Read(nodeTab, kd.nodeTable.data(), entries * 2);
         }
-        if (exe.InData(dmgTab)) {
-            kd.baseDamage.resize(entries);
-            exe.Read(dmgTab, kd.baseDamage.data(), entries * 2);
-        }
-        if (rankTab != 0 && exe.InData(rankTab)) {
-            kd.rankMod.resize((kd.nodeSlots + 1) * 16);
-            exe.Read(rankTab, kd.rankMod.data(), kd.rankMod.size());
-        }
     }
-    return behaviour[23] == 0x00457B50;
-}
-
-// 0x0040A8B0
-int EnemyInitialHp(const EnemyTables& t, int recordHp, int difficulty, int gameMode) {
-    const int idx = gameMode == 5 ? 2 : difficulty;
-    int hp = static_cast<int16_t>(recordHp + t.hpBonus[idx]);
-    if (hp < 1) hp = 1;
-    if (hp > 300) hp = 300;
-    return hp;
-}
-
-// 0x00409870
-int EnemyRankDamageMod(const EnemyTables& t, int kind, int slot, int rank) {
-    if (kind < 0 || kind >= static_cast<int>(t.kinds.size())) return 0;
-    const auto& m = t.kinds[kind].rankMod;
-    if (m.empty()) return 0;
-    if (kind == 0x17 && slot > 0xF) slot = 0;
-    const size_t i = static_cast<size_t>(slot) * 16 + rank;
-    return i < m.size() ? m[i] : 0;
+    return behaviour[23] == 0x004464D0;  // Tod_e enemy behaviour 23
 }
 
 // 0x00409430 (Enemy_ApplyShot). Hit type, damage, node stage/flags, kill flag and score; see the header.
@@ -89,21 +61,12 @@ EnemyShotResult EnemyApplyShot(const EnemyTables& t, EnemyShotState& s, int slot
     const int idx = node.stage + slot * 6;
     const int16_t swapModel = tab(kd.nodeTable, idx);   // sVar2
     const int16_t next = tab(kd.nodeTable, idx + 1);    // sVar3
-    int16_t damage = static_cast<int16_t>(tab(kd.baseDamage, idx));
-    if (gameMode != 6) s.flags34 |= 0xE00;  // 0x200 blocks wound-model swaps (0x004098E0)
-    damage = static_cast<int16_t>(damage + EnemyRankDamageMod(t, s.kind, slot, rank));
-    if (damage < 0) damage = 0;
-    if (s.itemDamage) {  // game type 1
-        if (s.damageFactor == -1.0f) {
-            damage = s.hp;
-        } else {
-            float f = static_cast<float>(damage) * s.damageFactor;
-            if (s.damageBoost != 0.0f) f = f * s.damageBoost;
-            damage = static_cast<int16_t>(static_cast<int>(f));  // _ftol 0x004ACF50
-        }
-    }
-
-    auto applyDamage = [&] {  // 0x004098C0
+    constexpr int16_t damage = 35;  // FUN_004366C0(0x23): every hit takes 35 hp (Tod has no damage / rank tables)
+    if (gameMode != 6) s.flags34 |= 0xE00;  // 0x200 blocks wound-model swaps (FUN_004366E0)
+    if (rank > 2) s.flags34 |= 0xC00;
+    if (rank > 3) s.flags34 |= 0x200;
+    r.type = EnemyHitType::None;
+    auto applyDamage = [&] {  // FUN_004366C0
         if ((s.flags34 & 0x1000) == 0) {
             s.hp = static_cast<int16_t>(s.hp - damage);
             r.damage = damage;
@@ -118,7 +81,6 @@ EnemyShotResult EnemyApplyShot(const EnemyTables& t, EnemyShotState& s, int slot
             s.severMask = static_cast<uint8_t>(s.severMask | (1u << (t.partBit[partSlot] & 31)));
     };
 
-    r.type = EnemyHitType::None;
     if (next == 0) {
         if (swapModel == 2) {
             r.type = EnemyHitType::Deflect;
@@ -167,6 +129,7 @@ EnemyShotResult EnemyApplyShot(const EnemyTables& t, EnemyShotState& s, int slot
             ++node.stage;
         }
     }
+    if (r.type == EnemyHitType::Deflect) applyDamage();  // Tod: a deflected shot still takes the 35 hp
     if (s.flags34 & 0x800) r.type = EnemyHitType::None;
     bool alreadyDead = (s.flags34 & 0x4000000) != 0;
     if (alreadyDead && r.type == EnemyHitType::Plain) r.type = EnemyHitType::None;
@@ -190,19 +153,19 @@ EnemyShotResult EnemyApplyShot(const EnemyTables& t, EnemyShotState& s, int slot
     return r;
 }
 
-// 0x00454E00. The index into each pair is (r % 17) >> 4, i.e. 1 only when r % 17 == 16.
+// FUN_00439370 (Tod_e corpse twitch). The index into each pair is (r % 17) >> 4, i.e. 1 only when r % 17 == 16.
 namespace {
-// 0x3D9..0x3E0: 0x0059301C + (motion * 2 - 0x7B2) * 4 (values checked against the exe by enemy_test)
+// Motions 0x412..0x419: 0x0059CD98 + (motion * 2 - 0x824) * 4 (values checked against the exe by enemy_test)
 constexpr int kHoldTicks[][2] = {
-    {104, 98}, {96, 84}, {76, 75}, {160, 152}, {83, 80}, {83, 82}, {94, 91}, {73, 70},  // 0x3D9..0x3E0
+    {104, 98}, {96, 84}, {76, 75}, {160, 152}, {83, 80}, {83, 82}, {94, 91}, {73, 70},  // 0x412..0x419
 };
-constexpr int kHoldOther[][3] = {  // motion, ticks: 0x0059305C, 0x00593064, 0x0059307C, 0x00593074, 0x0059306C
-    {0x3F8, 68, 65}, {0x1DF, 149, 153}, {0x3F7, 65, 72}, {0x404, 64, 62}, {0x41A, 43, 41},
+constexpr int kHoldOther[][3] = {  // motion, ticks: 0x0059CDD8, 0x0059CDE0, 0x0059CDE8, 0x0059CDF0
+    {0x3D1, 44, 35}, {0x1E3, 18, 21}, {0x13A, 48, 40}, {0x13B, 74, 70},
 };
 }  // namespace
 
 bool EnemyCorpseHoldUsesRand(int motion) {
-    if (motion >= 0x3D9 && motion <= 0x3E0) return true;
+    if (motion >= 0x412 && motion <= 0x419) return true;
     for (const auto& h : kHoldOther)
         if (h[0] == motion) return true;
     return false;
@@ -210,7 +173,7 @@ bool EnemyCorpseHoldUsesRand(int motion) {
 
 int EnemyCorpseHoldTick(int motion, int randValue) {
     const int pick = (randValue % 17) >> 4;
-    if (motion >= 0x3D9 && motion <= 0x3E0) return kHoldTicks[motion - 0x3D9][pick];
+    if (motion >= 0x412 && motion <= 0x419) return kHoldTicks[motion - 0x412][pick];
     for (const auto& h : kHoldOther)
         if (h[0] == motion) return h[1 + pick];
     return -1;
@@ -243,23 +206,23 @@ EnemyDeathMotionChoice EnemyDeathMotion(int kind, int variant, uint32_t flags34,
     if (variant == 4) {
         if ((flags136C & 0x2000000) == 0 || (flags136C & 0x8000000) == 0) {
             c.usesRand = true;
-            c.motion = (randValue & 1) ? 0x41A : 0x404;
+            c.motion = (randValue & 1) ? 0x453 : 0x43D;
         } else {
-            c.motion = 0x3DA;
+            c.motion = 0x413;
             c.startTick = 0x19;
         }
         return c;
     }
     if (variant < 5 || variant > 6) {
-        if (flags34 & 0x1000000) { c.motion = 0x3F9; return c; }
-        if (flags1368 & 8) { c.motion = 0x1AC; return c; }
-        if (flags1368 & 0x10) { c.motion = 0x1A5; return c; }
-        if (flags1368 & 0x40) { c.motion = 0x279; return c; }
-        if (flags1368 & 0x80) { c.motion = 0x229; return c; }
-        if (kind >= 0xF && kind <= 0x11 && (flags136C & 0x100000)) { c.motion = 0x3DB; return c; }
+        if (flags34 & 0x1000000) { c.motion = 0x432; return c; }
+        if (flags1368 & 8) { c.motion = 0x1D3; return c; }
+        if (flags1368 & 0x10) { c.motion = 0x1CC; return c; }
+        if (flags1368 & 0x40) { c.motion = 0x2A2; return c; }
+        if (flags1368 & 0x80) { c.motion = 0x252; return c; }
+        if (kind >= 0xF && kind <= 0x11 && (flags136C & 0x100000)) { c.motion = 0x414; return c; }
         return c;  // kind 10 / default: walk-dependent (0x00456220), not decoded
     }
-    if ((flags136C & 7) == 0) c.motion = 0x3DB;
+    if ((flags136C & 7) == 0) c.motion = 0x414;
     return c;
 }
 

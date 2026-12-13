@@ -1,0 +1,36 @@
+# Hausa test words: every extra letter (ɓ ɗ ƙ ƴ) in both cases, and phrases
+# with spaces. Not a full dictionary yet: for Drill mode, encode it as one
+# list and copy that to every word/Z000L*.bin:
+#   grep -v -e "^#" -e "^$" dict/ha/pool/01-test.txt | sed "s/^/auto\t/" > ha.txt
+#   tools/todwords.py build --lang ha ha.txt Z.bin
+
+Sannu da zuwa
+Ina kwana?
+Lafiya lau
+Na gode sosai
+ɓera
+ɓaure
+ɗaki
+ɗan ƙasa
+ƙasa
+ƙofa
+ƙwai
+ƴa
+ƴar uwa
+ƴan mata
+Ɓarawo ya gudu
+Ɗan Ƙarami
+Ƙasar Hausa
+Ƴan uwa
+kaɗan
+gaɗa
+ruwa ya ƙare
+Allah ya ƙara
+abinci mai daɗi
+ɗalibai da malamai
+Ƙwallon ƙafa
+Ina ƙauna
+sarki da talakawa
+ƙaramar yarinya
+Yaro ɗan ƙwarai
+ƊƁƘƳ ɗɓƙƴ

@@ -13,7 +13,7 @@ void TodLessonSelectInit(World::Impl& world);
 // The unlocked-entry counts of the four lesson sets (Todus 0xA3C95A..): read once from / written to a file next to the port's save (`<save>.typing.lessons`).
 void TodLessonProgressLoad(World::Impl& world);
 void TodLessonProgressSave(World::Impl& world);
-void TodSelectAgent(World::Impl& world, int age, int firstMotion = 0x31A, int second = 0x31C, float yOffset = 0.f);   // yOffset: view-space units added to the agent's y (-22), negative = down
+void TodSelectAgent(World::Impl& world, int age, int firstMotion = 0x343, int second = 0x345, float yOffset = 0.f);   // yOffset: view-space units added to the agent's y (-22), negative = down
 void TodLessonAgent(World::Impl& world, int motion, int counter, const float pos[3], const int rot[3]);
 
 } // namespace game

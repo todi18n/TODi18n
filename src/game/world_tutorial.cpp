@@ -1,5 +1,6 @@
 // TOD tutorial mode (lesevtbl.bin, game type 2): the lesson ops of the event scripts and their tasks.
 // Original code: Todus 0x420C50 (op 0x69), 0x44FBB0 (0x6A), 0x49ED90 (0x72), 0x44FDF0 (0x74), lesson object task 0x49EA10.
+#include <filesystem>
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
@@ -7,6 +8,7 @@
 #include <functional>
 
 #include "sound_table.h"
+#include "game/tod_tables.h"
 #include "game/world_internal.h"
 #include "game/key_layout.h"
 #include "game/typing_language.h"
@@ -97,7 +99,7 @@ void LessonObjectFrame(Task& task) {
         if (o.depth > 0.f) o.depth -= 3.f;
         if (o.age < 0x78) o.lid = 0; else if (o.lid < 0x6800) o.lid += 0x100;
         auto draw = [&](int id, const Mat4& m) {
-            const int model = world.typingReference.SourceModel(id);
+            const int model = id;
             if (model > 0 && size_t(model) < world.modelLoaded.size() && !world.modelLoaded[size_t(model)]) world.ProcessRequest({0x50, uint32_t(model)});
             if (model > 0) if (auto* d = world.Draw(model, m, 8, 1.f, false, -1, false)) d->noMeshCull = true;
         };
@@ -121,7 +123,7 @@ void LessonObjectFrame(Task& task) {
     float alpha = 1.f;
     if (o.age < 10) alpha = float(o.age) * .1f;
     else if (o.life < 10 && !o.persist) alpha = float(o.life) * .1f;
-    if (!getenv("HOTD2_TUT_GALLERY")) {  // (the debug gallery shows no lesson sprites)
+    if (!getenv("TOD_TUT_GALLERY")) {  // (the debug gallery shows no lesson sprites)
         if (const TutorialText* text = TutorialTextFor(o.sprite)) {
             DrawTutorialText(world, *text, o.x, o.y, alpha);
         } else {
@@ -197,7 +199,7 @@ void DrawSource(World::Impl& w, int id, const Mat4& m) {
     if (IsKeyModel(id)) {
         w.light.intensity = 0.55f; w.light.pitch = -6400; w.light.yaw = 22527;
     }
-    const int model = w.typingReference.SourceModel(id);
+    const int model = id;
     if (model > 0 && size_t(model) < w.modelLoaded.size() && !w.modelLoaded[size_t(model)]) w.ProcessRequest({0x50, uint32_t(model)});
     if (model > 0) if (auto* d = w.Draw(model, m, 8, -1.0f, false, -1, false)) {
         d->noMeshCull = true;
@@ -297,8 +299,8 @@ void CapLabels(World::Impl& w) {
         drawShifted();
     }
     // The ISO keyboards of Germany and France have a key between the left Shift and the Y / W key, which the US laptop lacks (the ANSI-shaped
-    // layouts - Arabic, Persian, Urdu, the Indian ones, JIS, Korean, Yoruba - are drawn on the US art): Shift shrinks to its arrow and the
-    // key "< >" takes the right part of its face. The lessons ask for it as kIsoKeyChar; it glows like the other caps (stand-in id kIsoLitId).
+    // layouts - Arabic, Persian, Urdu, the Indian ones, JIS, Korean, Yoruba - are drawn on the US art): Shift shrinks to a short key with its
+    // arrow and the separate key "< >" takes the right part of the old Shift face. The lessons ask for it as kIsoKeyChar; it glows like the other caps (stand-in id kIsoLitId).
     if (!KeyLayoutHasIsoKey(layout)) return;
     constexpr uint32_t kInk = 0xFF1E1E1Eu;
     const auto capColour = [&](int id) {  // white (250), or the glow colour of FUN_00489250 when the key is lit
@@ -308,10 +310,18 @@ void CapLabels(World::Impl& w) {
         return 0xFF000000u | (uint32_t(250 * c[0]) << 16) | (uint32_t(250 * c[1]) << 8) | uint32_t(250 * c[2]);
     };
     const uint32_t shiftCap = capColour(0x1C17), isoCap = capColour(kIsoLitId);
-    w.hud.keyLabels.push_back({108.f, 416.f, 0.f, 0, 0, 56.f, 17.f, shiftCap});          // hides "Shift"
-    w.hud.keyLabels.push_back({96.f, 416.f, 15.f, 0x21E7, kInk, 0, 0, 0});               // the arrow
-    w.hud.keyLabels.push_back({113.5f, 416.f, 0.f, 0, 0, 1.5f, 22.f, 0xFFA8A8A8u});     // gap between the two keys
-    w.hud.keyLabels.push_back({130.f, 416.f, 15.f, KeyLabelFor(layout, kIsoKeyChar), kInk, 30.f, 22.f, isoCap});
+    // The art draws one wide Shift key (x 78..145, y 402..429): cover it with two caps and a gap like the one between the other keys
+    // (a darker shadow edge, then the deck), so they read as two keys.
+    const auto rect = [&](float x1, float x2, float y1, float y2, uint32_t colour) {
+        w.hud.keyLabels.push_back({(x1 + x2) * .5f, (y1 + y2) * .5f, 0.f, 0, 0, x2 - x1, y2 - y1, colour});
+    };
+    rect(79.f, 110.f, 403.f, 428.f, shiftCap);                                            // hides "Shift", the left cap
+    rect(110.f, 116.f, 402.f, 430.f, 0xFFEEEEEEu);                                        // the gap, as tall as the key with its edge
+    rect(110.f, 111.5f, 402.f, 430.f, 0xFFA0A0A0u);                                       // the dark edge of the Shift cap
+    rect(111.5f, 113.f, 402.f, 430.f, 0xFFCCCCCCu);                                       // and its fade
+    rect(116.f, 145.f, 403.f, 428.f, isoCap);                                             // the "< >" cap
+    w.hud.keyLabels.push_back({95.f, 416.f, 15.f, 0x21E7, kInk, 0, 0, 0});               // the arrow
+    w.hud.keyLabels.push_back({130.5f, 416.f, 15.f, KeyLabelFor(layout, kIsoKeyChar), kInk, 0, 0, 0});
     IsoShape(w, layout);
 }
 // Screen y of the lid's front edge while it opens / closes (the lid hinges at the back and uncovers the keys from the front row up), measured on the port:
@@ -351,7 +361,7 @@ void KeyboardFrame(Task& task) {
         mx::RotX(m, -rx); mx::RotY(m, 0); mx::RotZ(m, -k.rotZ);
     };
     if (w.tutorial.closing && k.state < 5) k.state = 5;  // 0x49F160: flag 0xF4
-    if (getenv("HOTD2_TUT_GALLERY")) { k.state = 4; w.tutorial.keyboardState = 4; return; }  // debug gallery: no laptop
+    if (getenv("TOD_TUT_GALLERY")) { k.state = 4; w.tutorial.keyboardState = 4; return; }  // debug gallery: no laptop
     if (w.tutorial.fullScene) { w.tutorial.keyboardState = k.state; return; }  // lesson 5's drill: the room fills the screen
     switch (k.state) {
     case 0:  // flies in: -1 a frame until -35.575, turning by 0x400 a frame
@@ -424,7 +434,7 @@ void HandsFrame(Task& task) {
     mx::RotX(m, 0xDEC0); mx::RotZ(m, 0); mx::RotY(m, 0x8240);
     mx::Scale(m, .8f, .8f, .8f);
     for (int id : {0x1B9E, 0x1B9F}) {
-        const int model = w.typingReference.SourceModel(id);
+        const int model = id;
         if (model > 0 && size_t(model) < w.modelLoaded.size() && !w.modelLoaded[size_t(model)]) w.ProcessRequest({0x50, uint32_t(model)});
         if (model > 0) if (auto* d = w.Draw(model, m, 8, alpha, false, -1, false)) { d->noMeshCull = true; d->hudLayer = true; }  // drawn with the HUD, after the key patches (which sort before the models)
     }
@@ -449,7 +459,7 @@ struct ControllerTask : WTask {
     int repsIdx = 1, sub = 0;
     bool regInit = false;
     bool dirty = false;  // DAT_0083634c: the lesson progress was raised during this visit
-    bool variantHooked = false;  // HOTD2_TUT_VARIANT test hook already applied
+    bool variantHooked = false;  // TOD_TUT_VARIANT test hook already applied
 };
 
 // Todus tables (the port's exe image is the Hod2 one): 0x58BF50 / 0x58BEF8 per lesson set, lists 0x58C3E0 (entry base sprite; +1 when not selected),
@@ -508,7 +518,7 @@ void DrawTutorialText(World::Impl& w, const TutorialText& t, float x, float y, f
 
 // A lesson sprite with the original's helper conventions: 0x49E970 (centred, fades in over ten frames) / 0x49B560 (stretched piece).
 void Spr(World::Impl& w, int id, float x, float y, float depth, uint32_t flags, float alpha, float sx, float sy) {
-    static const bool gallery = getenv("HOTD2_TUT_GALLERY") != nullptr;  // debug gallery: no lesson UI
+    static const bool gallery = getenv("TOD_TUT_GALLERY") != nullptr;  // debug gallery: no lesson UI
     if (gallery) return;
     if (const TutorialText* text = TutorialTextFor(id)) { DrawTutorialText(w, *text, x, y, alpha); return; }
     // The lesson screen's text and box (depth 9.9 / 10) must lie behind the 3D instructor: his pointing arm crosses the box's left bar and has to
@@ -659,13 +669,13 @@ void ModWaitFrame(Task& task) {
         case 3: ok = m & 0x22; break;
             default: break;
         }
-        if (getenv("HOTD2_TUT_AUTO") && k.age == 60) ok = true;  // test hook
+        if (getenv("TOD_TUT_AUTO") && k.age == 60) ok = true;  // test hook
         LightSpecial(w, k.value, 4);
         if (k.age % 600 == 0) {  // the reminder voice
             static constexpr uint32_t kVoice[4] = {0x20000090, 0x2000008e, 0x2000005b, 0x20000088};
             w.TypingSound(int(kVoice[k.value & 3] + (k.value == 2 ? (w.frame & 1) : 0)));
         }
-        if (ok) { w.TypingSound(0x116a9); k.phase = 1; k.wait = 0; if (getenv("HOTD2_TUT_TRACE")) fprintf(stderr, "frame %d mod wait %d satisfied\n", w.frame, k.value); }
+        if (ok) { w.TypingSound(0x116a9); k.phase = 1; k.wait = 0; if (getenv("TOD_TUT_TRACE")) fprintf(stderr, "frame %d mod wait %d satisfied\n", w.frame, k.value); }
     } else if (++k.wait > 10) { --w.tutorial.modWaits; w.ts.KillCurrent(); }
 }
 
@@ -714,10 +724,10 @@ void KeyFrame(Task& task) {
     if (k.mode == 0 && t.type != 0) {
         if (k.phase == 0) {
             TimedPrompt(w, k);
-            if (k.age == 1 && getenv("HOTD2_TUT_TRACE")) fprintf(stderr, "frame %d prompt key %d\n", w.frame, k.key);
+            if (k.age == 1 && getenv("TOD_TUT_TRACE")) fprintf(stderr, "frame %d prompt key %d\n", w.frame, k.key);
             std::string rest;
             bool done = false;
-            if (k.age == 40 && getenv("HOTD2_TUT_AUTO")) t.typed += char(k.key);  // test hook: types the prompt
+            if (k.age == 40 && getenv("TOD_TUT_AUTO")) t.typed += char(k.key);  // test hook: types the prompt
             for (char ch : t.typed) {
                 const unsigned char u = (unsigned char)ch;
                 const bool same = u == k.key || (k.key >= 'A' && k.key <= 'Z' && u == k.key + 32);
@@ -726,19 +736,19 @@ void KeyFrame(Task& task) {
                 else rest += ch;
             }
             t.typed = rest;
-            if (done) { if (getenv("HOTD2_TUT_TRACE")) fprintf(stderr, "frame %d prompt done %d\n", w.frame, k.key); FileAnswer(w, k.age, k.key); k.phase = 1; k.age = 0; }
+            if (done) { if (getenv("TOD_TUT_TRACE")) fprintf(stderr, "frame %d prompt done %d\n", w.frame, k.key); FileAnswer(w, k.age, k.key); k.phase = 1; k.age = 0; }
         } else if (k.age > 11) die();
     } else if (k.mode == 0) {
         if (k.phase == 0) {
             const float a = std::min(k.age, 10) * .1f;
-            if (k.age == 1 && getenv("HOTD2_TUT_TRACE")) fprintf(stderr, "frame %d prompt key %d\n", w.frame, k.key);
+            if (k.age == 1 && getenv("TOD_TUT_TRACE")) fprintf(stderr, "frame %d prompt key %d\n", w.frame, k.key);
             BigKey(w, k.key, 303, 209, 300, a);
             Spr(w, 0xD0B, 303, 216, 300, 0xA, a);
             const bool blink = (w.frame & 0x10) == 0;
             Spr(w, blink ? 0xCFE : 0xCFF + FingerOf(w, k.key), 440, 216, 300, 0xA, a);
             ShiftHint(w, k.key, 4);
             LightKey(w, k.key, 2);
-            if (k.age == 40 && getenv("HOTD2_TUT_AUTO")) t.typed += char(k.key);  // test hook: types the prompt
+            if (k.age == 40 && getenv("TOD_TUT_AUTO")) t.typed += char(k.key);  // test hook: types the prompt
             std::string rest;
             bool done = false;
             for (char ch : t.typed) {
@@ -749,7 +759,7 @@ void KeyFrame(Task& task) {
                 else rest += ch;
             }
             t.typed = rest;
-            if (done) { if (getenv("HOTD2_TUT_TRACE")) fprintf(stderr, "frame %d prompt done %d\n", w.frame, k.key); k.phase = 1; k.age = 0; }
+            if (done) { if (getenv("TOD_TUT_TRACE")) fprintf(stderr, "frame %d prompt done %d\n", w.frame, k.key); k.phase = 1; k.age = 0; }
         } else if (k.age > 11) die();
     } else {  // 1 / 4: glowing until flag 6 (0xA37A46)
         if (k.phase == 0) {
@@ -824,7 +834,7 @@ void PracticeFlag(World::Impl& w, int variant) {
             if (variant == 5 && k < 8) {  // 0x499980: the Shift / Enter wait pages (FUN_0049fbb0 mode 5)
                 auto* m = w.NewTask<ModWaitTask>(ModWaitFrame, 0x004A0280);
                 m->value = k;
-                if (getenv("HOTD2_TUT_TRACE")) fprintf(stderr, "frame %d mod wait %d spawned\n", w.frame, k);
+                if (getenv("TOD_TUT_TRACE")) fprintf(stderr, "frame %d mod wait %d spawned\n", w.frame, k);
                 ++w.tutorial.modWaits;
                 continue;
             }
@@ -865,7 +875,7 @@ void ResetDrill(World::Impl& w) {
 }
 // FUN_00499980 flag 2: the warehouse, model 0x1D6F (tod_les_stage2), is drawn translated by (0, 0, 40) every frame.
 void DrawWarehouse(World::Impl& w) {
-    const int model = w.typingReference.SourceModel(0x1D6F);
+    const int model = 0x1D6F;
     if (model <= 0) return;
     if (size_t(model) < w.modelLoaded.size() && !w.modelLoaded[size_t(model)]) w.ProcessRequest({0x50, uint32_t(model)});
     Mat4 m = Mat4::Identity();
@@ -878,14 +888,14 @@ void ScreenMasks(World::Impl& w) {
     static constexpr Mask kMasks[3] = {{{0, 5.75f, -35.416f}, {0x8000, 0, 0}, 26.199f},
                                        {{-4.37f, 2.75f, -35.416f}, {0x8000, 0xC000, 0}, 46.199f},
                                        {{4.37f, 2.75f, -35.416f}, {0x7C00, 0x3E00, 0}, 46.199f}};
-    const int model = w.typingReference.SourceModel(0x96F);
+    const int model = 0x96F;
     if (model <= 0) return;
     if (size_t(model) < w.modelLoaded.size() && !w.modelLoaded[size_t(model)]) w.ProcessRequest({0x50, uint32_t(model)});
     for (const Mask& k : kMasks) {
         Mat4 m = Mat4::Identity();
         mx::Translate(m, k.pos[0], k.pos[1] + 0.12f, k.pos[2]);  // +0.12: the held camera is calibrated 0.16 above the original's (0, 3)
         {   // the table's angles: first about X, second about Z (a quarter turn turns the horizontal quad into a wall), third about Y
-            const char* e = getenv("HOTD2_TUT_MASKPOS");
+            const char* e = getenv("TOD_TUT_MASKPOS");
             std::string spec = e ? e : "--";
             mx::RotX(m, spec[0] == '+' ? k.rot[0] : -k.rot[0]);
             mx::RotZ(m, spec[1] == '+' ? k.rot[1] : -k.rot[1]);
@@ -898,9 +908,8 @@ void ScreenMasks(World::Impl& w) {
 
 // ---- the Final Test (flag 2 of the flag-7 handler, FUN_00499980): zombies with a letter tile each walk the warehouse floor seen through the lid;
 // typing the letter kills the zombie and files the answer by its age (FileAnswer), RANK A..E pops up.
-int NativeMotion(World::Impl& w, int tod);
 void PrepareModelActor(World::Impl& w, EnemyTask* h, int kind, const float pos[3], const int rot[3]);
-int g_tutFailures = 0;  // test hook counter (HOTD2_TUT_AUTODELAY)
+int g_tutFailures = 0;  // test hook counter (TOD_TUT_AUTODELAY)
 struct ZombieTask;
 struct RankTask : WTask { std::array<float, 3> view{}; int grade = 0, age = 0; EnemyTask* who = nullptr; };
 void RankFrame(Task& task) {
@@ -935,17 +944,17 @@ void ZombieFrame(Task& task) {
         w.ts.KillCurrent(); return;
     }
     if (z.phase == 0) ++z.age;
-    {   // test hook: HOTD2_TUT_AUTODELAY=N answers N frames late until the first FAILED, so a failed Final Test and its retry can be reproduced
-        const char* late = getenv("HOTD2_TUT_AUTODELAY");
+    {   // test hook: TOD_TUT_AUTODELAY=N answers N frames late until the first FAILED, so a failed Final Test and its retry can be reproduced
+        const char* late = getenv("TOD_TUT_AUTODELAY");
         const int base = (late && g_tutFailures == 0) ? atoi(late) : 40;
-        if (z.phase == 0 && z.age == base + 25 * (z.finger & 3) && getenv("HOTD2_TUT_AUTO")) t.typed += char(z.key);
+        if (z.phase == 0 && z.age == base + 25 * (z.finger & 3) && getenv("TOD_TUT_AUTO")) t.typed += char(z.key);
     }
     if (!z.landed) {  // the zombies fall in from above; one shot down mid-air keeps falling, so every corpse lies on the same floor line
         z.fall += 0.05f;  // the original zombie is in view ~0.45 s before it lands crouched
         z.pos[1] -= z.fall;
         if (z.pos[1] <= 2.f) {
             z.pos[1] = 2.f; z.landed = true;
-            if (z.phase == 0) { w.AnimBlendTo(z, NativeMotion(w, 0x41C), 0, 5); w.TypingSound(0x17A9); }
+            if (z.phase == 0) { w.AnimBlendTo(z, 0x41C, 0, 5); w.TypingSound(0x17A9); }
         }
     }
     if (z.phase == 0) {
@@ -980,7 +989,7 @@ void ZombieFrame(Task& task) {
                     w.hud.keyLabels.push_back({at[0], at[1], 24.f, label, 0xFFFFFFFFu, 0, 0, 0});
                 }
             }
-            if (z.age == 60 && getenv("HOTD2_TUT_TRACE")) fprintf(stderr, "frame %d zombie key %d text '%s' overlays %d\n", w.frame, z.key, text.c_str(), int(w.hud.keyLabels.size()));
+            if (z.age == 60 && getenv("TOD_TUT_TRACE")) fprintf(stderr, "frame %d zombie key %d text '%s' overlays %d\n", w.frame, z.key, text.c_str(), int(w.hud.keyLabels.size()));
             TodPosterPlainAscii(true);  // the tile is the key's own character, not a cell of the active language (German drew "/" as ö, "$" as Ä)
             TodTutorialPoster(w, z.anchor, text, 0, false, 1.f, 1.f);
             TodPosterPlainAscii(false);
@@ -1017,7 +1026,7 @@ void FinalTest(World::Impl& w, int a0, const char* pool, int n) {
             auto* z = static_cast<ZombieTask*>(e);
             if (z->phase == 0 && (z->key == u || (z->key >= 'A' && z->key <= 'Z' && u == z->key + 32))) { hit = z; break; }
         }
-        if (getenv("HOTD2_TUT_TRACE")) {
+        if (getenv("TOD_TUT_TRACE")) {
             std::string keys;
             for (EnemyTask* e : t.zombieList) { auto* z = static_cast<ZombieTask*>(e); keys += " " + std::to_string(z->key) + (z->phase ? "d" : ""); }
             fprintf(stderr, "frame %d final test typed %d -> %s; zombies:%s\n", w.frame, int(u), hit ? "hit" : "MISS", keys.c_str());
@@ -1029,16 +1038,16 @@ void FinalTest(World::Impl& w, int a0, const char* pool, int n) {
         const int bucket = hit->age < 0x5a ? 0 : hit->age < 0xb4 ? 1 : hit->age < 0x10e ? 2 : hit->age < 0x168 ? 3 : 4;
         auto* rank = w.NewTask<RankTask>(RankFrame, 0x004AC960);
         rank->view = hit->anchor; rank->grade = bucket; rank->who = hit;
-        const int death = NativeMotion(w, 0x415);
+        const int death = 0x415;
         w.AnimBlendTo(*hit, death, 0, 5);
-        hit->phase = 1; hit->timer = w.MotionTicks(death); if (getenv("HOTD2_TUT_TRACE")) fprintf(stderr, "death ticks %d\n", hit->timer);
+        hit->phase = 1; hit->timer = w.MotionTicks(death); if (getenv("TOD_TUT_TRACE")) fprintf(stderr, "death ticks %d\n", hit->timer);
         if (hit->landed) w.SpawnBloodPool(*hit);
         else { const float floor[3] = {hit->body[0], 2.f, hit->body[2]}; w.SpawnBloodPoolAt(floor, hit->rot[1], 1.0f); }  // shot while falling: the pool lies on the floor
     }
     t.typed.clear();
     if (r.flags[3] == 1) {  // all spawned: wait for the last zombie, then 180 frames
         if (tasks == 1 && t.endTimer > 0x78) {  // the black curtain (model 0x96F) sinks down the screen over the last 60 frames
-            const int model = w.typingReference.SourceModel(0x96F);
+            const int model = 0x96F;
             if (model > 0 && size_t(model) < w.modelLoaded.size() && !w.modelLoaded[size_t(model)]) w.ProcessRequest({0x50, uint32_t(model)});
             Mat4 m = Mat4::Identity();
             mx::Translate(m, 0.f, 5.74f - float(t.endTimer - 0x78) * (1.f / 60.f) * 1.901f + 0.12f, -34.9f);
@@ -1056,15 +1065,15 @@ void FinalTest(World::Impl& w, int a0, const char* pool, int n) {
         if (t.used[0]++ >= rounds) { t.endTimer = 0; r.flags[3] = 1; return; }
         int key, finger;
         do {
-            const char* forced = getenv("HOTD2_TUT_ZKEYS");  // test hook: draw the keys from this string (needs at least five fingers)
+            const char* forced = getenv("TOD_TUT_ZKEYS");  // test hook: draw the keys from this string (needs at least five fingers)
             key = (unsigned char)(forced ? forced[w.Rand(0x00499DA4) % strlen(forced)] : pool[w.Rand(0x00499DA4) % n]);
             finger = FingerOf(w, static_cast<unsigned char>(key));
         } while (!RememberFinger(w, finger));
         auto* z = w.NewTask<ZombieTask>(ZombieFrame, 0x004200D0);
-        const char* env_hotd2_tut_zdepth = getenv("HOTD2_TUT_ZDEPTH");
-        const float zs = env_hotd2_tut_zdepth ? float(atof(env_hotd2_tut_zdepth)) : 64.f;  // 0x836260: the original spawns at z 64 (x = 25 - lane * 6.5, y 26)
-        const char* env_hotd2_tut_xscale = getenv("HOTD2_TUT_XSCALE");
-        const float xs = env_hotd2_tut_xscale ? float(atof(env_hotd2_tut_xscale)) : 1.f;
+        const char* env_tod_tut_zdepth = getenv("TOD_TUT_ZDEPTH");
+        const float zs = env_tod_tut_zdepth ? float(atof(env_tod_tut_zdepth)) : 64.f;  // 0x836260: the original spawns at z 64 (x = 25 - lane * 6.5, y 26)
+        const char* env_tod_tut_xscale = getenv("TOD_TUT_XSCALE");
+        const float xs = env_tod_tut_xscale ? float(atof(env_tod_tut_xscale)) : 1.f;
         const float pos[3] = {(25.f - float(finger) * 6.5f) * xs, 32.f, zs};
         const int rot[3] = {0, 0, 0};  // facing the camera
         // the zombie's kind by the key's class (0x58C914[key] -> 0x58C22C): digits 14, upper-row letters 7, home-row ones 16, bottom-row ones 11
@@ -1076,9 +1085,9 @@ void FinalTest(World::Impl& w, int a0, const char* pool, int n) {
         PrepareModelActor(w, z, kind, pos, rot);
         z->key = (unsigned char)key; z->finger = finger;
         z->base[0] = pos[0]; z->base[1] = pos[2];
-        w.AnimSetMotion(*z, NativeMotion(w, 0x437));
+        w.AnimSetMotion(*z, 0x437);
         t.zombieList.push_back(z);
-        if (getenv("HOTD2_TUT_TRACE")) fprintf(stderr, "frame %d zombie %c finger %d section %d sections %zu objects %zu model %d\n", w.frame, key, finger, w.section, w.sections.sections.size(), w.sections.objects.size(), w.sections.objects.empty() ? -1 : w.sections.objects[0].first);
+        if (getenv("TOD_TUT_TRACE")) fprintf(stderr, "frame %d zombie %c finger %d section %d sections %zu objects %zu model %d\n", w.frame, key, finger, w.section, w.sections.sections.size(), w.sections.objects.size(), w.sections.objects.empty() ? -1 : w.sections.objects[0].first);
     }
 }
 
@@ -1146,7 +1155,7 @@ void ResultFrame(World::Impl& w, int type) {
     ++t.resultAge;
     const uint32_t b = w.pressed;
     bool enter = (((b & 0xFFF) | ((b >> 16) & 0xFFF)) & 0xC) != 0;  // Enter (either key bit, as the pause actor)
-    if (getenv("HOTD2_TUT_AUTO") && t.resultAge == 40) enter = true;
+    if (getenv("TOD_TUT_AUTO") && t.resultAge == 40) enter = true;
     if (enter) { w.TypingSound(0x80000002u); t.voiceUntil = w.frame; }  // the skip cuts the voice line of the screen that is left
     const float fade = std::min(t.resultAge, 10) * .1f;
     // FUN_0049B2D0: the line under the heading and the heading RESULT (0xCA6); with animate the line comes down from y 80 to 112
@@ -1163,7 +1172,7 @@ void ResultFrame(World::Impl& w, int type) {
         return done;
     };
     auto next = [&] { t.resultAge = 0; ++t.resultState; };
-    static int lastState = -1; if (getenv("HOTD2_TUT_TRACE") && lastState != t.resultState) { lastState = t.resultState; fprintf(stderr, "frame %d result state %d\n", w.frame, lastState); }
+    static int lastState = -1; if (getenv("TOD_TUT_TRACE") && lastState != t.resultState) { lastState = t.resultState; fprintf(stderr, "frame %d result state %d\n", w.frame, lastState); }
     switch (t.resultState) {
     case 0: {  // 0x499730: the five slowest keys
         bool taken[256] = {};
@@ -1255,8 +1264,32 @@ void ResultFrame(World::Impl& w, int type) {
     }
 }
 
-// The length in frames of a voice line: the WAV in the bank (op 0x74 waits while the voice stream plays, FUN_004b9380). The world loads the
-// bank without the audio payloads (the audio output has its own copy), so the length comes from TypingReference::SoundFrames.
+// The playing time of a bank sound ("sound/voice/org/tod_h_001.wav") read off the game folder's file. The bank (format 6) embeds no WAV payloads and the
+// original install has upper-case names (TOD_H_001.WAV), so every path component is matched without regard to case (as the audio output does).
+static int GameWavFrames(const std::string& gameDir, const std::string& rel) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    fs::path at = gameDir;
+    size_t from = 0;
+    while (from <= rel.size()) {
+        size_t to = rel.find_first_of("/\\", from);
+        if (to == std::string::npos) to = rel.size();
+        const std::string part = rel.substr(from, to - from);
+        from = to + 1;
+        if (part.empty()) continue;
+        if (fs::exists(at / part, ec)) { at /= part; continue; }
+        bool found = false;
+        for (const auto& entry : fs::directory_iterator(at, ec)) {
+            const std::string name = entry.path().filename().string();
+            if (name.size() == part.size() && std::equal(name.begin(), name.end(), part.begin(), [](char a, char b) { return tolower((unsigned char)a) == tolower((unsigned char)b); })) { at = entry.path(); found = true; break; }
+        }
+        if (!found) return 0;
+    }
+    return TypingVoiceOverrideFrames(at.string());
+}
+
+// The length in frames of a voice line (op 0x74 waits while the voice stream plays, FUN_004b9380). The bank has no audio payloads (the audio output reads
+// the game folder), so the length comes from the game folder's WAV (GameWavFrames); an active language's own recording replaces it.
 int VoiceFrames(World::Impl& w, uint32_t id) {
     static std::map<uint32_t, int> cache;
     static std::string cacheLanguage;
@@ -1269,10 +1302,13 @@ int VoiceFrames(World::Impl& w, uint32_t id) {
     if (!sound) sound = w.typingReference.Sound(plain);
     if (sound) {
         frames = w.typingReference.SoundFrames(sound->path);
+        // The format 6 bank embeds no WAV payloads, so the bank knows no length: read it off the game folder's file (else every English line counts 0 frames,
+        // op 0x74 never waits and the pages run on while the voice is still speaking).
+        if (frames == 0) frames = GameWavFrames(w.gameDir, sound->path);
         const std::string translated = TypingVoiceOverride(sound->path);   // the active language's recording (its length drives the lesson)
         if (!translated.empty()) if (const int own = TypingVoiceOverrideFrames(translated)) frames = own;
     }
-    if (getenv("HOTD2_TUT_TRACE")) fprintf(stderr, "voice %x: %d frames\n", id, frames);
+    if (getenv("TOD_TUT_TRACE")) fprintf(stderr, "voice %x (%s): %d frames\n", id, sound ? sound->path.c_str() : "no sound", frames);
     return cache[plain] = frames;
 }
 
@@ -1292,12 +1328,6 @@ void PauseActorFrame(Task& task) {  // 0x423E20: dies when the page is no longer
 
 // 0x49C2D0 (kinds != 0): the instructor. First visit of set 0: a 760-frame lecture (centred and close, then he walks to the corner);
 // afterwards idle motions in the corner. Original pose (14, -12, 0) is shifted by the camera calibration (+2.8 y, +3 z).
-// Todus motion ids are 0x29 above the port's bank ids (lesson select: Todus 0x343/0x349 = native 0x31A/0x320); raw ids hit the monkey's motions.
-constexpr int kTodMotionShift = 0x29;
-int NativeMotion(World::Impl& w, int tod) {  // the importer's mapping (motions without a native twin live in the bank at 0x4000 + id)
-    if (const int mapped = w.typingReference.MappedMotion(tod); mapped != tod) return mapped;  // e.g. the thief's 0x401 -> 0x3C8 (not - 0x29)
-    return w.typingReference.ExtraMotion(0x4000 + tod) ? 0x4000 + tod : tod - kTodMotionShift;
-}
 
 // ---- flag 8 (0x49ABA0): the helper actors of the 3D scenes on the lesson screen, seen through the open lid. Set 0: the thief
 // (kind 7) runs in and kicks James (kind 0x39, the instructor's skeleton); set 2: a thief runs towards the camera. Spawned by
@@ -1311,7 +1341,7 @@ struct HelperTask : EnemyTask { int set = 0, todMotion = 0; };
 
 void HelperSetMotion(World::Impl& w, HelperTask& h, int tod) {  // 0x4758C0
     h.todMotion = tod;
-    w.AnimSetMotion(h, NativeMotion(w, tod));
+    w.AnimSetMotion(h, tod);
     h.anim.counter[0] = 0;
 }
 void HelperFrame(Task& task) {
@@ -1339,9 +1369,9 @@ void HelperFrame(Task& task) {
                     int next = 0;
                     for (int i = 0; i < 23; ++i) if (kDance[i] == h.todMotion) next = (i + 1) % 23;
                     h.todMotion = kDance[next];
-                    w.AnimBlendTo(h, NativeMotion(w, kDance[next]), 0, 5);
+                    w.AnimBlendTo(h, kDance[next], 0, 5);
                 }
-            } else if (h.pos[0] < -14.f) { w.AnimBlendTo(h, NativeMotion(w, 0x101), 0, 5); h.todMotion = 0x101; w.TypingSound(0x17A9); }
+            } else if (h.pos[0] < -14.f) { w.AnimBlendTo(h, 0x101, 0, 5); h.todMotion = 0x101; w.TypingSound(0x17A9); }
         } else if (h.set == 2) {
             if (h.todMotion != 0x401) {
                 h.pos[2] = -21.f;
@@ -1374,14 +1404,14 @@ void PrepareModelActor(World::Impl& w, EnemyTask* h, int kind, const float pos[3
         auto& slot = h->anim.nodes[size_t(node.index)];
         slot.model = int(node.modelId);
         slot.used = true;
-        resident(w.typingReference.NativeEnemyModel(kind, node.index, slot.model));
+        resident(slot.model);
     }
-    const uint32_t attachment = w.exe.U32(0x0052ED08 + uint32_t(kind) * 4);
+    const uint32_t attachment = w.exe.U32(tod::kEnemyAttachPtrs + uint32_t(kind) * 4);
     if (w.exe.InData(attachment)) {
         const uint32_t definitions = w.exe.U32(attachment + 4);
         for (uint32_t i = 0; i < w.exe.U32(attachment) && i < 32; ++i) {
             const uint32_t definition = w.exe.U32(definitions + 4 * i);
-            if (definition && w.exe.InData(definition)) resident(w.typingReference.NativeEnemyModel(kind, -1, int(w.exe.U32(definition))));
+            if (definition && w.exe.InData(definition)) resident(int(w.exe.U32(definition)));
         }
     }
 }
@@ -1392,7 +1422,7 @@ void SpawnHelper(World::Impl& w, const HelperSpawn& sp, int set) {  // 0x49ABF0
     PrepareModelActor(w, h, sp.kind, sp.pos, sp.rot);
     HelperSetMotion(w, *h, sp.motion);
     ++w.tutorial.keyTasks;
-    if (getenv("HOTD2_TUT_TRACE")) {
+    if (getenv("TOD_TUT_TRACE")) {
         fprintf(stderr, "frame %d helper kind %x motion %x -> native %x (%d ticks)\n", w.frame, sp.kind, sp.motion, h->anim.motion[0], w.MotionTicks(h->anim.motion[0]));
     }
 }
@@ -1423,7 +1453,7 @@ void Instructor(World::Impl& w, ControllerTask& c, int type, bool menu = true) {
     } else { c.apos[0] = 14.f; c.apos[1] = -12.f; c.apos[2] = 0.f; c.arot = 0x1000; }
     if (L == 0x2F7) w.TypingSound(type == 0 ? 0x2000003b : 0x2000003c);
     ++c.menuAge;
-    const Motion* m = w.EnemyMotion(NativeMotion(w, c.motion), w.exe.S16(0x004E0724 + 0x39 * 2));
+    const Motion* m = w.EnemyMotion(c.motion, w.exe.S16(tod::kEnemyNodeSlots + 0x39 * 2));
     const int len = m && !m->data.empty() ? std::max(1, m->ticks) : 1;
     for (const auto& snd : w.sounds)  // the original asks the voice stream (0x4B9380); the port estimates 3 s per voice line
         if (((snd.id & ~kTypingSoundFlag) >> 28) == 2) {
@@ -1448,20 +1478,20 @@ void Instructor(World::Impl& w, ControllerTask& c, int type, bool menu = true) {
         if (L < 0x2F8) c.motion = (w.Rand(0x0049C2D0) & 1) ? 0x3EF : 0x3EB;
         else if (c.voiceLeft > 0) { int n = int(w.Rand(0x0049C2D0) % 8); if (n == 2) n = 6; c.motion = 0x3EB + n; }
         else c.motion = 0x3F1;
-        if (getenv("HOTD2_TUT_TRACE")) fprintf(stderr, "frame %d instructor motion %x (voice left %d, lecture %d)\n", w.frame, c.motion, c.voiceLeft, L);
+        if (getenv("TOD_TUT_TRACE")) fprintf(stderr, "frame %d instructor motion %x (voice left %d, lecture %d)\n", w.frame, c.motion, c.voiceLeft, L);
     }
     if (menu && (c.menuAge == 0x5DC || c.menuAge == 0x960)) { w.TypingSound(c.menuAge == 0x5DC ? 0x2000003d : 0x2000003e); c.motion = 0x3F3; c.motionAge = 0; }
     if (menu && c.menuAge == 0xE10) { w.TypingSound(0x2000003f); c.motion = 0x3F4; c.motionAge = 0; }
-    if (const char* sheet = getenv("HOTD2_TUT_SPRITES")) {  // debug: contact sheet "first,count[,columns]" (hex first) of sprite ids, each labelled, page number read from the file HOTD2_TUT_SPRITES_PAGE (default none = page 0) so a script can step through; run together with HOTD2_TUT_GALLERY=1 (no lesson UI)
+    if (const char* sheet = getenv("TOD_TUT_SPRITES")) {  // debug: contact sheet "first,count[,columns]" (hex first) of sprite ids, each labelled, page number read from the file TOD_TUT_SPRITES_PAGE (default none = page 0) so a script can step through; run together with TOD_TUT_GALLERY=1 (no lesson UI)
         unsigned first = 0xC00, count = 24, columns = 2;
         sscanf(sheet, "%x,%u,%u", &first, &count, &columns);
         columns = std::clamp(columns, 1u, 4u);
         static unsigned page = 0;
-        if (w.frame % 10 == 0) if (const char* name = getenv("HOTD2_TUT_SPRITES_PAGE")) if (FILE* f = fopen(name, "r")) { if (fscanf(f, "%u", &page) != 1) page = 0; fclose(f); }
+        if (w.frame % 10 == 0) if (const char* name = getenv("TOD_TUT_SPRITES_PAGE")) if (FILE* f = fopen(name, "r")) { if (fscanf(f, "%u", &page) != 1) page = 0; fclose(f); }
         first += count * page;
         const float cellW = 640.f / float(columns), cellH = 30.f;
         for (unsigned i = 0; i < count; ++i) {
-            const float cx = float(i % columns) * cellW, y = (getenv("HOTD2_TUT_SPRITES_Y0") ? float(atof(getenv("HOTD2_TUT_SPRITES_Y0"))) : 12.f) + float(i / columns) * cellH;
+            const float cx = float(i % columns) * cellW, y = []{ const char* e = getenv("TOD_TUT_SPRITES_Y0"); return e ? float(atof(e)) : 12.f; }() + float(i / columns) * cellH;
             char label[16];
             snprintf(label, sizeof label, "%X", first + i);
             ui::Text(w, cx + 90, y + 14, label, 12, 0xFFFFFFFFu, false);
@@ -1469,22 +1499,22 @@ void Instructor(World::Impl& w, ControllerTask& c, int type, bool menu = true) {
         }
         return;
     }
-    if (const char* gallery = getenv("HOTD2_TUT_GALLERY")) {  // debug: 2 rows x 4 instructor motions, each subtitled with its Todus id (comma separated hex)
+    if (const char* gallery = getenv("TOD_TUT_GALLERY")) {  // debug: 2 rows x 4 instructor motions, each subtitled with its Todus id (comma separated hex)
         SceneLight(w);
         int ids[8] = {0x3EA, 0x3EB, 0x3EC, 0x3ED, 0x3EE, 0x3EF, 0x3F0, 0x3F1};
         int count = 0;
         { const char* q = gallery; while (*q && count < 8) { ids[count++] = int(strtol(q, const_cast<char**>(&q), 16)); if (*q == ',') ++q; } }
         float gx = 23.f, gy = 17.f, ox = 0.f, oy = -7.f;
-        if (const char* e = getenv("HOTD2_TUT_GALLERY_POS")) sscanf(e, "%f,%f,%f,%f", &gx, &gy, &ox, &oy);
+        if (const char* e = getenv("TOD_TUT_GALLERY_POS")) sscanf(e, "%f,%f,%f,%f", &gx, &gy, &ox, &oy);
         const size_t first = w.draws.size();
         for (int i = 0; i < count; ++i) {
             const int col = i & 3, row = i >> 2;
-            const int native = NativeMotion(w, ids[i]);
-            const Motion* gm = w.EnemyMotion(native, w.exe.S16(0x004E0724 + 0x39 * 2));
+            const int native = ids[i];
+            const Motion* gm = w.EnemyMotion(native, w.exe.S16(tod::kEnemyNodeSlots + 0x39 * 2));
             const int glen = gm && !gm->data.empty() ? std::max(1, gm->ticks) : 1;
             const float pos[3] = {ox + (col - 1.5f) * gx, oy + (row ? -gy : gy), 6.f};
             const int rot[3] = {0, 0x1000, 0};
-            if (getenv("HOTD2_TUT_TRACE") && w.frame % 120 == 0) fprintf(stderr, "gallery %d: id %x native %x len %d pos %.1f %.1f %.1f draws %zu\n", i, ids[i], native, glen, pos[0], pos[1], pos[2], w.draws.size());
+            if (getenv("TOD_TUT_TRACE") && w.frame % 120 == 0) fprintf(stderr, "gallery %d: id %x native %x len %d pos %.1f %.1f %.1f draws %zu\n", i, ids[i], native, glen, pos[0], pos[1], pos[2], w.draws.size());
             TodLessonAgent(w, native, int(w.frame % glen), pos, rot);
             char text[32];
             snprintf(text, sizeof text, "%d (%d)", ids[i], glen);  // digits only: the label font lacks hex letters
@@ -1502,7 +1532,7 @@ void Instructor(World::Impl& w, ControllerTask& c, int type, bool menu = true) {
     int rot[3] = {0, c.arot, 0};
     if (const char* e = getenv("AGP")) sscanf(e, "%f,%f,%f,%d,%d,%d", &pos[0], &pos[1], &pos[2], &rot[0], &rot[1], &rot[2]);
     const size_t first = w.draws.size();
-    TodLessonAgent(w, NativeMotion(w, c.motion), std::min(c.motionAge, len - 1), pos, rot);
+    TodLessonAgent(w, c.motion, std::min(c.motionAge, len - 1), pos, rot);
     // The original shows the instructor only through the open lid: a raised hand must not stick out above or beside the lid (the lid itself
     // already hides what is behind it). Black covers over the black background outside the lid, in front of every depth.
     {
@@ -1652,7 +1682,7 @@ void FreeDrill(World::Impl& w, ControllerTask& c) {
     w.canShoot = 1;                  // the typing engine only works while shooting is allowed
     w.playerPos[0] = 0; w.playerPos[1] = 0; w.playerPos[2] = -37.f;  // the zombies walk up to the held camera (fitted against the original)
     {   // the room
-        const int model = w.typingReference.SourceModel(0x1D25);
+        const int model = 0x1D25;
         if (model > 0 && size_t(model) < w.modelLoaded.size() && !w.modelLoaded[size_t(model)]) w.ProcessRequest({0x50, uint32_t(model)});
         Mat4 m = Mat4::Identity();
         mx::Translate(m, 0.f, 0.f, 16.f);
@@ -1668,9 +1698,9 @@ void FreeDrill(World::Impl& w, ControllerTask& c) {
     }
     if (limit < 51) {  // FUN_004A9AD0(0xD, count - spawned): Rest NNN x head
         const int rest = std::max(0, limit - t.freeSpawned) + live;
-        auto sprite = [&](int id, float x, float y) {  // as the Drill mode's counters (world_typing_drill_game.cpp Sprite): ids 0x4000 + the TOD sprite id
+        auto sprite = [&](int id, float x, float y) {  // as the Drill mode's counters (world_typing_drill_game.cpp Sprite): raw TOD sprite ids
             SpriteDef d;
-            d.id = 0x4000 + id; d.x = x; d.y = y; d.depth = .1f; d.flags = 5;
+            d.id = id; d.x = x; d.y = y; d.depth = .1f; d.flags = 5;
             d.sx = d.sy = 1.f; d.alpha = 1.f; d.source = 0x004A6170;
             w.hudSprites.push_back(d);
         };
@@ -1683,7 +1713,7 @@ void FreeDrill(World::Impl& w, ControllerTask& c) {
             ++t.freeEnd;
             if (t.freeEnd == 1) w.TypingSound(0x10000025);
             if (t.freeEnd > 0x3C) {  // a black quad (model 0x96F, scale 26.9, at z -34.9) sinks down the screen over the last 60 frames
-                const int model = w.typingReference.SourceModel(0x96F);
+                const int model = 0x96F;
                 if (model > 0 && size_t(model) < w.modelLoaded.size() && !w.modelLoaded[size_t(model)]) w.ProcessRequest({0x50, uint32_t(model)});
                 Mat4 m = Mat4::Identity();
                 mx::Translate(m, 0.f, 5.74f - float(t.freeEnd - 0x3C) * (1.f / 60.f) * 1.901f + 0.12f, -34.9f);
@@ -1781,17 +1811,17 @@ void ControllerFrame(Task& task) {
         world.tutorial.cameraHeld = true;
     }
     ++c.age;
-    if (c.age == 5 && getenv("HOTD2_TUT_TRACE")) fprintf(stderr, "pool models: 6712->%d 6892->%d ripple 5604->%d 5784->%d\n", world.typingReference.SourceModel(6712), world.typingReference.SourceModel(6892), world.typingReference.SourceModel(5604), world.typingReference.SourceModel(5784));
+    if (c.age == 5 && getenv("TOD_TUT_TRACE")) fprintf(stderr, "pool models: 6712->%d 6892->%d ripple 5604->%d 5784->%d\n", (6712), (6892), (5604), (5784));
     // test hook: starts at the first frame the lid is open (not at a fixed frame: the script's text would show on the closed laptop)
     if (!c.variantHooked && c.age >= 30 && (world.tutorial.keyboardState < 0 || world.tutorial.keyboardState == 4)) {
         c.variantHooked = true;
-        if (const char* v = getenv("HOTD2_TUT_VARIANT")) {
+        if (const char* v = getenv("TOD_TUT_VARIANT")) {
             r.variant = atoi(v);
             r.script = world.mem.Script(r.mode, r.scene, r.variant);
             r.yield = false;
             r.waitCounter = -1;
             c.state = 2;
-            if (const char* j = getenv("HOTD2_TUT_JUMP")) {  // test hook: continue the script at an address (e.g. 0x9792B4 = lesson 2's first Final Test)
+            if (const char* j = getenv("TOD_TUT_JUMP")) {  // test hook: continue the script at an address (e.g. 0x9792B4 = lesson 2's first Final Test)
                 r.script = uint32_t(strtoul(j, nullptr, 0));
                 r.flags[5] = r.flags[6] = r.flags[7] = r.flags[8] = r.flags[9] = 0;
             }
@@ -1950,9 +1980,9 @@ void ControllerFrame(Task& task) {
             if (c.menuAge == 1) world.TypingSound(type == 0 ? 0x20000040 : 0x20000041);
             const uint32_t b = world.pressed;
             uint32_t buttons = (b & 0xFFF) | ((b >> 16) & 0xFFF);
-            if (getenv("HOTD2_TUT_AUTO") && c.menuAge == 150) {  // test hook: NO, or YES the first time with HOTD2_TUT_RETRYYES
+            if (getenv("TOD_TUT_AUTO") && c.menuAge == 150) {  // test hook: NO, or YES the first time with TOD_TUT_RETRYYES
                 static int answered = 0;
-                if (getenv("HOTD2_TUT_RETRYYES") && answered++ == 0) c.resultCursor = 0;
+                if (getenv("TOD_TUT_RETRYYES") && answered++ == 0) c.resultCursor = 0;
                 buttons |= 0x8;
             }
             if ((buttons & 0x10) && c.resultCursor > 0) { world.TypingSound(0xA9); --c.resultCursor; }
@@ -1986,7 +2016,12 @@ void ControllerFrame(Task& task) {
                         uint8_t* progress = &world.front.lesson.progress[type];
                         if (*progress < r.variant - 1) { *progress = uint8_t(r.variant - 1); TodLessonProgressSave(world); }
                     }
+                    const int played = c.cursor;
                     toMenu();
+                    if (type < 2) {  // the menu preselects the training after the one just finished (Return after the last, or while the next is locked)
+                        const int last = kListCount[type] - 1, next = played + 1;
+                        c.cursor = next < last && next <= int(world.front.lesson.progress[type]) ? next : last;
+                    }
                 }
             }
             if (c.state == 3) return;
@@ -2055,7 +2090,7 @@ void ControllerFrame(Task& task) {
     if (c.kind != 1 && c.kind != 2) return;
     if (!open) return;  // 0x49CF30: nothing (instructor, menu, input) until the lid is open
     // ---- the set menu 0x49CF30 (the 760-frame first-visit lecture of the agent, 0x49C2D0, is not ported: the menu shows at once)
-    if (getenv("HOTD2_TUT_MASKS")) { DrawWarehouse(world); ScreenMasks(world); }  // test hook
+    if (getenv("TOD_TUT_MASKS")) { DrawWarehouse(world); ScreenMasks(world); }  // test hook
     const int* list = kLists[type];
     const int count = kListCount[type];
     const int unlocked = type < 4 ? world.front.lesson.progress[type] : 0;
@@ -2063,7 +2098,7 @@ void ControllerFrame(Task& task) {
     if (c.lecture < 0x2F8) return;  // the menu waits for the lecture
     Spr(world, kSetLabel[type], 102, 58, 10, 0xA);  // "Lesson_N"
     Spr(world, kSetHeading[type], 376, 72, 10, 0xA);  // the set's heading
-    if (c.help) { const float off = getenv("HOTD2_TUT_GALLERY") ? -400.f : 0.f; ui::KeyHelp(world, 80 + off, HelpLabel(0x1001, "SELECT:"), {"Up", "Down"}); ui::KeyHelp(world, 116 + off, HelpLabel(0x1002, "OK:"), {"Enter"}); }  // SELECT / OK
+    if (c.help) { const float off = getenv("TOD_TUT_GALLERY") ? -400.f : 0.f; ui::KeyHelp(world, 80 + off, HelpLabel(0x1001, "SELECT:"), {"Up", "Down"}); ui::KeyHelp(world, 116 + off, HelpLabel(0x1002, "OK:"), {"Enter"}); }  // SELECT / OK
     Box(world, 186, 56, 570, 264);
     Box(world, 186, 80, 570, 0);
     const uint32_t b = inputUsed ? 0u : world.pressed;
@@ -2113,7 +2148,7 @@ void World::Impl::TutorialCamera() {
 }
 
 bool World::Impl::SpawnTutorial(Task& task, SpawnTask& spawn) {
-    if (cfg.eventMode == 8 && getenv("HOTD2_TUT_TRACE")) fprintf(stderr, "frame %d spawn record %08X type %X flags %X pos %.1f %.1f %.1f\n", frame, spawn.rec.addr, spawn.rec.type, spawn.rec.flags, spawn.rec.pos[0], spawn.rec.pos[1], spawn.rec.pos[2]);
+    if (cfg.eventMode == 8 && getenv("TOD_TUT_TRACE")) fprintf(stderr, "frame %d spawn record %08X type %X flags %X pos %.1f %.1f %.1f\n", frame, spawn.rec.addr, spawn.rec.type, spawn.rec.flags, spawn.rec.pos[0], spawn.rec.pos[1], spawn.rec.pos[2]);
     if (cfg.portTyping && typingReferenceActive && spawn.rec.type == 0x63 && cfg.eventMode == 8) {  // the "press Enter" pause (0x423E00 / 0x423E20)
         ++tutorial.pauseActors;
         task.data = std::make_unique<PauseTask>();
@@ -2123,13 +2158,14 @@ bool World::Impl::SpawnTutorial(Task& task, SpawnTask& spawn) {
     if (!cfg.portTyping || !typingReferenceActive || spawn.rec.type != 0x6F || cfg.eventMode != 8) return false;
     auto data = std::make_unique<ControllerTask>();
     data->fn = 0x0049B6E0;
-    data->kind = (front.cfgMenu.launch || getenv("HOTD2_CONFIG")) ? 6 : static_cast<int16_t>(spawn.rec.flags & 0xFFFF);
+    data->kind = (front.cfgMenu.launch || getenv("TOD_CONFIG")) ? 6 : static_cast<int16_t>(spawn.rec.flags & 0xFFFF);
     task.data = std::move(data);
     task.fn = ControllerFrame;
     return true;
 }
 
 void World::Impl::LessonCommand(int id, int sub) {
+    if (cfg.eventMode == 6 && cfg.portTyping && typingReferenceActive) { TrainingCommand(id, sub); return; }  // Training Mode (world_training.cpp)
     if (sub < 0) { tutorial.id = id; return; }  // operand != 0: the lesson id
     switch (sub) {
     case 1: tutorial.markerActive = true; tutorial.id = 0; tutorial.flagA = 0; tutorial.toggle = 0; tutorial.clearObjects = false; break;
@@ -2150,7 +2186,7 @@ void World::Impl::LessonObjects(const std::vector<uint32_t>& records) {
         auto* t = NewTask<LessonObjectTask>(LessonObjectFrame, 0x0049EA10);
         auto& o = *t;
         o.sprite = static_cast<int>(w[0]);
-        if (getenv("HOTD2_TUT_TRACE")) fprintf(stderr, "frame %d lesson object sprite %x at %.0f,%.0f life %d persist %u\n", frame, o.sprite, *reinterpret_cast<float*>(&w[1]), *reinterpret_cast<float*>(&w[2]), int(w[4]), w[5]);
+        if (getenv("TOD_TUT_TRACE")) fprintf(stderr, "frame %d lesson object sprite %x at %.0f,%.0f life %d persist %u\n", frame, o.sprite, *reinterpret_cast<float*>(&w[1]), *reinterpret_cast<float*>(&w[2]), int(w[4]), w[5]);
         memcpy(&o.x, &w[1], 4); memcpy(&o.y, &w[2], 4); memcpy(&o.depth, &w[3], 4);
         o.life = static_cast<int>(w[4]) + 0x14;
         o.persist = w[5] != 0;
@@ -2191,18 +2227,19 @@ void World::Impl::NoteVoiceStart(uint32_t id) {
     if (!sound) sound = typingReference.Sound(plain);
     tutorial.waitScale = 1.f; tutorial.waitScaleUntil = 0;
     if (!sound) return;
-    const int english = typingReference.SoundFrames(sound->path);
+    int english = typingReference.SoundFrames(sound->path);
+    if (english == 0) english = GameWavFrames(gameDir, sound->path);   // the bank has no payloads (format 6)
     const int own = VoiceFrames(*this, id);   // the translated recording's length when there is one
     tutorial.voiceUntil = frame + own;        // the voice stream is busy until then (op 0x74, the entry start of the lesson menu)
-    if (const char* force = getenv("HOTD2_TUT_WAITSCALE")) {  // debug: stretch the waits under every voice line by this factor
+    if (const char* force = getenv("TOD_TUT_WAITSCALE")) {  // debug: stretch the waits under every voice line by this factor
         tutorial.waitScale = std::max(1.f, float(atof(force))); tutorial.waitScaleUntil = frame + int(float(english) * tutorial.waitScale);
     } else if (english > 0 && own > english) { tutorial.waitScale = float(own) / float(english); tutorial.waitScaleUntil = frame + own; }
-    if (getenv("HOTD2_TUT_TRACE")) fprintf(stderr, "voice %x at frame %d: %d frames (English %d), timed waits x%.2f\n", id, frame, own, english, tutorial.waitScale);
+    if (getenv("TOD_TUT_TRACE")) fprintf(stderr, "voice %x at frame %d: %d frames (English %d), timed waits x%.2f\n", id, frame, own, english, tutorial.waitScale);
 }
 int World::Impl::TimedWaitFrames(int frames) {
     if (frames < 8 || tutorial.waitScale <= 1.f || this->frame >= tutorial.waitScaleUntil) return frames;   // one-frame waits are handshakes with the controller
     const int scaled = int(std::ceil(float(frames) * tutorial.waitScale));
-    if (getenv("HOTD2_TUT_TRACE")) fprintf(stderr, "timed wait %d -> %d frames at frame %d\n", frames, scaled, this->frame);
+    if (getenv("TOD_TUT_TRACE")) fprintf(stderr, "timed wait %d -> %d frames at frame %d\n", frames, scaled, this->frame);
     return scaled;
 }
 

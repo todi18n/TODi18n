@@ -1,0 +1,96 @@
+{
+  "format": "todi18n-pack-keys",
+  "version": 1,
+  "language": "yo",
+  "banks": {
+    "Z000L010": {
+      "kind": "pool",
+      "next": 15,
+      "keys": [
+        ["yo.Z000L010.0001", "xe"],
+        ["yo.Z000L010.0002", "cja"],
+        ["yo.Z000L010.0003", "csc"],
+        ["yo.Z000L010.0004", "vbc"],
+        ["yo.Z000L010.0005", "vkv"],
+        ["yo.Z000L010.0006", "vwv"],
+        ["yo.Z000L010.0007", "vjv"],
+        ["yo.Z000L010.0008", "C xe"],
+        ["yo.Z000L010.0009", "cran"],
+        ["yo.Z000L010.0010", "xvra"],
+        ["yo.Z000L010.0011", "cyin"],
+        ["yo.Z000L010.0012", "vrun"],
+        ["yo.Z000L010.0013", "cxin"],
+        ["yo.Z000L010.0014", "xaaju"]
+      ],
+      "retired": []
+    },
+    "Z000L020": {
+      "kind": "pool",
+      "next": 13,
+      "keys": [
+        ["yo.Z000L020.0001", "O dabv"],
+        ["yo.Z000L020.0002", "vgbvn"],
+        ["yo.Z000L020.0003", "Xvvxi"],
+        ["yo.Z000L020.0004", "C kaabo"],
+        ["yo.Z000L020.0005", "C xeun"],
+        ["yo.Z000L020.0006", "Vrc mi"],
+        ["yo.Z000L020.0007", "Bawo ni"],
+        ["yo.Z000L020.0008", "C dupc"],
+        ["yo.Z000L020.0009", "Vmv mi"],
+        ["yo.Z000L020.0010", "Vlvrun"],
+        ["yo.Z000L020.0011", "Vjv ibi"],
+        ["yo.Z000L020.0012", "Ile ckv"]
+      ],
+      "retired": []
+    },
+    "Z000L030": {
+      "kind": "pool",
+      "next": 7,
+      "keys": [
+        ["yo.Z000L030.0001", "C ku aaro"],
+        ["yo.Z000L030.0002", "CXV cxv"],
+        ["yo.Z000L030.0003", "C ku vsan"],
+        ["yo.Z000L030.0004", "C pclc o"],
+        ["yo.Z000L030.0005", "Ilc Yoruba"],
+        ["yo.Z000L030.0006", "C ku irvlc"]
+      ],
+      "retired": []
+    },
+    "Z000L040": {
+      "kind": "pool",
+      "next": 4,
+      "keys": [
+        ["yo.Z000L040.0001", "Mo nifc rc"],
+        ["yo.Z000L040.0002", "Vba ati vmv"],
+        ["yo.Z000L040.0003", "Xe daadaa ni"]
+      ],
+      "retired": []
+    },
+    "Z000L050": {
+      "kind": "pool",
+      "next": 3,
+      "keys": [
+        ["yo.Z000L050.0001", "Vpvlvpv cja"],
+        ["yo.Z000L050.0002", "Orile-ede wa"]
+      ],
+      "retired": []
+    },
+    "Z000L060": {
+      "kind": "pool",
+      "next": 3,
+      "keys": [
+        ["yo.Z000L060.0001", "Cgbvn mi obinrin"],
+        ["yo.Z000L060.0002", "Vgbvn ju agbara lv"]
+      ],
+      "retired": []
+    },
+    "Z000L070": {
+      "kind": "pool",
+      "next": 2,
+      "keys": [
+        ["yo.Z000L070.0001", "Vkunrin ati obinrin"]
+      ],
+      "retired": []
+    }
+  }
+}

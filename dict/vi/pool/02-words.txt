@@ -1,0 +1,218 @@
+# Vietnamese pool: words and short phrases (original), shown with their marks
+# and typed as Telex (41 typed characters at most, see lang/vi.toml).
+mẹ
+bố
+em
+anh
+chị
+ông
+bà
+con
+cô
+chú
+bạn
+tôi
+nó
+ai
+gì
+đâu
+sao
+có
+không
+rồi
+và
+của
+với
+cho
+ở
+đi
+đến
+về
+ăn
+uống
+ngủ
+đọc
+viết
+nói
+nghe
+nhìn
+chạy
+đứng
+ngồi
+cười
+khóc
+hát
+múa
+chơi
+làm
+học
+yêu
+ghét
+nhớ
+quên
+biết
+hiểu
+muốn
+cần
+có thể
+đẹp
+xấu
+to
+nhỏ
+cao
+thấp
+dài
+ngắn
+nóng
+lạnh
+mới
+cũ
+nhanh
+chậm
+vui
+buồn
+đói
+no
+khát
+mệt
+khỏe
+đúng
+sai
+tốt
+tệ
+sáng
+tối
+trời
+mưa
+gió
+nắng
+mây
+sao
+trăng
+núi
+sông
+biển
+rừng
+hoa
+cây
+lá
+cỏ
+đất
+nước
+lửa
+đá
+cát
+gạo
+cơm
+phở
+bún
+chả
+bánh
+trứng
+thịt
+cá
+tôm
+rau
+canh
+trà
+cà phê
+sữa
+bia
+rượu
+đường
+muối
+tiêu
+ớt
+chuối
+cam
+xoài
+dừa
+nhà
+cửa
+bàn
+ghế
+giường
+sách
+bút
+giấy
+mũ
+áo
+quần
+giày
+tay
+chân
+đầu
+mắt
+mũi
+miệng
+tai
+tim
+máu
+xương
+răng
+tóc
+mặt
+lưng
+bụng
+chó
+mèo
+gà
+vịt
+heo
+bò
+trâu
+ngựa
+chim
+chuột
+rắn
+rồng
+hổ
+voi
+khỉ
+ma
+xác sống
+súng
+đạn
+chạy đi!
+cứu tôi!
+cẩn thận!
+đừng sợ
+bắn đi
+nhanh lên
+ở đây
+ở đó
+bên trái
+bên phải
+phía trước
+phía sau
+hôm nay
+ngày mai
+hôm qua
+buổi sáng
+buổi tối
+nửa đêm
+một
+hai
+ba
+bốn
+năm
+sáu
+bảy
+tám
+chín
+mười
+trăm
+nghìn
+thứ hai
+thứ ba
+thứ tư
+thứ năm
+thứ sáu
+thứ bảy
+chủ nhật
+xin lỗi
+cảm ơn
+chào buổi sáng
+chúc ngủ ngon
+chúc may mắn
+rất vui được gặp bạn

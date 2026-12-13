@@ -1,6 +1,6 @@
 #pragma once
 
-// HOTD2 props ("komono") and other non-enemy actors placed by event spawn records. See notes/agents/props.md.
+// HOTD2 props ("komono") and other non-enemy actors placed by event spawn records. See the old props note (removed).
 // Ported (per-frame logic + world matrices; verified against the stage-1 demo capture by tests/props_test.cpp):
 //   HangingProp     task 0x00473CF0, created by type-0x44 states 1/2/4 (0x00472BD0 ...): sways when a flag is set
 //   BreakableProp   task 0x00465FB0, created by type-0x44 state 15 (0x00473770) and komono kind 4 (0x00462E10)

@@ -1,0 +1,1979 @@
+? Welches ist ein Bundesland?
++ Bayern
++ Hessen
++ Sachsen
++ Thüringen
++ Saarland
++ Bremen
++ Niedersachsen
++ Brandenburg
+- Mallorca
+- Tirol
+- Elsass
+- Franken
+- Allgäu
+- Ostsachsen
+- Nordbayern
+- Thüringien
+- Wurstland
+- Bad Hessenfeld
+
+? Welches ist eine Landeshauptstadt?
++ München
++ Kiel
++ Mainz
++ Hannover
++ Dresden
++ Erfurt
++ Schwerin
++ Magdeburg
+- Köln
+- Frankfurt
+- Nürnberg
+- Bonn
+- Leipzig
+- Rostock
+- Augsburg
+- Lübeck
+- Klein Kleckersdorf
+- Schnarchhausen
+
+? Welcher Fluss fließt in Deutschland?
++ Rhein
++ Elbe
++ Donau
++ Weser
++ Main
++ Mosel
++ Oder
++ Neckar
+- Nil
+- Themse
+- Wolga
+- Seine
+- Amazonas
+- Mississippi
+- Tiber
+- Bodensee
+- Ganges
+- Schokoladenfluss
+
+? Welches ist eine Wurstsorte?
++ Bratwurst
++ Leberwurst
++ Weißwurst
++ Mettwurst
++ Bockwurst
++ Blutwurst
++ Teewurst
++ Knackwurst
+- Hanswurst
+- Kaiserschmarrn
+- Schnitzel
+- Frikadelle
+- Pumpernickel
+- Zuckerwatte
+- Wurstfinger
+- Sockenwurst
+- Brezel
+- Gulasch
+
+? Welches ist eine Brotsorte?
++ Vollkornbrot
++ Roggenbrot
++ Pumpernickel
++ Schwarzbrot
++ Weißbrot
++ Bauernbrot
++ Dinkelbrot
++ Mischbrot
+- Brotkasten
+- Abendbrot
+- Brotzeit
+- Brötchengeber
+- Lebkuchen
+- Spiegelei
+- Ziegelstein
+- Sauerkraut
+- Toaster
+- Butterberg
+
+? Welches ist ein Kuchen?
++ Käsekuchen
++ Bienenstich
++ Streuselkuchen
++ Marmorkuchen
++ Gugelhupf
++ Butterkuchen
++ Zwetschgenkuchen
++ Rührkuchen
+- Kuchenblech
+- Leberkäse
+- Kartoffelpuffer
+- Brezel
+- Schnitzel
+- Kuchengabel
+- Gurkensalat
+- Senfgurke
+- Bratkartoffeln
+- Hackepeter
+
+? Was gehört in einen Sarg?
++ Leiche
++ Vampir
++ Skelett
++ Knochen
++ Totenhemd
++ Kissen
++ Graf Dracula
++ Seidenfutter
+- Badewanne
+- Kühlschrank
+- Fernseher
+- Fahrrad
+- Hochzeitstorte
+- Rasenmäher
+- Klavier
+- Wasserbett
+- Elefant
+- Strandkorb
+
+? Woran erkennt man einen Zombie?
++ Fauliger Geruch
++ Graue Haut
++ Leerer Blick
++ Stöhnen
++ Schlurfender Gang
++ Hunger auf Hirn
++ Offene Wunden
++ Fehlende Finger
+- Gute Laune
+- Rosiger Teint
+- Sonnenbräune
+- Pünktlichkeit
+- Frischer Duft
+- Gute Manieren
+- Klare Aussprache
+- Vegetarisches Essen
+- Perfekte Zähne
+- Fließend Latein
+
+? Welches Tier lebt im Wald?
++ Reh
++ Wildschwein
++ Fuchs
++ Dachs
++ Eichhörnchen
++ Specht
++ Hirsch
++ Eule
+- Hai
+- Kamel
+- Pinguin
+- Delfin
+- Känguru
+- Wal
+- Giraffe
+- Krake
+- Zebra
+- Waldpinguin
+
+? Welches Tier ist ein Säugetier?
++ Hund
++ Katze
++ Wal
++ Fledermaus
++ Maus
++ Elefant
++ Delfin
++ Pferd
+- Hai
+- Huhn
+- Frosch
+- Schlange
+- Krokodil
+- Forelle
+- Spatz
+- Libelle
+- Pinguin
+- Schildkröte
+
+? Welches Tier ist ein Vogel?
++ Amsel
++ Spatz
++ Pinguin
++ Strauß
++ Eule
++ Adler
++ Storch
++ Kolibri
+- Fledermaus
+- Libelle
+- Flughund
+- Schmetterling
+- Vogelspinne
+- Maikäfer
+- Flugsaurier
+- Biene
+- Vogelbeere
+- Hummel
+
+? Welches Tier ist ein Insekt?
++ Biene
++ Ameise
++ Käfer
++ Fliege
++ Mücke
++ Libelle
++ Heuschrecke
++ Schmetterling
+- Spinne
+- Zecke
+- Skorpion
+- Regenwurm
+- Schnecke
+- Tausendfüßer
+- Assel
+- Hummer
+- Krake
+- Igel
+
+? Welches Tier lebt im Meer?
++ Hai
++ Wal
++ Delfin
++ Krake
++ Qualle
++ Seestern
++ Hering
++ Robbe
+- Forelle
+- Karpfen
+- Biber
+- Frosch
+- Kamel
+- Maulwurf
+- Meerschweinchen
+- Flusspferd
+- Meerrettich
+- Waschbär
+
+? Welches ist ein Musikinstrument?
++ Geige
++ Klavier
++ Trompete
++ Gitarre
++ Flöte
++ Tuba
++ Harfe
++ Schlagzeug
+- Taktstock
+- Notenständer
+- Lautsprecher
+- Kopfhörer
+- Plattenspieler
+- Dirigent
+- Geigenkasten
+- Staubsauger
+- Zahnbürste
+- Gießkanne
+
+? Welches Instrument hat Saiten?
++ Geige
++ Gitarre
++ Harfe
++ Cello
++ Bratsche
++ Kontrabass
++ Klavier
++ Zither
+- Trompete
+- Flöte
+- Tuba
+- Posaune
+- Trommel
+- Triangel
+- Xylophon
+- Saxophon
+- Mundharmonika
+- Blockflöte
+
+? Welches ist ein Körperteil?
++ Ellenbogen
++ Knie
++ Schulter
++ Nase
++ Ohr
++ Kinn
++ Ferse
++ Zeh
+- Handschuh
+- Ohrring
+- Nasenspray
+- Kniestrumpf
+- Fußball
+- Armband
+- Ohrwurm
+- Armleuchter
+- Halstuch
+- Schuhcreme
+
+? Welches ist ein inneres Organ?
++ Herz
++ Leber
++ Lunge
++ Niere
++ Magen
++ Milz
++ Darm
++ Gehirn
+- Kniescheibe
+- Ohrläppchen
+- Fingernagel
+- Ellenbogen
+- Augenbraue
+- Bauchnabel
+- Orgel
+- Leberkäse
+- Herzblatt
+- Wimper
+
+? Welches ist ein Werkzeug?
++ Hammer
++ Zange
++ Säge
++ Schraubenzieher
++ Feile
++ Bohrer
++ Meißel
++ Hobel
+- Schraube
+- Nagel
+- Dübel
+- Brett
+- Werkstatt
+- Handwerker
+- Bohrinsel
+- Sägespäne
+- Hammerhai
+- Zangengeburt
+
+? Welches ist ein Schulfach?
++ Mathe
++ Deutsch
++ Biologie
++ Erdkunde
++ Physik
++ Chemie
++ Geschichte
++ Sport
+- Pause
+- Hausmeister
+- Klassenfahrt
+- Zeugnis
+- Nachsitzen
+- Pausenbrot
+- Schulhof
+- Abschreiben
+- Schwänzen
+- Tafel
+
+? Welches ist ein Grimm-Märchen?
++ Rotkäppchen
++ Hänsel und Gretel
++ Schneewittchen
++ Rapunzel
++ Aschenputtel
++ Dornröschen
++ Rumpelstilzchen
++ Frau Holle
+- Pinocchio
+- Peter Pan
+- Die kleine Meerjungfrau
+- Des Kaisers neue Kleider
+- Alice im Wunderland
+- Heidi
+- Max und Moritz
+- Der Zauberer von Oz
+- Struwwelpeter
+- Harry Potter
+
+? Was kommt in Rotkäppchen vor?
++ Wolf
++ Großmutter
++ Jäger
++ Korb
++ Wein
++ Kuchen
++ Wald
++ Rote Kappe
+- Sieben Zwerge
+- Zauberspiegel
+- Lebkuchenhaus
+- Froschkönig
+- Spindel
+- Glasschuh
+- Goldesel
+- Bohnenstange
+- Drache
+- Rakete
+
+? Welches ist ein Wetterereignis?
++ Gewitter
++ Regen
++ Schnee
++ Hagel
++ Nebel
++ Sturm
++ Glatteis
++ Nieselregen
+- Erdbeben
+- Vulkanausbruch
+- Sonnenfinsternis
+- Ebbe
+- Wetterfrosch
+- Regenschirm
+- Donnerstag
+- Schneemann
+- Blitzableiter
+- Hagelzucker
+
+? Was zieht man an die Füße?
++ Socken
++ Schuhe
++ Stiefel
++ Sandalen
++ Hausschuhe
++ Turnschuhe
++ Gummistiefel
++ Flip-Flops
+- Handschuhe
+- Mütze
+- Schal
+- Krawatte
+- Gürtel
+- Fußnote
+- Fußball
+- Ohrenschützer
+- Hosenträger
+- Fußpilz
+
+? Was trägt man auf dem Kopf?
++ Hut
++ Mütze
++ Kappe
++ Helm
++ Krone
++ Perücke
++ Stirnband
++ Zylinder
+- Socken
+- Gürtel
+- Schürze
+- Handschuh
+- Weste
+- Kopfsalat
+- Kopfschmerzen
+- Badelatschen
+- Strumpfhose
+- Kopfnuss
+
+? Welches ist ein Wochentag?
++ Montag
++ Dienstag
++ Mittwoch
++ Donnerstag
++ Freitag
++ Samstag
++ Sonntag
++ Sonnabend
+- Feiertag
+- Geburtstag
+- Wochenende
+- Feierabend
+- Bundestag
+- Januar
+- Mondtag
+- Fronleichnam
+- Donnerwetter
+- Sonntagsbraten
+
+? Welches ist ein Monat?
++ Januar
++ Februar
++ März
++ April
++ Mai
++ Juni
++ Oktober
++ Dezember
+- Sommer
+- Ostern
+- Montag
+- Weihnachten
+- Herbst
+- Silvester
+- Junuar
+- Dezimber
+- Mailand
+- Aprilscherz
+
+? Welches ist eine Sportart?
++ Fußball
++ Handball
++ Tennis
++ Schwimmen
++ Rudern
++ Turnen
++ Boxen
++ Fechten
+- Schiedsrichter
+- Trikot
+- Torwart
+- Stadion
+- Sportwagen
+- Abseits
+- Elfmeter
+- Fernsehen
+- Kartoffelchips
+- Sportbeutel
+
+? Was gibt es beim Fußball?
++ Tor
++ Ball
++ Elfmeter
++ Abseits
++ Eckball
++ Schiedsrichter
++ Gelbe Karte
++ Einwurf
+- Aufschlag
+- Korb
+- Schläger
+- Touchdown
+- Satzball
+- Boxring
+- Schachmatt
+- Zielflagge
+- Ruderboot
+- Sahnetorte
+
+? Welches Wort ist Amtsdeutsch?
++ Lichtzeichenanlage
++ Postwertzeichen
++ Fahrtrichtungsanzeiger
++ Wertstoffsammelbehälter
++ Personenkraftwagen
++ Beförderungsentgelt
++ Nichtzutreffendes
++ Bedarfsgemeinschaft
+- Klimbim
+- Krimskrams
+- Schnickschnack
+- Pillepalle
+- Dingsbums
+- Larifari
+- Kuddelmuddel
+- Hokuspokus
+- Firlefanz
+- Tschüssikowski
+
+? Was findet man im Bürgeramt?
++ Formular
++ Wartenummer
++ Stempel
++ Aktenordner
++ Sachbearbeiter
++ Antrag
++ Kugelschreiber
++ Warteschlange
+- Achterbahn
+- Whirlpool
+- Freibier
+- Zuckerwatte
+- Hüpfburg
+- Discokugel
+- Kurze Wartezeit
+- Liegestuhl
+- Karussell
+- Konfettikanone
+
+? Was ist ein Teil vom Auto?
++ Lenkrad
++ Kofferraum
++ Reifen
++ Motorhaube
++ Scheibenwischer
++ Auspuff
++ Kupplung
++ Blinker
+- Sattel
+- Klingel
+- Segel
+- Propeller
+- Fahrradkorb
+- Zügel
+- Steigbügel
+- Lenkdrache
+- Ruder
+- Hufeisen
+
+? Welches Fahrzeug fährt auf Schienen?
++ Straßenbahn
++ Zug
++ Lok
++ ICE
++ S-Bahn
++ U-Bahn
++ Güterzug
++ Draisine
+- Bus
+- Taxi
+- Fahrrad
+- Lkw
+- Traktor
+- Mofa
+- Schiff
+- Heißluftballon
+- Rollschuh
+- Bobbycar
+
+? Was gehört ins Badezimmer?
++ Zahnbürste
++ Handtuch
++ Seife
++ Badewanne
++ Dusche
++ Waschbecken
++ Spiegel
++ Klopapier
+- Kochtopf
+- Rasenmäher
+- Bratpfanne
+- Kaminfeuer
+- Mähdrescher
+- Gartenschlauch
+- Briefkasten
+- Kuckucksuhr
+- Dachrinne
+- Sauerkraut
+
+? Welches ist ein Gemüse?
++ Möhre
++ Gurke
++ Spinat
++ Brokkoli
++ Lauch
++ Kohlrabi
++ Zwiebel
++ Blumenkohl
+- Banane
+- Apfel
+- Kirsche
+- Erdbeere
+- Pflaume
+- Ananas
+- Weintraube
+- Bratwurst
+- Gummibärchen
+- Gemüsehändler
+
+? Welches ist eine Obstsorte?
++ Apfel
++ Birne
++ Kirsche
++ Pflaume
++ Banane
++ Mango
++ Aprikose
++ Stachelbeere
+- Kartoffel
+- Möhre
+- Zwiebel
+- Spargel
+- Radieschen
+- Knoblauch
+- Erdapfel
+- Obstler
+- Obstkorb
+- Kopfsalat
+
+? Welches ist eine Käsesorte?
++ Gouda
++ Emmentaler
++ Camembert
++ Edamer
++ Parmesan
++ Feta
++ Tilsiter
++ Harzer
+- Leberkäse
+- Butter
+- Salami
+- Käseglocke
+- Käsefüße
+- Käsekuchen
+- Mozart
+- Joghurt
+- Margarine
+- Schweizer Taschenmesser
+
+? Welches Getränk ist alkoholfrei?
++ Apfelsaft
++ Wasser
++ Milch
++ Limonade
++ Kakao
++ Tee
++ Spezi
++ Apfelschorle
+- Bier
+- Wein
+- Sekt
+- Schnaps
+- Glühwein
+- Korn
+- Eierlikör
+- Weizenbier
+- Rum
+- Kräuterlikör
+
+? Was braucht man zum Kuchenbacken?
++ Mehl
++ Zucker
++ Eier
++ Butter
++ Backpulver
++ Milch
++ Rührschüssel
++ Backofen
+- Senf
+- Essiggurke
+- Motoröl
+- Rasierschaum
+- Bohrmaschine
+- Zement
+- Sauerkraut
+- Ketchup
+- Schuhcreme
+- Hering
+
+? Womit verjagt man einen Vampir?
++ Knoblauch
++ Kreuz
++ Kruzifix
++ Holzpflock
++ Weihwasser
++ Sonnenlicht
++ Tageslicht
++ Pfahl
+- Blutkonserve
+- Rotwein
+- Sarg
+- Fledermaus
+- Mondschein
+- Umhang
+- Blutwurst
+- Tomatensaft
+- Kuscheltier
+- Nachtschicht
+
+? Was findet man auf einem Friedhof?
++ Grabstein
++ Grab
++ Gruft
++ Grablicht
++ Kranz
++ Kapelle
++ Gießkanne
++ Engelsfigur
+- Achterbahn
+- Hüpfburg
+- Discokugel
+- Freibad
+- Tankstelle
+- Würstchenbude
+- Sprungturm
+- Kinderkarussell
+- Autoscooter
+- Bowlingbahn
+
+? Welches Wesen ist untot?
++ Zombie
++ Vampir
++ Mumie
++ Ghul
++ Wiedergänger
++ Nosferatu
++ Dracula
++ Lebende Leiche
+- Werwolf
+- Hexe
+- Troll
+- Kobold
+- Einhorn
+- Zwerg
+- Drache
+- Weihnachtsmann
+- Osterhase
+- Zahnfee
+
+? Welches ist eine Grußformel?
++ Hallo
++ Moin
++ Servus
++ Grüß Gott
++ Guten Tag
++ Tschüss
++ Mahlzeit
++ Hi
+- Danke
+- Bitte
+- Gesundheit
+- Prost
+- Aua
+- Hoppla
+- Huch
+- Pfui
+- Hatschi
+- Ätsch
+
+? Welches ist ein Planet?
++ Merkur
++ Venus
++ Erde
++ Mars
++ Jupiter
++ Saturn
++ Uranus
++ Neptun
+- Pluto
+- Mond
+- Sonne
+- Sirius
+- Milchstraße
+- Andromeda
+- Titan
+- Plutonium
+- Venusfalle
+- Komet
+
+? Welches ist eine Farbe?
++ Rot
++ Blau
++ Grün
++ Gelb
++ Lila
++ Orange
++ Türkis
++ Braun
+- Leise
+- Rund
+- Eckig
+- Weich
+- Sauer
+- Langsam
+- Dreieck
+- Farbeimer
+- Pinsel
+- Kariert
+
+? Welches ist eine geometrische Form?
++ Kreis
++ Dreieck
++ Quadrat
++ Rechteck
++ Raute
++ Fünfeck
++ Trapez
++ Ellipse
+- Lineal
+- Zirkel
+- Geodreieck
+- Bleistift
+- Kreissäge
+- Kreisverkehr
+- Bermudadreieck
+- Radiergummi
+- Kreisliga
+- Pfannkuchen
+
+? Welcher Beruf ist ein Handwerk?
++ Bäcker
++ Tischler
++ Maurer
++ Klempner
++ Dachdecker
++ Friseur
++ Metzger
++ Schornsteinfeger
+- Anwalt
+- Lehrer
+- Arzt
+- Pilot
+- Banker
+- Politiker
+- Astronaut
+- Influencer
+- Zahnfee
+- Bürgermeister
+
+? Was hat ein Fahrrad?
++ Sattel
++ Lenker
++ Pedale
++ Kette
++ Klingel
++ Speichen
++ Bremse
++ Gepäckträger
+- Lenkrad
+- Kofferraum
+- Auspuff
+- Motorhaube
+- Airbag
+- Schiebedach
+- Segel
+- Propeller
+- Zündkerze
+- Schornstein
+
+? Was gehört zu Weihnachten?
++ Tannenbaum
++ Lametta
++ Plätzchen
++ Krippe
++ Adventskranz
++ Christstollen
++ Wunschzettel
++ Lebkuchen
+- Osterei
+- Osterhase
+- Kürbislaterne
+- Feuerwerk
+- Maibaum
+- Karnevalsprinz
+- Sonnencreme
+- Badehose
+- Maikäfer
+- Wasserpistole
+
+? Was gehört zu Ostern?
++ Osterei
++ Osterhase
++ Osterkorb
++ Osterfeuer
++ Eiersuche
++ Ostermontag
++ Karfreitag
++ Osterlamm
+- Tannenbaum
+- Lametta
+- Adventskranz
+- Weihnachtsmann
+- Rentier
+- Kürbis
+- Sankt Martin
+- Laterne
+- Feuerwerk
+- Rosenmontag
+
+? Was gehört zu Halloween?
++ Kürbis
++ Kostüm
++ Süßigkeiten
++ Gespenst
++ Hexenhut
++ Spinnennetz
++ Totenkopf
++ Fledermaus
+- Osterhase
+- Christkind
+- Maibaum
+- Weihnachtsbaum
+- Sonnenschirm
+- Badeente
+- Wunschzettel
+- Schultüte
+- Lametta
+- Strandkorb
+
+? Wer war ein deutscher Komponist?
++ Bach
++ Beethoven
++ Brahms
++ Händel
++ Wagner
++ Schumann
++ Telemann
++ Mendelssohn
+- Vivaldi
+- Chopin
+- Verdi
+- Tschaikowsky
+- Debussy
+- Elvis
+- Picasso
+- Goethe
+- Schiller
+- Dürer
+
+? Wer war ein deutscher Dichter?
++ Goethe
++ Schiller
++ Heine
++ Rilke
++ Lessing
++ Hölderlin
++ Fontane
++ Eichendorff
+- Shakespeare
+- Dante
+- Tolstoi
+- Cervantes
+- Bach
+- Beethoven
+- Dürer
+- Einstein
+- Kant
+- Picasso
+
+? Was sieht man am Strand?
++ Sand
++ Muscheln
++ Sandburg
++ Liegestuhl
++ Sonnenschirm
++ Strandkorb
++ Wellen
++ Möwen
+- Schneemann
+- Skilift
+- Eiszapfen
+- Rodelbahn
+- Rolltreppe
+- Kachelofen
+- Aktenschrank
+- Kopierer
+- Schlittschuhbahn
+- Weihnachtsmarkt
+
+? Welches ist eine Wintersportart?
++ Skifahren
++ Rodeln
++ Eishockey
++ Biathlon
++ Skispringen
++ Eisschnelllauf
++ Snowboarden
++ Bobfahren
+- Surfen
+- Rudern
+- Beachvolleyball
+- Segeln
+- Tennis
+- Golf
+- Wasserball
+- Kanufahren
+- Sonnenbaden
+- Grillen
+
+? Welches Land grenzt an Deutschland?
++ Frankreich
++ Polen
++ Österreich
++ Schweiz
++ Dänemark
++ Belgien
++ Niederlande
++ Tschechien
+- Italien
+- Spanien
+- Ungarn
+- Schweden
+- Slowakei
+- Russland
+- England
+- Portugal
+- Liechtenstein
+- Bayern
+
+? Welche Insel gehört zu Deutschland?
++ Sylt
++ Rügen
++ Föhr
++ Amrum
++ Helgoland
++ Usedom
++ Fehmarn
++ Norderney
+- Mallorca
+- Sizilien
+- Kreta
+- Texel
+- Bornholm
+- Gotland
+- Korsika
+- Island
+- Schatzinsel
+- Verkehrsinsel
+
+? Welches Gebirge ist in Deutschland?
++ Harz
++ Eifel
++ Schwarzwald
++ Erzgebirge
++ Taunus
++ Rhön
++ Allgäuer Alpen
++ Fichtelgebirge
+- Pyrenäen
+- Himalaya
+- Anden
+- Karpaten
+- Rocky Mountains
+- Ural
+- Apennin
+- Dolomiten
+- Kilimandscharo
+- Maulwurfshügel
+
+? Welche deutsche Stadt liegt am Meer?
++ Kiel
++ Rostock
++ Wismar
++ Stralsund
++ Cuxhaven
++ Flensburg
++ Wilhelmshaven
++ Bremerhaven
+- Hamburg
+- Bremen
+- München
+- Stuttgart
+- Kassel
+- Dortmund
+- Ulm
+- Meersburg
+- Meerbusch
+- Würzburg
+
+? Was gibt es in einer Ritterburg?
++ Turm
++ Zinnen
++ Burggraben
++ Zugbrücke
++ Verlies
++ Bergfried
++ Rittersaal
++ Wehrgang
+- Fahrstuhl
+- Tiefgarage
+- Solaranlage
+- Whirlpool
+- Parkuhr
+- Drehtür
+- Satellitenschüssel
+- Ampel
+- Hüpfburg
+- Waschanlage
+
+? Was hat ein Ritter?
++ Schwert
++ Rüstung
++ Schild
++ Helm
++ Lanze
++ Pferd
++ Knappe
++ Wappen
+- Laserschwert
+- Handy
+- Turnschuhe
+- Skateboard
+- Sonnenbrille
+- Kettensäge
+- Schnuller
+- Badelatschen
+- Lockenwickler
+- Rasenmäher
+
+? Was braucht man zum Zelten?
++ Zelt
++ Schlafsack
++ Isomatte
++ Hering
++ Taschenlampe
++ Gaskocher
++ Rucksack
++ Luftmatratze
+- Kronleuchter
+- Klavier
+- Wasserbett
+- Kachelofen
+- Zahnarztstuhl
+- Bügelbrett
+- Stehlampe
+- Billardtisch
+- Aquarium
+- Ehering
+
+? Was steht auf einem Bauernhof?
++ Scheune
++ Stall
++ Traktor
++ Misthaufen
++ Heuballen
++ Mähdrescher
++ Hühnerstall
++ Futtersilo
+- Wolkenkratzer
+- U-Bahn
+- Flughafen
+- Riesenrad
+- Börse
+- Kreuzfahrtschiff
+- Kaufhaus
+- Fernsehturm
+- Opernhaus
+- Raumstation
+
+? Welches Tier lebt auf dem Bauernhof?
++ Kuh
++ Schwein
++ Huhn
++ Pferd
++ Schaf
++ Ziege
++ Gans
++ Ente
+- Löwe
+- Pinguin
+- Giraffe
+- Elefant
+- Krokodil
+- Eisbär
+- Nashorn
+- Koala
+- Hai
+- Pandabär
+
+? Welches Tier legt Eier?
++ Huhn
++ Ente
++ Schildkröte
++ Krokodil
++ Schlange
++ Frosch
++ Strauß
++ Schnabeltier
+- Kuh
+- Hund
+- Katze
+- Pferd
+- Wal
+- Fledermaus
+- Delfin
+- Eichhörnchen
+- Osterhase
+- Maus
+
+? Was ist ein Möbelstück?
++ Tisch
++ Stuhl
++ Schrank
++ Sofa
++ Bett
++ Kommode
++ Regal
++ Sessel
+- Gardine
+- Tapete
+- Möbelwagen
+- Möbelpacker
+- Heizung
+- Türklinke
+- Steckdose
+- Teppichklopfer
+- Fußleiste
+- Kuckuck
+
+? Was gibt es auf der Kirmes?
++ Riesenrad
++ Autoscooter
++ Karussell
++ Zuckerwatte
++ Losbude
++ Schießbude
++ Achterbahn
++ Gebrannte Mandeln
+- Steuerberater
+- Wartezimmer
+- Aktenordner
+- Faxgerät
+- Elternabend
+- Zahnarztbohrer
+- Mathearbeit
+- Stromzähler
+- Bausparvertrag
+- Grundbuchamt
+
+? Was steckt im Federmäppchen?
++ Bleistift
++ Radiergummi
++ Lineal
++ Spitzer
++ Füller
++ Buntstift
++ Kugelschreiber
++ Textmarker
+- Pausenbrot
+- Turnbeutel
+- Schulranzen
+- Tafel
+- Hausmeister
+- Federboa
+- Federbett
+- Schreibtisch
+- Goldfisch
+- Schulbus
+
+? Welches ist ein Kartenspiel?
++ Skat
++ Doppelkopf
++ Mau-Mau
++ Poker
++ Schafkopf
++ Uno
++ Canasta
++ Quartett
+- Schach
+- Mühle
+- Halma
+- Dame
+- Domino
+- Mikado
+- Landkarte
+- Speisekarte
+- Postkarte
+- Kartoffel
+
+? Was gehört in einen Garten?
++ Gartenzwerg
++ Rasen
++ Blumenbeet
++ Gießkanne
++ Komposthaufen
++ Hecke
++ Gartenschlauch
++ Apfelbaum
+- Bügeleisen
+- Toaster
+- Waschmaschine
+- Kopierer
+- Gefrierschrank
+- Mikrowelle
+- Sofakissen
+- Bettdecke
+- Nachttisch
+- Schreibmaschine
+
+? Welches ist eine Blume?
++ Rose
++ Tulpe
++ Nelke
++ Sonnenblume
++ Gänseblümchen
++ Lilie
++ Veilchen
++ Löwenzahn
+- Eiche
+- Tanne
+- Moos
+- Farn
+- Blumenkohl
+- Blumentopf
+- Blumenkasten
+- Grashalm
+- Rosenkohl
+- Löwenmähne
+
+? Welches ist ein Laubbaum?
++ Eiche
++ Buche
++ Linde
++ Ahorn
++ Birke
++ Kastanie
++ Esche
++ Pappel
+- Tanne
+- Fichte
+- Kiefer
+- Lärche
+- Eibe
+- Palme
+- Kaktus
+- Stammbaum
+- Weihnachtsbaum
+- Purzelbaum
+
+? Welches ist ein Nadelbaum?
++ Tanne
++ Fichte
++ Kiefer
++ Lärche
++ Eibe
++ Douglasie
++ Zeder
++ Mammutbaum
+- Eiche
+- Buche
+- Birke
+- Linde
+- Ahorn
+- Stecknadel
+- Nähnadel
+- Igel
+- Kaktus
+- Tannenzapfen
+
+? Welches Tier lebt in Afrika?
++ Löwe
++ Elefant
++ Giraffe
++ Zebra
++ Nashorn
++ Nilpferd
++ Gnu
++ Gepard
+- Känguru
+- Eisbär
+- Panda
+- Koala
+- Elch
+- Lama
+- Waschbär
+- Biber
+- Faultier
+- Walross
+
+? Was gehört zu einer Hochzeit?
++ Brautkleid
++ Ringe
++ Hochzeitstorte
++ Brautstrauß
++ Trauzeuge
++ Standesamt
++ Polterabend
++ Flitterwochen
+- Scheidung
+- Zeugnis
+- Grabstein
+- Steuerbescheid
+- Abiturprüfung
+- Mahnbescheid
+- Elfmeter
+- Osterei
+- Schultüte
+- Zahnspange
+
+? Was braucht Strom?
++ Staubsauger
++ Waschmaschine
++ Kühlschrank
++ Toaster
++ Bügeleisen
++ Föhn
++ Mixer
++ Geschirrspüler
+- Besen
+- Kehrblech
+- Wäscheklammer
+- Bügelbrett
+- Topflappen
+- Wischmopp
+- Gartenzwerg
+- Spüllappen
+- Nudelholz
+- Kartoffelschäler
+
+? Was gehört zum Computer?
++ Tastatur
++ Maus
++ Bildschirm
++ Festplatte
++ Prozessor
++ Arbeitsspeicher
++ Grafikkarte
++ Netzteil
+- Lenkrad
+- Vergaser
+- Tintenfass
+- Wählscheibe
+- Kurbel
+- Dampfkessel
+- Hamsterrad
+- Mausefalle
+- Spinnrad
+- Abakus
+
+? Was gibt es in einem Spukhaus?
++ Spinnweben
++ Gespenst
++ Geheimgang
++ Knarrende Treppe
++ Skelett
++ Fledermaus
++ Ahnenporträt
++ Kerzenleuchter
+- Bällebad
+- Eisdiele
+- Sonnenstudio
+- Pommesbude
+- Fitnessstudio
+- Tanzschule
+- Rosa Einhorn
+- Schlagerparty
+- Kinderdisco
+- Wellnessoase
+
+? Was hat eine Hexe?
++ Besen
++ Spitzhut
++ Kessel
++ Schwarze Katze
++ Warze
++ Zaubertrank
++ Zauberbuch
++ Knusperhaus
+- Heiligenschein
+- Engelsflügel
+- Rentierschlitten
+- Osterkorb
+- Polizeimarke
+- Fußballschuhe
+- Zahnspange
+- Bausparvertrag
+- Rollator
+- Krawatte
+
+? Welches Wort reimt sich auf Haus?
++ Maus
++ Laus
++ Klaus
++ raus
++ Strauß
++ Schmaus
++ Graus
++ Applaus
+- Hose
+- Hase
+- Haut
+- Hans
+- Maul
+- Mais
+- Hut
+- Kraut
+- Baum
+- Laub
+
+? Welches Wort reimt sich auf Tod?
++ Brot
++ Not
++ rot
++ Boot
++ Lot
++ Schrot
++ Angebot
++ Abendrot
+- Tor
+- Tat
+- Ton
+- Topf
+- Gott
+- Trost
+- Rost
+- Mond
+- Toast
+- Tomate
+
+? Welche Zahl ist eine Primzahl?
++ Zwei
++ Drei
++ Fünf
++ Sieben
++ Elf
++ Dreizehn
++ Siebzehn
++ Neunzehn
+- Eins
+- Vier
+- Sechs
+- Acht
+- Neun
+- Zehn
+- Zwölf
+- Fünfzehn
+- Einundzwanzig
+- Zwanzig
+
+? Welches ist eine Hunderasse?
++ Dackel
++ Pudel
++ Boxer
++ Mops
++ Schäferhund
++ Dobermann
++ Rottweiler
++ Dalmatiner
+- Perser
+- Siamkatze
+- Maine Coon
+- Haflinger
+- Hamster
+- Hundekuchen
+- Seehund
+- Hot Dog
+- Präriehund
+- Schweinehund
+
+? Welches Tier ist ein Fisch?
++ Forelle
++ Hering
++ Karpfen
++ Hai
++ Lachs
++ Aal
++ Thunfisch
++ Kabeljau
+- Wal
+- Delfin
+- Tintenfisch
+- Seestern
+- Qualle
+- Krabbe
+- Robbe
+- Seehund
+- Fischotter
+- Walross
+
+? Was gibt es in einem Krankenhaus?
++ Arzt
++ Krankenschwester
++ Spritze
++ Rollstuhl
++ Pflaster
++ Operationssaal
++ Notaufnahme
++ Krankenbett
+- Kegelbahn
+- Tanzfläche
+- Manege
+- Boxring
+- Rennstrecke
+- Kuhstall
+- Kletterwald
+- Spielhalle
+- Rodelbahn
+- Startrampe
+
+? Welches ist eine Krankheit?
++ Grippe
++ Masern
++ Mumps
++ Windpocken
++ Schnupfen
++ Röteln
++ Keuchhusten
++ Mandelentzündung
+- Pflaster
+- Fieberthermometer
+- Hustensaft
+- Wartezimmer
+- Krankenkasse
+- Krankenwagen
+- Wadenwickel
+- Hühnersuppe
+- Krankenschein
+- Hustenbonbon
+
+? Welcher Tag ist bundesweit frei?
++ Neujahr
++ Karfreitag
++ Ostermontag
++ Tag der Arbeit
++ Pfingstmontag
++ Christi Himmelfahrt
++ Tag der Deutschen Einheit
++ Erster Weihnachtstag
+- Heiligabend
+- Silvester
+- Rosenmontag
+- Valentinstag
+- Halloween
+- Fronleichnam
+- Allerheiligen
+- Weltspartag
+- Sankt Martin
+- Zahltag
+
+? Welches ist ein Tanz?
++ Walzer
++ Tango
++ Foxtrott
++ Salsa
++ Polka
++ Samba
++ Cha-Cha-Cha
++ Rumba
+- Tanzschule
+- Tanzbär
+- Tanzfläche
+- Ballkleid
+- Spitzenschuh
+- Taktgefühl
+- Purzelbaum
+- Schluckauf
+- Kniebeuge
+- Hampelmann
+
+? Welches ist eine Sprache?
++ Deutsch
++ Englisch
++ Französisch
++ Spanisch
++ Polnisch
++ Türkisch
++ Japanisch
++ Latein
+- Frankreich
+- Spanien
+- Polen
+- Türkei
+- Japan
+- Europa
+- Sprachlos
+- Sprechstunde
+- Zungenbrecher
+- Dosentelefon
+
+? Was ist ein Kleidungsstück?
++ Hose
++ Hemd
++ Pullover
++ Jacke
++ Rock
++ Bluse
++ Kleid
++ Mantel
+- Kleiderbügel
+- Kleiderschrank
+- Waschmittel
+- Knopf
+- Reißverschluss
+- Nähmaschine
+- Wäscheleine
+- Schneider
+- Mottenkugel
+- Stecknadel
+
+? Was braucht ein Maler?
++ Pinsel
++ Farbe
++ Leiter
++ Farbrolle
++ Abdeckfolie
++ Malerkittel
++ Spachtel
++ Kreppband
+- Stethoskop
+- Skalpell
+- Hufeisen
+- Angelrute
+- Schöpfkelle
+- Taktstock
+- Mikroskop
+- Teleskop
+- Handschellen
+- Melkschemel
+
+? Welche Einheit misst Längen?
++ Meter
++ Zentimeter
++ Kilometer
++ Millimeter
++ Meile
++ Zoll
++ Fuß
++ Elle
+- Kilogramm
+- Liter
+- Grad
+- Sekunde
+- Volt
+- Watt
+- Gramm
+- Pfund
+- Kalorie
+- Hektar
+
+? Welches ist ein Getreide?
++ Weizen
++ Roggen
++ Gerste
++ Hafer
++ Dinkel
++ Mais
++ Reis
++ Hirse
+- Raps
+- Kartoffel
+- Sonnenblume
+- Zuckerrübe
+- Erbse
+- Linse
+- Bohne
+- Hopfen
+- Sojasoße
+- Strohhut
+
+? Was gibt es beim Zahnarzt?
++ Bohrer
++ Plombe
++ Behandlungsstuhl
++ Röntgenbild
++ Spritze
++ Karies
++ Zahnstein
++ Mundschutz
+- Zuckerwatte
+- Gummibärchen
+- Melkmaschine
+- Schienbeinschoner
+- Steuerknüppel
+- Nussknacker
+- Kaugummiautomat
+- Zapfanlage
+- Trampolin
+- Popcornmaschine
+
+? Welches ist ein Fabelwesen?
++ Einhorn
++ Drache
++ Zwerg
++ Fee
++ Riese
++ Kobold
++ Troll
++ Greif
+- Pferd
+- Eidechse
+- Nashorn
+- Krokodil
+- Gartenzwerg
+- Komodowaran
+- Pony
+- Gürteltier
+- Schnabeltier
+- Riesenschildkröte
+
+? Welche Stadt liegt in Bayern?
++ München
++ Nürnberg
++ Augsburg
++ Regensburg
++ Würzburg
++ Ingolstadt
++ Passau
++ Bamberg
+- Stuttgart
+- Ulm
+- Salzburg
+- Innsbruck
+- Frankfurt
+- Heidelberg
+- Dresden
+- Mannheim
+- Hamburg
+- Weißwursthausen
+
+? Welche Stadt liegt im Ruhrgebiet?
++ Dortmund
++ Essen
++ Bochum
++ Duisburg
++ Gelsenkirchen
++ Oberhausen
++ Herne
++ Mülheim an der Ruhr
+- Köln
+- Düsseldorf
+- Bonn
+- Münster
+- Aachen
+- Bielefeld
+- Siegen
+- Kassel
+- Hannover
+- Mainz
+
+? Welches ist ein Gewürz?
++ Pfeffer
++ Zimt
++ Paprika
++ Muskat
++ Kümmel
++ Oregano
++ Thymian
++ Vanille
+- Mehl
+- Gewürzgurke
+- Pfefferspray
+- Zimtstern
+- Butter
+- Haferflocken
+- Grieß
+- Muskelkater
+- Speisestärke
+- Pfefferkuchen
+
+? Welches Wort ist ein Verb?
++ laufen
++ essen
++ schreien
++ beißen
++ schlurfen
++ tippen
++ stöhnen
++ schlafen
+- Tisch
+- schnell
+- Haus
+- grün
+- Zombie
+- leider
+- und
+- Gehirn
+- langsam
+- vielleicht
+
+? Welches Wort ist ein Adjektiv?
++ schnell
++ grün
++ faul
++ leise
++ tot
++ untot
++ hungrig
++ gruselig
+- laufen
+- beißen
+- Hund
+- Gehirn
+- gestern
+- und
+- dort
+- oder
+- Zombie
+- schlurfen

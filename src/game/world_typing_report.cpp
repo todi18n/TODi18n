@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstring>
 
+#include "game/tod_tables.h"
 #include "game/mstack.h"
 #include "game/shoot_camera.h"
 #include "game/typing_names.h"
@@ -12,7 +13,7 @@
 #include "game/typing_report.h"
 #include "game/credits_roll.h"
 #include "game/typing_score_ui.h"
-#include "game/world_nightshift.h"
+#include "game/world_tod_menu.h"
 #include "game/world_internal.h"
 #include "game/world_modes.h"
 #include "game/world_typing_drill_name.h"
@@ -21,14 +22,22 @@ namespace game {
 namespace {
 using Piece=std::array<uint32_t,9>;
 #include "game/typing_report_layout.inc"
+#include "game/typing_ranking_header.inc"
+#include "game/typing_result2p_layout.inc"
 float F(uint32_t bits) { return std::bit_cast<float>(bits); }
 struct ReportTask : WTask {
     TypingFinalEvaluation evaluation;
+    // Both agents played (Tod_e 0x47DA69: kind 3): AGENT 1 / AGENT 2 side by side, no name entry, a second spread with the chapters
+    TypingFinalEvaluation evaluation2;
+    bool two=false;
+    int spread=0;          // 0 = the report spread, 1 = the chapter result spread (0x5E48A8 list: pages 8/9 then 6/7)
+    float flip=-1;         // progress of the leaf that turns from spread 0 to spread 1, -1 = none
     int phase=0, age=0, wait=0;
     int entry=0, nameState=0, entryFrames=0;
     std::string name, text;
     std::unique_ptr<TypingScoreUi> scoreUi;
     // Boss mode result page (Typing of the Dead): the boss, the rank of this run in its time table (-1: not in the top ten)
+    bool cleared=false;  // the ending report: no game-over scene after it
     bool boss=false;
     int bossIndex=0, bossRank=-1, bossTime=0, bossState=0;   // state: 0 page opens, 1 waits for Enter / name, 2 page closes
     std::array<int,10> bossTimes{};
@@ -75,11 +84,11 @@ struct Layout {
     }
 };
 int Model(World::Impl& world,int raw) {
-    const int model=world.typingReference.SourceModel(raw);
+    const int model=raw;
     if (model<=0) return 0;
     if (model>=int(world.modelLoaded.size()) || !world.modelLoaded[model]) {
         int file=world.typingReference.ModelFile(model);
-        if (file<0 && model<0x4000) file=world.exe.S16(0x004E83B4+uint32_t(model)*2);
+        if (file<0 && model<9285) file=world.exe.S16(tod::kModelToPolfile+uint32_t(model)*2);
         if (file>=0) world.ProcessRequest({0x52,uint32_t(file)});
     }
     return model;
@@ -95,8 +104,9 @@ void Page(World::Impl& world,int raw,int angle,float brightness) {
         BookLight(world,*draw,brightness);
     }
 }
-void Graph(World::Impl& world,const TypingFinalEvaluation& evaluation,float alpha) {
-    const int model=Model(world,0x156C);
+void Graph(World::Impl& world,const TypingFinalEvaluation& evaluation,float alpha,int side=0) {
+    // Source4A2A00: the model is 0x156C + the record's player, the book x comes from the side (0x5E4924: -2.304 / 2.376)
+    const int model=Model(world,0x156C+(side ? evaluation.player : 0));
     if (model<=0) return;
     // Source4A2A00's inline vertices are mapped through5E490C/5E491C.
     // References9/12/14 share earlier vertices and are not independent edits.
@@ -115,20 +125,23 @@ void Graph(World::Impl& world,const TypingFinalEvaluation& evaluation,float alph
         edit->vertices.push_back(vertex);
     }
     Mat4 matrix=Mat4::Identity();
-    mx::Translate(matrix,-2.304f,.048f,-10);
+    mx::Translate(matrix,side ? 2.376f : -2.304f,.048f,-10);
     mx::Scale(matrix,alpha,alpha,alpha);
     if (auto* draw=world.Draw(model,matrix,8,alpha,false,-1,true)) {
         draw->edit=std::move(edit); draw->fn=0x004A2A00;
         BookLight(world,*draw,1);
     }
 }
-void Contents(World::Impl& world,const TypingFinalEvaluation& evaluation,float alpha) {
+// rank >= 0: the page of the Rankings book (0x004A19F0 with a record): the banner moves to the right-hand page (x 406) and
+// the sprites sit at the Rankings book's depth (30.2, in front of the paper); rank < 0: the end-of-run report.
+void Contents(World::Impl& world,const TypingFinalEvaluation& evaluation,float alpha,int rank=-1) {
     if (alpha<=0) return;
+    const float depth=rank>=0 ? 30.f : 0.f;
     constexpr Piece dcMode={0x27,0x50,0x3f440000,0x3b7ffbce,0x3f697ffa,0x3d07ffde,0x3e160419,0x3cf0068e,0x10000};
     constexpr Piece acMode={0x27,0x50,0x3f440000,0x3d200086,0x3f697ffa,0x3d8bffce,0x3e160419,0x3cf0068e,0x10000};
     // Source497CC5 and497D3B: mode caption and AGENT1 RESULT REPORT heading.
-    Submit(world,evaluation.originalMode ? dcMode : acMode,0,alpha);
-    world.TypingSprite(evaluation.player ? 0xAC5 : 0xAC4,106,34,alpha,.2f,5,0x00497D3B);
+    if (rank<0) Submit(world,evaluation.originalMode ? dcMode : acMode,0,alpha);
+    world.TypingSprite(evaluation.player ? 0xAC5 : 0xAC4,rank>=0 ? 406.f : 106.f,34,alpha,.2f+depth,5,0x00497D3B);
     Layout layout;
     for (int i=0;i<5;++i) layout.link(84+i,kGrades,std::min(4u,unsigned(evaluation.grades[i])));
     uint64_t reward=uint64_t(evaluation.skillPoints)*100;
@@ -169,12 +182,104 @@ void Contents(World::Impl& world,const TypingFinalEvaluation& evaluation,float a
     }
     for (size_t i=0;i<layout.pieces.size();++i) if (layout.visible[i]) Submit(world,layout.pieces[i],int(i),alpha);
     const size_t before=world.hudSprites.size();
-    world.TypingSprite(2,268,76,alpha,.2f,0xA,0x004A25E0);
+    world.TypingSprite(2,268,76,alpha,.2f+depth,0xA,0x004A25E0);
     if (world.hudSprites.size()!=before) { world.hudSprites.back().sx=.288f; world.hudSprites.back().sy=.36f; }
     const size_t label=world.hudSprites.size();
-    world.TypingSprite(0xE2A,244,40,alpha,.1f,0xA,0x004A25E0);
+    world.TypingSprite(0xE2A,244,40,alpha,.1f+depth,0xA,0x004A25E0);
     if (world.hudSprites.size()!=label) world.hudSprites.back().sx=world.hudSprites.back().sy=.3f;
     Graph(world,evaluation,alpha);
+}
+
+// Two agents (Tod_e 0x4A1BA0, reached from 0x47E1DF when the report kind 0x813930 is 3): both pages of a spread in one call.
+// Spread 0 = the report (0x4A2700 with base side*25 into 0x5D3BC4, the radar 0x4A2A00 per side), spread 1 = the chapter lines
+// (0x4A2920 into 0x5D349C, line (chapter + 6 * side) * 14, the no clear / game over lines of 0x5D051C / 0x5D034C). The AGENT 1 / 2
+// headings (0xAC4 at 106, 0xAC5 at 406) and the AC mode caption come from the book function 0x4978F0 and stay on both spreads.
+struct Layout2 {
+    std::vector<Piece> pieces;
+    std::vector<bool> visible;
+    template<size_t N> explicit Layout2(const std::array<Piece,N>& source) : pieces(source.begin(),source.end()), visible(N,false) {}
+    template<size_t N> void link(int at,const std::array<Piece,N>& font,unsigned glyph) {
+        if (at<0 || at>=int(pieces.size()) || glyph>=font.size()) return;
+        std::copy(font[glyph].begin()+2,font[glyph].end(),pieces[at].begin()+2);
+        visible[at]=true;
+    }
+    template<size_t N> void number(int at,int digits,uint64_t value,const std::array<Piece,N>& font,bool zeroes=false) {
+        for (int i=digits-1;i>=0;--i) {
+            link(at+i,font,unsigned(value%10));
+            visible[at+i]=zeroes || i==digits-1 || value!=0;
+            value/=10;
+        }
+    }
+};
+void ReportSide(World::Impl& world,const TypingFinalEvaluation& evaluation,int side,float alpha,Layout2& layout) {
+    const int base=side*25;
+    for (int i=0;i<5;++i) layout.link(base+i,kGrades,std::min(4u,unsigned(evaluation.grades[i])));
+    uint64_t reward=uint64_t(evaluation.skillPoints)*100;
+    if (reward>=1000000) {
+        layout.number(base+6,3,reward/1000000,kRewardDigits);
+        layout.visible[base+9]=true;
+        layout.number(base+10,3,(reward/1000)%1000,kRewardDigits,true);
+        layout.visible[base+13]=true;
+        layout.number(base+14,3,reward%1000,kRewardDigits,true);
+    } else if (reward>=1000) {
+        layout.number(base+10,3,reward/1000,kRewardDigits);
+        layout.visible[base+13]=true;
+        layout.number(base+14,3,reward%1000,kRewardDigits,true);
+    } else layout.number(base+14,3,reward,kRewardDigits);
+    int first=base+6;
+    while (first<base+17 && !layout.visible[first]) ++first;
+    layout.pieces[base+5][0]=uint32_t(int32_t(layout.pieces[first][0])-19);
+    layout.visible[base+5]=layout.visible[base+17]=layout.visible[base+18]=layout.visible[base+21]=true;
+    const unsigned packed=TypingPackedProficiency(evaluation.proficiency);
+    layout.link(base+19,kProficiency,(packed>>4)+1);
+    if (packed&15) layout.link(base+20,kProficiency,(packed&15)+6);
+    layout.number(base+22,3,evaluation.proficiency,kSpeedDigits);
+    (void)world; (void)alpha;
+}
+void ContentsTwo(World::Impl& world,const ReportTask& report,float alpha,int spread) {
+    if (alpha<=0) return;
+    constexpr Piece dcMode={0x27,0x50,0x3f440000,0x3b7ffbce,0x3f697ffa,0x3d07ffde,0x3e160419,0x3cf0068e,0x10000};
+    constexpr Piece acMode={0x27,0x50,0x3f440000,0x3d200086,0x3f697ffa,0x3d8bffce,0x3e160419,0x3cf0068e,0x10000};
+    Submit(world,report.evaluation.originalMode ? dcMode : acMode,0,alpha);                   // 0x497CC5 / 0x497CCA
+    world.TypingSprite(0xAC4,106,34,alpha,.2f,5,0x00497D3B);                                  // AGENT 1 RESULT REPORT
+    world.TypingSprite(0xAC5,406,34,alpha,.2f,5,0x00497DED);                                  // AGENT 2 RESULT REPORT
+    const TypingFinalEvaluation* agents[2]={&report.evaluation,&report.evaluation2};
+    Layout2 pageLayout(kReport2P), chapterLayout(kChapters2P);
+    for (int side=0;side<2;++side) {
+        const auto& evaluation=*agents[side];
+        const float x=300.f*float(side);
+        {   // 0x4A25E0(2 + side, side): the photo with its clip
+            const size_t before=world.hudSprites.size();
+            world.TypingSprite(2+side,268+x,76,alpha,.2f,0xA,0x004A25E0);
+            if (world.hudSprites.size()!=before) { world.hudSprites.back().sx=.288f; world.hudSprites.back().sy=.36f; }
+            const size_t label=world.hudSprites.size();
+            world.TypingSprite(0xE2A,244+x,40,alpha,.1f,0xA,0x004A25E0);
+            if (world.hudSprites.size()!=label) world.hudSprites.back().sx=world.hudSprites.back().sy=.3f;
+        }
+        if (spread==0) {
+            ReportSide(world,evaluation,side,alpha,pageLayout);
+            Graph(world,evaluation,alpha,side);
+        } else {
+            for (int chapter=0;chapter<6;++chapter) {
+                const auto& record=evaluation.chapters[chapter];
+                const int line=chapter+6*side;
+                if (record.status!=1) {
+                    const auto& piece=record.status==2 ? kGameOver2P[line] : kNoClear2P[line];
+                    Submit(world,piece,line,alpha);
+                    continue;
+                }
+                const int at=line*14;
+                const int startX=int32_t(chapterLayout.pieces[at+5][0]);
+                for (int i=0;i<5;++i) chapterLayout.pieces[at+i][0]=uint32_t(startX+i*12);
+                chapterLayout.number(at,4,std::min<unsigned>(9999,record.points),kChapterDigits);
+                chapterLayout.visible[at+4]=true;
+                chapterLayout.number(at+10,3,record.ordinal,kChapterDigits);
+                chapterLayout.link(at+13,kChapterDigits,record.ordinal<=3 ? 12+record.ordinal : 16);
+            }
+        }
+    }
+    const auto& layout=spread==0 ? pageLayout : chapterLayout;
+    for (size_t i=0;i<layout.pieces.size();++i) if (layout.visible[i]) Submit(world,layout.pieces[i],int(i),alpha);
 }
 
 // ---- Boss mode result page: "BOSS MODE RESULT" book page of the original (2026-11-05, measured against its screenshot).
@@ -298,7 +403,9 @@ void BossContents(World::Impl& world,const ReportTask& report,float alpha) {
     }
 }
 void Draw(World::Impl& world,const ReportTask& report,float turn) {
-    const int pageL=report.boss ? 0x156E : 0x156F, pageR=report.boss ? 0x1569 : 0x156B;
+    // two agents: the page list 0x5E48A8 shows the pages 8 / 9 (0x156F / 0x1570 through the table 0x5880A4), then 6 / 7 (0x156A / 0x156B)
+    const int pageL=report.boss ? 0x156E : report.two ? (report.spread ? 0x156A : 0x156F) : 0x156F;
+    const int pageR=report.boss ? 0x1569 : report.two ? (report.spread ? 0x156B : 0x1570) : 0x156B;
     const float brightness=turn<.5f ? turn*2 : turn>2.5f ? (3-turn)*2 : 1;
     auto page=[&](int model,int angle) { Page(world,model,angle,brightness); };
     Page(world,0x2A5,turn<.5f ? int(turn*-65536.f) : -0x8000,std::max(0.f,brightness));
@@ -310,8 +417,15 @@ void Draw(World::Impl& world,const ReportTask& report,float turn) {
         BookOpeningLeaves(page,turn,pageR,pageL);
         Page(world,pageR,0x8000,brightness);
     } else if (turn<2) {
-        Page(world,pageL,0x8000,brightness);
-        Page(world,pageR,0x8000,brightness);
+        if (report.two && report.flip>=0 && report.flip<1) {
+            // the right leaf of the first spread turns onto the left (the mesh switch at 36 % flips its facing), the second spread's right page lies below
+            Page(world,0x156F,0x8000,brightness);
+            Page(world,0x156B,0x8000,brightness);
+            BookLeaf(page,report.flip,0x1570,0x156A);
+        } else {
+            Page(world,pageL,0x8000,brightness);
+            Page(world,pageR,0x8000,brightness);
+        }
     } else {
         // Closing: the leaves riffle from the right pile onto the left one; the right page stays until the last has left.
         BookClosingLeaves(page,turn-2,pageR,pageL);
@@ -322,6 +436,10 @@ void Draw(World::Impl& world,const ReportTask& report,float turn) {
     const float alpha=turn<1 ? std::clamp((turn-.85f)*6.666666507720947f,0.f,1.f) :
                       turn>=2 ? std::clamp(1-(turn-2)*6.666666507720947f,0.f,1.f) : 1;
     if (report.boss) BossContents(world,report,alpha);
+    else if (report.two) {
+        // during the flip the first spread's text stays until the page index changes (0x47DFC0: age 0x1E), then the second one shows
+        ContentsTwo(world,report,report.flip>=0 && report.flip<1 ? (report.spread==0 ? 1.f : 0.f) : alpha,report.spread);
+    }
     else Contents(world,report.evaluation,alpha);
 }
 
@@ -356,25 +474,27 @@ void NameGlyph(World::Impl& world,char32_t character,int index,float alpha) {
     draw.uv[2]=draw.uv[0]+32.f/512;
     draw.uv[3]=draw.uv[1]-32.f/256;
 }
-void DrawName(World::Impl& world,const ReportTask& report) {
+void DrawName(World::Impl& world,const std::string& name,int nameState,int rank,bool chapter) {
     // Source498250: original modal backdrop, panel and editing/confirmation art.
     PopupSprite(world,0xE36,0,0,30.185001f,80,60,.5f);
     PopupSprite(world,0xBC6,320,240,10.185001f,1,1,1,0xA);
     PopupSprite(world,0xBC7,192,237,10.183f);
-    if (report.nameState) {
+    if (nameState) {
         PopupSprite(world,0xBCA,192,187,10.183f);
         PopupSprite(world,0xBCD,289,242,10.183f);
         PopupSprite(world,0xBC9,288,268,10.183f);
-        PopupSprite(world,0xBCC,258,report.nameState==1 ? 243.f : 270.f,10.184f);
+        PopupSprite(world,0xBCC,258,nameState==1 ? 243.f : 270.f,10.184f);
     } else {
         PopupSprite(world,0xBC8,192,178,10.183f);
-        PopupSprite(world,0xBCB,192,277,10.183f);
+        // 0x498250: flag 2 (the final report) = PLAYER RANKING 0xBCB, flag 4 (chapter ranking, 0x491AA1 sets 0xD) = 0xBBD;
+        // the ordinal (1ST, 2ND ..) is sprite 0xBB2 + the rank
+        PopupSprite(world,chapter ? 0xBBD : 0xBCB,192,277,10.183f);
         PopupSprite(world,0xBBC,256,254,10.183f);
-        PopupSprite(world,0xBBD,357,261,10.183f);
+        PopupSprite(world,0xBB2+std::clamp(rank,0,9),357,261,10.183f);
     }
-    const auto cells=NameCodepoints(report.name);
+    const auto cells=NameCodepoints(name);
     for (size_t i=0;i<cells.size();++i) NameGlyph(world,cells[i],int(i),1);
-    if (!report.nameState && cells.size()<5) {
+    if (!nameState && cells.size()<5) {
         const int pulse=std::abs(20-int(world.frameCounter2BAC%40));
         NameGlyph(world,'_',int(cells.size()),.1899999976158142f+float(pulse)*.04f);
     }
@@ -400,7 +520,7 @@ void NameFrame(World::Impl& world,ReportTask& report) {
         if (enter) { report.nameState=2; world.TypingSound(0x003E16A9u); }
     }
     report.text.clear();
-    DrawName(world,report);
+    DrawName(world,report.name,report.nameState,world.typing.finalRank(report.evaluation),false);
 }
 // Boss mode result page: opens like the report book, waits for Enter (a name first when the time made the top ten), closes
 // and returns to the boss select.
@@ -452,9 +572,17 @@ void BossFrame(World::Impl& world,ReportTask& report) {
 
 bool TypingReportActive(World::Impl& world) { return Report(world)!=nullptr || CreditsRollActive(world); }
 bool TypingReportNameActive(World::Impl& world) {
+    if (world.typingChapterName.active) return true;  // the chapter ranking name (Original mode) is a text field too
     const auto* report=Report(world);
     return report && (report->entry==1 ||
         (report->scoreUi && report->scoreUi->phase==TypingScoreUi::Profile));
+}
+int TypingReportNameStage(World::Impl& world) {
+    const auto& c=world.typingChapterName;
+    if (c.active) return c.state==0 ? 1 : c.state==2 ? 2 : 3;   // state: 0 editing, 1 Yes, 2 No
+    const auto* report=Report(world);
+    if (report && report->entry==1) return report->nameState==0 ? 1 : report->nameState==2 ? 2 : 3;
+    return 0;
 }
 bool QueueTypingReportText(World::Impl& world,std::string_view text) {
     if (CreditsRollActive(world)) return QueueCreditsRollText(world,text);
@@ -466,8 +594,78 @@ bool QueueTypingReportText(World::Impl& world,std::string_view text) {
     return true;
 }
 
+// Rankings page 4 (AC Players Result, Todus 0x004A19F0): rank, ordinal and name in the left page's header (entries 1..7 of
+// 0x005E37AC), then, for a filled record, the same report page as at the end of a run.
+void TypingRankingPlayersPage(World::Impl& world,const TypingFinalEvaluation& record,int rank,float alpha) {
+    if (alpha<=0) return;
+    auto cells=kRankHeaderCells;
+    auto glyph=[&](int cell,const Piece& source) {
+        std::copy(source.begin()+2,source.end(),cells[size_t(cell)].begin()+2);
+    };
+    std::array<bool,7> visible{};
+    glyph(0,kRankHeaderGlyph[size_t(std::clamp(rank+1,0,9))]); visible[0]=true;
+    glyph(1,kRankHeaderGlyph[size_t(rank<3 ? 10+rank : 13)]); visible[1]=true;
+    std::vector<std::pair<char32_t,int>> atlasText;
+    const auto name=NameCodepoints(std::string_view(record.name.data()));
+    for (int i=0;i<5 && i<int(name.size());++i) {
+        const char32_t c=name[size_t(i)];
+        if (c>=128) { atlasText.push_back({c,2+i}); continue; }
+        int index=-1;
+        if (c>='A' && c<='Z') index=int(c-'A');
+        else if (c>='a' && c<='z') index=int(c-'a')+26;
+        else if (c!=' ') {
+            constexpr std::string_view symbols="$.,?!\"@/#%0123456789'-()&*:";
+            const auto at=symbols.find(char(c)); if (at!=std::string_view::npos) index=int(at)+52;
+        }
+        if (index<0) continue;
+        glyph(2+i,kRankHeaderLetters[size_t(index)]); const int cell=2+i; visible[size_t(cell)]=true;
+    }
+    // the book driver (0x004978F0) draws the mode caption for every page: flag 2 = AC mode, flag 1 = DC mode
+    constexpr Piece dcMode={0x27,0x50,0x3f440000,0x3b7ffbce,0x3f697ffa,0x3d07ffde,0x3e160419,0x3cf0068e,0x10000};
+    constexpr Piece acMode={0x27,0x50,0x3f440000,0x3d200086,0x3f697ffa,0x3d8bffce,0x3e160419,0x3cf0068e,0x10000};
+    Submit(world,record.originalMode ? dcMode : acMode,0,alpha);
+    for (size_t i=0;i<cells.size();++i) if (visible[i]) Submit(world,cells[i],int(i)+1,alpha);
+    for (const auto& [codepoint,cell]:atlasText)
+        NameAtlasGlyph(world,codepoint,float(int32_t(cells[size_t(cell)][0])),float(int32_t(cells[size_t(cell)][1])),17.5f,
+                       (uint32_t(std::clamp(alpha,0.f,1.f)*255.f+.5f)<<24)|0x00334455u,18.f);
+    if (record.skillPoints>0) Contents(world,record,alpha,rank);
+}
+
+// Chapter ranking name entry (Todus 0x00491A30 -> 0x00497EE0): the same popup as the report's, five characters.
+bool BeginTypingChapterName(World::Impl& world) {
+    if (world.cfg.gameType!=0 || world.cfg.vsCpuOpponent>=0 || (world.typingPlayed[0] && world.typingPlayed[1]) || world.typing.chapterRankOfResult()<0) return false;  // 2P: the observed original run shows no popup
+    world.typingChapterName={true,{},{},0};
+    world.TypingSound(0x000036A9u);
+    return true;
+}
+bool TypingChapterNameFrame(World::Impl& world) {
+    auto& e=world.typingChapterName;
+    if (!e.active) return true;
+    const bool enter=(world.pressed&0x80008u)!=0 || e.text.find('\r')!=std::string::npos;
+    const bool escape=e.text.find('\x1b')!=std::string::npos;
+    bool done=false;
+    if (e.state) {
+        if (world.pressed&0x00500050u) { e.state=1; world.TypingSound(0x003E16A9u); }
+        if (world.pressed&0x00A000A0u) { e.state=2; world.TypingSound(0x003E16A9u); }
+        if (escape || (enter && e.state==2)) { e.state=0; world.TypingSound(0x000500A9u); }
+        else if (enter) { world.typing.storeChapterRank(e.name); world.TypingSound(0x003016A9u); done=true; }
+    } else {
+        NameEdit(e.name,e.text,5,[&] { world.TypingSound(0x000836A9u); },[&] { world.TypingSound(0x000936A9u); });
+        if (enter) { e.state=2; world.TypingSound(0x003E16A9u); }
+    }
+    e.text.clear();
+    DrawName(world,e.name,e.state,world.typing.chapterRankOfResult(),true);
+    if (done) e.active=false;
+    return done;
+}
+bool QueueTypingChapterNameText(World::Impl& world,std::string_view text) {
+    auto& e=world.typingChapterName;
+    if (!e.active) return false;
+    e.text.append(text.substr(0,std::min<size_t>(32,text.size())));
+    return true;
+}
+
 void StartTypingReport(World::Impl& world,bool cleared) {
-    PortLeaderboardComplete(world,13,0,std::clamp(world.cfg.eventMode,0,5));
     const auto evaluation=world.typing.finalEvaluation(unsigned(std::max(0,int(world.civTotal))),
         unsigned(std::max(0,int(world.rescueTotal))),cleared);
     world.ts.Reset(); world.resQueue.clear();
@@ -482,6 +680,17 @@ void StartTypingReport(World::Impl& world,bool cleared) {
     world.SoundStopAll();
     auto* report=world.NewTask<ReportTask>(IdleReport,0x0047DFC0);
     report->evaluation=evaluation;
+    report->cleared=cleared;
+    if (world.typingPlayed[0] && world.typingPlayed[1]) {
+        // 0x47DA69: both players' "played" bytes (0xA0FCEC / 0xA0FEF4) make the report kind 3
+        report->two=true;
+        report->evaluation=world.TypingController(0).finalEvaluation(unsigned(std::max(0,int(world.civTotal))),
+            unsigned(std::max(0,int(world.rescueTotal))),cleared);
+        report->evaluation.player=0;
+        report->evaluation2=world.TypingController(1).finalEvaluation(unsigned(std::max(0,int(world.civTotal))),
+            unsigned(std::max(0,int(world.rescueTotal))),cleared);
+        report->evaluation2.player=1;
+    }
     world.subState=10;
     TypingReportFrame(world); // Source47DFB0 enters the first presentation tick immediately.
 }
@@ -533,6 +742,7 @@ void TypingReportFrame(World::Impl& world) {
         report->fn=report->scoreUi->phase==TypingScoreUi::Profile ? 0x004888F0 : 0x004A14C0;
         if (report->scoreUi->phase==TypingScoreUi::Done) {
             world.typingResultsActive=false;
+            if (!report->cleared && world.gameMode==7) { world.StartTypingGameOver(); return; }  // Tod_e 0x47E2BE: push 7
             if (world.frontEnd) world.front.modeRequest=3;
             else world.SetGameMode(3);
         }
@@ -548,15 +758,33 @@ void TypingReportFrame(World::Impl& world) {
     if (report->wait>0) {
         --report->wait;
         if (world.pressed&0xE000Eu) report->wait=0;
-        if (report->wait==0 && world.cfg.gameType==0 && world.typing.finalRank(report->evaluation)>=0) {
+        // 0x47E0B9: the name entry needs kind < 3 (not both agents); 0x47E1AD: kind 3 turns to the chapter spread first
+        if (report->wait==0 && !report->two && world.cfg.gameType==0 && world.typing.finalRank(report->evaluation)>=0) {
             report->entry=1;
             report->name.clear(); report->text.clear(); report->nameState=0;
         }
     } else {
         if (report->age==0) world.TypingSound(report->phase==0 ? 0x000036A9u : 0x000236A9u);
         turn=float(report->phase)+float(report->age)*.01666666753590107f;
+        if (report->two && report->phase==1) {
+            turn=1;
+            report->flip=float(report->age)*.01666666753590107f;
+            if (report->age>=30) report->spread=1;            // 0x47E19B: the page index moves on at age 0x1E
+        }
         if (++report->age>60) {
-            if (report->phase==0) { report->phase=2; report->age=0; report->wait=36000; }
+            // Tod_e FinalReportTask_Init 0x47E1B6: kind 3 with g_reportEndingCleared == 0 turns to the radar spread first. The flag stays 0 in Arcade, even after
+            // the ending (original 2P run 2026-12-04: radar page, Enter, chapter page, Enter, game over), so two agents always flip
+            if (report->phase==0) { report->phase=report->two ? 1 : 2; report->age=0; report->wait=36000; }
+            else if (report->phase==1) { report->phase=2; report->age=0; report->wait=36000; report->flip=-1; }
+            else if (report->two) {
+                // two agents: no ranking registration, 0x47E2BE back to the game over / title like the one-player Done below
+                world.TypingSound(0x000336A9u);
+                world.typingResultsActive=false;
+                if (!report->cleared && world.gameMode==7) { world.StartTypingGameOver(); return; }
+                if (world.frontEnd) world.front.modeRequest=3;
+                else world.SetGameMode(3);
+                return;
+            }
             else {
                 world.TypingSound(0x000336A9u);
                 report->scoreUi=std::make_unique<TypingScoreUi>();

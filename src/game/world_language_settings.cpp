@@ -8,7 +8,7 @@
 #include "game/world_internal.h"
 
 namespace game {
-bool TypingSettingsSave(World::Impl& w);   // world_nightshift.cpp
+bool TypingSettingsSave(World::Impl& w);   // world_tod_menu.cpp
 
 namespace {
 constexpr uint32_t kRed = 0xFFFF2A2A, kWhite = 0xFFF2F2F2, kGrey = 0xFF9AA6C8;
@@ -73,12 +73,12 @@ bool LanguageSettingsFrame(World::Impl& w, uint32_t buttons) {
     if (cursorMoved) w.Sound(0x3E16A9);
     if (cancel) {   // Esc clears the filter first, then leaves
         if (!s.filter.empty()) { s.filter.clear(); Refilter(s); w.Sound(0x500A9); }
-        else { f.todScreen = TodScreen::kOptions; f.todSel = 8; w.Sound(0x500A9); return true; }
+        else { f.todScreen = TodScreen::kOptions; f.todSel = 7; w.Sound(0x500A9); return true; }
     } else if (confirm && !s.shown.empty()) {
         const auto& pick = s.entries[size_t(s.shown[size_t(s.list.cursor)])];
         TypingLanguageSet(pick.code);
         TypingSettingsSave(w);
-        f.todScreen = TodScreen::kOptions; f.todSel = 8; w.Sound(0x1316A9);
+        f.todScreen = TodScreen::kOptions; f.todSel = 7; w.Sound(0x121A9);   // the menus' selection sound (0x1316A9 is heard as the miss sound)
         return true;
     }
 
@@ -140,7 +140,7 @@ bool LanguageSettingsFrame(World::Impl& w, uint32_t buttons) {
 
 bool World::LanguageSettingsScreen() const { return impl_->front.todScreen == TodScreen::kLanguageSettings; }
 void World::LanguageSettingsType(std::string_view utf8) {
-    auto& typed = impl_->front.langSettings.typed;
+    auto& typed = KeyboardLayoutListActive() ? impl_->front.kbSetup.typed : impl_->front.langSettings.typed;   // the layout list shares the host's text path
     if (typed.size() < 256) typed.append(utf8.substr(0, 256 - typed.size()));
 }
 }  // namespace game

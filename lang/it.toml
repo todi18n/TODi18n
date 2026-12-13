@@ -1,0 +1,38 @@
+# Italian language profile; see lang/de.toml for the field descriptions.
+# Italian needs all 26 Latin letters (loanwords) and keeps . , ? ! ' - "
+# (l'amico, po', "citazioni"), which leaves the digits and $ @ / # & *
+# for its 12 extra characters: à è é ì ò ù in both cases. Every capital has
+# a cell of its own (È is a word of its own at the start of a sentence,
+# PERCHÉ in capitals). None hangs below the line.
+
+name = "Italiano"
+menu = "Italian"
+weight = 5
+
+[letters]
+"à" = { cell = "0", base = "a", marks = ["grave"], case = "À" }
+"À" = { cell = "$", base = "A", marks = ["grave"], case = "à" }
+"è" = { cell = "1", base = "e", marks = ["grave"], case = "È" }
+"È" = { cell = "@", base = "E", marks = ["grave"], case = "è" }
+"é" = { cell = "2", base = "e", marks = ["acute"], case = "É" }
+"É" = { cell = "/", base = "E", marks = ["acute"], case = "é" }
+"ì" = { cell = "3", base = "i", marks = ["dotless", "grave"], case = "Ì" }
+"Ì" = { cell = "#", base = "I", marks = ["grave"], case = "ì" }
+"ò" = { cell = "4", base = "o", marks = ["grave"], case = "Ò" }
+"Ò" = { cell = "&", base = "O", marks = ["grave"], case = "ò" }
+"ù" = { cell = "5", base = "u", marks = ["grave"], case = "Ù" }
+"Ù" = { cell = "*", base = "U", marks = ["grave"], case = "ù" }
+
+[ascii]
+"à" = "a"
+"À" = "A"
+"è" = "e"
+"È" = "E"
+"é" = "e"
+"É" = "E"
+"ì" = "i"
+"Ì" = "I"
+"ò" = "o"
+"Ò" = "O"
+"ù" = "u"
+"Ù" = "U"

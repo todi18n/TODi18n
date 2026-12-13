@@ -16,7 +16,7 @@ For the real editor the kind has to come from a request flag set by the menu ent
 **Text: solved for Latin (screenshot `spike-0a-text.png`).** The exe's menu font (`MenuTextScaled` into `hudSprites`) works in
 this scene once three things are done to each generated sprite: (1) its texture file is made resident
 (`exe.U32(0x0057A5BC + id*4)` -> `ProcessRequest({0x54, file})` if `texFiles[file] != 4`, as `LoadSprites` in
-world_nightshift.cpp does; this was the reason nothing showed), (2) `depth = 1000` (the lesson layer behind the 3D parts),
+world_tod_menu.cpp does; this was the reason nothing showed), (2) `depth = 1000` (the lesson layer behind the 3D parts),
 (3) `flags = 0xA | 0x2000`, `source = 0x0049E970`, `tinted` with the lesson green (.19, .94, .19). `hud.menuText` is not drawn here.
 Limits: the exe font lacks some ASCII (`>` is blank) so use another cursor marker; it only draws ASCII, so entries in
 glyph languages must go through `hud.glyphs` (`GlyphDraw`, screen-px atlas glyphs, as the posters do) - to be tried in step 6.
@@ -42,7 +42,7 @@ the face is a bold narrow sans (smooth, not the menu font). Built: `tools/build_
 `WorldHud::GlyphDraw::ui`, `WorldHud::rects` (plain filled rects, drawn by play.cpp), `src/game/config_ui.h` (`ScrollList`, pure
 logic, `tests/config_ui_test.cpp`) and `config_ui_draw.{h,cpp}` (`ui::Text/TitleBar/List`). Scrolling: 5 visible rows, the window
 follows the cursor, a thin scroll bar with a thumb plus small arrows when rows are hidden (`list-scroll-demo.png`).
-The kind-6 branch in `world_tutorial.cpp` is an env-gated demo (`HOTD2_CONFIG_SPIKE=1 play ... --tutorial 3`) with 14 fake rows.
+The kind-6 branch in `world_tutorial.cpp` is an env-gated demo (`TOD_CONFIG_SPIKE=1 play ... --tutorial 3`) with 14 fake rows.
 Glyph languages still need `hud.glyphs` atlas text in the same slots.
 
 ## Status after steps 1, 2, 5, 6 (first cut) - 2026-11-11
@@ -54,7 +54,7 @@ Glyph languages still need `hud.glyphs` atlas text in the same slots.
 - Step 2 `typing_catalogue.*`: nine categories, counts as planned (20/9/187/88/98/75/4/12/4), `measure` rule = todi18n weights, matches
   99.2 % of pool records (73 hand-tuned ones deviate by multiples of 5; an edit keeps the entry's offset from the rule).
 - Step 5 `config_editor.*`: state machine + tests. Delete of user-added entries and "Reset to default" are not in the UI yet.
-- Step 6 (first cut): the kind-6 controller runs the editor in the laptop scene (`HOTD2_CONFIG=1 play ... --tutorial 3`), keys through the
+- Step 6 (first cut): the kind-6 controller runs the editor in the laptop scene (`TOD_CONFIG=1 play ... --tutorial 3`), keys through the
   record-name input path (`PortTypingNameActive` is true while it runs: UTF-8 text, Escape as 0x1B). `editor-flow.png`, `editor-saved.png`.
   Text is Latin only (ui font); non-Latin entries show '?' until glyph-atlas text is added. Escape at the top level leaves to the lesson select (placeholder).
 
@@ -62,7 +62,7 @@ Glyph languages still need `hud.glyphs` atlas text in the same slots.
 - Menu: drum entry 10 with a serif label laid on the drum (`ui::DrumLabel`, y = 391 + 43 * scale * sin(angle), squashed by cos(angle)); language strip with flags
   (`world_config_menu.cpp`, `lang/flags`, `tools/fetch_flags.py`); action strip Edit / Import / Export per language.
 - Import / export: SDL file dialogs through the desktop portal (verified by the owner on the real desktop: export wrote a 953 KB file, import of it reported
-  "Imported 497 wordlists"); `HOTD2_DIALOG_DIR=<dir>` starts the dialog in that folder (test hook); without a dialog the files are `todi18n-CODE.json` next to the save.
+  "Imported 497 wordlists"); `TOD_DIALOG_DIR=<dir>` starts the dialog in that folder (test hook); without a dialog the files are `todi18n-CODE.json` next to the save.
 - Step 9 verified: a user file replacing all `Z000*` banks of en-GB with `Zq...` words made `Zqzzzz`, `Zqdddd` ... appear as prompts in the Arcade.
 - Reset / Delete (2026-11-11, origin tracking 2026-11-12 s34): in an entry's view, D deletes an entry the user added and R resets the whole group to the shipped words, both with a Confirm screen (Cancel preselected).
   The caveat of the first cut (added = text not among the shipped words while the bank is larger) is gone: every override record carries `added` (`TypingOverrideRecord::added`, `TypingLanguageOverrideAdded`),
@@ -115,7 +115,7 @@ Test: `typing_symbol_test`.
 - Verified by `config_symbols_test`; not yet driven in the running game (IME input and the glyph drawing of the symbol lines use the name atlas).
 
 **Keycaps (s27):** the original has no separate cap sprites; help is baked into 0xDA1 (SELECT + up/down caps at texels x58..119 y36..64, OK + Enter cap y0..28; 0xD9F/0xDA3 = PRESS/SKIP). The editor cuts Up/Down/Enter from 0xDA1 via atlas uv and builds other caps (Esc, D, R) from the Enter frame (left end, 2 px slice, 111..119 right end, first row sampled from one above)) with the name in the UI font. Texture rows are the reverse of the PPM dump of ~/tod-work/scan/rng5.
-- Driven in the running game (ja, Xephyr :268, `HOTD2_CONFIG=1 ... --tutorial 3`): kana typed through the text queue appear in the Symbols step, たぬき + tanuki split sure (た=ta ぬ=nu き=ki) and saved as `symbols` in the user file;
+- Driven in the running game (ja, Xephyr :268, `TOD_CONFIG=1 ... --tutorial 3`): kana typed through the text queue appear in the Symbols step, たぬき + tanuki split sure (た=ta ぬ=nu き=ki) and saved as `symbols` in the user file;
   紙印 + shiin gave the Split step (cut moved with Left, the confirm screen followed). Fixed on the way: symbols were drawn as '?' (the language's own glyphs now come first), the typed
   symbols were not drawn in the Symbols step, key-help labels overflowed. Not checked: an edited ja word played in the Arcade / Drill; real IME input.
 
@@ -200,7 +200,7 @@ looked the symbols up by the typed text (`aksharas[text]`, `g_userSpans[text]`),
 Tests: `tests/typing_duplicates_test.cpp` (CMake target `typing_duplicates_test`; build tree has no `enable_testing`, run the binaries directly with the `lang` dir): rejection messages through `DictionaryApply` and `DictionaryImportFile`, fixed
 lists and the US English doubles accepted, the editor message, zh homophone records through add / identity lookup / save / reload / export / import, a shipped
 zh bank with one reading twice (own glyphs per record, unchanged export is no edit).
-In the game: `hotd2re_save.bin.typing.lang-zh.json` replacing pool `Z000L020` by two `ditu` records (地图, 弟兔), `play ... --typing --tod-front --drill 1`, ini `language=zh`:
+In the game: `todi18n_save.bin.typing.lang-zh.json` replacing pool `Z000L020` by two `ditu` records (地图, 弟兔), `play ... --typing --tod-front --drill 1`, ini `language=zh`:
 the first Drill showed both 弟兔/ditu and 地图/ditu (screenshots, ctl `autotype`). Note the Drill's first level draws from `Z000L020` (bank selector 1 = L020), not L010.
 
 ## Import / export and edited words in every installed language (s36, 2026-11-12)
@@ -208,7 +208,7 @@ the first Drill showed both 弟兔/ditu and 地图/ditu (screenshots, ctl `autot
 Tool: `tools/check_edited_drill.py` (needs the session env; `python3 -I tools/check_edited_drill.py [--lang de,hi] [--no-config] [--no-drill]`), helper
 `dictionary_markers` (`tests/dictionary_markers_tool.cpp`: `export` = the full export of a language, `markers` = a partial import file that replaces
 every `Z000*` pool word by "word i + word i+1" of the same bank (symbols concatenated for ja/zh/yue/wuu; texts longer than the importer's 80 characters get a shorter
-partner), plus the cell strings the game must then show). New test hook `HOTD2_DIALOG_AUTO=<dir>` in `play`: Configuration Mode's file dialog is answered with
+partner), plus the cell strings the game must then show). New test hook `TOD_DIALOG_AUTO=<dir>` in `play`: Configuration Mode's file dialog is answered with
 `<dir>/<proposed file name>` (Open: cancelled if missing) instead of the desktop portal. Per language the script
 A. starts `play --config` (language from `language=CODE` in the scratch ini, so the strip starts on it), Enter, Right, Right, Enter = **Export**: the written
    `todi18n-CODE.json` must be byte-identical to the helper's full export; then Left, Enter = **Import** of the marker file: the user's override file
@@ -328,7 +328,7 @@ Configuration Mode on the Pi 3 B+ (`pi3`, aarch64 Debian 13, VC4 / Mesa 26.2 GLE
 **Cross-build recipe (aarch64, includes HarfBuzz / `port_text`):**
 ```
 cmake -S . -B ~/build/hotd2-s43-pi3 -DCMAKE_TOOLCHAIN_FILE=$PWD/tools/pi/aarch64-pi.cmake -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_CXX_FLAGS_RELEASE="-DNDEBUG -ffp-contract=off" -DHOTD2_ALLOW_64BIT=ON -DHOTD2_GLES2=ON -DHOTD2_SDL3=ON -DHOTD2_SDL_GPU=OFF \
+  -DCMAKE_CXX_FLAGS_RELEASE="-DNDEBUG -ffp-contract=off" -DTOD_ALLOW_64BIT=ON -DTOD_GLES2=ON -DTOD_SDL3=ON -DTOD_SDL_GPU=OFF \
   -DFETCHCONTENT_SOURCE_DIR_SDL3=<sdl3 source> -DFETCHCONTENT_SOURCE_DIR_HARFBUZZ=~/dl/harfbuzz-11.2.1 \
   -DSDL_UNIX_CONSOLE_BUILD=ON -DSDL_X11=OFF -DSDL_WAYLAND=OFF -DSDL_OPENGL=OFF -DSDL_VULKAN=OFF -DSDL_PULSEAUDIO=OFF -DSDL_KMSDRM=ON -DSDL_OPENGLES=ON
 cmake --build ~/build/hotd2-s43-pi3 --target play typing_dictionary_test typing_shaper_test config_editor_test typing_duplicates_test \
@@ -338,15 +338,15 @@ cmake --build ~/build/hotd2-s43-pi3 --target play typing_dictionary_test typing_
 with `-DFETCHCONTENT_SOURCE_DIR_HARFBUZZ=...` also compiles and links `play`, `typing_shaper_test`, `typing_dictionary_test`, `config_editor_test` (build dir `~/build/hotd2-s43-pi1`).
 
 **Pi pitfalls found:**
-- `play` (unlike `tod`) blocks on a "TYPE OR SELECT KEYS" username prompt on a fresh settings file: put `username=XX` in `hotd2re_settings.ini`.
+- `play` (unlike `tod`) blocks on a "TYPE OR SELECT KEYS" username prompt on a fresh settings file: put `username=XX` in `todi18n_settings.ini`.
 - The Pi's old `game/typing_reference.bank` lacks the Configuration Mode / Drill assets: pass `--typing-reference tut.bank` (the extended bank from `~/tod-work/bank-ext`).
-- Another process (`tod`, shared `~/h2bench`, its ctl socket `hotd2.ctl`) may own the HDMI output: KMSDRM then reports "kmsdrm not available". Use a private directory (`~/h2s43`, symlinks to `game`, `scenes`, `tut.bank`; own `lang`, settings, save files, ctl socket) and `SDL_VIDEO_DRIVER=offscreen` (Mesa renders and `ctl shot` captures normally). Never `rm` a ctl socket in a directory another process uses.
+- Another process (`tod`, shared `~/h2bench`, its ctl socket `tod.ctl`) may own the HDMI output: KMSDRM then reports "kmsdrm not available". Use a private directory (`~/h2s43`, symlinks to `game`, `scenes`, `tut.bank`; own `lang`, settings, save files, ctl socket) and `SDL_VIDEO_DRIVER=offscreen` (Mesa renders and `ctl shot` captures normally). Never `rm` a ctl socket in a directory another process uses.
 - After starting, the language strip takes about 25 s (89 MB bank) before it accepts Enter; Enters before that are swallowed. The editor needs about 20-40 s more.
 
 **Tests on the Pi (aarch64), run from the build with the `lang` dir:** `typing_dictionary_test`, `typing_shaper_test`, `config_editor_test`, `typing_duplicates_test`, `config_symbols_test`, `typing_language_test`, `typing_symbol_test`: all 7 pass.
 
 **In the game** (`tools/pi/check_config_pi.py`, runs on the laptop, drives the Pi over ssh; `--markers` = a native build of `dictionary_markers`, see its docstring): for en, hi, ko, ar
-`--config` (strip, Edit, keyboard editor with the word-pool menu drawn; shots `<code>-editor.png`), Import of the marker file through `HOTD2_DIALOG_AUTO` writes the user override file,
+`--config` (strip, Edit, keyboard editor with the word-pool menu drawn; shots `<code>-editor.png`), Import of the marker file through `TOD_DIALOG_AUTO` writes the user override file,
 then `--drill 1` shows only marker words (shaped Hindi and Korean, joined Arabic drawn, no `?` boxes), `--boss 1` shows marker words, `--arcade 1` runs (its first words are built-in fallbacks, so no marker
 check, as in s36). Results (render=1, 640x480, offscreen, while a second game process was also running on the GPU):
 
@@ -372,9 +372,9 @@ Box <lan-ip> (Win10, German, VNC only), `C:\Users\winuser\dev` (portable MSVC 14
 
 ## Edited dictionaries in Arcade, warp play-through (s37, 2026-11-12)
 **Rerun:** `. tools/pi/local/session/env.sh; python3 -I tools/check_edited_arcade.py --lang en,de,hi,ar,zh --chapters 1-6 [--stock]` and `--lang zh --twins` (needs `play` + `dictionary_markers`
-in `$SB`); unit level: `typing_edited_arcade_test lang [codes]` (ctest-style, en-GB de hi ar zh ja ko by default). ~40-80 s per chapter at `HOTD2_WARP=8`, `--seed 1`.
+in `$SB`); unit level: `typing_edited_arcade_test lang [codes]` (ctest-style, en-GB de hi ar zh ja ko by default). ~40-80 s per chapter at `TOD_WARP=8`, `--seed 1`.
 **How:** `dictionary_markers allmarkers` writes a user override for EVERY bank the language has (entry i + shortest partner of its bank, <= 80 cells; the few entries that
-cannot grow stay and are listed "shipped"); `play --arcade N --seed 1` with `HOTD2_AUTOTYPE=1 HOTD2_WARP=8 HOTD2_WORDLOG=file`. New debug hooks: `HOTD2_WORDLOG` (typing_mode.cpp, one
+cannot grow stay and are listed "shipped"); `play --arcade N --seed 1` with `TOD_AUTOTYPE=1 TOD_WARP=8 TOD_WORDLOG=file`. New debug hooks: `TOD_WORDLOG` (typing_mode.cpp, one
 JSON line per assigned word: bank found by the record address, forced = boss/quiz record, glyph ids of that very record) and the auto typer now answers the Hydra quiz (chapter 3)
 with the right head (`PortTypingPrompt::quizAnswer/quizCorrect`); before, AUTOTYPE guessed a head, lost all lives and chapter 3 never ended.
 **Result:** en-GB edited + stock, de, hi, ar, zh edited, each chapter 1-6: 30 runs + 6 zh twins runs, 0 failures. Every word the game assigned (pools, KEYS, HOME_KEYS, NUMBER_KEYS,
@@ -432,21 +432,21 @@ Windows or Pi run (the new code is plain C++, `<deque>`/`<cstring>` added; `ctlE
 
 ## Edited words in Boss mode (s38, 2026-11-12)
 
-**Which banks a boss fight reads** (`HOTD2_BANKLOG=1` logs `BANK`, `WORD` and `QUESTION` lines on stderr): Judgment (1) pools Z000L030/L040; Hierophant (2, 3) pools L020/L030/L040 + `ABBREVIATIONS`;
+**Which banks a boss fight reads** (`TOD_BANKLOG=1` logs `BANK`, `WORD` and `QUESTION` lines on stderr): Judgment (1) pools Z000L030/L040; Hierophant (2, 3) pools L020/L030/L040 + `ABBREVIATIONS`;
 Tower (4, 5) ONE quiz bank `ZE01L***` (question + 3 answers, 6 rounds); Strength (6, 7) three story banks `ZE04L***` (4 lines each, in order); Magician (8) pools L010-L080; Emperor (9) pools L010-L090 + survey `ZE06L***`;
 rush (10) all of these in turn. Boss names (`ZB01*`), `STAFF_A/B` and the letter/symbol banks are never read by a fight; the STAFF ROLL entries of the select (not ported) read nothing. The select screen and the timer/result page
 use no dictionary words (sprites, digits).
 
 **Built-in words that remain (intended, not bugs):** a language without a quiz / story / survey bank of its own gets the built-in English bank there (hi, ko, ar, and most packs ship only the pools + `ABBREVIATIONS`/`KEYS`/`SHORT`;
 zh has one bank per group, ja only stories, de all) - these banks cannot be edited in such a language (the editor lists only the banks the pack ships). Which quiz/story/survey bank a fight picks is random over the 98/187/75 English
-bank numbers, so a language with one own bank meets it rarely (test hook `HOTD2_BOSS_BANKS=ZE01L101,ZE04L101,ZE06L101` forces the named banks).
+bank numbers, so a language with one own bank meets it rarely (test hook `TOD_BOSS_BANKS=ZE01L101,ZE04L101,ZE06L101` forces the named banks).
 
 **Bug found and fixed:** the quiz / survey question line and the story's preview posters looked their glyphs up by text only, so in zh/yue/wuu/ja two records with the same letters but other symbols showed the first one's
 hanzi/kana. Now the question carries its record (`typingQuestionRecord`) and the previews `record = line.word.text.data()`; the answer/story prompts already carried it (s35). Looked at in the game: a zh story
 bank of four lines `ditu` alternating 地图 / 礼物 shows each line with its own glyphs, current prompt and previews (`boss-same-letters-zh.png`).
 
 **Tool** `tools/check_edited_boss.py` (+ `dictionary_markers bossmarkers`): per language and boss 1..10, edited (marker file = user override for every boss bank, validated like an import) and stock, in warp mode
-(`HOTD2_WARP=8 HOTD2_AUTOTYPE=1 --seed 1`, the auto typer answers the Tower quiz, s37 mechanism) until the result page. Checks: no crash/hang, result page reached with the boss dead (mode 6), every logged word/question is a marker, no shipped
+(`TOD_WARP=8 TOD_AUTOTYPE=1 --seed 1`, the auto typer answers the Tower quiz, s37 mechanism) until the result page. Checks: no crash/hang, result page reached with the boss dead (mode 6), every logged word/question is a marker, no shipped
 word of an edited bank appears, built-in fallback banks are listed, stock shows no marker. `python3 -I tools/check_edited_boss.py [--lang de,hi] [--boss 1,4,9] [--no-stock]` (needs the session env, ~1 min per language and mode for bosses 1-9, 80 s for the rush).
 C++ test `typing_boss_words_test` (languages "", de, hi, ar, zh, ja): after `DictionaryApply` every boss bank reads back edited via `TypingWords` (built-in English where the pack lacks the bank), same-letter records in zh story/quiz/survey banks keep their symbols, the bank hook works.
 

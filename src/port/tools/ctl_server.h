@@ -1,7 +1,7 @@
 #pragma once
 // Test control socket (POSIX only): a line protocol on a Unix-domain socket so scripts can read the game's state and
-// drive it through the same input paths as the keyboard (HOTD2_CTL=/path/to/socket). One request line in, one reply
-// line out. Not built on Windows; nothing listens unless HOTD2_CTL is set.
+// drive it through the same input paths as the keyboard (TOD_CTL=/path/to/socket). One request line in, one reply
+// line out. Not built on Windows; nothing listens unless TOD_CTL is set.
 #ifndef _WIN32
 #include <functional>
 #include <string>

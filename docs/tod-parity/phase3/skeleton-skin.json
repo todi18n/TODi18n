@@ -1,0 +1,146 @@
+[
+ {
+  "name": "skeleton_roots",
+  "hod2_va": "0x4e0430",
+  "tod_va": "0x4fe298",
+  "count": 86,
+  "stride": 4,
+  "notes": "u32 ptr per skeleton type 0..85; entries 86+ are runtime junk/zero in both exes (port loops/uses only 0..85). Node record: u32 model,f32[3] offset,u32 flags,s16 index,s16 childCount,u32 child[] (size 0x18+4*cc; Tod packs nodes with no padding, Hod2 pads leaves to 0x20 - irrelevant, read by pointer). All 86 trees identical in shape/offset/flags/index; only modelId renumbered."
+ },
+ {
+  "name": "skeleton_node_counts",
+  "hod2_va": "0x4e0724",
+  "tod_va": "0x4fe590",
+  "count": 86,
+  "stride": 2,
+  "notes": "s16 per type; delta +0x1DE6C from Hod2; all 86 equal"
+ },
+ {
+  "name": "motion_ticks",
+  "hod2_va": "0x4e07d0",
+  "tod_va": "0x4fe640",
+  "count": 1115,
+  "stride": 2,
+  "notes": "s16 ticks (60Hz) per motion id; Tod ids renumbered, max id 1114 (Hod2 1057); 884/888 position-paired ids equal (4 differ by +1: Hod2 ids 705,736,739,743)"
+ },
+ {
+  "name": "mot_file_names",
+  "hod2_va": "0x4d1b00",
+  "tod_va": "0x4f09a0",
+  "count": 50,
+  "stride": 4,
+  "notes": "u32 char*; index 0 null, 1..49 names identical and same indices"
+ },
+ {
+  "name": "mot_id_ptrs",
+  "hod2_va": "0x4e2b14",
+  "tod_va": "0x500b78",
+  "count": 50,
+  "stride": 4,
+  "notes": "u32 ptr -> s16 motion ids per file; ids renumbered per file"
+ },
+ {
+  "name": "mot_id_counts",
+  "hod2_va": "0x4e2bdc",
+  "tod_va": "0x500c40",
+  "count": 50,
+  "stride": 2,
+  "notes": "u16; 8 files differ: boss2 38->40, gold 19->26, hod1 38->39, player2 21->23, player4 27->28, player6 4->5, playerend 15->48, trn 8->19"
+ },
+ {
+  "name": "mot_id_to_file_bytes",
+  "hod2_va": "0x4e2c40",
+  "tod_va": "0x500ca8",
+  "count": 1115,
+  "stride": 1,
+  "notes": "u8 file index per motion id (Hod2 immediately follows counts; Tod has 4 bytes pad after counts)"
+ },
+ {
+  "name": "prop_skeleton_roots",
+  "hod2_va": "0x4d5390",
+  "tod_va": "0x4f4370",
+  "count": 30,
+  "stride": 4,
+  "notes": "u32 ptr per prop type; Hod2 29 (0..28), Tod 30: type 29 is TOD-only (46 nodes, root 0x4F42B0, model 3414 x45). Node: u32 model,s16 index,s16 childCount,u32 child[]. Types 0..28 identical shape; models renumbered"
+ },
+ {
+  "name": "prop_skeleton_counts",
+  "hod2_va": "0x4d5404",
+  "tod_va": "0x4f43e8",
+  "count": 30,
+  "stride": 2,
+  "notes": "s16; [29]=0 in Hod2 pad, 46 in Tod"
+ },
+ {
+  "name": "prop_skeleton_interp",
+  "hod2_va": "0x4d5440",
+  "tod_va": "0x4f4424",
+  "count": 30,
+  "stride": 1,
+  "notes": "u8 mode; 0..28 equal"
+ },
+ {
+  "name": "skin_def_table",
+  "hod2_va": "0x52ed08",
+  "tod_va": "0x555e58",
+  "count": 86,
+  "stride": 4,
+  "notes": "u32 ptr per skeleton kind -> {u32 n,u32 defs*}; defs -> SkinDef 0x38 bytes {u32 model,u32 vt*,4x{u32 count,src*,groups*}}. 103 defs: vt header, vertex ref table, src floats, groups byte-identical; only model id differs. Null entry (shared {1,[0]}) Hod2 0x52ED00 / Tod 0x555E50. One non-skin def (kind 23 idx 1: {9, modelId-like}) skipped by !InData(vt)"
+ },
+ {
+  "name": "attach_tables_4ED1E0..4ED8E8",
+  "hod2_va": "0x4ed1e0",
+  "tod_va": "0x5143d0",
+  "count": 90,
+  "stride": 4,
+  "notes": "6 tables stride 0x168 (18 recs x 5 u32: 4 skin node idx + base node), Hod2 0x4ED1E0,348,4B0,618,780,8E8 -> Tod +0x271F0 byte-identical"
+ },
+ {
+  "name": "attach_twin_models_4EDA50",
+  "hod2_va": "0x4eda50",
+  "tod_va": "0x514c40",
+  "count": 12,
+  "stride": 2,
+  "notes": "s16 pairs for AttachDraw4C entries 0..5; ids all +49 in Tod (1972->2021 ...)"
+ },
+ {
+  "name": "civ_face_table",
+  "hod2_va": "0x56b950",
+  "tod_va": "0x50e45c",
+  "count": 6,
+  "stride": 8,
+  "notes": "{u32 byteList*,u32 count} modes 0..5 counts 21,38,34,13,20,56, lists byte-identical (Tod lists 0x50E39C..); faceTimer from entry 3 count (13). Entry 6/7 not records (mode 6 = no face anim)"
+ },
+ {
+  "name": "bat_consts_4E1FB0..4E1FD8",
+  "hod2_va": "0x4e1fb0",
+  "tod_va": "0x4ffee8",
+  "count": 11,
+  "stride": 4,
+  "notes": "floats; Tod has no 80.0 const (Hod2 0x4E1FC4): Tod uses 0x4DB350 (=80.0). Tod: 0.0125@4FFEF8, -544@4FFEFC(ex 4E1FC8),-542.5@4FFF00,-542@4FFF04,-540.8@4FFF08,-515@4FFF0C(ex 4E1FD8), 0.01639@4FFEF4 (ex 4E1FBC)"
+ },
+ {
+  "name": "pol_names_for_TodModel",
+  "hod2_va": "0x4d0ef4",
+  "tod_va": "0x4efb78",
+  "count": 355,
+  "stride": 4,
+  "notes": "see assets-tables.md; names 1..355 then null at 356, then a repeat table (Hod2 328.. too) so bound the loop"
+ },
+ {
+  "name": "pol_id_ptrs_for_TodModel",
+  "hod2_va": "0x4e794c",
+  "tod_va": "0x508688",
+  "count": 355,
+  "stride": 4,
+  "notes": "see assets-tables.md"
+ },
+ {
+  "name": "pol_id_counts_for_TodModel",
+  "hod2_va": "0x4e803c",
+  "tod_va": "0x508f20",
+  "count": 355,
+  "stride": 2,
+  "notes": "see assets-tables.md"
+ }
+]

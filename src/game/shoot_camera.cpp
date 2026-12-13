@@ -4,6 +4,7 @@
 #include <cstring>
 
 #include "game/camera.h"
+#include "game/tod_tables.h"
 
 // Precision model (CONFIRMED against the captured context angles/views): the game runs the x87 FPU with
 // 24-bit precision control (Direct3D's default FPU setup), so every fadd/fsub/fmul/fdiv/fsqrt result is rounded
@@ -248,7 +249,7 @@ void BuildContextViews(CameraContext ctx[4], int active, int shakeY) {
             const float p[3] = { 0.0f, static_cast<float>(shakeY), -1000.0f };
             float q[3];
             s.TransformPoint(p, q);
-            static const bool dbg = getenv("HOTD2_CAMDBG") != nullptr;
+            static const bool dbg = getenv("TOD_CAMDBG") != nullptr;
             if (dbg)
                 fprintf(stderr, "camviews pos %.9g %.9g %.9g ang %d %d %d q %.9g %.9g %.9g", c.pos[0], c.pos[1], c.pos[2], c.pitch,
                         c.yaw, c.roll, q[0], q[1], q[2]);
@@ -390,7 +391,7 @@ int TurnStepFromAngle(const ExeImage* exe, int table, const float pos[3], const 
     if (static_cast<uint16_t>(a) >= 0x2000) a = 0x1FFF;
     const int idx = a >> 7;
     if (!exe) return 12;
-    const uint32_t p = exe->U32(0x00576C04 + 4 * table);
+    const uint32_t p = exe->U32(tod::kCameraLookTablePtrs + 4 * table);
     int8_t v = 0;
     exe->Read(p + idx, &v, 1);
     return v;
@@ -399,7 +400,7 @@ int TurnStepFromAngle(const ExeImage* exe, int table, const float pos[3], const 
 int TurnStepRail(const ExeImage* exe) {
     if (!exe) return 12;
     int8_t v = 0;
-    exe->Read(exe->U32(0x00576C0C), &v, 1);
+    exe->Read(exe->U32(tod::kCameraLookTablePtrs + 8), &v, 1);
     return v;
 }
 

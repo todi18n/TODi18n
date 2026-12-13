@@ -2,7 +2,7 @@
 // Twelve fixed seven-letter passwords, compared case-sensitively; docs/tod-parity/password/PASSWORDS.md has the decode.
 // The reward flags (the dword at 0xA3C948) and the profile bytes the passwords touch live in <save>.typing.unlocks.
 #include "game/world_internal.h"
-#include "game/world_nightshift.h"
+#include "game/world_tod_menu.h"
 #include "game/menu_text.h"
 #include "game/world_modes.h"
 #include "game/save_data.h"
@@ -78,7 +78,7 @@ void Apply(World::Impl& w, int index) {
         drillGrades();
         bossGrades();
         std::memset(p.collection, 0x1F, 14);
-        if (!w.cfg.portNetworkRoom && !w.cfg.savePath.empty()) {   // bytes 0..5 of 0xA3C94C are the chapter coins (0x4A0F60 sums them)
+        if (!false && !w.cfg.savePath.empty()) {   // bytes 0..5 of 0xA3C94C are the chapter coins (0x4A0F60 sums them)
             w.typing.setProfilePath(w.cfg.savePath + ".typing.profile");
             w.typing.grantAllOriginalCoins();
         }
@@ -121,7 +121,7 @@ void ResetAll(World::Impl& w) {
     TodLessonProgressLoad(w);
     for (auto& lesson : w.front.lesson.progress) lesson = 0;
     TodLessonProgressSave(w);
-    if (!w.cfg.portNetworkRoom && !w.cfg.savePath.empty()) {
+    if (!false && !w.cfg.savePath.empty()) {
         w.typing.setProfilePath(w.cfg.savePath + ".typing.profile");
         w.typing.resetOriginalCoins();
     }

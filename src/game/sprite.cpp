@@ -3,6 +3,8 @@
 #include <cmath>
 #include <cstring>
 
+#include "game/tod_tables.h"
+
 namespace game {
 
 namespace {
@@ -158,6 +160,7 @@ uint32_t SpriteTsp(const SpriteRecord& rec) {
     return (rec.key & 0x80000000u) ? (base | 0x94100000u) : (base | 0x20000000u);
 }
 
+// The title logo strip of the TOD menus (world_tod_menu.cpp)
 std::vector<SpriteDef> TitleLogoSprites() {
     // Spr_DrawSimple(id, x, y, depth, sx, sy, rot, flags)
     auto simple = [](int id, float x, float y, uint32_t flags) {
@@ -176,28 +179,17 @@ std::vector<SpriteDef> TitleLogoSprites() {
     return out;
 }
 
-SpriteDef PressStartSprite() {
-    // Definition 0x005A4CE8 as HUD_Init 0x004066D0 fills it.
-    SpriteDef d;
-    uint32_t depth = 0x3F7FF972;  // 0.9999
-    memcpy(&d.depth, &depth, 4);
-    d.rot = 0;
-    d.alpha = 1.0f;
-    d.blend = -1;
-    d.flags = 5;
-    d.id = 0x900;
-    d.x = 160.0f;   // 0x43200000
-    d.y = 334.0f;   // 0x43A70000
-    d.sx = d.sy = 1.0f;
-    return d;
-}
-
 bool SpriteTables::Load(const ExeImage& exe) {
     exe_ = &exe;
     return true;
 }
 
-int SpriteTables::TextureFile(int id) const { return static_cast<int>(exe_->U32(0x0057A5BC + id * 4)); }
-uint32_t SpriteTables::TextureId(int id) const { return exe_->U32(0x0057D448 + id * 4); }
+// Tod_e FUN_00493000 refuses id >= 0xF74 (kSpriteCount)
+int SpriteTables::TextureFile(int id) const {
+    return id < 0 || id >= kSpriteCount ? 0 : static_cast<int>(exe_->U32(tod::kSpriteFileTable + id * 4));
+}
+uint32_t SpriteTables::TextureId(int id) const {
+    return id < 0 || id >= kSpriteCount ? 0 : exe_->U32(tod::kSpriteTextureTable + id * 4);
+}
 
 }  // namespace game

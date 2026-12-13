@@ -1,0 +1,40 @@
+# Portuguese test words: every extra letter in both cases (Ã Ô Õ only in
+# a word in capitals, they show as lower case), and phrases with spaces. Not a
+# full dictionary: for Drill mode, encode it as one list and copy that to
+# every word/Z000L*.bin:
+#   grep -v -e "^#" -e "^$" dict/pt/pool/01-test.txt | sed "s/^/auto\t/" > pt.txt
+#   tools/todwords.py build --lang pt pt.txt Z.bin
+
+Olá, tudo bem?
+Bom dia!
+À noite
+Até logo!
+coração
+maçã
+avião
+limões
+pão
+mãe
+irmã
+você
+avô
+avó
+pôr do sol
+lição
+canção
+Água
+Ângulo
+Âmbito
+Éramos seis
+Êxito
+Índia
+Ó pá!
+Óleo
+Última
+Único
+Ação
+Ônibus
+ÕES
+Brasil
+Portugal
+Açaí

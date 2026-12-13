@@ -1,7 +1,7 @@
 // game::World - players and game mode 6 (a game started from the title): device input -> gun records, the player
 // task states (join, play, continue, out), trigger / reload / ammo, damage to players, score, the hit shake, the
 // game-mode-6 sub-states (play, continue countdown) up to the switch to game mode 7 (game over).
-// Spec and verification: notes/agents/gameplay.md. CONFIRMED = code read + frame-exact against the scripted captures
+// Spec and verification: the old gameplay note (removed). CONFIRMED = code read + frame-exact against the scripted captures
 // (build\scene_capture_play1full.txt / play2full.txt); CODE = read in code, not exercised by the captures.
 
 #include <algorithm>
@@ -15,13 +15,14 @@
 #include "game/world_typing_pause.h"
 #include "game/world_typing_original.h"
 #include "game/world_modes.h"
-#include "game/world_nightshift.h"
+#include "game/world_tod_menu.h"
 
 namespace game {
 
 bool TypingChapterChoiceFrame(World::Impl& world);
 bool StartTypingChapterChoice(World::Impl& world);
 bool TypingCoinScreenFrame(World::Impl& world);
+void TypingKeyAudio(World::Impl& world, bool mistake);   // world_typing_audio.cpp: the key feedback (0x49F030); mistake = the error sound
 
 namespace {
 
@@ -31,42 +32,24 @@ float F32(const ExeImage& exe, uint32_t va) {
     return f;
 }
 
-constexpr uint32_t kStateTable = 0x00579CD0;  // 0x14 bytes per player state: {task fn, not playing, ?, ?, ready}
-constexpr uint32_t kRowTable = 0x00579DE8;    // 0x18 bytes per init row: {flags, state, hit timer, cb7C, cb80, fn}
+// Tod_e code addresses of the player task functions / +0x7C / +0x80 callbacks. The state table (kStateTable), the init rows
+// and the camera command tables hold these values; the dispatchers below switch on them directly.
+namespace pfn {
+constexpr uint32_t kJoin = 0x00482B50, kRejoin = 0x00482B90, kRow2 = 0x00482C20, kJoinLate = 0x00482C30,
+                   kContInit = 0x00482DF0, kPlayer = 0x00482C70, kOut = 0x00483090, kState7 = 0x00483190,
+                   kInit = 0x004831B0, kWaitInit = 0x00483270, kNone = 0x004BD820;
+constexpr uint32_t kCb7COneShotA = 0x00483950, kCb7COneShotB = 0x00483970, kCb7CBody = 0x004839B0, kCb7CHit = 0x00483A10,
+                   kCb7CDeadEnd = 0x00483A40, kCb7CDeath = 0x00483A80;
+constexpr uint32_t kCb80OneShotA = 0x004860C0, kCb80OneShotB = 0x004860E0, kCb80Rail0 = 0x00486100, kCb80Rail1 = 0x00486110,
+                   kCb80Rail2 = 0x00486120, kCb80Rail3 = 0x00486130, kCb80IntroStart = 0x00486300, kCb80Intro = 0x00486370,
+                   kCb80HoldLast = 0x004865A0, kCb80Stage2 = 0x004865E0, kCb80HoldFirst = 0x004866E0,
+                   kCb80FirstThenLast = 0x00486700;
+}  // namespace pfn
+
+constexpr uint32_t kStateTable = 0x005B4598;  // 0x14 bytes per player state: {task fn, not playing, ?, ?, ready}
+constexpr uint32_t kRowTable = 0x005B46B0;    // 0x18 bytes per init row: {flags, state, hit timer, cb7C, cb80, fn}
 
 }  // namespace
-
-// The hook's slot conversion (src/hook/gun_state.cpp ComputeGunSlot with the stretch aspect, a 640x480 game image):
-// trigger pressed -> fired (off screen: an off-screen shot instead); reload pressed -> off-screen shot.
-WorldInput MakeWorldInput(float nx, float ny, uint8_t buttons, uint8_t prevButtons) {
-    auto bits = [](uint8_t b) {
-        uint32_t r = 0;
-        if (b & 1) r |= 4;  // trigger
-        if (b & 2) r |= 2;  // reload
-        if (b & 4) r |= 8;  // start
-        // the scripts' d-pad (hook ScriptPadBits): 8 up 0x10, 16 down 0x20, 32 left 0x40, 64 right 0x80
-        if (b & 8) r |= 0x10;
-        if (b & 16) r |= 0x20;
-        if (b & 32) r |= 0x40;
-        if (b & 64) r |= 0x80;
-        return r;
-    };
-    WorldInput in;
-    in.kind = 1;
-    in.held = bits(buttons);
-    in.pressed = bits(static_cast<uint8_t>(buttons & ~prevButtons));
-    const bool onScreen = nx >= 0.0f && nx <= 1.0f && ny >= 0.0f && ny <= 1.0f;
-    in.x = std::clamp(static_cast<int>(std::floor(std::clamp(nx, 0.0f, 1.0f) * 640.0f)), 0, 639);
-    in.y = std::clamp(static_cast<int>(std::floor(std::clamp(ny, 0.0f, 1.0f) * 480.0f)), 0, 479);
-    in.fired = (in.pressed & 4) != 0;
-    in.offscreen = (in.pressed & 2) != 0;
-    if (in.fired && !onScreen) {
-        in.fired = false;
-        in.offscreen = true;
-    }
-    if (in.fired && in.offscreen) in.fired = false;
-    return in;
-}
 
 // =====================================================================================================================
 // Input (Game_UpdateInput 0x0040E4D0: Input_Poll + hook writes, 0x0040D590, 0x0040D8B0, 0x0040D430, 0x0040D680,
@@ -74,96 +57,15 @@ WorldInput MakeWorldInput(float nx, float ny, uint8_t buttons, uint8_t prevButto
 // =====================================================================================================================
 
 void World::Impl::InputFrame() {
-    // Input_Poll (the hook writes the slot state of each driven player); edges last one frame
+    // Input_Poll: the device buttons of each driven player; edges last one frame
     WorldInput in[2] = { input[0], input[1] };
     for (int p = 0; p < 2; ++p) {
-        if (!inputEdge[p]) {
-            in[p].fired = in[p].offscreen = false;
-            in[p].pressed = 0;
-        }
+        if (!inputEdge[p]) in[p].pressed = 0;
         inputEdge[p] = false;
-        if (in[p].kind == 1) {
-            devicePos[p][0] = in[p].x;
-            devicePos[p][1] = in[p].y;
-        }
-        player[p].inputKind = static_cast<int8_t>(in[p].kind);  // 0x0040D8B0 (device descriptors)
     }
     // 0x0040D590 -> 0x0040D6C0: buttons 0x009C9034 (P1 bits 0..11, P2 << 16) and 0x0040D850 edges
     held = (in[0].held & 0xFFF) | ((in[1].held & 0xFFF) << 16);
     pressed = (in[0].pressed & 0xFFF) | ((in[1].pressed & 0xFFF) << 16);
-    // -> Game_UpdateShots 0x0040CE70 (Input_LatchShots 0x0041EB30: the last slot that fired / shot off screen)
-    int latched = -1;
-    for (int p = 0; p < 2; ++p) {
-        if (in[p].kind != 1) continue;
-        if (in[p].offscreen) {
-            devicePos[p][0] = devicePos[p][1] = 0xFFFF;
-            latched = p;
-        } else if (in[p].fired) {
-            latched = p;
-        }
-    }
-    auto setShot = [&](int p) {
-        ShotIn& s = shotIn[p];
-        s.on = !(devicePos[p][0] == 0xFFFF && devicePos[p][1] == 0xFFFF);
-        s.x = static_cast<int16_t>(devicePos[p][0]);
-        s.y = static_cast<int16_t>(devicePos[p][1]);
-    };
-    if (latched == -1) {
-        for (int p = 0; p < 2; ++p) setShot(p);
-    } else {
-        shotIn[latched].fired = 1;
-        setShot(latched);
-    }
-    // mode 6: players in the continue state also "fire" with the continue button (mask 0x009C9F68 & 0x009C903C;
-    // not driven here)
-    // Gun_UpdateRecords 0x0040CBB0
-    for (int p = 0; p < 2; ++p) {
-        Player& P = player[p];
-        GunRecord& g = P.gun;
-        if (P.inputKind == 0) {
-            // pad cursor 0x0040CFE0 (no pad driven: the cursor stays); valid = 1, fired = pad trigger (not driven)
-            if (padClear != 0) {  // 0x0040D220 clears BOTH records' aim until the letterbox has opened once
-                if (canShoot != 0) padClear = 0;
-                for (Player& q : player) {
-                    q.gun.x = q.gun.y = 0;
-                    q.gun.fx = q.gun.fy = 0;
-                }
-            }
-            g.valid = 1;
-            g.fired = 0;
-        } else if (P.inputKind == 1) {
-            ShotIn& s = shotIn[p];
-            g.rawX = s.x;
-            g.rawY = s.y;
-            g.onScreen = s.on;
-            g.fired = s.fired;
-            s.fired = 0;
-            if (s.on == 0) {
-                g.x = g.y = 0;
-                g.valid = 0;
-            } else {
-                bool valid = false;
-                if (in[p].deviceMode == kPortWideGunMode && cfg.portFeatures) {
-                    GunCalibrateWide(s.x,s.y,&g.x,&g.y,&valid);
-                } else if (in[p].deviceMode == 6) {
-                    GunCalibrateMode6(s.x, s.y, &g.x, &g.y, &valid);
-                } else {
-                    // 0x0040CCA4: the player's calibration (gun record +0x16 x / +0x1E y, WorldConfig::gunCal) to the
-                    // tables 0x004D1CF0 / 0x004D1CF8 (0x009C911C == 1: 0x004D1D00 / 0x004D1D08, assumed 0), clamped
-                    // like 0x0040D3E0
-                    static const int16_t outX[3] = { -264, 0, 264 }, outY[3] = { 192, 0, -192 };
-                    const int cx = GunCalibrate(s.x, cfg.gunCal[p], outX, 640), cy = GunCalibrate(s.y, cfg.gunCal[p] + 4, outY, 640);
-                    const bool okX = cx >= -320 && cx <= 319, okY = cy >= -240 && cy <= 239;
-                    g.x = static_cast<int16_t>(okX ? cx : 0);
-                    g.y = static_cast<int16_t>(okY ? cy : 0);
-                    valid = okX && okY;
-                }
-                g.valid = valid ? 1 : 0;
-                g.fx = static_cast<float>(g.x);
-                g.fy = static_cast<float>(g.y);
-            }
-        }
-    }
 }
 
 // 0x0040E500 (from Game_Update 0x0040E730 after the input; 0x009C90A0 reset path 0x0040E980 not modelled): the pause.
@@ -177,7 +79,8 @@ void World::Impl::PauseFrame() {
     bool toggle = false;
     if (one == paused && two == paused) {  // 0x0040E9C0
         if (!paused) {
-            const bool typingGameplayPause=cfg.portTyping && !TypingDrillGameActive(*this) && !typingResultsActive && !stageResults.shown;
+            const bool typingGameplayPause=cfg.portTyping && !TypingDrillGameActive(*this) && !typingResultsActive && !stageResults.shown &&
+                !(modes && frame - modes->bossSelectFrame <= 1);   // the boss select's own confirm (Enter = the start bit) is not a pause
             // 0x0040EAB0: game mode 6, sub-state 2, 0x009A5900 & 0x1C == 0
             if (gameMode == 6 && subState == 2 && ((flags5900 & 0x1C) == 0 || typingGameplayPause)) {
                 // Escape must also pause a typing intro before its automatic
@@ -206,6 +109,10 @@ void World::Impl::PauseFrame() {
         if (paused) {
             SoundCall(World::kCommand, 0x2A0);
             SoundCall(World::kStopSlot, 1);
+            if (cfg.portTyping) {  // the typing build's pause screen (port only): the game's SE are stopped once here, then the mistype sound announces the screen
+                SoundCall(World::kCommand, 0x1100A0);
+                TypingKeyAudio(*this, true);
+            }
         } else {
             SoundCall(World::kCommand, 0x3A0);
         }
@@ -229,7 +136,9 @@ void World::Impl::PauseFrame() {
         mx::Translate(m, 0.0f, 0.0f, -0.0005f);  // 0xBA03126F
         Draw(0x93E, m, 8, 0.5f, false, -1, true);
     }
-    if (paused)  // then every paused frame: Snd_Command(1..7, 0x1100A0) (SE channels stopped)
+    // Then every paused frame: Snd_Command(1..7, 0x1100A0) (SE channels stopped). Not in the typing build: its pause screen plays its own sounds
+    // (the mistype sound on opening, the menu sounds), which this release would cut off in the same frame they start.
+    if (paused && !cfg.portTyping)
         for (int i = 1; i < 8; ++i) SoundCall(World::kCommand, 0x1100A0);
 }
 
@@ -250,7 +159,7 @@ int World::Impl::CreditOf(int) const { return cfg.credits; }  // 0x00406780 (sha
 
 // 0x00406ED0 (0x00406F00): free play, or enough credits to start or continue
 bool World::Impl::CanContinue() const {
-    if (cfg.portFeatures && !cfg.portNetworkRoom && cfg.gameType == 3) return false;
+    if (cfg.portFeatures && !false && cfg.gameType == 3) return false;
     if (cfg.freePlay) return true;
     return !(cfg.credits < cfg.coinsStart && cfg.credits < cfg.coinsContinue);
 }
@@ -259,7 +168,7 @@ bool World::Impl::CanContinue() const {
 bool World::Impl::UseCredit(int p, bool cont) {
     // mode 4: only in the frame the mode select confirmed a game (0x009A21C0, world_front.cpp)
     if (gameMode != 6 && !(gameMode == 4 && front.menuConfirmed)) return false;
-    if (cfg.portFeatures && !cfg.portNetworkRoom && modes &&
+    if (cfg.portFeatures && !false && modes &&
         (gameMode == 4 ? front.gameType : cfg.gameType) == 3) {
         // The original's single shared credit lets the first player consume
         // the second player's entry. Reserve one start each, without granting
@@ -313,8 +222,9 @@ void World::Impl::PlayerTakeHit(int p, int flag, int kind) {
     if (gameMode == 6 && P.state != 1 && (P.state < 4 || P.state > 5)) return;
     if (P.hitTimer != 0 || gameMode == 5) return;
     if (cfg.portTyping && cfg.typingOriginal && TypingController(p).original().invulnerable()) return;
+    if (training.active) training.hit = true;  // Tod_e 0x483BA0: 0xA37284 = 1 (the training HUD's "-5SEC")
     // 0x009C9FD8 + p * 0x7C: infinite lives (Hod2.ini cheat) assumed off
-    if (static const bool hitLog = std::getenv("HOTD2_HITLOG") != nullptr; hitLog) {  // debug: who takes a life, and when
+    if (static const bool hitLog = std::getenv("TOD_HITLOG") != nullptr; hitLog) {  // debug: who takes a life, and when
         const Task* a = ts.Current();
         const auto* actor = a ? dynamic_cast<const ActorTask*>(a->data.get()) : nullptr;
         std::fprintf(stderr, "HIT f=%d player %d flag %d kind %d lives %d->%d scene %d tick %d attacker serial %d fn %p originType %d originKind %d pos %.1f %.1f %.1f flags %X\n", int(frame), p, flag, kind, P.lives, P.lives - 1,
@@ -367,9 +277,9 @@ void World::Impl::HitShake() {
         // fild(n * 0x1800) * (2pi / 65536) [double 0x004C4370]; fcos; * (fild n * float 0x004EC8CC); __ftol
         // (24-bit FPU: the products are rounded to float; fcos itself is not affected by the precision control)
         double k2pi = 0;
-        exe.Read(0x004C4370, &k2pi, 8);
+        exe.Read(0x004DA510, &k2pi, 8);
         const float a = static_cast<float>(static_cast<double>(shakeTimer * 0x1800) * k2pi);
-        const float k = static_cast<float>(shakeTimer) * F32(exe, 0x004EC8CC);
+        const float k = static_cast<float>(shakeTimer) * F32(exe, 0x004DA4F0);
         const float v = static_cast<float>(std::cos(static_cast<double>(a)) * static_cast<double>(k));
         shake = static_cast<int>(v);
         return;
@@ -400,9 +310,7 @@ void World::Impl::UpdateRank() {
 
 // 0x004606D0: one stage frame (task run, rank, rank timer, per-player hit timers)
 void World::Impl::StageFrame() {
-    AdvanceNativeVisualEffects();
     ts.RunFrame();  // Task_RunFrom 0x004A7240
-    UpdateNativeDeathBlood();  // Follow this frame's posed nodes, including a new lethal hit.
     UpdateRank();
     if (rankTimerOn) ++rankTimer;
     for (Player& P : player)
@@ -411,10 +319,6 @@ void World::Impl::StageFrame() {
 
 // Game_SetState 0x0040E850 (0x007C17A0) applied at the end of the frame by Game_ApplyState 0x0040E860
 void World::Impl::SetGameMode(int m) {
-    nativeVisualEffects.clear();
-    nativeBloodEmitters.clear();
-    if (m != 6 && prototype) { prototype.reset(); animLight = 1; }
-    if (m == 3 || m == 4 || m == 15) RandomizerBegin(*this, false);
     stageResults = {};
     // Mem_Init 0x004A7310: every task is freed (the game-over screen of mode 7 is not ported)
     ts.Reset();
@@ -440,8 +344,19 @@ void World::Impl::Mode6Frame() {
         letterbox = letterboxCounter = 0;
     }
     if (front.todSelect == 1 && subState == 2 && cfg.portTyping) {
-        const int choice = cfg.portSkipModeSelect && todFrozen ? 1 : TodModeSelectFrame(*this);  // --arcade: Story at once
-        if (choice == 1) {
+        const int choice = cfg.portSkipModeSelect && todFrozen ? (cfg.portTrainingStart ? 2 : 1) : TodModeSelectFrame(*this);  // --arcade: Story at once, --training: Training
+        if (choice == 2 && typingReference.HasStage(6)) {  // Training Mode: Tod_e 0x494531 sets the chapter to 6 (traevtbl), scene 0
+            front.todSelect = 0;
+            front.todBackdrop = false;
+            todFrozen = false;
+            attackers = 0;
+            typingResultsActive = false;
+            Sound(0x3416A9);
+            nextEventMode = 6;
+            runner->scene = 0;
+            subState = 1;
+            return;
+        } else if (choice == 1 || choice == 2) {
             front.todSelect = 0;
             front.todBackdrop = true;
             attackers = 0;
@@ -467,9 +382,9 @@ void World::Impl::Mode6Frame() {
     }
     if (StageResultsFrame()) return;
     auto notPlaying = [&](int p) { return exe.U32(kStateTable + 4 + 0x14 * static_cast<uint32_t>(player[p].state)) != 0; };
-    {   // test shortcut (HOTD2_JUMP_CREDITS=1): HOTD2_JUMP_CREDITS=N: N (default 240) stage frames into the first chapter, jump to the ending sub-state 7 = the typed roll
+    {   // test shortcut (TOD_JUMP_CREDITS=1): TOD_JUMP_CREDITS=N: N (default 240) stage frames into the first chapter, jump to the ending sub-state 7 = the typed roll
         static int jumpFrames = 0;
-        static const char* jumpEnv = getenv("HOTD2_JUMP_CREDITS");
+        static const char* jumpEnv = getenv("TOD_JUMP_CREDITS");
         static const bool jump = jumpEnv != nullptr;
         static const int jumpAt = jumpEnv && atoi(jumpEnv) > 1 ? atoi(jumpEnv) : 240;
         if (jump && subState == 2 && !todFrozen && ++jumpFrames > jumpAt) { jumpFrames = -1000000; subState = 7; }
@@ -565,7 +480,7 @@ void World::Impl::PlayerInit(Task& t, int row) {
     const uint32_t r = kRowTable + 0x18 * static_cast<uint32_t>(row);
     const uint32_t flags = exe.U32(r);
     const int gt = runner ? runner->cfg.gameType : 0;
-    if (gt == 3 && modes && cfg.portFeatures && !cfg.portNetworkRoom)
+    if (gt == 3 && modes && cfg.portFeatures && !false)
         modes->bossJoinedPlayers |= static_cast<uint8_t>(1u << p);
     if ((flags & 1) || (1 < gt && gt < 4)) {  // game types 0 / 1 by the row (types 2 / 3 always)
         P.lives = static_cast<int16_t>(cfg.livesSetting);
@@ -578,21 +493,13 @@ void World::Impl::PlayerInit(Task& t, int row) {
     P.cb7C = exe.U32(r + 0xC);
     P.cb80 = exe.U32(r + 0x10);
     if (flags & 0x10) ++players;  // 0x009C8E80
-    PortLeaderboardPlayerJoined(*this,p);
+    if (cfg.portTyping && (flags & 0x10)) typingPlayed[p] = true;
     if (flags & 0x20) ++route;    // 0x009C8E84
+    if (cfg.portTyping && route == 1) TypingReissue();  // 0x00483520: [0xA37024] == 1 -> FUN_00495B20, FUN_004B0560
     P.overlay.active = 0;
     P.overlay.timer = 0;
     P.hitTimer = static_cast<int>(exe.U32(r + 8));  // 0x009C8E08[p]
     P.contTimer = 0;
-    P.aim[1] = 0;
-    P.aim[0] = 0;
-    P.empty = 0;
-    P.reloadBlink = 0;
-    for (auto& f : P.flash) f.active = false;
-    for (auto& tr : P.tracer) tr.active = false;
-    P.ring = 0;
-    P.ammo = 6;
-    if (runner->cfg.gameType == 1 && modes) ItemsPlayerStart(*this, p, row);  // the item magazine / weapon row / lives
     PlayerSetState(t, static_cast<int>(exe.U32(r + 4)), false);
     pt.fn = exe.U32(r + 0x14);  // 0x00413E90
     PlayerMain(t);
@@ -603,7 +510,7 @@ void World::Impl::TaskPlayer(Task& t) {
     const int p = pt.index;
     Player& P = player[p];
     switch (pt.fn) {
-    case fn::kPlayerInit:  // 0x004145C0
+    case pfn::kInit:  // 0x004145C0
         if (gameMode != 5) {
             pt.fn = fn::kPlayerIdle;
             PlayerIdle(t);  // 0x004145F0 -> 0x00414600
@@ -611,16 +518,16 @@ void World::Impl::TaskPlayer(Task& t) {
         }
         PlayerInit(t, 4);  // 0x00414720
         return;
-    case fn::kPlayerJoin:  // 0x00413DB0: 0x009C6EF0 = 0, 0x007C211C = 0
+    case pfn::kJoin:  // 0x00413DB0: 0x009C6EF0 = 0, 0x007C211C = 0
         PlayerInit(t, 0);
         return;
     case fn::kPlayerIdle:
         PlayerIdle(t);
         return;
-    case fn::kPlayer:
+    case pfn::kPlayer:
         PlayerMain(t);
         return;
-    case fn::kPlayerContInit:  // 0x00414200
+    case pfn::kContInit:  // 0x00414200
         P.contTimer = 0x9FFF;
         P.credit0 = CreditOf(0);
         P.credit1 = CreditOf(1);
@@ -635,7 +542,7 @@ void World::Impl::TaskPlayer(Task& t) {
         pt.fn = fn::kPlayerCont;
         PlayerContinue(t);
         return;
-    case fn::kPlayerRejoin:  // 0x00413DE0: continue accepted
+    case pfn::kRejoin:  // 0x00413DE0: continue accepted
         if (cfg.portTyping) { TypingController(p).continueGame(); TypingContinue(p); }
         if (cfg.portStageResults && !stageResults.shown) ++stageResults.player[p].continues;
         if (P.overlay.active != 0) {  // 0x004172E0
@@ -646,16 +553,16 @@ void World::Impl::TaskPlayer(Task& t) {
         if (--rank < 0) rank = 0;
         PlayerInit(t, 1);
         return;
-    case fn::kPlayerRow2:  // 0x00413E40
+    case pfn::kRow2:  // 0x00413E40
         PlayerInit(t, 2);
         return;
-    case fn::kPlayerJoinLate:  // 0x00413E50: joined during the game (0x009C6EF0 = 0)
+    case pfn::kJoinLate:  // 0x00413E50: joined during the game (0x009C6EF0 = 0)
         P.streak = 0;
         P.shots = 0;
         P.hits = 0;
         PlayerInit(t, 3);
         return;
-    case fn::kPlayerWaitInit:  // 0x00414680
+    case pfn::kWaitInit:  // 0x00414680
         pt.fn = fn::kPlayerWait;
         return;
     case fn::kPlayerWait:  // 0x00414690
@@ -666,19 +573,16 @@ void World::Impl::TaskPlayer(Task& t) {
         }
         // blinking "please wait" sprite 0x8E9 at x 50 / 430, y 432 while (0x009A32A0 & 0x20): HUD (state 10)
         return;
-    case fn::kPlayerOut:  // 0x00414420
+    case pfn::kOut:  // 0x00414420
         PlayerOutStart(t);
         return;
     case fn::kPlayerOut2:  // 0x004144C0
         PlayerOut(t);
         return;
-    case fn::kPlayerNone:
+    case pfn::kNone:
         return;
-    case 0x00414540: case 0x00414570:  // state 8: the name entry (world_ending.cpp)
-        NameEntryPlayer(t);
-        return;
-    case 0x00414520:  // state 7
-        pt.fn = fn::kPlayerNone;
+    case pfn::kState7:  // Tod states 7 / 8 (FUN_00483190): switch to the default no-op function
+        pt.fn = pfn::kNone;
         return;
     default:
         Note("player task function " + std::to_string(pt.fn) + " not ported");
@@ -696,24 +600,19 @@ void World::Impl::PlayerMain(Task& t) {
     if (gameMode == 5) P.lives = 1;
     const int gt = runner ? runner->cfg.gameType : 0;
     if (P.lives > 0) {
-        // game type 1: 0x00414B90 (the special weapons, world_modes_weapons.cpp), else 0x00414940
-        if ((gt == 1 || HordeSpecialWeapon(*this, p)) && modes) SpecialTrigger(*this, t);  // (port: Horde mode's bought weapons)
-        else PlayerTrigger(t);
+        PlayerTrigger(t);
     } else {
         P.lives = 0;
     }
-    PlayerCrosshair(t);  // 0x004169C0
-    if (gt != 2 || runner->flags[0xF2] == 0) PlayerFlashes(p);  // 0x00416B00 (training: not after the lesson's end)
     if (gameMode != 9 && gameMode != 5) {
         if (P.lives == 0) {
             if (gt == 2) {  // training: out of lives = the lesson is failed
-                runner->globals[0x009A2234] = 1;
+                runner->globals[tod::g::kCoinDrillResult] = 1;
             } else {
                 --players;
                 PlayerSetState(t, 4, true);  // -> 0x00414200
             }
         } else {
-            if (canShoot != 0) PlayerAmmoHud(t);  // 0x004177D0
             // 0x004174A0: lives HUD (sprites only)
             P.livesShown = P.lives;
         }
@@ -732,30 +631,25 @@ void World::Impl::PlayerMain(Task& t) {
 void World::Impl::PlayerBodyInit(int p) {
     auto b = std::make_unique<EnemyTask>();
     b->bodyOf = static_cast<int8_t>(p);
-    b->anim.kind = exe.S16(0x00579F50 + static_cast<uint32_t>(p) * 4);
-    if (runner && runner->cfg.gameType == 1 && modes && modes->pitems[p].character != p) {
-        // 0x0041649F: game type 1, an item character: skeleton 0x39 + c (c 8 / 9: 0x21 / 0x34)
-        const int c = modes->pitems[p].character;
-        b->anim.kind = static_cast<int16_t>(c <= 7 ? 0x39 + c : c == 8 ? 0x21 : 0x34);
-    }
+    b->anim.kind = exe.S16(0x005B4820 + static_cast<uint32_t>(p) * 4);
     if (p == 1 && cfg.vsCpuOpponent >= 0) {
         // VS CPU (game type 5, Todus.exe 0x4784AE): the CPU slot's agent (kind [0xA0FBE0] = slot + 0x39) takes the opponent's skeleton,
         // table 0x58CED0 + 8 * opponent
         static constexpr int16_t kOpponentKind[5] = {0x34, 0x3B, 0x07, 0x3C, 0x3F};
         b->anim.kind = kOpponentKind[std::min(cfg.vsCpuOpponent, 4)];
     }
-    b->anim.motion[0] = static_cast<int>(exe.U32(0x004EC8A4 + static_cast<uint32_t>(p) * 4));
+    b->anim.motion[0] = static_cast<int>(exe.U32(0x00513424 + static_cast<uint32_t>(p) * 4));
     EnemyInitPose(*b);  // 0x00410440 (+ an actor slot, released at once by 0x00416450)
     if (p == 1 && cfg.vsCpuOpponent >= 0 && cfg.portTyping && typingReferenceActive)   // the opponent's character is not in the stage's resident set: load its skeleton models (0x496300(0xC4) in the original)
         for (int n = 0; n < int(b->anim.nodes.size()); ++n) {
             const int model = b->anim.nodes[n].model;
-            if (model > 0) LoadTypingModel(typingReference.NativeEnemyModel(b->anim.kind, n, model));
+            if (model > 0) LoadTypingModel(model);
         }
     if (p == 1 && cfg.vsCpuOpponent >= 0 && cfg.portTyping && typingReferenceActive) {
         // Todus 0x479790 (called by the actor setups 0x479840 / 0x4873C0 when the type is the CPU's): node 1 (anim +0x108 = 0x90 * 1 + 0x78)
         // gets the opponent's torso model: kind 7 (David) 0x1CFB (clothed, not the zombie's bare chest), 8: 0x1CFC, 0x21: 0x1BA1, 0x34: 0x1BA2
         const int raw = b->anim.kind == 7 ? 0x1CFB : b->anim.kind == 8 ? 0x1CFC : b->anim.kind == 0x21 ? 0x1BA1 : b->anim.kind == 0x34 ? 0x1BA2 : 0;
-        const int model = raw ? typingReference.SourceModel(raw) : 0;
+        const int model = raw ? (raw) : 0;
         if (model > 0 && b->anim.nodes.size() > 1) b->anim.nodes[1].model = LoadTypingModel(model);
     }
     if (b->actorSlot >= 0 && b->actorSlot < 14) actorSlots[b->actorSlot] = nullptr;
@@ -764,12 +658,9 @@ void World::Impl::PlayerBodyInit(int p) {
     playerBody[p] = std::move(b);
 }
 
-// 0x00416810(player task, k): the gun model of node 5, 0x004EC9E0[c * 3 + k] with c = the player, or in game type 1 the
-// character 0x009A2242 + p * 0x14 when it differs (item characters)
+// 0x00416810(player task, k): the gun model of node 5, 0x004EC9E0[p * 3 + k]
 static int BodyGunModel(World::Impl& w, int p, int k) {
-    int c = p;
-    if (w.runner->cfg.gameType == 1 && w.modes && w.modes->pitems[p & 1].character != p) c = w.modes->pitems[p & 1].character;
-    return w.exe.S16(0x004EC9E0 + static_cast<uint32_t>(c * 3 + k) * 2);
+    return w.exe.S16(0x00513598 + static_cast<uint32_t>(p * 3 + k) * 2);
 }
 
 // Player +0x80 callback (set by the init rows 0x00579DE8, the camera sub-mode setups 0x00576C14 and camera command
@@ -781,55 +672,55 @@ void World::Impl::PlayerCb80(Task& t) {
     if (!b) return;
     const CameraDirector& c = runner->camera;
     switch (P.cb80) {
-    case 0: case 0x0041EBB0:
+    case 0: case pfn::kNone:
         return;
-    case 0x00415920:  // the init rows' one-shots: the callback for the next frames only
-        P.cb80 = 0x00415970;
+    case pfn::kCb80OneShotA:  // the init rows' one-shots: the callback for the next frames only
+        P.cb80 = pfn::kCb80Rail1;
         return;
-    case 0x00415940:
-        P.cb80 = 0x00415980;
+    case pfn::kCb80OneShotB:
+        P.cb80 = pfn::kCb80Rail2;
         return;
-    case 0x00415960: case 0x00415970: case 0x00415980: case 0x00415990: {  // -> 0x004159A0: at the players' rail
+    case pfn::kCb80Rail0: case pfn::kCb80Rail1: case pfn::kCb80Rail2: case pfn::kCb80Rail3: {  // -> 0x004159A0: at the players' rail
         Mat4 m = Mat4::Identity();                                         // position, route offset 0x00579E90
         mx::Translate(m, playerPos[0], playerPos[1], playerPos[2]);
         mx::RotZ(m, c.playerRoll);  // 0x009C71F4
         mx::RotY(m, c.playerYaw);   // 0x009C71F0
         mx::RotX(m, c.playerPitch); // 0x009C71EC
-        const float local[3] = { F32(exe, 0x00579E90 + static_cast<uint32_t>(p + route * 2) * 4), 0.0f, 0.0f };
+        const float local[3] = { F32(exe, 0x005B4760 + static_cast<uint32_t>(p + route * 2) * 4), 0.0f, 0.0f };
         mx::Transform(m, local, b->pos);
         b->rot[0] = c.playerPitch;
         b->rot[1] = c.playerYaw;
         b->rot[2] = c.playerRoll;
         return;
     }
-    case 0x00415B60:  // intro start: body drawn, walk motion, gun model on node 5 (0x00416810), then 0x00415BD0
+    case pfn::kCb80IntroStart:  // intro start: body drawn, walk motion, gun model on node 5 (0x00416810), then 0x00415BD0
         P.flags12C |= 1;
-        AnimSetMotion(*b, (players == 2 && p != 0) ? 0x34A : 0x322);
+        AnimSetMotion(*b, (players == 2 && p != 0) ? 0x373 : 0x34B);
         b->anim.nodes[5].model = BodyGunModel(*this, p, 0);  // 0x00416810(t, 0)
-        P.cb80 = 0x00415BD0;
+        P.cb80 = pfn::kCb80Intro;
         return;
-    case 0x00415BD0: {  // intro: beside the car on paths 0xFD (camera 0x20) / 0xFE (camera 0x21 up to tick 0x104)
+    case pfn::kCb80Intro: {  // intro: beside the car on paths 0xFD (camera 0x20) / 0xFE (camera 0x21 up to tick 0x104)
         // The prepared PC typing cameras30..32 correspond to native20..22;
         // their car paths11F/120 are likewise stored in the source namespace.
-        const int cam = c.camId - (typingReferenceActive ? 0x4010 : 0), tick = c.tick;
+        const int cam = c.camId - (typingReferenceActive ? 0x10 : 0), tick = c.tick;
         float x = b->pos[0], z = b->pos[2];
         int yaw = b->rot[1];
         int path = -1;
         if (cam == 0x20) path = 0xFD;
         else if (cam == 0x21 && tick <= 0x104) path = 0xFE;
         else if (cam != 0x21 && cam != 0x22) {
-            Note("player body intro placement 0x00415BD0 with camera " + std::to_string(cam) + " (stack garbage in the original)");
+            Note("player body intro placement pfn::kCb80Intro with camera " + std::to_string(cam) + " (stack garbage in the original)");
         }
         if (path >= 0) {
             float pos[3] = {}, tg[3] = {};
             int roll = 0;
-            const int preparedPath = path + (typingReferenceActive ? 0x4022 : 0);
+            const int preparedPath = path + (typingReferenceActive ? 0x22 : 0);
             if (cameraBank.Evaluate(preparedPath, static_cast<float>(tick), pos, tg, &roll, false)) {
                 const int pyaw = static_cast<int>(tg[1]);
                 Mat4 m = Mat4::Identity();
                 mx::Translate(m, pos[0], pos[1], pos[2]);
                 mx::RotY(m, pyaw);
-                const float local[3] = { F32(exe, 0x004EC8D8 + static_cast<uint32_t>(p + players * 2) * 4), 0.0f,
+                const float local[3] = { F32(exe, 0x0051348C + static_cast<uint32_t>(p + players * 2) * 4), 0.0f,
                                          0.239000007f };  // 0x3E74BC6A
                 float out[3];
                 mx::Transform(m, local, out);
@@ -845,33 +736,33 @@ void World::Impl::PlayerCb80(Task& t) {
         b->rot[2] = 0;
         b->rot[1] = yaw;
         if (cam == 0x22 && tick == 0xC) {
-            AnimBlendTo(*b, (players == 2 && p != 0) ? 0x334 : 0x319, 5, 0);
-            P.cb80 = 0x00415E00;
+            AnimBlendTo(*b, (players == 2 && p != 0) ? 0x35D : 0x342, 5, 0);
+            P.cb80 = pfn::kCb80HoldLast;
         }
         return;
     }
-    case 0x00415E00: {  // hold the last frame
+    case pfn::kCb80HoldLast: {  // hold the last frame
         const int len = MotionTicks(b->anim.motion[0]);
         if (b->anim.counter[0] == len - 1) b->anim.counter[0] = len - 2;
         return;
     }
-    case 0x00415E40: {  // stage-2 cutscene: the body at 0x004EC8F0[p - 2 + players * 2], drawn, its motion, the gun
-        const uint32_t row = 0x004EC8F0 + static_cast<uint32_t>(p - 2 + players * 2) * 0xC;
+    case pfn::kCb80Stage2: {  // stage-2 cutscene: the body at 0x004EC8F0[p - 2 + players * 2], drawn, its motion, the gun
+        const uint32_t row = 0x005134A4 + static_cast<uint32_t>(p - 2 + players * 2) * 0xC;
         for (int k = 0; k < 3; ++k) b->pos[k] = F32(exe, row + 4 * static_cast<uint32_t>(k));
         b->rot[0] = 0;
         b->rot[2] = 0;
         P.flags12C |= 1;  // 0x009A5D8C
         const bool first = players == 2 && p == 0;
         b->rot[1] = first ? 0xF8E3 : 0xEE05;
-        AnimSetMotion(*b, exe.S16(0x004EC91C + static_cast<uint32_t>(p + players * 2) * 2));  // 0x00411930
-        P.cb80 = first ? 0x00415F60 : 0x00415F90;
+        AnimSetMotion(*b, exe.S16(0x005134D0 + static_cast<uint32_t>(p + players * 2) * 2));  // 0x00411930
+        P.cb80 = first ? pfn::kCb80HoldFirst : pfn::kCb80FirstThenLast;
         b->anim.nodes[5].model = BodyGunModel(*this, p, 1);  // 0x00416810(task, 1): the gun model on node 5 (+0x4DC)
         return;
     }
-    case 0x00415F60:  // hold the first frame
+    case pfn::kCb80HoldFirst:  // hold the first frame
         b->anim.counter[0] = 0;
         return;
-    case 0x00415F90: {  // the first frame up to camera tick 0x28, then hold the last one
+    case pfn::kCb80FirstThenLast: {  // the first frame up to camera tick 0x28, then hold the last one
         if (c.tick <= 0x28) b->anim.counter[0] = 0;
         const int len = MotionTicks(b->anim.motion[0]);  // 0x004E07D0[motion]
         if (len - 1 <= b->anim.counter[0]) b->anim.counter[0] = len - 2;
@@ -900,11 +791,11 @@ void World::Impl::SyncPlayerDrawBit() {
 void World::Impl::PlayerCb7C(Task& t) {
     const int p = t.As<PlayerTask>().index;
     Player& P = player[p];
-    if (P.cb7C == 0x004150C0 || P.cb7C == 0x004150E0) {  // the init rows' one-shots (0x004150C0 / 0x004150E0)
-        P.cb7C = P.cb7C == 0x004150C0 ? 0x00415120 : 0x00415180;
+    if (P.cb7C == pfn::kCb7COneShotA || P.cb7C == pfn::kCb7COneShotB) {  // the init rows' one-shots (0x004150C0 / 0x004150E0)
+        P.cb7C = P.cb7C == pfn::kCb7COneShotA ? pfn::kCb7CBody : pfn::kCb7CHit;
         return;
     }
-    if (P.cb7C == 0x00415120) {
+    if (P.cb7C == pfn::kCb7CBody) {
         EnemyTask* b = playerBody[p].get();
         if (!b) return;
         if (P.flags12C & 1) {  // 0x00411090 (light 0x0041DC70 / 0x0041DCC0: renderer)
@@ -914,7 +805,7 @@ void World::Impl::PlayerCb7C(Task& t) {
         ++b->anim.counter[0];
         return;
     }
-    if (P.cb7C == 0x004151D0) {  // state 6: the body's death motion in game mode 7, then 0x004151B0 (no draw)
+    if (P.cb7C == pfn::kCb7CDeath) {  // state 6: the body's death motion in game mode 7, then 0x004151B0 (no draw)
         EnemyTask* b = playerBody[p].get();
         if (gameMode != 7 || !b) return;
         animLight = 0;  // (no light calls here: the light globals as they are)
@@ -923,48 +814,41 @@ void World::Impl::PlayerCb7C(Task& t) {
         EnemyShadow(*b);
         int& counter = b->anim.counter[0];
         if (counter == MotionTicks(b->anim.motion[0]) - 1) {
-            P.cb7C = 0x004151B0;
+            P.cb7C = pfn::kCb7CDeadEnd;
             return;
         }
         // 0x009A6110: the game-over camera's tick; two players: per-player start ticks 0x004EC8C4
         const int tick = runner->camera.tick;
         if (route88 == 2) {
-            if (static_cast<int>(exe.U32(0x004EC8C4 + static_cast<uint32_t>(p) * 4)) <= tick) ++counter;
+            if (static_cast<int>(exe.U32(0x00513444 + static_cast<uint32_t>(p) * 4)) <= tick) ++counter;
         } else if (tick > 0x3B) {
             ++counter;
         }
         return;
     }
-    if (P.cb7C == 0x00415180 && P.hitShake != 0) {  // -> 0x00417440(task, +0x72)
+    if (P.cb7C == pfn::kCb7CHit && P.hitShake != 0) {  // -> 0x00417440(task, +0x72)
         Player::Overlay& o = P.overlay;
         if (o.active == 0) {
             o.active = 1;
             o.timer = 0x3C;
             o.route = route;
-            o.x = F32(exe, 0x004ECB54 + static_cast<uint32_t>(p + route * 2) * 4);
+            o.x = F32(exe, 0x00513654 + static_cast<uint32_t>(p + route * 2) * 4);
             o.kind = P.hitKind;
-            Sound(exe.U32(0x00579FD8 + static_cast<uint32_t>(P.hitKind) * 4));
+            Sound(exe.U32(0x005B48A8 + static_cast<uint32_t>(P.hitKind) * 4));
         }
     }
 }
 
 // 0x00416570: body node: its model, plus props of motions 0x32A / 0x356 and kind 0x3F
 void World::Impl::PlayerBodyNode(EnemyTask& e, int idx, const Mat4& m) {
-    if (runner->cfg.gameType == 1 && modes && modes->itemFlags[4] == 1 && (idx == 2 || idx == 5 || idx == 8 || idx == 0xC || idx == 0xF)) {
-        Mat4 n = m;  // game type 1 with item 0xC (0x009C88AC): the head and the hands / feet scaled (x / z)
-        const float s = idx == 2 ? 1.5f : 2.0f;
-        mx::Scale(n, s, 1.0f, s);
-        Draw(e.anim.nodes[idx].model, n, 8, -1.0f, false, idx);
-    } else {
-        Draw(e.anim.nodes[idx].model, m, 8, -1.0f, false, idx);
-    }
+    Draw(e.anim.nodes[idx].model, m, 8, -1.0f, false, idx);
     const int motion = e.anim.motion[0], tick = e.anim.tick[0];
     auto bits = [](uint32_t u) {
         float f;
         memcpy(&f, &u, 4);
         return f;
     };
-    if (motion == 0x32A) {
+    if (motion == 0x353) {
         if (idx == 5 && tick > 0x28) {
             Mat4 n = m;
             mx::Translate(n, bits(0x3F666666), bits(0xBFB33333), bits(0x3F19999A));
@@ -972,9 +856,9 @@ void World::Impl::PlayerBodyNode(EnemyTask& e, int idx, const Mat4& m) {
             mx::RotY(n, 0x1000);
             const float s = bits(0x3E19999A);
             mx::Scale(n, s, s, s);
-            Draw(0x7ED, n, 8, -1.0f, false, idx);
+            Draw(0x81E, n, 8, -1.0f, false, idx);
         }
-    } else if (motion == 0x356 && idx == 8) {  // the gun 0x10D2: lying on the floor, then in the hand from tick 0x37
+    } else if (motion == 0x37F && idx == 8) {  // the gun 0x110F (Hod2 0x10D2): lying on the floor, then in the hand from tick 0x37
         const float s = bits(0x3ECCCCCD);
         if (tick < 0x37) {
             Mat4 n = cam.view;  // 0x004A9230(the context's view): placed in the world
@@ -985,7 +869,7 @@ void World::Impl::PlayerBodyNode(EnemyTask& e, int idx, const Mat4& m) {
             mx::RotY(n, 0xF476);
             mx::RotX(n, 0x4133);
             mx::Scale(n, s, s, s);
-            Draw(0x10D2, n, 8, -1.0f, false, idx, true);
+            Draw(0x110F, n, 8, -1.0f, false, idx, true);
         } else {
             Mat4 n = m;
             mx::Translate(n, bits(0x3DCCCCCD), bits(0xBFC00000), bits(0x3F000000));
@@ -993,10 +877,10 @@ void World::Impl::PlayerBodyNode(EnemyTask& e, int idx, const Mat4& m) {
             mx::RotY(n, 0x9C00);
             mx::RotX(n, 0x1700);
             mx::Scale(n, s, s, s);
-            Draw(0x10D2, n, 8, -1.0f, false, idx);
+            Draw(0x110F, n, 8, -1.0f, false, idx);
         }
     }
-    if (e.anim.kind == 0x3F && idx == 1) Draw(0x125D, m, 8, -1.0f, false, idx);
+    if (e.anim.kind == 0x3F && idx == 1) Draw(0x12A8, m, 8, -1.0f, false, idx);
 }
 
 // Rail 0x0040C9C0 (camera sub-mode 1/1): the players' position / angles from the body of the player in game
@@ -1028,122 +912,12 @@ void World::Impl::RailPlayersFromBodies() {
     runner->camera.playerRoll = b->rot[2];
 }
 
-// Player_Trigger 0x00414940 (+ Player_UpdateAim 0x00415710)
+// Player_Trigger 0x00414940: the typing build has no gun, the player task only watches the cut-scene skip request.
 void World::Impl::PlayerTrigger(Task& t) {
-    PlayerTask& pt = t.As<PlayerTask>();
-    const int p = pt.index;
-    Player& P = player[p];
-    if (cfg.portTyping && gameMode == 6) {
-        P.pending = 0;
-        P.firedThisFrame = false;
-        // Cut scene skip (Typing of the Dead: the Enter key, which play.cpp delivers as the reload bit): the same
-        // request the gun game raises below, read by the skip watcher actor 0x00435F40.
-        if (canShoot == 0 && runner->skippable && (pressed & (p == 0 ? 2u : 0x20000u))) skipRequest = true;
-        return;
-    }
-    if (demoFlag == 1) {
-        SetSites({ attackers != 0 ? 0x00415740u : 0x0041572Eu, 0x00415757u, 0x0041576Bu });
-        const DemoShot s = DemoAutoGun(rng, p, attackers != 0);
-        ApplyDemoShot(s, P.gun);
-    }
-    P.pending = 0;
-    P.aim[0] = static_cast<float>(P.gun.x);
-    P.aim[1] = static_cast<float>(P.gun.y);
-    if (P.gun.fired) {
-        if (P.gun.valid == 0 || P.ammo == 0) {
-            // off-screen shot of a gun with a partly empty magazine: reload
-            const bool itemMag = runner->cfg.gameType == 1 || HordeActive(*this);  // (port: the Horde mode's bought magazines)
-            const int full = itemMag ? ItemMagazine(*this, p) : 6;  // game type 1: the item magazine
-            if (P.inputKind == 1 && P.gun.valid == 0 && P.ammo != full) PlayerReload(p);
-        } else if (canShoot) {
-            // infinite ammo 0x009C9FD9 + p * 0x7C assumed off; game type 1: item magazine -1 = infinite
-            if (gameMode != 5 && !((runner->cfg.gameType == 1 || HordeActive(*this)) && ItemMagazine(*this, p) == -1)) --P.ammo;
-            if (P.ammo == 0) {
-                P.empty = 1;
-                P.reloadBlink = 0;
-            }
-            P.pending = 1;  // 0x009A5C78 + p * 0x130
-            P.firedThisFrame = true;
-            if (gameMode == 6 && demoFlag != 1) feedback.shot[p] = true;
-            if (GlobalInt(0x009A5C48, 0) == 0) ++P.shots;
-            P.ray = MakeShotRay(P.aim[0], P.aim[1], focal);  // Shot_BuildRay 0x00406110
-            {  // Shot_SpawnTracer 0x00416F70 (weapon 0: no 0x009CA08C == 1 extras)
-                const float vx = P.aim[0] / focal, vy = P.aim[1] / focal;
-                Player::Flash& f = P.flash[P.ring];
-                f.active = true;
-                f.counter = 0;
-                f.pos[0] = vx;
-                f.pos[1] = vy;
-                f.pos[2] = -1.0f;
-                mx::DirToAngles(vx, vy, -1.0f, &f.pitch, &f.yaw);
-                f.yaw += 0x8000;
-                f.pitch = -f.pitch;
-                f.type = 0;
-                Player::Tracer& tr = P.tracer[P.ring];
-                tr.active = true;
-                tr.counter = 0;
-                const float local[3] = { vx, vy, -1.0f };
-                mx::Transform(cam.inverse, local, tr.pos);
-                float d[3] = { tr.pos[0] - cam.pos[0], tr.pos[1] - cam.pos[1], tr.pos[2] - cam.pos[2] };
-                const float len = static_cast<float>(std::sqrt(static_cast<double>(d[2]) * d[2] + static_cast<double>(d[1]) * d[1] +
-                                                               static_cast<double>(d[0]) * d[0]));  // 0x004AAA00
-                for (int k = 0; k < 3; ++k) tr.vel[k] = (d[k] / len) * 20.0f;  // 0x004C4C8C
-                tr.type = 0;
-                if (++P.ring > 5) P.ring = 0;
-            }
-            if (!(cfg.portTyping && (TypingOriginalSharedFlags(*this)&TypingItemFlag::Hamburger))) Sound(exe.U32(0x004EC8BC + 4 * p));
-        }
-    }
-    // pad reload button (0x009C9028 & 0x009C9F6C[p][kind]) for input kind 0: pads are not driven
-    // cutscene skip request: reload button (P1 bit 2, P2 0x20000) while the letterbox is closed and the scene is
-    // skippable (0x009A2D7C); the skip watcher actor 0x00435F40 acts on it
-    if (canShoot == 0 && runner->skippable) {
-        const uint32_t mask = p == 0 ? 2u : 0x20000u;
-        if (pressed & mask) skipRequest = true;
-    }
-}
-
-// Player_Reload 0x00414B30
-void World::Impl::PlayerReload(int p) {
-    const int mag = runner->cfg.gameType == 1 || HordeActive(*this) ? ItemMagazine(*this, p) : -1;  // game type 1: the item magazine
-    player[p].ammo = static_cast<int16_t>(mag != -1 ? mag : 6);
-    player[p].empty = 0;
-    if (canShoot != 0) Sound(0x3E16A9);
-}
-
-// 0x004169C0: crosshair sprite (HUD) for gun device modes 5 / 6 or a pad cursor
-void World::Impl::PlayerCrosshair(Task& t) {
     const int p = t.As<PlayerTask>().index;
-    Player& P = player[p];
-    const int mode = input[p].kind == 1 ? input[p].deviceMode : 0;
-    const bool gunMode = mode == 5 || mode == 6 || (mode==kPortWideGunMode&&cfg.portFeatures);
-    P.crosshairOn = false;
-    if (cfg.portTyping) return;
-    if (gameMode == 6 && ((P.inputKind != 1 && P.gun.valid != 0) || gunMode) && P.lives > 0 && canShoot != 0) {
-        P.crosshairOn = true;
-        if (gunMode) {  // Input_GetGunPos 0x0041E280: the latched device position
-            P.crosshair[0] = static_cast<float>(devicePos[p][0]);
-            if(mode==kPortWideGunMode)P.crosshair[0]+=320-kPortWideGunBias;
-            P.crosshair[1] = static_cast<float>(devicePos[p][1]);
-        } else {
-            P.crosshair[0] = P.aim[0] + 320.0f;
-            P.crosshair[1] = 240.0f - P.aim[1];
-        }
-    }
-}
-
-// 0x004177D0 (state part; the ammo / RELOAD sprites are HUD): reload prompt counter and the empty-gun click
-void World::Impl::PlayerAmmoHud(Task& t) {
-    const int p = t.As<PlayerTask>().index;
-    Player& P = player[p];
-    if (letterbox == 2) P.ammoAnim = 0;
-    else if (letterbox == 1) P.ammoAnim += F32(exe, 0x004C4380);
-    else P.ammoAnim = 0;
-    if ((letterbox != 2 && letterbox != 1) || P.empty == 0 || canShoot == 0) return;
-    if (P.reloadBlink != 0 && P.gun.fired != 0 && P.gun.valid != 0)
-        Sound(P.reloadBlink < 0x78 || P.inputKind != 1 ? 0x115A9u : 0x215A9u);
-    const int16_t v = P.reloadBlink++;
-    if (v > 600) P.reloadBlink = 0x78;
+    // Cut scene skip (Typing of the Dead: the Enter key, which play.cpp delivers as the reload bit): read by the skip
+    // watcher actor 0x00435F40.
+    if (canShoot == 0 && runner->skippable && (pressed & (p == 0 ? 2u : 0x20000u))) skipRequest = true;
 }
 
 // 0x00417300: damage overlay model (rows 1 / 3 only) and the hurt voice 5 frames after the overlay starts
@@ -1154,12 +928,12 @@ void World::Impl::PlayerOverlay(Task& t) {
     if (o.active != 0) {
         if (--o.timer == 0 || o.route < route) o.active = 0;  // 0x004172E0
         if (o.active != 0) {
-            const float s = F32(exe, 0x004ECB30 + static_cast<uint32_t>(o.kind) * 4);
+            const float s = F32(exe, 0x00513630 + static_cast<uint32_t>(o.kind) * 4);
             Mat4 m = Mat4::Identity();
-            mx::Translate(m, F32(exe, 0x004ECAD8 + static_cast<uint32_t>(o.kind) * 8) + o.x,
-                          F32(exe, 0x004ECADC + static_cast<uint32_t>(o.kind) * 8), -1.02f);
+            mx::Translate(m, F32(exe, 0x005135D8 + static_cast<uint32_t>(o.kind) * 8) + o.x,
+                          F32(exe, 0x005135DC + static_cast<uint32_t>(o.kind) * 8), -1.02f);
             mx::Scale(m, s, s, s);
-            Draw(static_cast<int>(exe.U32(0x00579F7C + static_cast<uint32_t>(o.route + o.kind * 2) * 4)), m, 10, -1.0f,
+            Draw(static_cast<int>(exe.U32(0x005B484C + static_cast<uint32_t>(o.route + o.kind * 2) * 4)), m, 10, -1.0f,
                  false, -1, true);
         }
     }
@@ -1216,7 +990,6 @@ void World::Impl::PlayerContinue(Task& t) {
     if (!CanContinue()) P.contTimer = 1;
     bool expired = false;
     if (subState != 4) {
-        if (P.gun.fired != 0 && P.contTimer < 0x8000) P.contTimer = (P.contTimer & ~0xFFF) + 1;
         P.contTimer -= 0x2D;
         expired = P.contTimer < 1;
     }
@@ -1241,9 +1014,9 @@ void World::Impl::PlayerOutStart(Task& t) {
     Player& P = player[p];
     EnemyTask* b = playerBody[p].get();
     // mode != 7: 0x00416900 "GAME OVER" sprite 0x43E at x 0x00579F70[p], y 170 (HUD)
-    P.cb7C = 0x004151D0;
+    P.cb7C = pfn::kCb7CDeath;
     if (gameMode == 7 && b) {
-        AnimSetMotion(*b, static_cast<int>(exe.U32(0x004EC8B4 + static_cast<uint32_t>(p) * 4)));  // 0x00411930
+        AnimSetMotion(*b, static_cast<int>(exe.U32(0x00513434 + static_cast<uint32_t>(p) * 4)));  // 0x00411930
         b->anim.nodes[5].model = BodyGunModel(*this, p, 1);  // 0x00416810(t, 1)
     }
     if (b) {  // 0x00415A80: the body beside the players' point (route 0x009C8E88 offsets 0x00579EA8), angles 0
@@ -1253,7 +1026,7 @@ void World::Impl::PlayerOutStart(Task& t) {
         mx::RotZ(m, c.playerRoll);
         mx::RotY(m, c.playerYaw);
         mx::RotX(m, c.playerPitch);
-        const uint32_t e = 0x00579EA8 + static_cast<uint32_t>((p - 2 + route88 * 2) * 0xC);
+        const uint32_t e = 0x005B4778 + static_cast<uint32_t>((p - 2 + route88 * 2) * 0xC);
         const float local[3] = { F32(exe, e), 0.0f, F32(exe, e + 8) };
         mx::Transform(m, local, b->pos);
         b->rot[0] = b->rot[1] = b->rot[2] = 0;
@@ -1288,45 +1061,6 @@ void World::Impl::TaskPlayerCount(Task&) {
     else if (players == 2) playersInGame = 2;
 }
 
-// 0x00416B00: muzzle flashes (view space) and tracers (billboards), pass-1 mode 0xC
-void World::Impl::PlayerFlashes(int p) {
-    Player& P = player[p];
-    const int m1 = exe.S16(0x00579F78 + 2 * p), m2 = exe.S16(0x00579F7C + 2 * p);
-    for (int i = 0; i < 6; ++i) {
-        Player::Flash& f = P.flash[i];
-        if (f.counter > 8) f.active = false;
-        if (f.active && f.type != 3) {
-            Mat4 m = Mat4::Identity();
-            mx::Translate(m, f.pos[0], f.pos[1], f.pos[2]);
-            mx::RotY(m, f.yaw);
-            mx::RotX(m, f.pitch);
-            mx::Scale(m, 0.1f, 0.1f, 0.1f);
-            Draw(m1 + f.counter, m, 0xC, -1.0f, false, -1, true);
-            const float k = f.type == 4 ? 0.75f : 0.5f;
-            mx::Scale(m, k, k, k);
-            Draw(m2 + f.counter, m, 0xC, -1.0f, false, -1, true);
-        }
-        ++f.counter;
-        Player::Tracer& tr = P.tracer[i];
-        if (tr.counter > 0x3B || (tr.counter == 1 && hitFlag[p] != 0)) tr.active = false;
-        if (tr.active) {
-            for (int k = 0; k < 3; ++k) tr.pos[k] = tr.vel[k] + tr.pos[k];
-            if (tr.type == 5) {
-                if (modes) SpecialTracer5Draw(*this, tr.pos, tr.counter);  // world_modes_weapons.cpp
-            } else {
-                Mat4 m = cam.view;
-                mx::Translate(m, tr.pos[0], tr.pos[1], tr.pos[2]);
-                mx::ClearRotation(m);
-                tr.roll += 0x1000;
-                mx::RotZ(m, tr.roll);
-                Draw(m2 + 2, m, 0xC, -1.0f, false, -1, true);
-            }
-        }
-        ++tr.counter;
-        if (modes && runner && (runner->cfg.gameType == 1 || HordeActive(*this))) SpecialExtraDraw(*this, p, i);  // the third ring (game type 1)
-    }
-}
-
 void World::Impl::FillHud() {
     StampModelWaves();
     memcpy(cam.playerPos, playerPos, 12);
@@ -1355,19 +1089,12 @@ void World::Impl::FillHud() {
     hud.paused = paused;
     hud.typingPauseScreen = paused && cfg.portTyping && !TypingDrillGameActive(*this);
     hud.pausePlayer = pausePlayer;
-    for (int k = 0; k < 5; ++k) hud.portVolumes[k] = modes && modes->optPortRows ? modes->optVolume[k] : -1;  // port only
-    hud.portDisplayRequests = modes ? modes->optDisplayRequests : 0;
-    hud.portLightgunRequests = modes ? modes->optLightgunRequests : 0;
-    hud.portWiiRequests = modes ? modes->optWiiRequests : 0;
-    hud.netState = modes && gameMode == 15 ? modes->netState : 0;
     hud.stageResults = stageResults;
-    hud.randomizerSeed = RandomizerActive(*this) ? modes->randomizer.seed : 0;
-    hud.randomizerHash = RandomizerHash(*this);
-    hud.prototype = (prototype != nullptr) && gameMode == 6;
     hud.gameOverTimer = goTimer;
     hud.credits = cfg.credits;
     hud.effects = hudEffects;
     hud.sprites = hudSprites;
+    hud.rankingBook = front.rankPage != 0;
     if (residency) hud.texFiles = texFiles;
     else hud.texFiles.clear();
     // appended: FillHud can run more than once in a Step (a mode switch), World::Step clears the list first
@@ -1408,32 +1135,18 @@ void World::Impl::FillHud() {
     }
     hud.pickupItem = typingPickupItem;
     hud.railTick = runner ? runner->camera.railTick : 0;
-    hud.routeMapScroll = routeMapScroll;
     for (int p = 0; p < 2; ++p) {
         const Player& P = player[p];
         WorldHud::Player& h = hud.player[p];
-        h.aim[0] = P.aim[0];
-        h.aim[1] = P.aim[1];
-        h.fired = P.firedThisFrame;
         h.shots = P.shots;
         h.state = P.state;
         h.lives = P.lives;
         h.livesShown = P.livesShown;
         h.score = P.score;
-        h.ammo = P.ammo;
-        h.empty = P.empty != 0;
-        h.reloadBlink = P.reloadBlink;
         h.hits = P.hits;
         h.continueTimer = P.contTimer;
         h.continueShown = P.contShown;
         h.hitTimer = P.hitTimer;
-        h.inputKind = P.inputKind;
-        h.crosshair = P.crosshairOn;
-        h.crosshairPos[0] = P.crosshair[0];
-        h.crosshairPos[1] = P.crosshair[1];
-        h.gunX = P.gun.x;
-        h.gunY = P.gun.y;
-        h.gunValid = P.gun.valid != 0;
     }
 }
 

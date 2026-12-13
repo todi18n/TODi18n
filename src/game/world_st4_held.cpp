@@ -1,7 +1,7 @@
-// game::World - the stage-4 boss's carried objects (carried object type 2, definition 0x005644B0): taken from the boss's
+// game::World - the stage-4 boss's carried objects (carried object type 2, definition 0x004E2130): taken from the boss's
 // body by state 18 (0x00494F70), held in its hand (task 0x00443200: node 8), thrown at the target player (0x00442B90
 // state 4 -> 0x00443B90), stuck in front of the view after hitting (0x00444160) or deflected away when shot to pieces
-// (0x004423F0 type 2 -> 0x00444F70). Verification: notes/agents/stage4b.md.
+// (0x004423F0 type 2 -> 0x00444F70). Verification: the old stage4b note (removed).
 
 #include <cmath>
 #include <cstring>
@@ -33,7 +33,7 @@ float Bits(uint32_t u) {
     return f;
 }
 
-uint32_t Def(const World::Impl& w, int type) { return w.exe.U32(0x005644D8 + 4 * static_cast<uint32_t>(type)); }
+uint32_t Def(const World::Impl& w, int type) { return w.exe.U32(0x004E2158 + 4 * static_cast<uint32_t>(type)); }
 
 EnemyTask* HolderOf(World::Impl& w, HeldTask& k) {
     if (!k.holder) return nullptr;
@@ -78,7 +78,7 @@ void Throw(World::Impl& w, HeldTask& k, const Mat4& world) {
     float aimL[3] = { 0.0f, 0.0f, -15.0f };
     if (w.route != 1) {  // two players: beside the target (0x0055CB00 is a double, 3.0)
         double side = 0;
-        w.exe.Read(0x0055CB00, &side, 8);
+        w.exe.Read(0x004DA4D0, &side, 8);
         aimL[0] = static_cast<float>(static_cast<double>(k.slot121 * 2 - 1) * side);
     }
     float aim[3];
@@ -96,7 +96,7 @@ void Throw(World::Impl& w, HeldTask& k, const Mat4& world) {
     mx::Transform(r, l, v);
     k.vel[0] = v[0];
     k.vel[2] = v[2];
-    k.vel[1] = dy / frames - frames * k.acc[1] * F32(w.exe, 0x004C43AC);
+    k.vel[1] = dy / frames - frames * k.acc[1] * F32(w.exe, 0x004DA508);
     w.ts.Current()->fn = TaskThrownObj;  // 0x005926A8[4]
     k.fn = 0x00443B90;
 }
@@ -155,7 +155,7 @@ void TaskThrownObj(Task& t) {
     mx::GetTranslation(mv, k.viewPos);
     w.RegisterTarget(&k);
     HeldShotsExt(w, k, mv);
-    if (0 < k.hp && static_cast<float>(F64(w.exe, 0x00564520)) <= k.viewPos[2]) {
+    if (0 < k.hp && static_cast<float>(F64(w.exe, 0x004E2198)) <= k.viewPos[2]) {
         Mat4 v = w.cam.view;
         mx::Translate(v, k.pos[0], k.pos[1], k.pos[2]);
         mx::RotZ(v, k.rot[2]);
@@ -231,8 +231,8 @@ void TaskHeldStuck(Task& t) { TaskStuck(t); }
 // 0x004423F0, type 2 at hp 0: the velocity turned (about y) by the angle between it and the direction from the view
 // position to a point beside the view (0x004C4398 / 0x004C4C78), level flight (acc -0.0), task 0x00444F70
 void HeldType2Break(World::Impl& w, HeldTask& k) {
-    const float side = 0.0f < k.viewPos[0] ? F32(w.exe, 0x004C4398) : F32(w.exe, 0x004C4C78);
-    const float l[3] = { side - k.viewPos[0], 0.0f, F32(w.exe, 0x004C4C78) - k.viewPos[2] };
+    const float side = 0.0f < k.viewPos[0] ? F32(w.exe, 0x004DA558) : F32(w.exe, 0x004DA504);
+    const float l[3] = { side - k.viewPos[0], 0.0f, F32(w.exe, 0x004DA504) - k.viewPos[2] };
     float d[3];
     mx::TransformDir(w.cam.inverse, l, d);  // 0x004A8AF0 on the camera matrix
     const float dot = d[2] * k.vel[2] + d[0] * k.vel[0];

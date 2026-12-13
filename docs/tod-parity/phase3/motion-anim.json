@@ -1,0 +1,138 @@
+[
+ {
+  "name": "mot_file_names",
+  "hod2_va": "0x004D1B00",
+  "tod_va": "0x004F09A0",
+  "count": 49,
+  "stride": 4,
+  "notes": "u32 ptr -> \"name.bin\" in mot\\; entry 0 is null (indices 1..49, then null, then cp_demo.bin); names AND indices identical to Hod2 (proved by name compare). Port loop reads from n=0 until 8 misses; Tod: stop at the 49 names (entry 50 null, 51 cp_demo.bin has no file in Tod mot\\)"
+ },
+ {
+  "name": "mot_file_id_list_ptrs",
+  "hod2_va": "0x004E2B14",
+  "tod_va": "0x00500B78",
+  "count": 50,
+  "stride": 4,
+  "notes": "u32 ptr per mot file index (entry 0 null) -> s16[] of motion ids; same file indices; ids RENUMBERED, see idmap"
+ },
+ {
+  "name": "mot_file_id_counts",
+  "hod2_va": "0x004E2BDC",
+  "tod_va": "0x00500C40",
+  "count": 50,
+  "stride": 2,
+  "notes": "u16 count per file; differs in files 5(38->40),16(19->26),17(38->39),40(21->23),42(27->28),44(4->5),45(15->48),48(8->19)"
+ },
+ {
+  "name": "motion_file_of_id",
+  "hod2_va": "0x004E2C40",
+  "tod_va": "0x00500CA8",
+  "count": 1115,
+  "stride": 1,
+  "notes": "BYTE table motion id -> mot file index (port reads S16 & 0xFF as int8; <0 / 0 = not in any file). Tod 1115 ids (0..1114) vs Hod2 1058. For every mapped id Hod2 byte == Tod byte == file index (proved, 0 mismatches). Tod-only id 896 holds 0x26 (=38) though listed in file 44 (player6) - anomaly"
+ },
+ {
+  "name": "motion_ticks",
+  "hod2_va": "0x004E07D0",
+  "tod_va": "0x004FE640",
+  "count": 1115,
+  "stride": 2,
+  "notes": "s16 length in 60Hz ticks per motion id (Tod id space). Equal to Hod2 for 1051/1058 mapped ids; 7 changed (ticks_changed in idmap json)"
+ },
+ {
+  "name": "skeleton_roots",
+  "hod2_va": "0x004E0430",
+  "tod_va": "0x004FE298",
+  "count": 86,
+  "stride": 4,
+  "notes": "u32 ptr to root node per skeleton type; SAME type index 0..85; tree shape (offsets,flags,index,child lists) identical for all 86 (proved). Node modelId (+0) are Tod model ids (shifted); node layout 0x18 + 4*childCount unchanged. NB my first guess 0x4FE29C was off by one entry"
+ },
+ {
+  "name": "skeleton_node_counts",
+  "hod2_va": "0x004E0724",
+  "tod_va": "0x004FE590",
+  "count": 86,
+  "stride": 2,
+  "notes": "s16 rotation slots per skeleton type; identical values for all 86 types; also = node count of the tree (proved both games)"
+ },
+ {
+  "name": "enemy_attach_table",
+  "hod2_va": "0x0052ED08",
+  "tod_va": "0x00555E58",
+  "count": 86,
+  "stride": 4,
+  "notes": "u32 ptr per skeleton kind -> {count,defsPtr}; defs[i] -> def {model u32 +0, vertex-group data ptr +4, ... }; same kind index, same counts for all 86 kinds; def model ids are Tod ids (+841 for kind 1..4 etc.). Kinds without attachments point to the shared empty row (Hod2 0x52ED00)"
+ },
+ {
+  "name": "attach_skin_node_tab_default",
+  "hod2_va": "0x004ED1E0",
+  "tod_va": "0x005143D0",
+  "count": 18,
+  "stride": 20,
+  "notes": "0x168 bytes byte-identical (proved)"
+ },
+ {
+  "name": "attach_skin_node_tab_kind0E",
+  "hod2_va": "0x004ED348",
+  "tod_va": "0x00514538",
+  "count": 18,
+  "stride": 20,
+  "notes": "byte-identical"
+ },
+ {
+  "name": "attach_skin_node_tab_kind1F_46_4E",
+  "hod2_va": "0x004ED4B0",
+  "tod_va": "0x005146A0",
+  "count": 18,
+  "stride": 20,
+  "notes": "byte-identical"
+ },
+ {
+  "name": "attach_skin_node_tab_kind4C",
+  "hod2_va": "0x004ED618",
+  "tod_va": "0x00514808",
+  "count": 18,
+  "stride": 20,
+  "notes": "byte-identical"
+ },
+ {
+  "name": "attach_skin_node_tab_kind41",
+  "hod2_va": "0x004ED780",
+  "tod_va": "0x00514970",
+  "count": 18,
+  "stride": 20,
+  "notes": "byte-identical"
+ },
+ {
+  "name": "attach_skin_node_tab_kind53",
+  "hod2_va": "0x004ED8E8",
+  "tod_va": "0x00514AD8",
+  "count": 18,
+  "stride": 20,
+  "notes": "byte-identical; uniform shift +0x271F0 for all six"
+ },
+ {
+  "name": "actor20_node_flag_bytes",
+  "hod2_va": "0x00449610",
+  "tod_va": "0x00437DFC",
+  "count": 13,
+  "stride": 1,
+  "notes": "13 byte table inside .text (code-embedded, 00 02 01 02 02 01 02 02 02 01 02 02 01), exact byte match; index = node-2"
+ },
+ {
+  "name": "actor24_flash_step_float",
+  "hod2_va": "0x004C4D10",
+  "tod_va": "(none)",
+  "count": 1,
+  "stride": 4,
+  "notes": "float 0.3f (0x3E99999A); Tod has no identical neighbourhood - use literal 0.3f or locate in the Tod analog of 0x004835D0 (unknown)"
+ },
+ {
+  "name": "motion_state_ram",
+  "hod2_va": "0x009A37E4",
+  "tod_va": "0x00A0D544",
+  "count": 1115,
+  "stride": 8,
+  "notes": "RAM (not exe). Tod: ptr at 0x00A0D540+id*8, state byte (0/1/2) at 0x00A0D544 (stride per decompile of FUN_00476380 is uncertain: \"[id*4]\" in Ghidra on an undefined4 view; verify)"
+ }
+]

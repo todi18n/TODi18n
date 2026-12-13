@@ -1,6 +1,6 @@
 # Skipped-model survey of a full Arcade warp run (s60, 2026-11-14)
 
-Run: `HOTD2_SKIPLOG=1 HOTD2_SKIPCOUNT=1 HOTD2_WARP=16 HOTD2_AUTOTYPE=1 start_port.sh --arcade 1` (two passes over all chapters). `SKIP` lines now
+Run: `TOD_SKIPLOG=1 TOD_SKIPCOUNT=1 TOD_WARP=16 TOD_AUTOTYPE=1 start_port.sh --arcade 1` (two passes over all chapters). `SKIP` lines now
 end in `src N` = `typingReference.SourceModel(model)` (0 = no mapping). **A positive `src` does NOT mean the id is a TOD id**: `SourceModel` is keyed by
 TOD source ids, and a native id often collides with an unrelated key (char_adv04 699 -> eff_boss6 650), so a generic "draw SourceModel(skipped id)"
 fallback was tried and dropped. The raft planks (`CH2-BOSS-BRIDGE.md`) were a real TOD id only because the record field is a model id the importer

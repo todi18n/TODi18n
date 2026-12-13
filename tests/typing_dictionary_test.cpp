@@ -1,4 +1,5 @@
-// JSON reader / writer, the dictionary schema, cell <-> Unicode, edits as overrides, the user's file.
+// JSON reader / writer, cell <-> Unicode, edits as records by key and the overrides they make, the user's file and shared files.
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -6,11 +7,14 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include "dictionary_support.h"
 #include "game/json_mini.h"
 #include "game/typing_catalogue.h"
 #include "game/typing_dictionary.h"
 #include "game/typing_names.h"
 #include "game/typing_language.h"
+#include "game/typing_keys.h"
+#include "game/typing_translations.h"
 #include "game/typing_words.h"
 
 using namespace game;
@@ -39,7 +43,7 @@ int main(int argc, char** argv) {
     // ---- hostile files (security review 2026-11-12): hangs and memory bills a small file must not cause
     {
         const auto since = [](std::chrono::steady_clock::time_point t) { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count(); };
-        const std::string head = "{\"format\":\"todi18n-dictionary\",\"version\":1,\"language\":\"en-GB\",\"banks\":";
+        const std::string head = "{\"format\":\"todi18n-translations\",\"version\":1,\"language\":\"en-GB\",\"translations\":";
         // many distinct keys: the duplicate check was quadratic (80000 keys took 15 s, 300000 minutes)
         std::string keys = "{";
         for (int i = 0; i < 200000; ++i) keys += (i ? ",\"k" : "\"k") + std::to_string(i) + "\":0";
@@ -53,34 +57,35 @@ int main(int argc, char** argv) {
         for (size_t i = 0; i < kJsonMaxValues + 10; ++i) flood += i ? ",0" : "0";
         flood += "]";
         CHECK(!Parses(flood.c_str()));
-        // a bank name of 100 KB is quoted in a message cut to a few hundred bytes
+        // a key of 100 KB is quoted in a message cut to a few hundred bytes
         {
-            Dictionary d;
+            UserTranslations d;
             std::vector<std::string> problems;
             const std::string big(100000, 'B');
-            CHECK(DictionaryFromJson(head + "{\"" + big + "\":[\"a\"]}}", d, problems));
-            CHECK(DictionaryApply(d, false, problems));
-            CHECK(problems.size() == 1);
-            CHECK(problems[0].size() < 260 && problems[0].rfind("warning", 0) == 0);
+            CHECK(!TranslationsFromJson(head + "[{\"key\":\"" + big + "\",\"text\":\"a\"}]}", d, problems));
+            CHECK(!problems.empty() && problems[0].size() < 260 && ValidUtf8Text(problems[0]));
             problems.clear();
-            CHECK(!DictionaryFromJson(head + "{\"Z000L010\":[{\"text\":\"a\",\"" + big + "\":1}]}}", d, problems));
+            DictionaryApplyTranslations(UserTranslations{"en-GB", {}, {{big + ".0001", "a", -1, -1, {}}}}, false, problems, nullptr);
+            for (const auto& m : problems) CHECK(m.size() < 260);
+            problems.clear();
+            CHECK(!TranslationsFromJson(head + "[{\"key\":\"Z000L010.0001\",\"text\":\"a\",\"" + big + "\":1}]}", d, problems));
             CHECK(!problems.empty() && problems[0].size() < 260);
             // a cut never splits a UTF-8 character
             problems.clear();
             std::string wide;
             for (int i = 0; i < 200; ++i) wide += "\xC3\xA4";
-            CHECK(!DictionaryFromJson(head + "{\"Z000L010\":[{\"text\":\"a\",\"" + wide + "\":1}]}}", d, problems));
+            CHECK(!TranslationsFromJson(head + "[{\"key\":\"Z000L010.0001\",\"text\":\"a\",\"" + wide + "\":1}]}", d, problems));
             CHECK(!problems.empty() && ValidUtf8Text(problems[0]));
         }
         // a million bad entries make at most 50 messages
         {
-            Dictionary d;
+            UserTranslations d;
             std::vector<std::string> problems;
             std::string list = "[";
             for (int i = 0; i < 150000; ++i) list += i ? ",{}" : "{}";
             list += "]";
             t0 = std::chrono::steady_clock::now();
-            CHECK(!DictionaryFromJson(head + "{\"Z000L010\":" + list + "}}", d, problems));
+            CHECK(!TranslationsFromJson(head + list + "}", d, problems));
             CHECK(problems.size() <= 51);
             CHECK(since(t0) < 5.0);
         }
@@ -113,32 +118,35 @@ int main(int argc, char** argv) {
         CHECK(german == total);
         CHECK(TypingLanguageSet("", dir));
     }
-    // ---- English (built-in): export, schema, an edit
+    // ---- English (built-in): nothing is an edit until the user changes a word
     CHECK(TypingLanguageSet("", dir));
     const std::filesystem::path tmp = std::filesystem::temp_directory_path() / "dict-test";
     std::filesystem::create_directories(tmp);
     DictionarySetUserPrefix((tmp / "save").string());
     DictionaryInstallHook();
     std::filesystem::remove(DictionaryUserFile(""));
-    const Dictionary full = DictionaryExport(false);
-    CHECK(full.language == "en-GB" && full.banks.size() >= 491);
+    DictionaryResetAll();
+    const TestBanks full = ExportAll();
+    CHECK(DictionaryUserTranslations().language == "en-GB" && full.banks.size() >= 491 && full.banks.at("Z000L010").size() == 395);
+    CHECK(DictionaryEntryKey("Z000L010", 0) == "Z000L010.0001" && DictionaryEntryKey("SHORT", 2) == "SHORT.0003" && DictionaryEntryKey("Z000L010", 395).empty());
     {
         std::vector<std::string> problems;
-        Dictionary back;
-        CHECK(DictionaryFromJson(DictionaryToJson(full), back, problems));
-        CHECK(back.banks.size() == full.banks.size() && back.banks.at("Z000L010").size() == 395);
-        CHECK(DictionaryApply(back, false, problems));                // identical: nothing becomes an edit
-        CHECK(DictionaryExport(true).banks.empty());
+        UserTranslations none = DictionaryUserTranslations();
+        CHECK(none.translations.empty() && none.keys.empty());
+        CHECK(DictionaryApplyTranslations(none, false, problems, nullptr) && !DictionaryEdited("Z000L010"));   // nothing to apply: nothing becomes an edit
+        // a record that says what the game says is a translation in English too (the shipped words are all translated, so it is dropped)
+        std::string problem;
+        DictRecord first;
+        CHECK(DictionaryEntry("Z000L010", 0, first) && DictionaryEditEntry("Z000L010", 0, first.text, problem) == 0 && !DictionaryEdited("Z000L010"));
     }
+    // edit: change one word, add one (inserted at its measure position), refuse what cannot be stored
+    auto makeEdit = [&]() {
+        std::string problem;
+        CHECK(DictionaryEditEntry("Z000L010", 3, "zzz", problem) >= 0);
+        CHECK(DictionaryAddEntry("Z000L010", "A", problem) == 0);     // measure computed (small) -> sorted to the front
+    };
     {
-        // edit: change one word, add one (inserted at its measure position), reject a fixed bank with a wrong count
-        Dictionary edit;
-        edit.language = "en-GB";
-        edit.banks["Z000L010"] = full.banks.at("Z000L010");
-        edit.banks["Z000L010"][3].text = "zzz";
-        edit.banks["Z000L010"].push_back({-1, -1, "A"});    // measure computed (small) -> sorted to the front
-        std::vector<std::string> problems;
-        CHECK(DictionaryApply(edit, false, problems));
+        makeEdit();
         const auto* bank = FindTypingWordBank("Z000L010");
         const auto words = TypingWords(*bank);
         CHECK(words.size() == 396 && words[0].text == "A" && words[0].measure == DictionaryMeasure("A"));
@@ -147,6 +155,14 @@ int main(int argc, char** argv) {
         CHECK(found);
         for (size_t i = 1; i < words.size(); ++i) CHECK(words[i - 1].measure <= words[i].measure);
         CHECK(TypingLanguageHasOverride("", "Z000L010"));
+        // the records: the edited word by its key, the added one by a key of the user's own
+        {
+            const UserTranslations mine = DictionaryUserTranslations();
+            CHECK(mine.translations.size() == 2 && mine.keys.size() == 1 && mine.keys[0].bank == "Z000L010" && mine.keys[0].name.rfind("en-GB:", 0) == 0);
+            bool edited = false, own = false;
+            for (const auto& r : mine.translations) { edited |= r.text == "zzz" && r.key.rfind("Z000L010.", 0) == 0; own |= r.text == "A" && r.key == mine.keys[0].name; }
+            CHECK(edited && own);
+        }
         // save, drop, load again
         CHECK(DictionarySaveUser());
         CHECK(std::filesystem::exists(DictionaryUserFile("")));
@@ -165,96 +181,84 @@ int main(int argc, char** argv) {
             CHECK(DictionaryLoadUser("") && !DictionaryLoadProblem("").empty() && DictionaryLoadProblem("de").empty());   // a repeat load (file already moved) keeps the report, other languages see none
             CHECK(!std::filesystem::exists(path) && std::filesystem::exists(path + ".bad"));
             CHECK(TypingWords(*bank).size() == 395);
-            { std::vector<std::string> pr; CHECK(DictionaryApply(edit, false, pr) && DictionarySaveUser()); }
+            makeEdit();
+            CHECK(DictionarySaveUser());
             DictionaryResetAll();
             CHECK(DictionaryLoadUser("") && DictionaryLoadProblem("").empty());
             std::filesystem::remove(path + ".bad");
             DictionaryReset("Z000L010");
             CHECK(DictionarySaveUser() && !std::filesystem::exists(path));
+            // a file of another language, and an old whole-bank file: not usable, kept aside
+            { std::ofstream out(path, std::ios::binary); out << "{\"format\":\"todi18n-translations\",\"version\":1,\"language\":\"de\",\"translations\":[]}"; }
+            CHECK(!DictionaryLoadUser("") && std::filesystem::exists(path + ".bad"));
+            std::filesystem::remove(path + ".bad");
+            { std::ofstream out(path, std::ios::binary); out << "{\"format\":\"todi18n-dictionary\",\"version\":1,\"language\":\"en-GB\",\"banks\":{}}"; }
+            CHECK(!DictionaryLoadUser("") && std::filesystem::exists(path + ".bad"));
+            std::filesystem::remove(path + ".bad");
         }
         // no save path: edits cannot be written, and the caller is told
         {
             DictionarySetUserPrefix("");
             CHECK(DictionarySaveUser());   // nothing edited, nothing lost
-            std::vector<std::string> pr;
-            CHECK(DictionaryApply(edit, false, pr) && !DictionarySaveUser());
+            makeEdit();
+            CHECK(!DictionarySaveUser());
             DictionaryResetAll();
             DictionarySetUserPrefix((tmp / "save").string());
         }
     }
     {
-        Dictionary bad;
-        bad.language = "en-GB";
-        bad.banks["ZE04L101"] = {{-1, -1, "only one"}};            // story banks have exactly 4
-        bad.banks["Z000L020"] = {{-1, -1, "caf\xC3\xA9"}};         // not available in English
-        bad.banks["NOPE"] = {{-1, -1, "x"}};
+        // a file the language cannot take: nothing of it is installed (all or nothing)
         std::vector<std::string> problems;
-        CHECK(!DictionaryApply(bad, false, problems));
-        CHECK(problems.size() >= 3);
+        UserTranslations bad;
+        bad.language = "en-GB";
+        bad.translations.push_back({"Z000L020.0001", "caf\xC3\xA9", -1, -1, {}});     // not available in English
+        bad.translations.push_back({"ZE04L101.0001", "fine", -1, -1, {}});
+        bad.translations.push_back({"NOPE.0001", "x", -1, -1, {}});                  // no such bank: skipped with a warning
+        CHECK(!DictionaryApplyTranslations(bad, false, problems, nullptr));
+        CHECK(problems.size() >= 2);
         CHECK(!TypingLanguageHasOverride("", "Z000L020") && !TypingLanguageHasOverride("", "ZE04L101"));
-        Dictionary other = full;
+        bad.translations.erase(bad.translations.begin());
+        problems.clear();
+        CHECK(DictionaryApplyTranslations(bad, false, problems, nullptr) && TypingLanguageHasOverride("", "ZE04L101") && !problems.empty() && problems[0].rfind("warning:", 0) == 0);
+        DictionaryResetAll();
+        // a local key in a bank of a fixed size, a key of a retired name, a file for another language
+        UserTranslations fixed;
+        fixed.language = "en-GB";
+        fixed.keys.push_back({"en-GB:aaaa", "ZE04L101"});
+        fixed.translations.push_back({"en-GB:aaaa", "a", -1, -1, {}});
+        problems.clear();
+        CHECK(!DictionaryApplyTranslations(fixed, false, problems, nullptr));
+        UserTranslations other = DictionaryUserTranslations();
         other.language = "de";
         problems.clear();
-        CHECK(!DictionaryApply(other, false, problems));
-        Dictionary d;
-        CHECK(!DictionaryFromJson("{\"format\":\"x\",\"version\":1}", d, problems));
-        CHECK(!DictionaryFromJson("{\"format\":\"todi18n-dictionary\",\"version\":2,\"language\":\"de\",\"banks\":{}}", d, problems));
+        CHECK(!DictionaryApplyTranslations(other, false, problems, nullptr));
+        UserTranslations d;
+        CHECK(!TranslationsFromJson("{\"format\":\"x\",\"version\":1}", d, problems));
+        CHECK(!TranslationsFromJson("{\"format\":\"todi18n-translations\",\"version\":2,\"language\":\"de\",\"translations\":[]}", d, problems));
     }
-    // ---- explicit roles in the file
+    // ---- the first-letter rule of a quiz is a warning on import, not an error
     {
-        const std::string quiz = DictCategoryGroups(DictCategory::Quiz)[0].bank, survey = DictCategoryGroups(DictCategory::Survey)[0].bank;
-        const std::string text = DictionaryToJson(full);
-        CHECK(text.find("\"correct\"") != std::string::npos && text.find("\"wrong\"") != std::string::npos);
-        CHECK(text.find("\"weight\"") != std::string::npos && text.find("\"flags\"") == std::string::npos);
-        std::vector<std::string> problems;
-        Dictionary back;
-        CHECK(DictionaryFromJson(text, back, problems));
-        CHECK(back.banks.at(quiz).size() == 19 && back.banks.at(survey).size() == 4);
-        for (size_t i = 1; i < 4; ++i) CHECK(back.banks.at(survey)[i].flags == full.banks.at(survey)[i].flags);
-        auto parse = [&](const std::string& banks) {
-            std::vector<std::string> p; Dictionary d;
-            const bool ok = DictionaryFromJson("{\"format\":\"todi18n-dictionary\",\"version\":1,\"language\":\"en-GB\",\"banks\":{" + banks + "}}", d, p);
-            return std::make_pair(ok, p);
-        };
-        auto answers = [](int n, const char* prefix) { std::string out; for (int i = 0; i < n; ++i) out += std::string(i ? "," : "") + "\"" + prefix + char('a' + i) + "\""; return out; };
-        const std::string q = "\"" + quiz + "\":{\"question\":\"Q?\",\"correct\":[" + answers(8, "c") + "],\"wrong\":[" + answers(10, "w") + "]}";
-        CHECK(parse(q).first);
-        CHECK(!parse("\"" + quiz + "\":{\"question\":\"Q?\",\"correct\":[" + answers(7, "c") + "],\"wrong\":[" + answers(10, "w") + "]}").first);   // 7 correct
-        CHECK(!parse("\"" + quiz + "\":{\"question\":\"Q?\",\"correct\":[" + answers(8, "c") + "]}").first);                                        // no wrong list
-        CHECK(!parse("\"" + quiz + "\":[\"a\"]").first);                                                                                          // a plain list
-        CHECK(!parse("\"" + quiz + "\":{\"question\":\"Q?\",\"extra\":1,\"correct\":[" + answers(8, "c") + "],\"wrong\":[\"x\"]}").first);
-        CHECK(!parse("\"Z000L010\":[{\"text\":\"a\",\"flags\":1}]").first);                                                                    // flags are gone
-        CHECK(!parse("\"Z000L010\":[{\"text\":\"a\",\"weight\":1}]").first);                                                                   // weight only on survey answers
-        const std::string sv = "\"" + survey + "\":{\"question\":\"Q\",\"answers\":[";
-        CHECK(parse(sv + "{\"text\":\"a\",\"weight\":0},{\"text\":\"b\",\"weight\":1},{\"text\":\"c\",\"weight\":2}]}").first);
-        CHECK(!parse(sv + "{\"text\":\"a\",\"weight\":0},{\"text\":\"b\",\"weight\":1},{\"text\":\"c\",\"weight\":3}]}").first);        // weight 3
-        CHECK(!parse(sv + "{\"text\":\"a\",\"weight\":0},{\"text\":\"b\"},{\"text\":\"c\",\"weight\":2}]}").first);                       // no weight
-        CHECK(!parse(sv + "{\"text\":\"a\",\"weight\":0},{\"text\":\"b\",\"weight\":1}]}").first);                                            // 2 answers
-        // the first-letter rule is a warning on import, not an error
-        Dictionary same;
+        const std::string quiz = DictCategoryGroups(DictCategory::Quiz)[0].bank;
+        UserTranslations same;
+        same.language = "en-GB";
+        for (size_t i = 9; i < DictionaryBankSize(quiz); ++i) same.translations.push_back({DictionaryEntryKey(quiz, i), "Zed " + std::to_string(i), -1, -1, {}});
         std::vector<std::string> p2;
-        CHECK(DictionaryFromJson("{\"format\":\"todi18n-dictionary\",\"version\":1,\"language\":\"en-GB\",\"banks\":{" +
-            std::string("\"") + quiz + "\":{\"question\":\"Q?\",\"correct\":[" + answers(8, "c") + "],\"wrong\":[" + answers(10, "c") + "]}}}", same, p2));
-        p2.clear();
-        CHECK(DictionaryApply(same, false, p2));
+        CHECK(DictionaryApplyTranslations(same, false, p2, nullptr));
         CHECK(!p2.empty() && p2[0].rfind("warning:", 0) == 0);
         DictionaryResetAll();
     }
-    // ---- symbols (reference-line languages) survive the file, in any kind of bank
+    // ---- symbols (reference-line languages) are in the file, in any kind of bank
     {
-        Dictionary d;
-        d.language = "ja";
-        DictRecord r;
-        r.text = "no";
-        r.symbols = {{0x306E, 0, 2}};
-        d.banks["Z000L010"] = {r};
-        std::string json = DictionaryToJson(d);
+        UserTranslations u;
+        u.language = "ja";
+        u.translations.push_back({"Z000L010.0001", "no", -1, -1, {DictionarySymbolString({0x306E, 0, 2})}});
+        const std::string json = TranslationsToJson(u);
         CHECK(json.find("\"symbols\"") != std::string::npos);
         if (const char* keep = std::getenv("TODI18N_KEEP_SYMBOLS")) { std::ofstream out(keep, std::ios::binary | std::ios::trunc); out << json; }
-        Dictionary back;
+        UserTranslations back;
         std::vector<std::string> problems;
-        CHECK(DictionaryFromJson(json, back, problems) && back.banks.at("Z000L010")[0].symbols.size() == 1);
-        CHECK(back.banks.at("Z000L010")[0].symbols[0].cp == 0x306E && back.banks.at("Z000L010")[0].symbols[0].end == 2);
+        DictSymbol sy;
+        CHECK(TranslationsFromJson(json, back, problems) && back.translations[0].symbols.size() == 1 && DictionaryParseSymbol(back.translations[0].symbols[0], sy) && sy.cp == 0x306E && sy.end == 2);
     }
     // ---- single edits
     {
@@ -283,7 +287,7 @@ int main(int argc, char** argv) {
         DictionaryResetAll();
         CHECK(!DictionaryEdited("Z000L020") && DictionaryBankSize("Z000L020") == before);
     }
-    // ---- origin of entries: added vs edited (s34)
+    // ---- origin of entries: the user's own words (local keys) vs edited shipped ones
     {
         CHECK(TypingLanguageSet("", dir));
         DictionaryResetAll();
@@ -291,23 +295,25 @@ int main(int argc, char** argv) {
         const std::string bank = "Z000L030";
         const size_t shipped = DictionaryBankSize(bank);
         const int added = DictionaryAddEntry(bank, "zzorigin", problem);
-        CHECK(added >= 0 && DictionaryDeletable(bank, size_t(added)));
-        // edit a SHIPPED entry while additions exist: must not become deletable (was the bug)
+        CHECK(added >= 0 && DictionaryDeletable(bank, size_t(added)) && TypingKeyParse(DictionaryEntryKey(bank, size_t(added))).kind == TypingKeyKind::Local);
+        // edit a SHIPPED entry while additions exist: must not become deletable
         DictRecord r;
         int victim = -1;
         for (size_t i = 0; i < DictionaryBankSize(bank) && victim < 0; ++i) if (!DictionaryDeletable(bank, i)) victim = int(i);
         CHECK(victim >= 0 && DictionaryEntry(bank, size_t(victim), r));
+        const std::string victimKey = DictionaryEntryKey(bank, size_t(victim));
         const int moved = DictionaryEditEntry(bank, size_t(victim), "yyedited", problem);
-        CHECK(moved >= 0 && DictionaryEntry(bank, size_t(moved), r) && r.text == "yyedited");
+        CHECK(moved >= 0 && DictionaryEntry(bank, size_t(moved), r) && r.text == "yyedited" && DictionaryEntryKey(bank, size_t(moved)) == victimKey);   // the key stays
         CHECK(!DictionaryDeletable(bank, size_t(moved)));
         CHECK(!DictionaryDeleteEntry(bank, size_t(moved), problem));
         size_t deletable = 0;
         int addedNow = -1;
         for (size_t i = 0; i < DictionaryBankSize(bank); ++i) if (DictionaryDeletable(bank, i)) { ++deletable; addedNow = int(i); }
         CHECK(deletable == 1 && DictionaryEntry(bank, size_t(addedNow), r) && r.text == "zzorigin");
-        // editing the added entry keeps it added; an unrelated reset of another bank keeps the flags of this one
+        // editing the added entry keeps it added and keeps its key; an unrelated reset of another bank keeps this one
+        const std::string ownKey = DictionaryEntryKey(bank, size_t(addedNow));
         const int again = DictionaryEditEntry(bank, size_t(addedNow), "zzorigin2", problem);
-        CHECK(again >= 0 && DictionaryDeletable(bank, size_t(again)));
+        CHECK(again >= 0 && DictionaryDeletable(bank, size_t(again)) && DictionaryEntryKey(bank, size_t(again)) == ownKey);
         CHECK(DictionaryAddEntry("Z000L040", "zzother", problem) >= 0);
         DictionaryReset("Z000L040");
         CHECK(DictionaryDeletable(bank, size_t(again)) && !DictionaryDeletable(bank, size_t(moved)));
@@ -323,19 +329,16 @@ int main(int argc, char** argv) {
             CHECK(n == 2);
         }
         // file round trip keeps the distinction (the user's file and an export -> import)
-        const std::string json = DictionaryToJson(DictionaryExport(true));
-        CHECK(json.find("\"added\": true") != std::string::npos || json.find("\"added\":true") != std::string::npos);
-        Dictionary back;
+        const std::string json = TranslationsToJson(DictionaryUserTranslations());
+        CHECK(json.find("\"keys\"") != std::string::npos);
+        UserTranslations back;
         std::vector<std::string> problems;
-        CHECK(DictionaryFromJson(json, back, problems));
-        size_t marked = 0;
-        for (const auto& rec : back.banks.at(bank)) marked += rec.added == 1;
-        CHECK(marked == 2);
+        CHECK(TranslationsFromJson(json, back, problems) && back.keys.size() == 2 && back.translations.size() == 3);
         DictionaryResetAll();
-        CHECK(DictionaryApply(back, false, problems));
+        CHECK(DictionaryApplyTranslations(back, false, problems, nullptr));
         size_t del = 0;
         for (size_t i = 0; i < DictionaryBankSize(bank); ++i) del += DictionaryDeletable(bank, i);
-        CHECK(del == 2 && DictionaryToJson(DictionaryExport(true)) == json);
+        CHECK(del == 2 && TranslationsToJson(DictionaryUserTranslations()) == json);
         // the same through a full export file
         const std::string file = (tmp / "origin.json").string();
         CHECK(DictionaryExportFile(file, problem));
@@ -351,33 +354,19 @@ int main(int argc, char** argv) {
         del = 0;
         for (size_t i = 0; i < DictionaryBankSize(bank); ++i) del += DictionaryDeletable(bank, i);
         CHECK(del == 2);
-        // Reset restores the shipped bank; nothing is deletable afterwards
-        DictionaryReset(bank);
-        CHECK(!DictionaryEdited(bank) && DictionaryBankSize(bank) == shipped && !DictionaryDeletable(bank, 0));
-        // an old file (no "added" keys) is read by the old rule
+        // deleting a word of your own removes its key and its record; Reset restores the shipped bank, nothing is deletable afterwards
         {
-            Dictionary old;
-            old.language = "en-GB";
-            auto& list = old.banks[bank];
-            for (const auto& w : TypingShippedWords(bank)) list.push_back({-1, -1, DictionaryCellsToText(w.text), {}, -1});
-            list.push_back({-1, -1, "zzlegacy", {}, -1});
-            list[3].text = "xxlegacyedit";
-            std::vector<std::string> pr;
-            CHECK(DictionaryApply(old, false, pr));
-            size_t cnt = 0;
-            for (size_t i = 0; i < DictionaryBankSize(bank); ++i) if (DictionaryDeletable(bank, i)) { ++cnt; }
-            CHECK(cnt == 2);   // old rule: the edited text counts as an addition too (ambiguous in old files)
-            DictionaryReset(bank);
+            size_t first = 0;
+            while (!DictionaryDeletable(bank, first)) ++first;
+            CHECK(DictionaryDeleteEntry(bank, first, problem) && DictionaryBankSize(bank) == shipped + 1 && DictionaryUserTranslations().keys.size() == 1);
         }
-        // "added" in a bank with a fixed size is refused; a non-boolean is a parse error
+        DictionaryReset(bank);
+        CHECK(!DictionaryEdited(bank) && DictionaryBankSize(bank) == shipped && !DictionaryDeletable(bank, 0) && DictionaryUserTranslations().translations.empty());
+        // a record for a bank that is not a pool: a local key there is refused; a local key nobody defined is a parse error
         {
-            const char* fixed = "{\"format\":\"todi18n-dictionary\",\"version\":1,\"language\":\"en-GB\",\"banks\":{\"ZE04L101\":[{\"text\":\"a\",\"added\":true},\"b\",\"c\",\"d\"]}}";
-            Dictionary f;
+            UserTranslations f;
             std::vector<std::string> pr;
-            CHECK(DictionaryFromJson(fixed, f, pr) && !DictionaryApply(f, false, pr));
-            const char* bad = "{\"format\":\"todi18n-dictionary\",\"version\":1,\"language\":\"en-GB\",\"banks\":{\"Z000L030\":[{\"text\":\"a\",\"added\":1}]}}";
-            pr.clear();
-            CHECK(!DictionaryFromJson(bad, f, pr));
+            CHECK(!TranslationsFromJson("{\"format\":\"todi18n-translations\",\"version\":1,\"language\":\"en-GB\",\"translations\":[{\"key\":\"en-GB:zz\",\"text\":\"a\"}]}", f, pr));
         }
         DictionaryResetAll();
         CHECK(DictionarySaveUser());   // no edits left: removes the file
@@ -389,19 +378,16 @@ int main(int argc, char** argv) {
         const std::string file = (tmp / DictionaryFileName()).string();
         std::string problem;
         CHECK(DictionaryFileName() == "todi18n-en-GB.json" && DictionaryExportFile(file, problem));
-        if (const char* keep = std::getenv("TODI18N_KEEP_EXPORT")) std::filesystem::copy_file(file, keep, std::filesystem::copy_options::overwrite_existing);   // for tools/make_dictionary_schema.py --check
         std::vector<std::string> problems;
         int banks = 0;
-        CHECK(DictionaryImportFile(file, problems, &banks) && banks >= 491 && DictionaryExport(true).banks.empty());   // unchanged: no edits
-        std::string text;
-        { std::ifstream in(file, std::ios::binary); std::ostringstream o; o << in.rdbuf(); text = o.str(); }
-        const size_t at = text.find("\"text\": \"Ay\"");
-        CHECK(at != std::string::npos);
-        text.replace(at, 12, "\"text\": \"Qx\"");
-        { std::ofstream out(file, std::ios::binary | std::ios::trunc); out << text; }
+        CHECK(DictionaryImportFile(file, problems, &banks) && banks == 0 && !DictionaryEdited("Z000L010"));   // an export of nothing: no edits
+        UserTranslations one;
+        one.language = "en-GB";
+        one.translations.push_back({"Z000L010.0002", "Qx", -1, -1, {}});          // the second word of pool 1 ("Ay")
+        { std::ofstream out(file, std::ios::binary | std::ios::trunc); out << TranslationsToJson(one); }
         const bool imported = DictionaryImportFile(file, problems, &banks);
         for (const auto& p : problems) std::fprintf(stderr, "problem: %s\n", p.c_str());
-        CHECK(imported && DictionaryEdited("Z000L010"));
+        CHECK(imported && banks == 1 && DictionaryEdited("Z000L010"));
         bool found = false;
         for (const auto& w : TypingWords(*FindTypingWordBank("Z000L010"))) found = found || w.text == "Qx";
         CHECK(found);
@@ -419,45 +405,46 @@ int main(int argc, char** argv) {
         CHECK(DictionaryEntryEnglish(bank, 0) == "Which is a type of fish?");
         CHECK(DictionaryBankProgress(bank).translatedEntries == 0);
         CHECK(!TypingLanguageBankPlaceholder("Z000L010") && DictionaryShipped("Z000L010"));
-        const Dictionary ru = DictionaryExport(false);
-        CHECK(std::find(ru.fallback.begin(), ru.fallback.end(), bank) != ru.fallback.end());
-        CHECK(ru.banks.at(bank).at(0).text == "Which is a type of fish?");
+        CHECK(DictionaryEntryEnglish(bank, 1) == std::string(TypingEnglishWords(bank)[1].text));   // the editor shows the source readable
+        std::string problem;
+        CHECK(DictionaryEditEntry(bank, 0, DictionaryCellsToText(TypingEnglishWords(bank)[1].text), problem) == 0 && !DictionaryEntryUntranslated(bank, 0) && DictionaryEntryUntranslated(bank, 1));
+        DictionaryResetAll();
     }
-    // ---- German: letters the language took over are real Unicode in the file, and come back
+    // ---- German: letters the language took over are real Unicode, and come back
     CHECK(TypingLanguageSet("de", dir));
     {
-        const Dictionary de = DictionaryExport(false);
-        CHECK(de.language == "de");
         bool umlaut = false;
-        for (const auto& r : de.banks.at("Z000L010")) umlaut = umlaut || r.text.find("\xC3\xA4") != std::string::npos || r.text.find("\xC3\xB6") != std::string::npos || r.text.find("\xC3\xBC") != std::string::npos;
+        for (size_t i = 0; i < DictionaryBankSize("Z000L010"); ++i) {
+            DictRecord r;
+            CHECK(DictionaryEntry("Z000L010", i, r));
+            umlaut = umlaut || r.text.find("\xC3\xA4") != std::string::npos || r.text.find("\xC3\xB6") != std::string::npos || r.text.find("\xC3\xBC") != std::string::npos;
+        }
         CHECK(umlaut);
+        CHECK(DictionaryUserTranslations().language == "de");
         std::string cells, problem;
         CHECK(DictionaryTextToCells("B\xC3\xA4r", cells, problem) && cells.size() == 3);
         CHECK(DictionaryCellsToText(cells) == "B\xC3\xA4r");
-        CHECK(!DictionaryTextToCells("B#r", cells, problem));        // '#' is the a-umlaut's cell, not typable as itself
+        // '#' is the a-umlaut's cell: typed as itself it is the cell with bit 7 set, drawn as the plain character
+        CHECK(DictionaryTextToCells("B#r", cells, problem) && cells.size() == 3 && static_cast<unsigned char>(cells[1]) == ('#' | 0x80));
+        CHECK(DictionaryCellsToText(cells) == "B#r" && cells != "B#r");
+        CHECK(DictionaryTextToCells("B\xC3\xA4r#1", cells, problem) && DictionaryCellsToText(cells) == "B\xC3\xA4r#1");
         CHECK(!DictionaryTextToCells("\xE6\x97\xA5", cells, problem));
     }
-    // ---- every installed language: export -> JSON -> import changes nothing (the cell mapping is lossless)
+    // ---- every installed language: the cell mapping is lossless, and an edit survives export -> import and the user's file
     for (const auto& info : TypingLanguagesInstalled(dir)) {
         CHECK(TypingLanguageSet(info.code, dir));
         std::filesystem::remove(DictionaryUserFile(info.code));
         DictionaryResetAll();
-        const Dictionary d = DictionaryExport(false);
-        std::vector<std::string> problems;
-        Dictionary back;
-        const std::string json = DictionaryToJson(d);
-        if (const char* keep = std::getenv("TODI18N_KEEP_DIR")) { std::ofstream out(std::string(keep) + "/todi18n-" + info.code + ".json", std::ios::binary | std::ios::trunc); out << json; }   // for tools/make_dictionary_schema.py --check
-        CHECK(DictionaryFromJson(json, back, problems));
-        const bool ok = DictionaryApply(back, false, problems);
-        if (!ok) { std::fprintf(stderr, "%s:", info.code.c_str()); for (const auto& p : problems) std::fprintf(stderr, " [%s]", p.c_str()); std::fprintf(stderr, "\n"); }
-        CHECK(ok);
-        if (!DictionaryExport(true).banks.empty()) {
-            std::fprintf(stderr, "%s: round trip left edits in:", info.code.c_str());
-            for (const auto& [name, _] : DictionaryExport(true).banks) std::fprintf(stderr, " %s", name.c_str());
-            std::fprintf(stderr, "\n");
+        CHECK(DictionaryUserTranslations().translations.empty());
+        for (const auto& name : DictionaryAllBanks()) {   // shipped text -> Unicode -> cells -> Unicode is the same text
+            if (!DictionaryShipped(name)) continue;
+            for (size_t i = 0; i < DictionaryBankSize(name); ++i) {
+                DictRecord r;
+                CHECK(DictionaryEntry(name, i, r));
+                std::string cells, problem;
+                if (DictionaryTextToCells(r.text, cells, problem)) CHECK(DictionaryCellsToText(cells) == r.text);
+            }
         }
-        CHECK(DictionaryExport(true).banks.empty());
-        CHECK(DictionaryToJson(DictionaryExport(false)) == json);      // export -> import -> export is byte-identical
         {   // the menu's file path: export file -> import file (size cap, language check), as Configuration Mode does it
             const std::string file = (tmp / DictionaryFileName()).string();
             std::string problem;
@@ -466,25 +453,21 @@ int main(int argc, char** argv) {
             CHECK(DictionaryFileName() == "todi18n-" + info.code + ".json");
             CHECK(DictionaryExportFile(file, problem));
             CHECK(std::filesystem::file_size(file) < kDictionaryMaxFileBytes);
-            CHECK(DictionaryImportFile(file, pr, &banks));
-            CHECK(banks == int(d.banks.size()));
-            CHECK(DictionaryExport(true).banks.empty());
+            CHECK(DictionaryImportFile(file, pr, &banks) && banks == 0 && !DictionaryEdited("Z000L010"));
             const std::string other = info.code == "de" ? "fr" : "de";   // a file for another language must be refused, nothing changes
-            std::string text = json;
-            const size_t at = text.find("\"language\"");
-            const size_t q1 = text.find('"', text.find(':', at) + 1), q2 = text.find('"', q1 + 1);
-            text.replace(q1 + 1, q2 - q1 - 1, other);
-            std::ofstream(file, std::ios::binary | std::ios::trunc) << text;
+            UserTranslations foreign;
+            foreign.language = other;
+            std::ofstream(file, std::ios::binary | std::ios::trunc) << TranslationsToJson(foreign);
             pr.clear();
             CHECK(!DictionaryImportFile(file, pr, &banks) && !pr.empty());
-            CHECK(DictionaryExport(true).banks.empty());
+            CHECK(DictionaryUserTranslations().translations.empty());
             std::filesystem::remove(file);
         }
-        // an edited bank survives the same trip: edit, export, reset, import, export; and the user file (save, reset, load)
+        // an edited bank survives the same trip: edit, export, reset, import; and the user file (save, reset, load)
         std::string editedBank;
-        Dictionary e = DictionaryExport(false);
+        TestBanks e = ExportAll();
         for (auto& [name, recs] : e.banks) {
-            if (name.compare(0, 4, "Z000") != 0 || recs.size() < 2 || recs[0].symbols.empty() != recs[1].symbols.empty()) continue;
+            if (name.compare(0, 4, "Z000") != 0 || recs.size() < 2 || recs[0].symbols.empty() != recs[1].symbols.empty() || !DictionaryShipped(name)) continue;
             std::string c0, c1, prob;
             if (!DictionaryTextToCells(recs[0].text, c0, prob) || !DictionaryTextToCells(recs[1].text, c1, prob)) continue;
             DictRecord m;
@@ -497,20 +480,22 @@ int main(int argc, char** argv) {
         }
         if (!editedBank.empty()) {
             std::vector<std::string> pr;
-            CHECK(DictionaryApply(e, false, pr));
+            TestBanks onlyOne;
+            onlyOne.banks[editedBank] = e.banks[editedBank];
+            CHECK(ApplyBanks(onlyOne, pr));
             CHECK(DictionaryEdited(editedBank));
-            const std::string json2 = DictionaryToJson(DictionaryExport(false));
-            CHECK(json2 != json);
+            const std::string json2 = TranslationsToJson(DictionaryUserTranslations());
+            CHECK(DictionaryUserTranslations().translations.size() == 1);
             CHECK(DictionarySaveUser());
             DictionaryResetAll();
-            CHECK(DictionaryToJson(DictionaryExport(false)) == json);
-            Dictionary again;
-            CHECK(DictionaryFromJson(json2, again, pr));
-            CHECK(DictionaryApply(again, false, pr));
-            CHECK(DictionaryToJson(DictionaryExport(false)) == json2);
+            CHECK(DictionaryUserTranslations().translations.empty() && !DictionaryEdited(editedBank));
+            UserTranslations again;
+            CHECK(TranslationsFromJson(json2, again, pr));
+            CHECK(DictionaryApplyTranslations(again, false, pr, nullptr));
+            CHECK(TranslationsToJson(DictionaryUserTranslations()) == json2);
             DictionaryResetAll();
             CHECK(DictionaryLoadUser(info.code));
-            CHECK(DictionaryToJson(DictionaryExport(false)) == json2);
+            CHECK(TranslationsToJson(DictionaryUserTranslations()) == json2);
             DictionaryResetAll();
             std::filesystem::remove(DictionaryUserFile(info.code));
         } else std::fprintf(stderr, "%s: no plain Z000 bank to edit\n", info.code.c_str());
@@ -526,51 +511,35 @@ int main(int argc, char** argv) {
             const std::string where = code.empty() ? "en" : code;
             std::filesystem::remove(DictionaryUserFile(code));
             DictionaryResetAll();
-            const Dictionary full0 = DictionaryExport(false);
+            const TestBanks full0 = ExportAll();
             CHECK(full0.banks.size() >= 497);                                          // all banks of the game, for every language
             size_t shipped = 0, fallback = 0;
+            std::vector<std::string> fallbackBanks;
             for (const auto& [name, recs] : full0.banks) {
                 CHECK(!recs.empty());
                 const bool s = DictionaryShipped(name), f = DictionaryFallback(name);
                 CHECK(s != f);                                                         // unedited: shipped XOR fallback
                 shipped += s; fallback += f;
+                if (f) fallbackBanks.push_back(name);
                 const auto progress = DictionaryBankProgress(name);
                 CHECK(progress.entries == int(recs.size()) && progress.translated == s && progress.translatedEntries == (s ? progress.entries : 0));
                 CHECK(DictionaryEntryUntranslated(name, 0) == f);
+                CHECK(DictionaryEntryKey(name, recs.size() - 1).size() > 0 && DictionaryEntryKey(name, recs.size()).empty());
             }
-            CHECK(full0.fallback.size() == fallback);
             fewestShipped = std::min(fewestShipped, shipped);
-            const std::string json0 = DictionaryToJson(full0);
-            CHECK((json0.find("\"fallback\"") != std::string::npos) == (fallback > 0));
-            CHECK(json0.size() < kDictionaryMaxFileBytes / 2);                         // memory / file size stay far below the import cap
             if (fallback == 0) { const auto all = DictOverallProgress(); CHECK(all.banks == int(full0.banks.size()) && all.translatedBanks == all.banks && DictPercent(all.translatedBanks, all.banks) == 100); }
-            // an export of an untouched file, imported, is no edit and leaves no user file; an old export without the marker the same
-            {
-                Dictionary back, old;
-                std::vector<std::string> pr;
-                CHECK(DictionaryFromJson(json0, back, pr) && back.fallback == full0.fallback);
-                CHECK(DictionaryApply(back, false, pr) && DictionaryExport(true).banks.empty() && DictionarySaveUser() && !std::filesystem::exists(DictionaryUserFile(code)));
-                old = back;   // an export of the version before the fallback marker: the script's letters, no marker, no "english" flags
-                for (const auto& name : old.fallback) for (auto& r : old.banks.at(name)) r.text = DictionaryCellsToText(r.text);
-                old.fallback.clear();
-                std::string oldJson = DictionaryToJson(old);
-                CHECK(oldJson.find("\"fallback\"") == std::string::npos);
-                CHECK(DictionaryFromJson(oldJson, old, pr) && DictionaryApply(old, false, pr) && DictionaryExport(true).banks.empty());
-                CHECK(DictionaryToJson(DictionaryExport(false)) == json0);
-                CHECK(!DictionaryFromJson(json0.substr(0, json0.find("\"banks\"")) + "\"fallback\": 5, \"banks\": {}}", old, pr));
-            }
             if (fallback == 0) continue;
             // pick a fallback bank with a fixed size (a quiz) and one that grows (a pool or special list), if the language has them
             std::string fixedBank, growBank;
-            for (const auto& name : full0.fallback) {
+            for (const auto& name : fallbackBanks) {
                 if (full0.banks.at(name).size() < 2) continue;
                 if (DictionaryBankGrows(name)) { if (growBank.empty()) growBank = name; }
                 else if (fixedBank.empty()) fixedBank = name;
             }
             CHECK(!fixedBank.empty());
-            // the translation: entry 1's text (a text valid in this language) into entry 0, plus, for the symbol languages, symbols from a pool word
+            // the translation: a word of the language (with its symbols) into entry 0
             std::string problem;
-            DictRecord source;                                                        // a word of the language (with its symbols)
+            DictRecord source;
             for (const auto& [name, recs] : full0.banks) if (name.compare(0, 4, "Z000") == 0 && DictionaryShipped(name) && recs[0].text != full0.banks.at(fixedBank)[0].text) { source = recs[0]; break; }
             if (source.text.empty()) source = full0.banks.at(fixedBank)[1];
             const int at = DictionaryEditEntry(fixedBank, 0, source.text, source.symbols, problem);
@@ -579,70 +548,69 @@ int main(int argc, char** argv) {
             CHECK(DictionaryEdited(fixedBank) && !DictionaryFallback(fixedBank) && !DictionaryShipped(fixedBank));
             CHECK(!DictionaryEntryUntranslated(fixedBank, 0) && DictionaryEntryUntranslated(fixedBank, 1));
             CHECK(DictionaryBankProgress(fixedBank).translated && DictionaryBankProgress(fixedBank).translatedEntries == 1);
-            const Dictionary now = DictionaryExport(false);
-            CHECK(now.fallback.size() + 1 == fallback && now.banks.at(fixedBank)[0].text == source.text);
-            // the untranslated entries are exported as their English source (readable for the translator), flagged inside an edited bank
-            CHECK(now.banks.at(fixedBank)[0].english == -1 && now.banks.at(fixedBank)[1].english == 1);
-            CHECK(now.banks.at(fixedBank)[1].text == TypingEnglishWords(fixedBank)[1].text && full0.banks.at(fixedBank)[1].text == TypingEnglishWords(fixedBank)[1].text);
-            CHECK(full0.banks.at(fixedBank)[0].english == -1);   // in a fallback bank every entry is English: the "fallback" list says so, no flag per entry
-            // the user file holds exactly this bank; the game reads the edit where it read the English fallback
+            // the untranslated entries are still the English source, readable for the translator
+            CHECK(DictionaryEntryEnglish(fixedBank, 1) == TypingEnglishWords(fixedBank)[1].text && DictionaryEntryEnglish(fixedBank, 0).empty());
+            // the user's file holds exactly this one record; the game reads the edit where it read the English fallback
             CHECK(DictionarySaveUser());
-            const Dictionary mine = DictionaryExport(true);
-            CHECK(mine.banks.size() == 1 && mine.banks.count(fixedBank) && mine.fallback.empty());
             {
+                const UserTranslations mine = DictionaryUserTranslations();
+                CHECK(mine.translations.size() == 1 && mine.translations[0].key == DictionaryEntryKey(fixedBank, 0) && mine.keys.empty());
                 const auto words = TypingLanguageBank(fixedBank);
                 CHECK(!words.empty() && DictionaryCellsToText(words[0].text) == source.text);
                 const auto* wb = FindTypingWordBank(fixedBank);
                 CHECK(wb && TypingWords(*wb)[0].text == words[0].text);
             }
+            const std::string json1 = TranslationsToJson(DictionaryUserTranslations());
             // export -> import -> export is byte identical with the translated bank in it
-            const std::string json1 = DictionaryToJson(now);
-            CHECK(json1 != json0 && json1.find(fixedBank) != std::string::npos);
             {
-                Dictionary back; std::vector<std::string> pr;
-                CHECK(DictionaryFromJson(json1, back, pr) && DictionaryApply(back, false, pr));
-                CHECK(DictionaryToJson(DictionaryExport(false)) == json1);
+                UserTranslations back; std::vector<std::string> pr;
+                CHECK(TranslationsFromJson(json1, back, pr) && DictionaryApplyTranslations(back, false, pr, nullptr));
+                CHECK(TranslationsToJson(DictionaryUserTranslations()) == json1);
                 DictionaryResetAll();
-                CHECK(DictionaryFromJson(json1, back, pr) && DictionaryApply(back, false, pr));   // from a clean state: only the translated bank is an edit
-                const Dictionary e = DictionaryExport(true);
-                CHECK(e.banks.size() == 1 && e.banks.count(fixedBank));
-                CHECK(DictionaryToJson(DictionaryExport(false)) == json1);
+                CHECK(DictionaryApplyTranslations(back, false, pr, nullptr));   // from a clean state: only the translated bank is an edit
+                CHECK(TranslationsToJson(DictionaryUserTranslations()) == json1);
             }
             // load from the user file after a restart
             CHECK(DictionarySaveUser());
             DictionaryResetAll();
             CHECK(DictionaryFallback(fixedBank));
             CHECK(DictionaryLoadUser(code));
+            CHECK(TranslationsToJson(DictionaryUserTranslations()) == json1);
             {   // the worst user file: every bank edited (what a full translation leaves). Loading it must stay cheap, also on a Pi.
-                Dictionary everything = DictionaryExport(false);
-                // (the "fallback" list stays: the swapped English texts are read as English; the content decides that these banks are edits)
-                for (auto& [name, recs] : everything.banks) if (DictionaryFallback(name) && recs.size() > 1) std::swap(recs[0].text, recs[1].text);   // a real change in each fallback bank
-                const std::string big = DictionaryToJson(everything);
+                UserTranslations everything;
+                everything.language = DictionaryUserTranslations().language;
+                for (const auto& name : fallbackBanks) {   // a real change in each fallback bank: entry 0 takes entry 1's text, plus a word of the language for entry 1
+                    DictRecord a, b;
+                    if (!DictionaryEntry(name, 0, a) || !DictionaryEntry(name, 1, b)) continue;
+                    std::string c, prob;
+                    if (!DictionaryTextToCells(a.text, c, prob) || !DictionaryTextToCells(b.text, c, prob)) continue;   // English the script cannot type stays English
+                    everything.translations.push_back({DictionaryEntryKey(name, 0), b.text, -1, -1, {}});
+                    everything.translations.push_back({DictionaryEntryKey(name, 1), a.text, -1, -1, {}});
+                }
+                const std::string big = TranslationsToJson(everything);
                 const auto t0 = std::chrono::steady_clock::now();
-                Dictionary parsed; std::vector<std::string> pr;
-                CHECK(DictionaryFromJson(big, parsed, pr));
-                const bool applied = DictionaryApply(parsed, false, pr);
+                UserTranslations parsed; std::vector<std::string> pr;
+                CHECK(TranslationsFromJson(big, parsed, pr));
+                DictionaryResetAll();
+                const bool applied = DictionaryApplyTranslations(parsed, true, pr, nullptr);
                 const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
                 if (!applied) for (const auto& m : pr) std::fprintf(stderr, "%s: %s\n", where.c_str(), m.c_str());
                 worstLoadMs = std::max(worstLoadMs, ms);
                 worstBytes = std::max(worstBytes, big.size());
                 CHECK(applied && ms < 3000);
+                CHECK(everything.translations.empty() || DictionaryEdited(TypingKeyParse(everything.translations[0].key).bank));
                 DictionaryResetAll();
                 CHECK(DictionaryLoadUser(code));
             }
-            CHECK(DictionaryToJson(DictionaryExport(false)) == json1);
-            // a marker that lies: the bank is listed as fallback but its text changed - the content decides; and an edit back to the English text is no edit
+            CHECK(TranslationsToJson(DictionaryUserTranslations()) == json1);
+            // a record that says what the English says is a translation: the record is what counts, not the letters
             {
-                Dictionary lie = DictionaryExport(false);
-                lie.fallback.push_back(fixedBank);
-                std::vector<std::string> pr;
-                CHECK(DictionaryApply(lie, false, pr) && DictionaryEdited(fixedBank));
-                // editing the entry back to the English text: by letters the bank is the English text again (untranslated, 0 %), even if the
-                // entry keeps the measure of the translated text (then the bank still is a user edit that Reset removes)
-                CHECK(DictionaryEditEntry(fixedBank, 0, DictionaryCellsToText(TypingEnglishWords(fixedBank)[0].text), {}, problem) == 0);
-                CHECK(DictionaryEntryUntranslated(fixedBank, 0) && (!DictionaryBankProgress(fixedBank).translated || DictionaryHasSymbols()));
+                const std::string english = DictionaryCellsToText(TypingEnglishWords(fixedBank)[0].text);
+                if (DictionaryEditEntry(fixedBank, 0, english, {}, problem) == 0) {
+                    CHECK(!DictionaryEntryUntranslated(fixedBank, 0) && DictionaryBankProgress(fixedBank).translated);
+                } else std::fprintf(stderr, "%s: the English text of %s is not typable here: %s\n", where.c_str(), fixedBank.c_str(), problem.c_str());
             }
-            // symbol languages: the English letters with symbols over them are a translation (Same() used to see "no change" because the pack has no symbols for English text)
+            // symbol languages: the English letters with symbols over them are a translation
             if (DictionaryHasSymbols() && !source.symbols.empty() && TypingEnglishWords(fixedBank).size() >= 4) {
                 DictionaryReset(fixedBank);
                 const std::string english = DictionaryCellsToText(TypingEnglishWords(fixedBank)[2].text);
@@ -650,18 +618,18 @@ int main(int argc, char** argv) {
                 CHECK(DictionaryTextToCells(english, cells2, prob2));
                 std::vector<DictSymbol> over = {{source.symbols[0].cp, 0, int(cells2.size())}};
                 CHECK(DictionaryEditEntry(fixedBank, 2, english, over, problem) == 2);
-                CHECK(DictionaryEdited(fixedBank) && !DictionaryEntryUntranslated(fixedBank, 2) && DictionaryBankProgress(fixedBank).translated);
-                const Dictionary sym = DictionaryExport(true);
-                CHECK(sym.banks.at(fixedBank)[2].symbols.size() == 1 && sym.banks.at(fixedBank)[2].english == -1 && sym.banks.at(fixedBank)[3].english == 1);
+                CHECK(DictionaryEdited(fixedBank) && !DictionaryEntryUntranslated(fixedBank, 2) && DictionaryBankProgress(fixedBank).translated && DictionaryEntryUntranslated(fixedBank, 3));
+                const auto mine = DictionaryUserTranslations();
+                CHECK(mine.translations.size() == 1 && mine.translations[0].symbols.size() == 1);
             }
             // Reset returns to the English fallback and the file goes away
             DictionaryReset(fixedBank);
             CHECK(DictionaryFallback(fixedBank) && !DictionaryEdited(fixedBank) && DictionaryEntryUntranslated(fixedBank, 0));
             CHECK(DictionarySaveUser() && !std::filesystem::exists(DictionaryUserFile(code)));
-            CHECK(DictionaryToJson(DictionaryExport(false)) == json0);
+            CHECK(DictionaryUserTranslations().translations.empty());
             // a growing fallback bank: add an entry, delete it again
             if (!growBank.empty() && !DictionaryHasSymbols() && full0.banks.at(growBank)[0].text.size() <= 10) {
-                const std::string word = DictionaryCellsToText(full0.banks.at(growBank)[0].text);   // (an untranslated entry is exported as its English source)
+                const std::string word = DictionaryCellsToText(TypingEnglishWords(growBank)[0].text);
                 std::string cells;
                 CHECK(DictionaryTextToCells(word, cells, problem));
                 const std::string added = word + word;   // a new text of the same alphabet (valid in every script)

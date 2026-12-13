@@ -1,0 +1,49 @@
+# Georgian language profile; see lang/de.toml for the field descriptions.
+# The Mkhedruli alphabet has 33 letters and no cases, so each takes one cell
+# (the game compares the Latin letter cells without case, so only one cell of
+# a pair can hold a letter). The 16 letters that hang below the line sit on
+# cells between g and y, the only ones the game draws lower; the other 17
+# take a-f, z and the digits 0-9. Letters are rendered at the font's
+# proportions (scale). The punctuation . , ? ! " ' - ( ) : % stays.
+# Typed on the Georgian layout (X layout `ge`); without it the words cannot be
+# typed (no ASCII spellings: the Latin letters are all cells).
+
+name = "ქართული"
+menu = "Georgian"
+weight = 5
+scale = "font"
+
+[letters]
+"ა" = { cell = "a", render = "ა" }
+"ბ" = { cell = "b", render = "ბ" }
+"გ" = { cell = "g", render = "გ" }
+"დ" = { cell = "h", render = "დ" }
+"ე" = { cell = "j", render = "ე" }
+"ვ" = { cell = "k", render = "ვ" }
+"ზ" = { cell = "c", render = "ზ" }
+"თ" = { cell = "d", render = "თ" }
+"ი" = { cell = "e", render = "ი" }
+"კ" = { cell = "l", render = "კ" }
+"ლ" = { cell = "m", render = "ლ" }
+"მ" = { cell = "f", render = "მ" }
+"ნ" = { cell = "z", render = "ნ" }
+"ო" = { cell = "0", render = "ო" }
+"პ" = { cell = "1", render = "პ" }
+"ჟ" = { cell = "n", render = "ჟ" }
+"რ" = { cell = "2", render = "რ" }
+"ს" = { cell = "3", render = "ს" }
+"ტ" = { cell = "o", render = "ტ" }
+"უ" = { cell = "p", render = "უ" }
+"ფ" = { cell = "q", render = "ფ" }
+"ქ" = { cell = "r", render = "ქ" }
+"ღ" = { cell = "s", render = "ღ" }
+"ყ" = { cell = "t", render = "ყ" }
+"შ" = { cell = "4", render = "შ" }
+"ჩ" = { cell = "5", render = "ჩ" }
+"ც" = { cell = "u", render = "ც" }
+"ძ" = { cell = "6", render = "ძ" }
+"წ" = { cell = "7", render = "წ" }
+"ჭ" = { cell = "v", render = "ჭ" }
+"ხ" = { cell = "8", render = "ხ" }
+"ჯ" = { cell = "w", render = "ჯ" }
+"ჰ" = { cell = "9", render = "ჰ" }

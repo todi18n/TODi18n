@@ -67,8 +67,8 @@ when P1 did not type (state `players [9,4]`, and the CPU stops because `VsCpuFra
 Real VS CPU has unlimited lives (the "ATTENTION" paper says so) and never shows Continue. That difference may be a
 **separate port bug in the shortcut path**: worth a look, but not part of this task.
 1. `Xephyr :671 -screen 1024x768`, scratch dir with symlinks to `game`, `scenes`, `lang` (see `manual_port.sh`) and a
-   `hotd2re_settings.ini` that has a `username=` line (otherwise a prompt blocks).
-2. `DISPLAY=:671 HOTD2_VSCPU_TRACE=1 HOTD2_CTL=$W/ctl.sock ~/build/hotd2-merge/src/port/tod game --renderer gles2
+   `todi18n_settings.ini` that has a `username=` line (otherwise a prompt blocks).
+2. `DISPLAY=:671 TOD_VSCPU_TRACE=1 TOD_CTL=$W/ctl.sock ~/build/hotd2-merge/src/port/tod game --renderer gles2
    --width 640 --height 480 --typing --tod-front --password --save $W/save.bin --typing-reference ~/tod-work/bank-ext/tut.bank`
    then `python3 -I ~/tod-work/scan/focus.py :671`.
 3. Password Entry: **`ctl.py type` / `key` / `key ostext` do not reach this screen. Use `xdotool` on `:671` with a 0.25 s
@@ -78,7 +78,7 @@ Real VS CPU has unlimited lives (the "ATTENTION" paper says so) and never shows 
 5. Attention paper: Return skips. Opponent select ("A CITIZEN" is the only one unlocked): Return. Chapter 1: Return.
 6. After the unlock is saved in `save.bin`, you can restart with `--tod-front --vscpu-select` instead of `--password`.
 7. **P1 must not type** (user's instruction), or its red popups hide the CPU's. The CPU kills a word about every
-   5-10 s; the `HOTD2_VSCPU_TRACE` log prints `vscpu kill` lines.
+   5-10 s; the `TOD_VSCPU_TRACE` log prints `vscpu kill` lines.
 8. A popup lasts 90 frames (1.5 s) and `ctl.py shot` is too slow to catch it reliably (I needed ~100 shots). For
    inspection, temporarily freeze the age in `FeedbackHud`
    (`if (complete.lastFrame >= 0 && complete.age < 40) ++complete.age;`), and **remove it again**. With the freeze the

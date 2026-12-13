@@ -21,7 +21,6 @@
 #include "game/texture.h"
 #include "game/typing_reference.h"
 #include "render/blood_color.h"
-#include "assets/naomi_visuals.h"
 
 namespace port {
 
@@ -68,44 +67,16 @@ public:
 
     bool Open(const std::filesystem::path& gameDir, std::string* error);
     bool LoadTypingReference(const std::string& path, std::string* error);
-    // Standalone data bank. A failed load/toggle never changes the active mode.
-    bool LoadNaomiVisuals(const std::filesystem::path& path, std::string* error = nullptr);
-    bool SetNaomiGraphics(bool enabled, std::string* error = nullptr);
-    // Cheap discovery before first activation; activation performs full validation.
-    bool NaomiAvailable() const { return (naomi_ && naomi_->Available()) || naomiCandidate_; }
-    bool NaomiGraphics() const { return naomiGraphics_; }
-    const std::string& NaomiError() const { return naomiError_; }
     uint64_t VisualRevision() const { return visualRevision_; }
-    size_t NaomiTextureMappings() const { return naomi_ ? naomi_->TextureMappingCount() : 0; }
-    size_t NaomiModelMappings() const { return naomi_ ? naomi_->ModelMappingCount() : 0; }
-    // Whole native model for rigid draws. ModelById remains the CPU record source;
-    // deforming draws transfer verified native meshes through NaomiMeshById.
-    bool NaomiModelById(uint32_t id, game::Model& out, std::string* polName) const;
-    // Original source identity; evidence14 explicitly groups split PC stage
-    // objects and permits rigid-stage de-duplication of the same source only.
-    bool NaomiModelSourceById(uint32_t id,std::string* nativeBank,uint32_t* nativePart,uint32_t* evidence) const;
-    // A PC merged stage object may submit several original rigid sources.
-    // Ordinals are offline-authored source records, never game model IDs.
-    bool NaomiAdditionalStageModelById(uint32_t id,uint32_t extraOrdinal,game::Model& out,std::string* nativeBank,uint32_t* nativePart,uint32_t* evidence) const;
-    // Original node-specific rigid source; caller must verify the owning actor
-    // role. A reused PC model ID alone is not sufficient correspondence.
-    bool NaomiNodeModelById(uint32_t id,uint32_t node,game::Model& out,std::string* nativeBank) const;
-    // Verified per-mesh source for mixed/grouped banks and appearance transfer.
-    // Evidence12 requires rigid UV/material-only transfer; callers that do not
-    // request evidence never receive this larger source as a mesh replacement.
-    // Evidence16 permits authored UV changes on its proven original skin layout.
-    bool NaomiMeshById(uint32_t id,uint32_t mesh,game::ModelMesh& out,std::string* nativePolName,uint32_t* evidence=nullptr) const;
-    // Original ordered58-frame hit-blood source sequence; render-only, no PC ID.
-    bool NaomiPolygonBloodFrame(uint32_t frame,game::Model& out,std::string* nativePolName) const;
     std::string PolFileName(uint32_t file) const;
-    // Inspect the pack used by asset lookups, including HOTD2_ASSET_DIR. This is
+    // Inspect the pack used by asset lookups, including TOD_ASSET_DIR. This is
     // independent of a menu's saved next-launch selection; call outside the frame loop.
     TexturePackInfo ActivePackInfo() const;
     // Stop old prefetch jobs and free decoded assets between scenes. Invalidates returned image/file pointers;
     // the renderer must discard its cached models and texture handles before this call.
     void ClearCache();
 
-    // Asset pack only: decode the pack's overrides of texture file fileIndex (index into 0x004D1410, the world's
+    // Asset pack only: decode the pack's overrides of texture file fileIndex (index into 0x004F0108, the world's
     // WorldHud::texFiles index) on worker threads, ahead of their first draw. play.exe calls it when the game loads the
     // file (Res_LoadTexFile), so the big PNGs are ready, or well under way, by the time something drawn needs them;
     // Texture() takes a decoded image from the prefetch, waits for one in flight, and decodes itself otherwise.
@@ -132,8 +103,8 @@ public:
     // Decoded (PRS or raw) contents of a file in the game directory, cached.
     const std::vector<uint8_t>& File(const std::string& relPath);
 
-    // Model by global id: pol file 0x004E83B4[id], position in that file's id list 0x004E794C[file]
-    // (count 0x004E803C[file]). Returns false if unresolved. polName receives the file name.
+    // Model by global id: pol file 0x00509370[id], position in that file's id list 0x00508688[file]
+    // (count 0x00508F20[file]). Returns false if unresolved. polName receives the file name.
     bool ModelById(uint32_t id, game::Model& out, std::string* polName);
 
     // All models of a pol file (empty if the file has no model header).
@@ -156,7 +127,7 @@ public:
     // for sprites (game::SpriteTables). Null if missing.
     const RgbaImage* TextureById(int fileIndex, uint32_t id);
     bool SourceSprite(int id, int* file, uint32_t* texture) const;
-    int SourceModel(int id) const { return typing_ ? typing_->SourceModel(id) : 0; }
+    int SourceModel(int id) const { return typing_ ? id : 0; }  // a Tod model id; 0 without the prepared bank
     // Pictures made at run time (the menu drum's generated label): a mesh whose textureBank is "label:NAME" uses the image registered under that name.
     void SetGeneratedTexture(const std::string& name, std::unique_ptr<RgbaImage> image) { generated_[name] = std::move(image); }
     const game::TypingReference* PreparedTypingReference() const { return typing_.get(); }
@@ -177,11 +148,10 @@ private:
     using TexKey = std::pair<std::string, uint32_t>;  // texture file name, descriptor index
     std::unique_ptr<RgbaImage> Decode(const TexRef& r);
     const RgbaImage* ResolvedTexture(const TexRef& r);
-    const RgbaImage* NaomiTexture(const std::string& bank,uint32_t index,int logicalWidth=0,int logicalHeight=0);
     std::map<uint32_t, TexRef> redBloodTextures_;
     std::map<std::pair<BloodColor, uint32_t>, std::unique_ptr<RgbaImage>> recoloredBloodTextures_;
     BloodColor bloodColor_ = BloodColor::Green;
-    // Asset pack: <HOTD2_ASSET_DIR>/tex/<file stem>/<index>.png (any size, upright) -> flipped to the stored order.
+    // Asset pack: <TOD_ASSET_DIR>/tex/<file stem>/<index>.png (any size, upright) -> flipped to the stored order.
     // Pure (file read + decode): also run by the prefetch threads.
     std::unique_ptr<RgbaImage> LoadOverride(const TexRef& r);
     // The prefetch's result for r if it has one (or is making one: waits), else nullptr with *checked = false.
@@ -193,11 +163,6 @@ private:
     std::filesystem::path dir_;
     game::ExeImage exe_;
     std::unique_ptr<game::TypingReference> typing_;
-    std::unique_ptr<NaomiVisuals> naomi_;
-    std::filesystem::path naomiPath_;
-    bool naomiCandidate_ = false;
-    std::string naomiError_ = "Naomi visual assets are not installed";
-    bool naomiGraphics_ = false;
     uint64_t visualRevision_ = 0;
     std::vector<std::array<uint16_t, 16>> banks_;
     std::map<std::string, std::vector<TexRef>> byFile_;  // texture file name -> descriptors in index order

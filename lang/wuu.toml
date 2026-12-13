@@ -1,0 +1,12 @@
+# Shanghainese (Wu) language profile; see lang/de.toml for the field
+# descriptions and lang/yue.toml for the hanzi line. Words are written in the
+# simplified characters of Wu writing (阿拉 侬 伊 勿 覅 ...), in the `wu` set of
+# the kanji records (GB 2312 plus 咾 覅 嘸, todhanzi.py), and typed as toneless
+# Wugniu-style romanisation: plain a-z, so no letter needs a cell of its own.
+
+name = "上海话"
+menu = "Shanghai"
+weight = 5
+hanzi = true
+hanzi_set = "wu"
+reading = "wugniu"

@@ -32,7 +32,7 @@ void Row(World::Impl& w, int index, bool selected, const std::string& label, con
 }  // namespace
 
 std::string TypingActivityName(const World::Impl& w) {
-    if (w.gameMode == 4 && w.front.nightShiftPage == 12) return "Drill";
+    if (w.gameMode == 4 && w.front.menuPage == 12) return "Drill";
     if (w.cfg.eventMode == 8) return "Tutorial";
     switch (w.cfg.gameType) {
     case 1: return "Original Mode";
@@ -106,12 +106,13 @@ TypingPauseResult TypingPauseInput(World::Impl& w) {
         if (key < 32 && key != World::kPauseConfirm) p.typed[0] = p.typed[1] = 0;
         if (!p.confirm) {
             if (key == World::kPauseUp || key == World::kPauseDown) { p.sel = 1 - p.sel; w.Sound(0x3E16A9); }
-            else if (key == World::kPauseEscape || (key == World::kPauseConfirm && p.sel == 0)) { w.Sound(0x500A9); result = TypingPauseResult::Resume; }
-            else if (key == World::kPauseF10 || (key == World::kPauseConfirm && p.sel == 1)) { p.confirm = true; p.sel = 1; p.typed[0] = p.typed[1] = 0; w.Sound(0x1316A9); }   // the safe answer is preselected
+            // The sounds of the main menu (world_tod_menu.cpp): 0x3E16A9 for up / down, 0x121A9 for Enter, 0x500A9 for Esc (back).
+            else if (key == World::kPauseEscape || (key == World::kPauseConfirm && p.sel == 0)) { w.Sound(key == World::kPauseConfirm ? 0x121A9 : 0x500A9); result = TypingPauseResult::Resume; }
+            else if (key == World::kPauseF10 || (key == World::kPauseConfirm && p.sel == 1)) { p.confirm = true; p.sel = 1; p.typed[0] = p.typed[1] = 0; w.Sound(0x121A9); }   // the safe answer is preselected
         } else {
             if (key == World::kPauseUp || key == World::kPauseDown) { p.sel = 1 - p.sel; w.Sound(0x3E16A9); }
-            else if (key == World::kPauseEscape || (key == World::kPauseConfirm && p.sel == 1)) { p.confirm = false; p.sel = 1; p.typed[0] = p.typed[1] = 0; w.Sound(0x500A9); }
-            else if (key == World::kPauseConfirm && p.sel == 0) { w.Sound(0x1316A9); result = TypingPauseResult::Return; }
+            else if (key == World::kPauseEscape || (key == World::kPauseConfirm && p.sel == 1)) { p.confirm = false; p.sel = 1; p.typed[0] = p.typed[1] = 0; w.Sound(key == World::kPauseConfirm ? 0x121A9 : 0x500A9); }
+            else if (key == World::kPauseConfirm && p.sel == 0) { w.Sound(0x121A9); result = TypingPauseResult::Return; }
         }
     }
     if (result == TypingPauseResult::Resume) TypingPauseReset(w);
@@ -135,7 +136,7 @@ bool World::PortPauseReturnRequested() {
     return requested;
 }
 bool World::PortTypingPaused() const {
-    if (impl_->gameMode == 4 && impl_->front.nightShiftPage == 12 && impl_->typingDrill.game) return impl_->typingDrill.game->Hud().paused;
+    if (impl_->gameMode == 4 && impl_->front.menuPage == 12 && impl_->typingDrill.game) return impl_->typingDrill.game->Hud().paused;
     return impl_->cfg.portTyping && impl_->gameMode == 6 && impl_->paused;
 }
 

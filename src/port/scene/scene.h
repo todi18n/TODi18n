@@ -50,8 +50,6 @@ struct SceneDef {
     uint32_t envFrom = 0, envTo = 0;
     // 2D layers: "overlay title" (Title_DrawLogo 0x004960A0), "overlay press_start [phase P]" (0x004067D0;
     // visible while ((frame + P) & 0x20) == 0, P fitted per capture run because the counter starts at HUD_Init).
-    bool overlayTitle = false, overlayPressStart = false;
-    int pressStartPhase = 0;
     bool Load(const std::string& path, std::string* error);
 };
 
@@ -65,9 +63,6 @@ public:
     // Builds the frame at camera time t: uploads items to the renderer and returns the view-projection matrix.
     // frame: game frame for frame-driven parts (sky task); < 0 = derived from t.
     game::Mat4 Build(ModelRenderer& renderer, float t, int frame = -1);
-
-    // 2D sprites of the scene's overlays at game frame rame (for the blink counter), in pass-1 order.
-    std::vector<ModelRenderer::SpriteDraw> BuildSprites(int frame);
 
     // Renderer items + view-projection from a world's current frame (draws, skinning, culling flags, camera).
     // draws: another draw list in place of world.Draws() (play.exe: the last unpaused frame's draws re-rendered behind
@@ -90,7 +85,7 @@ public:
     // texFiles: the world's texture-file states (WorldHud::texFiles; empty = all loaded): Spr_Draw 0x0041C630 draws a
     // sprite only when its file 0x0057A5BC[id] is in state 4.
     std::vector<ModelRenderer::SpriteDraw> MakeSpriteDraws(const std::vector<game::SpriteDef>& defs, float zNear = 0.8f,
-                                                         const std::vector<uint8_t>* texFiles = nullptr,bool nativeGameplay = false);
+                                                         const std::vector<uint8_t>* texFiles = nullptr);
 
     // Sound commands (Snd_PlayGameSound ids) the world issued in the frames stepped since the last call (world scenes).
     std::vector<game::World::SoundEvent> TakeSounds() { std::vector<game::World::SoundEvent> s; s.swap(pendingSounds_); return s; }
@@ -117,7 +112,6 @@ private:
     struct Item {
         game::Model model;
         std::string polName;
-        uint32_t nativePart = 0; // only used by additional original stage-source cache entries
     };
     AssetStore* assets_ = nullptr;
     float viewportAspect_ = 4.f/3.f;
@@ -137,11 +131,6 @@ private:
     int cacheMode_ = -1, cacheChapter_ = -1, cacheFrame_ = -1;
     uint64_t visualRevision_ = ~uint64_t{0};
     std::map<int, Item> worldModels_;  // models drawn by the world, by id (loaded on first use)
-    std::map<int, Item> naomiModels_; // rigid render-only replacements; PC source offsets remain untouched
-    std::map<int, Item> naomiDeformModels_; // native materials/UVs with the PC deformation record addresses
-    std::map<int, Item> naomiPolygonBloodModels_; // original arcade-only 58-frame opaque effect
-    std::map<std::pair<int,int>, Item> naomiStageExtraModels_; // additional original objects from a regrouped PC chunk
-    std::map<std::pair<int,int>, Item> naomiNodeModels_; // source-proven model roles sharing a PC model id
     // sky panel uv scroll 0x00413560 (WorldDraw::uvScroll), advanced incrementally across frames
     struct UvScrollState {
         int steps = 0;

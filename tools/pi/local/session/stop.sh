@@ -6,4 +6,4 @@ pids=$(mypids)
 for p in $pids; do echo "TERM $p $(tr '\0' ' ' < /proc/$p/cmdline | cut -c1-90)"; done
 kill -TERM $pids 2>/dev/null; sleep 3
 left=$(mypids); [ -n "$left" ] && kill -KILL $left 2>/dev/null
-rm -f "$HOTD2_CTL"
+rm -f "$TOD_CTL"

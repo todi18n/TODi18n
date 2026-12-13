@@ -3,7 +3,7 @@
 // holder's motion list reaches the throw tick (0x00442B90, not ported); shot to pieces -> debris animation 0x00444EE0.
 // Object definitions 0x005644D8[type]: {s16 skeleton, s16 motion, f32 radius +0x124, f32 +0x128, f32 half sizes
 // +0xC / +0x10 / +0x14, u32 hit sound +0x18, u32 break sound +0x1C, s16 hp +0x20, s16 models by hp +0x22..}.
-// See notes/agents/stage1b.md. CONFIRMED / CODE as in world_st1b.cpp.
+// See the old stage1b note (removed). CONFIRMED / CODE as in world_st1b.cpp.
 
 #include <cmath>
 #include <cstring>
@@ -22,13 +22,6 @@ float F32(const ExeImage& exe, uint32_t va) {
     float f = 0;
     exe.Read(va, &f, 4);
     return f;
-}
-
-// 8-byte constants (fld / fcomp qword ptr): 0x00564520 = -15.0, 0x00564528 = -40.0 (F32 read their low half: 0)
-double F64(const ExeImage& exe, uint32_t va) {
-    double d = 0;
-    exe.Read(va, &d, 8);
-    return d;
 }
 
 float Bits(uint32_t u) {
@@ -92,7 +85,7 @@ void SetTranslation(Mat4& m, const float v[3]) {
 
 namespace {
 
-uint32_t Def(const World::Impl& w, int type) { return w.exe.U32(0x005644D8 + 4 * static_cast<uint32_t>(type)); }
+uint32_t Def(const World::Impl& w, int type) { return w.exe.U32(0x004E2158 + 4 * static_cast<uint32_t>(type)); }
 
 // the holder / civilian pointers are only followed while their task is alive
 EnemyTask* Alive(World::Impl& w, EnemyTask* e, uint32_t serial) {
@@ -141,7 +134,7 @@ Grip HandsGrip(World::Impl& w, EnemyTask& h, float dy) {
     up(mv7, u7);
     const int s = AngS16(std::atan2(static_cast<double>(u7[2]), static_cast<double>(u7[1])));
     double kneg = 0;
-    w.exe.Read(0x0055CB20, &kneg, 8);  // -65536 / 2pi
+    w.exe.Read(0x004DA528, &kneg, 8);  // -65536 / 2pi
     const int e = static_cast<int>(static_cast<float>(std::atan2(static_cast<double>(u4[2]), static_cast<double>(u4[1])) * kneg));
     int d = (-s - e) & 0xFFFF;
     if (d >= 0x8000) d -= 0x10000;
@@ -185,7 +178,7 @@ void HeldShots(World::Impl& w, HeldTask& k, const Mat4& top) {
     if (f6 == 2) p = 0;
     else if (f6 == 4) p = 1;
     else p = w.Rand(0x0044242D) & 1;  // (signed % 2 of a non-negative value)
-    if (w.GlobalInt(0x009A5C48, 0) == 0) ++w.player[p].hits;
+    if (w.GlobalInt(tod::g::kHitsNotCounted, 0) == 0) ++w.player[p].hits;
     const uint32_t f = k.flags34;
     if (!(f & 0x100)) --k.hp;
     k.flags34 = f & ~0xEu;
@@ -229,7 +222,7 @@ int HeldFloor(World::Impl& w, HeldTask& k) {
     const float h0C = F32(exe, def + 0xC), h10 = F32(exe, def + 0x10), h14 = F32(exe, def + 0x14);
     int corner = 0;
     int mat = 0;
-    float floor = w.FloorHeight(k.pos[0], k.pos[1] + F32(exe, 0x004C43B0), k.pos[2], &mat);
+    float floor = w.FloorHeight(k.pos[0], k.pos[1] + 1e+02f, k.pos[2], &mat);
     if (w.cac40 == 5 || w.cac40 == 0x37) {
         w.cac40 = 0;
         floor = w.ground;
@@ -310,7 +303,7 @@ int HeldFloor(World::Impl& w, HeldTask& k) {
     float v[3];
     mx::TransformDir(m, k.vel, v);
     m = l40;
-    const float kxz = F32(exe, 0x0056453C), ky = F32(exe, 0x0055D2C4);
+    const float kxz = 0.105f, ky = -0.3f;
     v[0] = v[0] - v[0] * kxz;
     v[2] = v[2] - v[2] * kxz;
     v[1] = v[1] * ky;
@@ -318,10 +311,10 @@ int HeldFloor(World::Impl& w, HeldTask& k) {
     mx::TransformDir(m, v, k.vel);
     float vy = k.vel[1];
     if (vy < 0.0f) vy = vy * -1.0f;
-    if (vy < F32(exe, 0x004E3100)) k.vel[1] = 0.0f;
+    if (vy < 0.02f) k.vel[1] = 0.0f;
     if (corner == 0) {
-        k.spin[0] = static_cast<int>(static_cast<float>(k.spin[0]) * F32(exe, 0x005643E0));
-        k.spin[2] = static_cast<int>(static_cast<float>(k.spin[2]) * F32(exe, 0x00564534));
+        k.spin[0] = static_cast<int>(static_cast<float>(k.spin[0]) * 0.99f);
+        k.spin[2] = static_cast<int>(static_cast<float>(k.spin[2]) * 0.85f);
     } else {
         m = l40;
         m = mx::Inverse(m);
@@ -339,10 +332,10 @@ int HeldFloor(World::Impl& w, HeldTask& k) {
         k.axis[0] = 0.0f;
         k.axis[1] = -(l[2] * lever);
         k.axis[2] = l[1] * lever;
-        k.spin[0] = static_cast<int>(static_cast<float>(k.spin[0]) * F32(exe, 0x005643E0));
+        k.spin[0] = static_cast<int>(static_cast<float>(k.spin[0]) * 0.99f);
         const float len = std::sqrt(l[2] * l[2] + l[1] * l[1]);
         const int a = AngS16(std::atan2(static_cast<double>(len), static_cast<double>(h14)));
-        k.spin[2] = static_cast<int>(static_cast<float>(a) * F32(exe, 0x00564538));
+        k.spin[2] = static_cast<int>(static_cast<float>(a) * 0.975f);
     }
     if (0.0f < t74[1] || 0.0f < c4[1]) {
         m = l40;
@@ -376,7 +369,7 @@ int HeldFloor(World::Impl& w, HeldTask& k) {
     const float ang = static_cast<float>(static_cast<double>(pb) * mx::kToRad);
     float roll = static_cast<float>(std::cos(static_cast<double>(ang)) * static_cast<double>(k.spin[0]));
     roll = roll * (corner ? h10 : h0C);
-    roll = roll * F32(exe, 0x00564530);
+    roll = roll * 3.0517578e-05f;
     m = l40;
     mx::RotY(m, ya);
     mx::RotZ(m, pb);
@@ -503,7 +496,6 @@ void HeldDrop(World::Impl& w, HeldTask& k, const Mat4& top, const Grip& g, Enemy
 void TaskHeldThrown(Task& t) {
     World::Impl& w = *CurrentWorld();
     HeldTask& k = t.As<HeldTask>();
-    const ExeImage& exe = w.exe;
     k.pos[0] = k.pos[0] + k.vel[0];
     k.pos[1] = k.pos[1] + k.vel[1];
     k.pos[2] = k.pos[2] + k.vel[2];
@@ -540,7 +532,7 @@ void TaskHeldThrown(Task& t) {
         HeldSyncLock(k);
         return;
     }
-    if (static_cast<float>(F64(exe, 0x00564520)) <= k.viewPos[2]) {
+    if (static_cast<float>(-15.0) <= k.viewPos[2]) {
         Mat4 v = w.cam.view;
         mx::Translate(v, k.pos[0], k.pos[1], k.pos[2]);
         mx::RotZ(v, k.rot[2]);
@@ -552,13 +544,13 @@ void TaskHeldThrown(Task& t) {
         w.ts.Current()->fn = TaskHeldStuck;  // 0x00444160 (world_st4_held.cpp)
         k.fn = 0x00444160;
         if (w.players == 1) k.slot121 = static_cast<int8_t>(w.playersInGame);
-        else if (w.players == 2) k.slot121 = F32(exe, 0x004C436C) <= k.viewPos[0] ? 1 : 0;
+        else if (w.players == 2) k.slot121 = 0.0f <= k.viewPos[0] ? 1 : 0;
         w.PlayerTakeHit(k.slot121, 1, 7);  // 0x00415300
         w.targetTaken[k.slot121 & 1] = 1;   // 0x009A2BA0
         HeldSyncLock(k);
         return;
     }
-    if (contact != 0 && static_cast<float>(F64(exe, 0x00564528)) <= k.viewPos[2]) {
+    if (contact != 0 && static_cast<float>(-40.0) <= k.viewPos[2]) {
         const float z1[3] = { 0.0f, 0.0f, 1.0f };
         float d[3];
         mx::TransformDir(w.cam.inverse, z1, d);  // 0x004A8AF0 on the camera matrix
@@ -568,8 +560,8 @@ void TaskHeldThrown(Task& t) {
         mx::SinCos(pitch, &s1, &c1);
         mx::SinCos(yaw, &s2, &c2);
         const float h = s2 * k.vel[0] + c2 * k.vel[2];
-        const float n = (-k.viewPos[1] * s1 + (static_cast<float>(F64(exe, 0x00564520)) - k.viewPos[2]) * c1) / h;
-        k.vel[1] = (-k.viewPos[1] / n - h * s1) / c1 - n * k.acc[1] * F32(exe, 0x004C43AC);
+        const float n = (-k.viewPos[1] * s1 + (static_cast<float>(-15.0) - k.viewPos[2]) * c1) / h;
+        k.vel[1] = (-k.viewPos[1] / n - h * s1) / c1 - n * k.acc[1] * 0.5f;
     }
     HeldSyncLock(k);
 }
@@ -756,7 +748,6 @@ void TaskHeldTossed(Task& t) {
 void TaskHeldAimed(Task& t) {
     World::Impl& w = *CurrentWorld();
     HeldTask& k = t.As<HeldTask>();
-    const ExeImage& exe = w.exe;
     k.pos[0] = k.vel[0] + k.pos[0];
     k.pos[1] = k.pos[1] + k.vel[1];
     k.pos[2] = k.vel[2] + k.pos[2];
@@ -776,7 +767,7 @@ void TaskHeldAimed(Task& t) {
     mx::GetTranslation(mv, k.viewPos);
     w.RegisterTarget(&k);  // 0x00405160
     HeldShots(w, k, mv);   // 0x004423F0
-    if (0 < k.hp && static_cast<float>(F64(exe, 0x00564520)) <= k.viewPos[2]) {
+    if (0 < k.hp && static_cast<float>(-15.0) <= k.viewPos[2]) {
         Mat4 v = w.cam.view;
         mx::Translate(v, k.pos[0], k.pos[1], k.pos[2]);
         mx::RotZ(v, k.rot[2]);
@@ -814,7 +805,7 @@ bool HeldThrow(World::Impl& w, HeldTask& k, const Mat4& top, EnemyTask& h) {
         memcpy(k.body, k.pos, 12);
         HeldRegisterLock(w, k);  // 0x00408EC0
         float lx = 0.0f;
-        if (w.players != 1) lx = static_cast<float>(static_cast<double>(k.slot121 * 2 - 1) * F64(w.exe, 0x0055CB00));
+        if (w.players != 1) lx = static_cast<float>(static_cast<double>(k.slot121 * 2 - 1) * 3.0);
         const float local[3] = { lx, 0.0f, -15.0f };
         float tp[3];
         mx::Transform(w.cam.inverse, local, tp);  // 0x004A8A80 on the camera matrix
@@ -831,7 +822,7 @@ bool HeldThrow(World::Impl& w, HeldTask& k, const Mat4& top, EnemyTask& h) {
         mx::Transform(r, f, v);
         k.vel[0] = v[0];
         k.vel[2] = v[2];
-        k.vel[1] = dy / n - n * k.acc[1] * F32(w.exe, 0x004C43AC);
+        k.vel[1] = dy / n - n * k.acc[1] * 0.5f;
         w.ts.Current()->fn = TaskHeldAimed;  // 0x005926A8[4]
         k.fn = 0x00443B90;
         return true;
@@ -907,7 +898,7 @@ void TaskHeld(Task& t) {
         if (civ && !(civ->flags34 & 0x4000000) && civ->civilian) static_cast<CivTask*>(civ)->c.altScript = 0;
     } else if (k.state != 10) {
         if (!HeldThrow(w, k, mv, *h))  // 0x00442B90 -> 0x00443DC0 from the next frame
-            w.Note("held object throw (0x00442B90 -> 0x005926A8[" + std::to_string(k.state) + "]) not ported");
+            w.Note("held object throw (0x00442B90 -> 0x0059C980[" + std::to_string(k.state) + "]) not ported");
     }
     mx::GetTranslation(mv, k.viewPos);
     w.RegisterTarget(&k);
@@ -948,9 +939,9 @@ void TaskHeldInit(Task& t) {
         t.fn = TaskHeld;
         k.fn = 0x00442820;
     } else {
-        w.Note("held object start function 0x005926A8[" + std::to_string(fi) + "] not ported");
+        w.Note("held object start function 0x0059C980[" + std::to_string(fi) + "] not ported");
         t.fn = TaskHeld;
-        k.fn = w.exe.U32(0x005926A8 + 4 * static_cast<uint32_t>(fi));
+        k.fn = w.exe.U32(0x0059C980 + 4 * static_cast<uint32_t>(fi));
     }
 }
 
@@ -1038,8 +1029,8 @@ void World::Impl::EnemyBeh37(EnemyTask& e) {
             } else if (e.f1354 < 0) {
                 end = false;
                 if (e.attackLimit != 4) {
-                    if (runner->cfg.gameType == 2 && GlobalInt(0x009A2234, 0) == 1) {
-                        if (e.anim.motion[0] != 0x10F) AnimBlendTo(e, 0x10F, 0, 10);
+                    if (runner->cfg.gameType == 2 && GlobalInt(tod::g::kCoinDrillResult, 0) == 1) {
+                        if (e.anim.motion[0] != 0x12C) AnimBlendTo(e, 0x12C, 0, 10);
                         e.facing1350 = 1;
                         e.headPitch = e.anim.motion[0];
                     } else {
@@ -1061,7 +1052,7 @@ void World::Impl::EnemyBeh37(EnemyTask& e) {
                         }
                         const int s = k->slot121;
                         if (s == -1 || targetTaken[s] != 0) {
-                            if (e.anim.motion[0] != 0x10F) AnimBlendTo(e, 0x10F, 0, 10);
+                            if (e.anim.motion[0] != 0x12C) AnimBlendTo(e, 0x12C, 0, 10);
                             e.facing1350 = 1;
                             e.headPitch = e.anim.motion[0];
                             k->slot121 = -1;

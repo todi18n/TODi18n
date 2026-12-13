@@ -59,6 +59,9 @@ bool TypingLanguageSet(std::string_view code, const std::string& directory = "la
 std::string_view TypingLanguageCode();
 // Translated instructor voice: the WAV that replaces a bank sound ("TypingSound/voice/org/x.wav") in the active language, or "" (use the
 // English one). Files live in LANG/voice/ (tools/voice_pack.py, docs/VOICE-TRANSLATION.md). The frames function gives its length at 60 Hz.
+// The generated recordings live in the game data folder: GAME/voice/LANG/<path after "sound/voice/"> (set once at start-up; the older
+// lang/LANG/voice/ is still searched as a fallback).
+void TypingVoiceSetDirectory(const std::string& directory);
 std::string TypingVoiceOverride(std::string_view soundPath);
 int TypingVoiceOverrideFrames(const std::string& file);
 // Reference-line languages (ja zh yue wuu): LANG.map ties Unicode code points to glyph ids of the atlas, so an editor can show and
@@ -68,6 +71,8 @@ int TypingLanguageSymbolGlyph(char32_t cp);
 char32_t TypingLanguageGlyphSymbol(int glyph);
 // True if the active language has a symbol map (LANG.map).
 bool TypingLanguageHasSymbolMap();
+// True if the active language is typed in Telex (Vietnamese: the `.lang` line `telex 1`).
+bool TypingLanguageTelex();
 // Every character the active symbol map has a glyph for, in code point order (kana first, then hanzi): what the editor's symbol picker offers.
 std::vector<char32_t> TypingLanguageSymbolList();
 // Applies the `language=` line of the typing settings file (<save>.typing.ini); missing file or line: English.

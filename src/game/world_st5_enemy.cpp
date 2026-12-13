@@ -1,4 +1,4 @@
-// game::World - enemy behaviours first met in stage 5. Status and verification: notes/agents/stage5.md.
+// game::World - enemy behaviours first met in stage 5. Status and verification: the old stage5 note (removed).
 
 #include <cmath>
 #include <cstring>
@@ -17,7 +17,7 @@ bool TargetValid(World::Impl& w, int t) {
 }
 
 uint32_t AttackEntry(const World::Impl& w, const EnemyTask& e, int idx) {  // 0x00592F18[kind][variant] + idx * 0x10
-    return w.exe.U32(w.exe.U32(0x00592F18 + 4 * static_cast<uint32_t>(e.anim.kind)) + 4 * static_cast<uint32_t>(e.variant)) +
+    return w.exe.U32(w.exe.U32(0x0059D238 + 4 * static_cast<uint32_t>(e.anim.kind)) + 4 * static_cast<uint32_t>(e.variant)) +
            static_cast<uint32_t>(idx) * 0x10;
 }
 
@@ -80,7 +80,7 @@ void Beh32(World::Impl& w, EnemyTask& e) {
         w.EnemyFaceTarget(e);  // 0x00455F40
         e.flags34 |= 0x10000000;
         const int r = w.Rand(0x0045E9FB);
-        const uint32_t tab = w.exe.U32(w.exe.U32(0x00592DC0 + 4 * static_cast<uint32_t>(e.anim.kind)) + 4 * static_cast<uint32_t>(e.variant));
+        const uint32_t tab = w.exe.U32(w.exe.U32(0x0059D0E0 + 4 * static_cast<uint32_t>(e.anim.kind)) + 4 * static_cast<uint32_t>(e.variant));
         const int8_t pick = static_cast<int8_t>(w.exe.U32(tab + static_cast<uint32_t>(((r >> 4) % 10 + (e.lostParts & 7) * 10) * 4)) & 0xFF);
         e.attack131A = pick;
         ent = AttackEntry(w, e, pick);
@@ -187,7 +187,7 @@ void BurstDraw(World::Impl& w, BurstTask& k) {
     Mat4 m = Mat4::Identity();
     mx::Translate(m, k.pos[0], k.pos[1], k.pos[2]);
     mx::RotX(m, k.rot[0]);
-    w.Draw(k.counter1330 % 0x28 + 0x1D31, m, 8, -1.0f, false, -1, true);
+    w.Draw(k.counter1330 % 0x28 + 0x207E, m, 8, -1.0f, false, -1, true);
 }
 
 void TaskBurst(Task& t) {
@@ -227,7 +227,7 @@ void TaskBurst(Task& t) {
         Mat4 a = mx::Inverse(w.cam.view);
         if (k.parent) mx::MulLeft(a, k.parent->anim.nodes[1].mv);
         mx::GetTranslation(a, p);
-        p[1] = p[1] + F32(exe, 0x004C4CB8);
+        p[1] = p[1] + F32(exe, 0x004DA568);
         mx::Transform(w.cam.view, p, k.pos);
         w.Sound(0x3A16A9);
         k.counter1330 = 0;
@@ -245,9 +245,9 @@ void TaskBurst(Task& t) {
         if (w.players == 2) {
             const int r = w.Rand(0x0043EA1C) & 1;
             k.target = static_cast<int8_t>(r);
-            const double a = F64(exe, r == 0 ? 0x00564418 : 0x00564410);
-            k.tx = static_cast<float>(std::sin(a) * F64(exe, 0x004E3108));
-            k.tz = static_cast<float>(std::cos(a) * F64(exe, 0x004E3108));
+            const double a = F64(exe, r == 0 ? 0x004E20B0 : 0x004E20A8);
+            k.tx = static_cast<float>(std::sin(a) * F64(exe, 0x004DB970));
+            k.tz = static_cast<float>(std::cos(a) * F64(exe, 0x004DB970));
         } else {
             if (w.playersInGame == 0) k.target = 0;
             if (w.playersInGame == 1) k.target = 1;
@@ -274,24 +274,24 @@ void TaskBurst(Task& t) {
         }
         const double t = k.t1344;
         k.pos[0] = static_cast<float>((static_cast<double>(k.tx) - k.start[0]) * t + k.start[0]);
-        const int64_t a = Ftol(t * F32(exe, 0x0056440C)) & 0xFFFF;
-        const double s = std::sin(static_cast<double>(a) * F64(exe, 0x004C4370));
+        const int64_t a = Ftol(t * F32(exe, 0x004E20A0)) & 0xFFFF;
+        const double s = std::sin(static_cast<double>(a) * F64(exe, 0x004DA510));
         k.pos[1] = static_cast<float>((s + -static_cast<double>(k.start[1]) * t) + k.start[1]);
         const double z = (static_cast<double>(k.tz) - k.start[2]) * t + k.start[2];
         k.pos[2] = static_cast<float>(z);
         if (k.counter1334 == 0) {
             const double x = k.pos[0];
             double r = std::sqrt(x * x + z * z) / k.d0;
-            if (r < F32(exe, 0x004C436C)) r *= F32(exe, 0x004C4C64);
-            r *= F32(exe, 0x004E1FE0);
+            if (r < F32(exe, 0x004DA49C)) r *= F32(exe, 0x004DA5B8);
+            r *= F32(exe, 0x004E2058);
             const int64_t b = Ftol(r) & 0xFFFF;
-            const double sb = std::sin(static_cast<double>(b) * F64(exe, 0x004C4370)) * F32(exe, 0x0055D22C);
+            const double sb = std::sin(static_cast<double>(b) * F64(exe, 0x004DA510)) * F32(exe, 0x004DB3D4);
             k.rot[0] = -static_cast<int>(Ftol(sb) & 0xFFFF);
             k.t1344 = static_cast<float>(static_cast<double>(k.step1348) + k.t1344);
-            const double st = static_cast<double>(k.step1348) * F32(exe, 0x00564408);
+            const double st = static_cast<double>(k.step1348) * F32(exe, 0x004E2094);
             k.step1348 = static_cast<float>(st);
-            if (st < F32(exe, 0x004E30E0)) k.step1348 = Bits(0x3BA3D70A);
-            if (k.t1344 > F32(exe, 0x00564404)) k.counter1334 = 1;
+            if (st < F32(exe, 0x004DA4E8)) k.step1348 = Bits(0x3BA3D70A);
+            if (k.t1344 > F32(exe, 0x004E2090)) k.counter1334 = 1;
         }
         if (k.counter1334 > 0 && 0x1E < ++k.counter1334) {
             releaseSlot();
@@ -311,17 +311,17 @@ void TaskBurst(Task& t) {
     }
     case 4:
     case 6: {
-        const double vy = static_cast<double>(k.vel[1]) - F32(exe, 0x00564400);  // (fst: the sum uses the unrounded value)
+        const double vy = static_cast<double>(k.vel[1]) - F32(exe, 0x004E208C);  // (fst: the sum uses the unrounded value)
         k.vel[1] = static_cast<float>(vy);
         k.pos[1] = static_cast<float>(vy + k.pos[1]);
         k.rot[0] += k.spin;
-        k.spin = static_cast<int>(Ftol(static_cast<double>(k.spin) * F32(exe, 0x005643B8)));
+        k.spin = static_cast<int>(Ftol(static_cast<double>(k.spin) * F32(exe, 0x004E2040)));
         if (k.behaviour == 4) {
             if (k.rot[0] < -0x4000) k.rot[0] = -0x4000;
         } else if (0x4000 < k.rot[0]) {
             k.rot[0] = 0x4000;
         }
-        if (k.pos[1] <= F32(exe, 0x005643FC)) {
+        if (k.pos[1] <= F32(exe, 0x004E2088)) {
             --w.attackers;
             --w.liveEnemies;
             w.EnemyDestroy(k);  // 0x00409CC0
@@ -379,13 +379,13 @@ void Beh25(World::Impl& w, EnemyTask& e) {
         const float dz = e.pos[2] - w.playerPos[2], dx = e.pos[0] - w.playerPos[0];
         const double d = std::sqrt(static_cast<double>(dz) * dz + static_cast<double>(dx) * dx);  // (compared unrounded)
         if (!(w.ApproachDistance(e.c131F, 0) <= d)) {
-            if (e.anim.motion[0] != 0x1E3) w.AnimBlendTo(e, 0x1E3, w.Rand(0x0045804B) % 10, 5);
+            if (e.anim.motion[0] != 0x20A) w.AnimBlendTo(e, 0x20A, w.Rand(0x0045804B) % 10, 5);
             return;
         }
         ++e.sub;
     }
     if (e.sub == 2) {
-        w.AnimBlendTo(e, 0x1DF, w.Rand(0x00458078) % 10, 10);
+        w.AnimBlendTo(e, 0x206, w.Rand(0x00458078) % 10, 10);
         e.counter1330 = 0;
         const int r = w.Rand(0x004580A4);
         ++e.sub;
@@ -395,7 +395,7 @@ void Beh25(World::Impl& w, EnemyTask& e) {
         if (!(e.flags136C & 0x8000) && ++e.counter1330 == e.counter1334) {
             EnemyNode& n1 = e.anim.nodes[1];
             n1.stage = 1;  // +0x328
-            n1.model = static_cast<uint16_t>(w.exe.S16(w.exe.U32(0x004C7160 + 4 * static_cast<uint32_t>(e.anim.kind)) + 0xE));
+            n1.model = static_cast<uint16_t>(w.exe.S16(w.exe.U32(0x004E4888 + 4 * static_cast<uint32_t>(e.anim.kind)) + 0xE));
             w.SpawnNodeBlood(e, 1);  // 0x00407200
             SpawnBurst(w, e);        // 0x0043E720 (0x0041EBB0(obj, 1) between: a no-op)
             e.flags136C |= 0x8000;

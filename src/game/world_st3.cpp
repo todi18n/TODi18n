@@ -1,4 +1,4 @@
-// game::World - stage 3 (st3evtbl.bin): shared pieces of the stage-3 objects. notes/agents/stage3.md describes the
+// game::World - stage 3 (st3evtbl.bin): shared pieces of the stage-3 objects. the old stage3 note (removed) describes the
 // capture (build\scene_capture_auto_st3.txt), the stage start (world_test --stage-start 29736) and what is verified.
 
 #include <cmath>
@@ -19,9 +19,11 @@ float Bits(uint32_t u) {
 
 }  // namespace
 
-// 0x00484FF0 (actor type 0x25 draw) extras by record P s16 6, after the skeleton (0x00411090):
-//   1 / 2: the boat 0x1A37 moored at a fixed place; 3: the boat on camera path +0x135C at the camera tick with its two
-//   bow waves (0x24A + frame % 22, the second mirrored); 4: model 0x10DF while camera 0x93 plays.
+// Tod_e 0x0047A150 (actor type 0x25 draw; Hod2 0x00484FF0) extras by record P s16 6, after the skeleton (0x00411090):
+//   1 / 2: the boat 0x1AEB moored at a fixed place; 3: the boat on camera path +0x1360 at the camera tick with its two
+//   bow waves (0x279 + frame % 22, the second mirrored); 4: model 0x111C while camera 0xA3 plays. (Proof: pushes of 0x1AEB at
+//   0x47A1D4 / 0x47A203 / 0x47A261, `add edx,0x279` at 0x47A2FE / 0x47A33D, push 0x111C at 0x47A386; the Hod2 ids 0x1A37 / 0x24A /
+//   0x10DF the port still had do not occur in Tod_e.)
 bool World::Impl::Actor25Extra(EnemyTask& e, int extra, int path) {
     (void)e;
     Mat4 m = Mat4::Identity();
@@ -29,12 +31,12 @@ bool World::Impl::Actor25Extra(EnemyTask& e, int extra, int path) {
     case 1:
         mx::Translate(m, Bits(0xC4AAE000), Bits(0xC1880000), Bits(0xC4E6A99A));
         mx::RotY(m, 0x8000);
-        Draw(0x1A37, m);
+        Draw(0x1AEB, m);
         return true;
     case 2:
         mx::Translate(m, Bits(0x43560000), Bits(0xC1880000), Bits(0xC507C000));
         mx::RotY(m, 0xAAAA);
-        Draw(0x1A37, m);
+        Draw(0x1AEB, m);
         return true;
     case 3: {
         float pos[3] = {}, tg[3] = {};
@@ -49,7 +51,7 @@ bool World::Impl::Actor25Extra(EnemyTask& e, int extra, int path) {
         mx::RotZ(m, ang[2]);
         mx::RotY(m, ang[1]);
         mx::RotX(m, ang[0]);
-        Draw(0x1A37, m);
+        Draw(0x1AEB, m);
         Mat4 r = Mat4::Identity();
         mx::RotZ(r, ang[2]);
         mx::RotY(r, ang[1]);
@@ -60,7 +62,7 @@ bool World::Impl::Actor25Extra(EnemyTask& e, int extra, int path) {
         mx::Translate(w, pos[0], Bits(0xC1C80000), pos[2]);
         mx::RotY(w, ay);
         mx::Translate(w, Bits(0x3FD9999A), 0.0f, Bits(0x41A00000));
-        const int model = static_cast<int>(seedCounter % 22u) + 0x24A;
+        const int model = static_cast<int>(seedCounter % 22u) + 0x279;
         Draw(model, w);
         mx::Translate(w, Bits(0xC059999A), 0.0f, 0.0f);
         mx::Scale(w, -1.0f, 1.0f, 1.0f);
@@ -71,7 +73,7 @@ bool World::Impl::Actor25Extra(EnemyTask& e, int extra, int path) {
         if (runner->camera.camId != Cam(typingReferenceActive, 0x93, 0xA3)) return true;
         mx::Translate(m, Bits(0xC41F0000), Bits(0x422D6666), Bits(0xC46E0000));
         mx::RotX(m, 0xC000);
-        Draw(0x10DF, m);
+        Draw(0x111C, m);
         return true;
     default:
         return false;

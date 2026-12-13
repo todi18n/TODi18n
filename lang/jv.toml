@@ -1,0 +1,65 @@
+# Javanese language profile (aksara Jawa); see lang/de.toml for the field
+# descriptions and lang/hi.toml for how the aksharas are drawn (the same way).
+# Javanese is typed on the Javanese layout of the X `id` keyboard (variant
+# `javanese`): one key, one code point, in the order of the text (the vowel
+# sign taling ꦺ with tarung ꦴ is o). A word is drawn twice (`akshara`, see
+# tools/todakshara.py): code point by code point on the letter cells below, and
+# above them shaped, one glyph per unit. A unit is a consonant with its
+# subjoined consonants (pangkon + consonant), medials, vowel signs and finals.
+# The game compares the Latin letter cells without case, so only one cell of
+# each pair can hold a letter: the 20 consonants, 5 independent vowels, 15
+# signs and the two punctuation marks take A-Z, 0-9 and six symbol cells. Left
+# out (the words avoid them): the murda and mahaprana letters of Sanskrit loan
+# words, the rekan letters, ꦅ ꦇ ꦍ ꦉ ꦊ, the nukta ꦳, tolong, candrabindu,
+# the digits and the other pada marks.
+
+name = "ꦧꦱꦗꦮ"
+menu = "Javanese"
+weight = 5
+akshara = true
+script = "javanese"
+advance = 1.0
+
+[letters]
+"ꦲ" = { cell = "A", render = "ꦲ" }
+"ꦤ" = { cell = "B", render = "ꦤ" }
+"ꦕ" = { cell = "C", render = "ꦕ" }
+"ꦫ" = { cell = "D", render = "ꦫ" }
+"ꦏ" = { cell = "E", render = "ꦏ" }
+"ꦢ" = { cell = "F", render = "ꦢ" }
+"ꦠ" = { cell = "G", render = "ꦠ" }
+"ꦱ" = { cell = "H", render = "ꦱ" }
+"ꦮ" = { cell = "I", render = "ꦮ" }
+"ꦭ" = { cell = "J", render = "ꦭ" }
+"ꦥ" = { cell = "K", render = "ꦥ" }
+"ꦝ" = { cell = "L", render = "ꦝ" }
+"ꦗ" = { cell = "M", render = "ꦗ" }
+"ꦪ" = { cell = "N", render = "ꦪ" }
+"ꦚ" = { cell = "O", render = "ꦚ" }
+"ꦩ" = { cell = "P", render = "ꦩ" }
+"ꦒ" = { cell = "Q", render = "ꦒ" }
+"ꦧ" = { cell = "R", render = "ꦧ" }
+"ꦛ" = { cell = "S", render = "ꦛ" }
+"ꦔ" = { cell = "T", render = "ꦔ" }
+"ꦄ" = { cell = "U", render = "ꦄ" }
+"ꦆ" = { cell = "V", render = "ꦆ" }
+"ꦈ" = { cell = "W", render = "ꦈ" }
+"ꦌ" = { cell = "X", render = "ꦌ" }
+"ꦎ" = { cell = "Y", render = "ꦎ" }
+"ꦶ" = { cell = "Z", render = "ꦶ" }
+"ꦷ" = { cell = "0", render = "ꦷ" }
+"ꦸ" = { cell = "1", render = "ꦸ" }
+"ꦹ" = { cell = "2", render = "ꦹ" }
+"ꦺ" = { cell = "3", render = "ꦺ" }
+"ꦻ" = { cell = "4", render = "ꦻ" }
+"ꦼ" = { cell = "5", render = "ꦼ" }
+"ꦴ" = { cell = "6", render = "ꦴ" }
+"ꦾ" = { cell = "7", render = "ꦾ" }
+"ꦿ" = { cell = "8", render = "ꦿ" }
+"ꦽ" = { cell = "9", render = "ꦽ" }
+"ꦁ" = { cell = "?", render = "ꦁ" }
+"ꦂ" = { cell = "!", render = "ꦂ" }
+"ꦃ" = { cell = "%", render = "ꦃ" }
+"꧀" = { cell = "$", render = "꧀" }
+"꧈" = { cell = "#", render = "꧈" }
+"꧉" = { cell = "@", render = "꧉" }

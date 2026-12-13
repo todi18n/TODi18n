@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  todi18n MSI.  Public properties (msiexec /i todi18n.msi /qn GAMEDIR="D:\Games\TOD" ...):
+    GAMEDIR        required: the folder with Tod_e.exe of an unmodified US install (read only; checked against the SHA-256 manifest)
+    INSTALLDIR     where the port is installed and where typing_reference.bank is created; default: C:\Program Files\todi18n
+    USERDATADIR    saves, settings and word-list edits; default: %APPDATA%\todi18n
+  Uninstall (msiexec /x todi18n.msi): the wizard asks whether to delete the user's data and the generated bank; a silent uninstall
+  keeps them unless REMOVEUSERDATA=1 is given.
+  Build: installer\build-installer.ps1 (docs/PACKAGING.md).
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="todi18n" Manufacturer="todi18n" Version="$(Version)" UpgradeCode="8C4025A4-D4BA-467C-B3E3-DAD6E2541626" Scope="perMachine" InstallerVersion="500" Language="1033">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of todi18n is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <UIRef Id="TodUI" />
+    <Property Id="REMOVEUSERDATA" Secure="yes" />
+
+    <!-- folders chosen at the last install (uninstall, repair and upgrade find the files again) -->
+    <Property Id="PREV_GAMEDIR"><RegistrySearch Id="PrevGame" Root="HKLM" Key="Software\todi18n" Name="GameDir" Type="raw" Bitness="always64" /></Property>
+    <Property Id="PREV_INSTALLDIR"><RegistrySearch Id="PrevInstall" Root="HKLM" Key="Software\todi18n" Name="InstallDir" Type="raw" Bitness="always64" /></Property>
+    <Property Id="PREV_USERDATADIR"><RegistrySearch Id="PrevUser" Root="HKLM" Key="Software\todi18n" Name="UserDataDir" Type="raw" Bitness="always64" /></Property>
+
+    <Binary Id="SetupCA" SourceFile="$(CaDll)" />
+    <CustomAction Id="ResolvePaths" BinaryRef="SetupCA" DllEntry="ResolvePaths" Execute="immediate" Return="check" />
+    <CustomAction Id="CheckGameDirQuick" BinaryRef="SetupCA" DllEntry="CheckGameDirQuick" Execute="immediate" Return="check" />
+    <CustomAction Id="RequireGameDir" BinaryRef="SetupCA" DllEntry="RequireGameDir" Execute="immediate" Return="check" />
+    <CustomAction Id="ExtendProgress" BinaryRef="SetupCA" DllEntry="ExtendProgress" Execute="immediate" Return="check" />
+    <CustomAction Id="VerifyGameFiles_Data" Property="VerifyGameFiles" Value="[GAMEDIR]" />
+    <CustomAction Id="VerifyGameFiles" BinaryRef="SetupCA" DllEntry="VerifyGameFiles" Execute="deferred" Impersonate="yes" Return="check" />
+    <CustomAction Id="BrowseFolder" BinaryRef="SetupCA" DllEntry="BrowseFolder" Execute="immediate" Return="ignore" />
+    <CustomAction Id="MakeBankRollback_Data" Property="MakeBankRollback" Value="[GAMEDIR]|[INSTALLDIR]|[USERDATADIR]" />
+    <CustomAction Id="MakeBankRollback" BinaryRef="SetupCA" DllEntry="MakeBankRollback" Execute="rollback" Return="ignore" />
+    <CustomAction Id="MakeBank_Data" Property="MakeBank" Value="[GAMEDIR]|[INSTALLDIR]|[USERDATADIR]|[AppDataFolder]" />
+    <CustomAction Id="MakeBank" BinaryRef="SetupCA" DllEntry="MakeBank" Execute="deferred" Impersonate="no" Return="check" />
+    <CustomAction Id="RemoveUserData_Data" Property="RemoveUserData" Value="[INSTALLDIR]|[USERDATADIR]" />
+    <CustomAction Id="RemoveUserData" BinaryRef="SetupCA" DllEntry="RemoveUserData" Execute="deferred" Impersonate="no" Return="ignore" />
+
+    <InstallExecuteSequence>
+      <Custom Action="ResolvePaths" Before="CostInitialize" />
+      <!-- an instant look first (fails a silent install at once); the full SHA-256 check is the first step of the script, before anything is changed -->
+      <Custom Action="RequireGameDir" After="ResolvePaths" Condition="NOT REMOVE~=&quot;ALL&quot;" />
+      <Custom Action="ExtendProgress" After="InstallInitialize" Condition="NOT REMOVE~=&quot;ALL&quot;" />
+      <Custom Action="VerifyGameFiles_Data" After="ExtendProgress" Condition="NOT REMOVE~=&quot;ALL&quot;" />
+      <Custom Action="VerifyGameFiles" After="VerifyGameFiles_Data" Condition="NOT REMOVE~=&quot;ALL&quot;" />
+      <Custom Action="MakeBankRollback_Data" Before="MakeBankRollback" Condition="NOT REMOVE~=&quot;ALL&quot;" />
+      <Custom Action="MakeBankRollback" Before="MakeBank_Data" Condition="NOT REMOVE~=&quot;ALL&quot;" />
+      <Custom Action="MakeBank_Data" Before="MakeBank" Condition="NOT REMOVE~=&quot;ALL&quot;" />
+      <Custom Action="MakeBank" After="InstallFiles" Condition="NOT REMOVE~=&quot;ALL&quot;" />
+      <!-- uninstall (not an upgrade) and the user said yes: before RemoveFiles so that empty folders can go -->
+      <Custom Action="RemoveUserData_Data" Before="RemoveUserData" Condition="REMOVE~=&quot;ALL&quot; AND REMOVEUSERDATA=&quot;1&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="RemoveUserData" Before="RemoveFiles" Condition="REMOVE~=&quot;ALL&quot; AND REMOVEUSERDATA=&quot;1&quot; AND NOT UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
+
+    <!-- the port, its languages and scenes, the shipped voice lines -->
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLDIR" Name="todi18n">
+        <Directory Id="LANGDIR" Name="lang" />
+        <Directory Id="SCENESDIR" Name="scenes" />
+        <Directory Id="VOICEDIR" Name="voice" />
+      </Directory>
+    </StandardDirectory>
+    <Directory Id="USERDATADIR" />
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="MenuDir" Name="todi18n" />
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="todi18n" Level="1" AllowAbsent="no">
+      <ComponentGroupRef Id="Program" />
+      <ComponentGroupRef Id="Languages" />
+      <ComponentGroupRef Id="Scenes" />
+      <ComponentGroupRef Id="Voice" />
+      <ComponentRef Id="Generated" />
+      <ComponentRef Id="UserData" />
+      <ComponentRef Id="StartMenu" />
+    </Feature>
+
+    <ComponentGroup Id="Program" Directory="INSTALLDIR">
+      <Component Id="ProgramExe">
+        <File Id="todi18n.exe" Source="$(BuildDir)\src\port\todi18n.exe" KeyPath="yes" />
+      </Component>
+      <Component Id="LicenseFile">
+        <File Source="$(RepoDir)\LICENSE" Name="LICENSE.todi18n.txt" KeyPath="yes" />
+      </Component>
+      <Component Id="NoticesFile">
+        <File Source="$(RepoDir)\THIRD_PARTY_NOTICES.txt" KeyPath="yes" />
+      </Component>
+      <Component Id="Registry">
+        <RegistryValue Root="HKLM" Key="Software\todi18n" Name="GameDir" Type="string" Value="[GAMEDIR]" KeyPath="yes" />
+        <RegistryValue Root="HKLM" Key="Software\todi18n" Name="InstallDir" Type="string" Value="[INSTALLDIR]" />
+        <RegistryValue Root="HKLM" Key="Software\todi18n" Name="UserDataDir" Type="string" Value="[USERDATADIR]" />
+      </Component>
+    </ComponentGroup>
+    <ComponentGroup Id="Languages" Directory="LANGDIR">
+      <Files Include="$(RepoDir)\lang\**">
+        <Exclude Files="$(RepoDir)\lang\icons-src\**" />
+        <Exclude Files="$(RepoDir)\lang\README.md" />
+      </Files>
+    </ComponentGroup>
+    <ComponentGroup Id="Scenes" Directory="SCENESDIR">
+      <Files Include="$(RepoDir)\scenes\**" />
+    </ComponentGroup>
+    <ComponentGroup Id="Voice" Directory="VOICEDIR">
+      <Files Include="$(VoiceSource)\**" />
+    </ComponentGroup>
+
+    <!-- todi18n.ini is made by the MakeBank action at install time and removed here; typing_reference.bank only goes when the user agrees (RemoveUserData) -->
+    <Component Id="Generated" Directory="INSTALLDIR" Guid="*">
+      <RegistryValue Root="HKLM" Key="Software\todi18n" Name="Generated" Type="integer" Value="1" KeyPath="yes" />
+      <RemoveFile Id="RemoveIni" Name="todi18n.ini" On="uninstall" />
+    </Component>
+
+    <!-- the user's data folder: created here (empty), never emptied on uninstall -->
+    <Component Id="UserData" Directory="USERDATADIR" Guid="*">
+      <CreateFolder />
+      <RegistryValue Root="HKLM" Key="Software\todi18n" Name="UserData" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <Component Id="StartMenu" Directory="MenuDir" Guid="*">
+      <Shortcut Id="StartShortcut" Name="todi18n" Description="The Typing of the Dead, in 33 typing languages" Target="[INSTALLDIR]todi18n.exe" Arguments="--fullscreen" WorkingDirectory="INSTALLDIR" />
+      <RemoveFolder Id="RemoveMenuDir" On="uninstall" />
+      <RegistryValue Root="HKLM" Key="Software\todi18n" Name="Shortcut" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+  </Package>
+</Wix>

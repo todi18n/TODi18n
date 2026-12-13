@@ -3,7 +3,7 @@
 
 For each language (default zh,yue,wuu,ja = the ones with symbols, so the "Same letters as entry N" note exists; plus --plain
 languages such as ar,hi,ko that only get the ordinary confirm screen) it drives `play --config` through ctl.py and checks screenshots:
-  1. Import of a file in which a pool repeats words (HOTD2_DIALOG_AUTO answers the dialog): the red-tape status line of the film strip
+  1. Import of a file in which a pool repeats words (TOD_DIALOG_AUTO answers the dialog): the red-tape status line of the film strip
      must stay on the screen (no bright text in the last rows or at the sides).
   2. Edit entry 1 of Pool 1 into the letters of entry 2 under other symbols: the confirm screen with the "Same letters as entry 2" note
      (and the split line): no text in the band right above the Save button, none beyond the panel's right edge.
@@ -20,8 +20,8 @@ from PIL import Image
 E = os.environ
 SB, SW, SR = E['SB'], E['SW'], E['SR']
 SESSION = os.path.join(SR, 'tools/pi/local/session')
-CTL = [sys.executable, '-I', os.path.join(SR, 'tools/pi/ctl.py'), '--sock', E['HOTD2_CTL']]
-PREFIX = os.path.join(SW, 'hotd2re_save.bin')
+CTL = [sys.executable, '-I', os.path.join(SR, 'tools/pi/ctl.py'), '--sock', E['TOD_CTL']]
+PREFIX = os.path.join(SW, 'todi18n_save.bin')
 INI = PREFIX + '.typing.ini'
 
 def sh(*a, env=None, check=True, timeout=180):
@@ -59,7 +59,7 @@ def near(p, c, tol=40):
 def kind(img):
     """'confirm' (green Save bar at y 208..230), 'editing' (the 1 px input rule at y 160/161) or 'split' (neither)."""
     if all(near(img.getpixel((x, 218)), (33, 255, 0), 30) for x in (290, 340, 440)): return 'confirm'
-    if any(sum(near(img.getpixel((x, y)), (25, 190, 0), 30) for x in range(220, 540, 10)) > 20 for y in (160, 161, 162)): return 'editing'
+    if any(sum(near(img.getpixel((x, y)), (25, 190, 0), 60) for x in range(220, 540, 10)) > 20 for y in (160, 161, 162)): return 'editing'
     return 'split'
 
 def lit(p):          # text pixel of the panel: green, bright green or white, i.e. not the black background
@@ -94,12 +94,25 @@ def check_strip(img, notes, tag):
     if count(img, 0, 424, 640, 480, yellow) < 200: ok = False; notes.append('%s: no status line found' % tag)
     return ok
 
+
+def bank_of(doc, rec):
+    """The bank of a record of a todi18n-translations file: `BANK.0003`, `vi.BANK.0003`, or a local key `de:7f3a` named in "keys"."""
+    key = rec['key']
+    if ':' in key:
+        return {k['name']: k['bank'] for k in doc.get('keys', [])}[key]
+    parts = key.split('.')
+    return parts[-2] if len(parts) == 3 else parts[0]
+
+def records(doc, bank):
+    """The records of one bank (the dicts of the document itself, in file order)."""
+    return [r for r in doc['translations'] if bank_of(doc, r) == bank]
+
 # ---- data ---------------------------------------------------------------------------------------------------------------------------
 def pool1(code, tmp):
     out = os.path.join(tmp, 'export.json')
-    sh(os.path.join(SB, 'dictionary_markers'), 'export', os.path.join(SR, 'lang'), code, out)
+    sh(os.path.join(SB, 'dictionary_markers'), 'full', os.path.join(SR, 'lang'), code, out)
     d = json.load(open(out, encoding='utf-8'))
-    bank = d['banks']['Z000L010']
+    bank = records(d, 'Z000L010')
     return d, bank
 
 def symbols_of(rec):
@@ -118,14 +131,16 @@ def run(code, plain, out, notes, results):
     dialog = os.path.join(tmp, 'dialog')
     shutil.rmtree(dialog, ignore_errors=True); os.makedirs(dialog)
     dup = json.loads(json.dumps(d))
-    for name in sorted(dup['banks']):                       # three pools get a repeated word
-        recs = dup['banks'][name]
-        if name in ('Z000L010', 'Z000L020', 'Z000L030') and len(recs) > 5:
-            recs.append(dict(recs[4]))
+    for name in ('Z000L010', 'Z000L020', 'Z000L030'):      # three pools get a repeated word (entry 5 says what entry 4 says)
+        recs = records(dup, name)
+        if len(recs) > 5:
+            recs[5]['text'] = recs[4]['text']
+            recs[5]['symbols'] = list(recs[4].get('symbols', []))
+            if not recs[5]['symbols']: del recs[5]['symbols']
     fcode = 'en-GB' if code == 'en' else code
     json.dump(dup, open(os.path.join(dialog, 'todi18n-%s.json' % fcode), 'w', encoding='utf-8'), ensure_ascii=False)
     stop()
-    sh(os.path.join(SESSION, 'start_port.sh'), '--config', env={'HOTD2_DIALOG_AUTO': dialog})
+    sh(os.path.join(SESSION, 'start_port.sh'), '--config', env={'TOD_DIALOG_AUTO': dialog})
     time.sleep(2)
     press('enter', wait=1.5)                                # the language -> Edit / Import / Export
     press('right', wait=1.2); press('enter', wait=4)        # Import of the file with repeats

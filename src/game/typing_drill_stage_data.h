@@ -29,7 +29,7 @@ inline bool LoadTypingDrillSections(const TypingReference& reference,StageSectio
         prepared.sections.push_back(std::move(section));
     }
     for(const auto& row:typing_drill_data::kTypingDrillObjects) {
-        const int model=reference.SourceModel(row[0]);
+        const int model=(row[0]);
         if(row[0] && model<=0)return false;
         prepared.objects.emplace_back(model,row[1]);
     }

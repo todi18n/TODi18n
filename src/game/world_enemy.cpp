@@ -1,5 +1,5 @@
 // game::World - enemy actors (actor type 0x30): Enemy_Create 0x00452DA0, Enemy_Update 0x004533F0 and the enemy
-// skeleton animation (0x004110D0 family). See notes/agents/enemy.md for the object layout.
+// skeleton animation (0x004110D0 family). See the old enemy note (removed) for the object layout.
 // Ported behaviours: 23 (scripted lunge 0x00457B50), 9 (death knock-back fall 0x004550E0), 7 (corpse 0x00454F20);
 // 1..6 and 15 (walking enemies) in world_enemy_ai.cpp.
 // Others are reported through World::Notes() and do nothing.
@@ -12,6 +12,7 @@
 #include "game/mstack.h"
 #include "game/world_internal.h"
 #include "game/world_modes.h"
+#include "game/world_typing_drill_game.h"
 #include "game/world_typing_original.h"
 
 namespace game {
@@ -83,7 +84,7 @@ Mat4 RotZYX(const int a[3]) {  // push; identity; RotZ(z); RotY(y); RotX(x)
 // 0x00453B50 (game type 1 with item 0x15, 0x009C88A8 == 1): node 2 drawn scaled (kind 0xE: (1.8, 1.8, 1), else (2, 2, 2))
 // through the enemy node draw 0x004534A0; the other nodes as usual
 void BigHeadNode(World::Impl& w, EnemyTask& e, int idx, const Mat4& m) {
-    if (idx != TypingMeatScale::HeadNode || (!ItemFlag(w,0) && !(TypingOriginalSharedFlags(w)&TypingItemFlag::MeatHeads))) {
+    if (idx != TypingMeatScale::HeadNode || !(TypingOriginalSharedFlags(w)&TypingItemFlag::MeatHeads)) {
         w.EnemyDrawNode(e, idx, m);
         return;
     }
@@ -119,9 +120,9 @@ void World::Impl::TaskEnemy(Task& t) {
 // =====================================================================================================================
 
 void World::Impl::EnemyCreate(EnemyTask& e) {
-    e.anim.motion[0] = e.variant == 4 ? 0x41E : 0x3BC;
+    e.anim.motion[0] = e.variant == 4 ? 0x457 : 0x3F5;  // FUN_004415D0
     if (e.anim.kind != 9) e.anim.kind = static_cast<int16_t>(e.record.ParamS8(0));
-    e.hpMax = static_cast<int16_t>(EnemyInitialHp(enemyTables, e.hpMax, cfg.difficulty, cfg.gameMode));  // 0x0040A8B0
+    // (Tod's Enemy_Create has no hp bonus: the hp is the record's value)
     e.hp = e.hpMax;
     e.variant = e.record.ParamS8(1);
     EnemyInitPose(e);  // Anim_InitEnemy 0x00410440 (+ actor slot)
@@ -173,17 +174,13 @@ void World::Impl::EnemyCreate(EnemyTask& e) {
     e.variant = e.record.ParamS8(1);
     e.behaviour = static_cast<int16_t>(e.record.ParamS8(2));
     e.sub = 0;
-    if (static const bool log = getenv("HOTD2_ENEMYLOG") != nullptr; log)  // debug: every enemy's kind / variant / behaviour
+    if (static const bool log = getenv("TOD_ENEMYLOG") != nullptr; log)  // debug: every enemy's kind / variant / behaviour
         fprintf(stderr, "enemy %d kind %X variant %d behaviour %d hp %d stage %d\n", frame, e.anim.kind, e.variant, e.behaviour, e.hpMax, cfg.eventMode);
-    if (runner->cfg.gameType == 1 || (TypingOriginalSharedFlags(*this)&TypingItemFlag::MeatHeads)) {
-        // item 0x15 (0x009C88A8 == 1): the head node's hit radius (node 2 +0x78 = +0x3A4) doubled (kind 0xE: x float
-        // 0x0055DD48), node draws through 0x00453B50 (the head scaled)
-        if (ItemFlag(*this, 0) || (TypingOriginalSharedFlags(*this)&TypingItemFlag::MeatHeads)) {
-            float r = e.anim.nodes[2].radius;
-            r = e.anim.kind == 0xE ? r * F32(exe, 0x0055DD48) : r + r;
-            e.anim.nodes[2].radius = r;
-            e.nodeFn = BigHeadNode;
-        }
+    if (TypingOriginalSharedFlags(*this)&TypingItemFlag::MeatHeads) {  // the head node's hit radius doubled (kind 0xE: x float 0x0055DD48), the head drawn scaled (BigHeadNode)
+        float r = e.anim.nodes[2].radius;
+        r = e.anim.kind == 0xE ? r * F32(exe, 0x004DBCE0) : r + r;
+        e.anim.nodes[2].radius = r;
+        e.nodeFn = BigHeadNode;
     } else if (runner->cfg.gameType == 2) {
         e.nodeFn = TrainPlainNode;  // +0x12EC = 0x00453B30 (world_modes_train.cpp)
     }
@@ -219,11 +216,11 @@ void World::Impl::EnemyInitPose(EnemyTask& e) {
     for (EnemyNode& n : a.nodes) n.track = 0;  // 0x00412200(0, 0)
     a.drawFlags = 3;
     a.rotOrder = 5;
-    const uint32_t attach = exe.U32(0x0052ED08 + 4 * k);
-    (void)attach;  // attachments: drawn after the node walk (AnimDraw)
+    const uint32_t attach = exe.U32(0x00555E58 + 4 * k);
+    // attachments: drawn after the node walk (AnimDraw); a costume kind swap loads their models below
     // 0x00410590: pose of frame 0 of the current motion
     const Skeleton& s = EnemySkeleton(k);
-    const int nodes = exe.S16(0x004E0724 + k * 2);
+    const int nodes = exe.S16(0x004FE590 + k * 2);
     const Motion* m = EnemyMotion(a.motion[0], nodes);
     if (!s.nodes.empty() && s.nodes[0].children.size() > 0) e.flags34 |= 0x80;
     float root[3] = {};
@@ -236,16 +233,24 @@ void World::Impl::EnemyInitPose(EnemyTask& e) {
     memcpy(a.prevRoot, root, 12);
     for (int i = 0; i < 3; ++i) a.nodes[0].cur[i] = rr[i];
     a.nodes[0].used = true;
-    const uint32_t table = exe.U32(0x004D032C + 4 * k);
+    const uint32_t table = exe.U32(0x004EC828 + 4 * k);
     for (size_t i = 1; i < s.nodes.size(); ++i) {
         const SkeletonNode& d = s.nodes[i];
         if (d.index < 0 || d.index >= 32) continue;
         EnemyNode& n = a.nodes[d.index];
         n.used = true;
         n.model = static_cast<int32_t>(d.modelId);
+        if ((n.model == 0x221F || n.model == 0x2217) && a.kind == 0x13 && TypingDrillGameActive(*this)) {
+            // Drill thrower zombies (Special Keys 1 / 3): the original's hands hold five weapon models per hand (0x221F..0x2223 /
+            // 0x2217..0x221B, memory scan of the running original: hatchet, hammer, can, ladle, shovel); the skeleton has only the first.
+            // The writer was not found in Tod_e (no store of the values, no table), so the pick is a deterministic scatter that does
+            // not touch the game's random sequence. SpawnThrownWeapon turns the held model into the thrown one (0x271 + i).
+            static uint32_t pick = 0;
+            pick = pick * 1103515245u + 12345u;
+            n.model += static_cast<int32_t>((pick >> 16) % 5);
+        }
         if (a.kind!=originalKind && typingReferenceActive) {
-            const int prepared=typingReference.NativeEnemyModel(a.kind,d.index,n.model);
-            ProcessRequest({0x50,static_cast<uint32_t>(prepared)});
+            ProcessRequest({0x50,static_cast<uint32_t>(n.model)});
         }
         n.flags = 0x21;
         const uint32_t row = table + d.index * 0x14 - 0x14;
@@ -265,8 +270,19 @@ void World::Impl::EnemyInitPose(EnemyTask& e) {
         // gets the costume's torso model: kind 7 0x1CFB, 8: 0x1CFC, 0x21: 0x1BA1, 0x34: 0x1BA2. These carry the agent's Dreamcast backpack and
         // keyboard; without them the zombie's own torso is a thin shell with a see-through waist.
         const int raw = a.kind == 7 ? 0x1CFB : a.kind == 8 ? 0x1CFC : a.kind == 0x21 ? 0x1BA1 : a.kind == 0x34 ? 0x1BA2 : 0;
-        const int model = raw ? typingReference.SourceModel(raw) : 0;
+        const int model = raw ? (raw) : 0;
         if (model > 0 && a.nodes[1].used) a.nodes[1].model = LoadTypingModel(model);
+        // The swapped kind's skinned attachments (0x00555E58[kind] = {count, defs}, def word 0 = model) need their slots as well: the
+        // original's attachment draw 0x0048F0F0 also requires the slot loaded (0x00A107AC[id * 0x10] bit 0x8000). The scenes that
+        // load the agent's files only (chapter 1 ending, "Let's meet at Sunset Bridge") have no zombie pol file resident, so kind 7's
+        // belly skin 0x2298 (base node 9) was skipped and the costume torso showed a hollow waist.
+        if (exe.InData(attach)) {
+            const int count = static_cast<int>(exe.U32(attach));
+            const uint32_t defs = exe.U32(attach + 4);
+            for (int i = 0; i < count && i < 32 && exe.InData(defs); ++i)
+                if (const uint32_t def = exe.U32(defs + 4 * static_cast<uint32_t>(i)); def && exe.InData(def))
+                    ProcessRequest({0x50, exe.U32(def)});
+        }
     }
     a.partial[0] = a.partial[1] = 0;
     // Actor_RegisterSlot 0x00409270
@@ -291,8 +307,8 @@ void World::Impl::SyncLock(EnemyTask& e) {
     memcpy(e.lock->point, e.body, 12);
     e.lock->targetPlayer = e.target;
     e.lock->flags = e.flags34;
-    const char* env_hotd2_lockdbg = getenv("HOTD2_LOCKDBG");
-    static const uint32_t dbgFn = env_hotd2_lockdbg ? static_cast<uint32_t>(strtoul(env_hotd2_lockdbg, nullptr, 16)) : 0;
+    const char* env_tod_lockdbg = getenv("TOD_LOCKDBG");
+    static const uint32_t dbgFn = env_tod_lockdbg ? static_cast<uint32_t>(strtoul(env_tod_lockdbg, nullptr, 16)) : 0;
     if (dbgFn && e.fn == dbgFn)  // debug: the lock-on point of the tasks with this function
         fprintf(stderr, "%d lock fn %X body %.6f %.6f %.6f bv %.6f %.6f %.6f\n", frame, e.fn, e.body[0], e.body[1], e.body[2],
                 e.bodyView[0], e.bodyView[1], e.bodyView[2]);
@@ -358,12 +374,12 @@ void World::Impl::EnemyMotionSounds(EnemyTask& e) {
         int ticks[4];  // 0-terminated
     };
     static const Cue kCues[] = {
-        { 0x00B, 0x2616A9, { 10, 0x14, 0x1E, 1 } }, { 0x0B3, 0x2616A9, { 9, 0x1B } },  { 0x0C3, 0x2916A9, { 6, 0x24 } },
-        { 0x108, 0x2916A9, { 7, 0x12 } },          { 0x114, 0x2916A9, { 6, 0x24 } }, { 0x1AE, 0x2616A9, { 6, 0x15 } },
-        { 0x1C1, 0x2916A9, { 2, 0x1A } },          { 0x1C3, 0x3C16A9, { 0x1E } },    { 0x1C4, 0x3D16A9, { 0x11, 0x32 } },
-        { 0x2B5, 0x2616A9, { 4, 0x14 } },          { 0x307, 0x3C16A9, { 0x28 } },    { 0x30A, 0x3C16A9, { 0x28 } },
-        { 0x310, 0x2916A9, { 8, 0x1B } },          { 0x3B0, 0x2616A9, { 8, 0x20 } }, { 0x3B1, 0x2616A9, { 2, 0x1A } },
-        { 0x3C8, 0x2616A9, { 6, 0x25 } },
+        { 0x00B, 0x2616A9, { 10, 0x14, 0x1E, 1 } }, { 0x0B5, 0x2616A9, { 9, 0x1B } },  { 0x0C5, 0x2916A9, { 6, 0x24 } },
+        { 0x125, 0x2916A9, { 7, 0x12 } },          { 0x131, 0x2916A9, { 6, 0x24 } }, { 0x1D5, 0x2616A9, { 6, 0x15 } },
+        { 0x1E8, 0x2916A9, { 2, 0x1A } },          { 0x1EA, 0x3C16A9, { 0x1E } },    { 0x1EB, 0x3D16A9, { 0x11, 0x32 } },
+        { 0x2DE, 0x2616A9, { 4, 0x14 } },          { 0x330, 0x3C16A9, { 0x28 } },    { 0x333, 0x3C16A9, { 0x28 } },
+        { 0x339, 0x2916A9, { 8, 0x1B } },          { 0x3DB, 0x2616A9, { 8, 0x20 } }, { 0x3DC, 0x2616A9, { 2, 0x1A } },
+        { 0x401, 0x2616A9, { 6, 0x25 } },
     };
     const int m = e.anim.motion[0], t = e.anim.tick[0];
     for (const Cue& c : kCues) {
@@ -419,7 +435,8 @@ void World::Impl::EnemyProcessHits(EnemyTask& e) {
         if (p == -1 || hitSlot[p] <= 0) continue;
         e.lastHitType = hitType[p];
         e.flags136C &= ~0x400u;
-        e.flags34 |= 0x8000000;
+        // (Tod_e 0x00442770 sets no flags34 bit 27 on a hit: it is the spawn record's flag / the dropped-weapon marker, and picks
+        // the walk motion set row 2 + bit, e.g. kind 0 0x12D vs 0x125, kind 5 0x2DC vs 0x2DE)
         EnemyHitEffects(e, p);  // 0x00454050 (types 1..5; none outside game mode 6 for this kind: 0x800 forces 0)
         if (!(e.flags136C & 0x80000000u)) {
             if (!(e.flags34 & 0x4000000)) {
@@ -457,56 +474,6 @@ struct BloodTask : WTask {  // 0x00407230 (task +0x34 obj, +0x44 counter, +0x48 
 };
 }  // namespace
 
-void World::Impl::AdvanceNativeVisualEffects() {
-    if (paused) return;
-    for (auto& effect : nativeVisualEffects) ++effect.frame;
-    std::erase_if(nativeVisualEffects, [](const NativeVisualEffect& effect) { return effect.frame >= effect.duration; });
-}
-
-// Naomi 0x0C02CBC8 / callback 0x0C02CB60: the USA gameplay hit
-// spawns 58 opaque three-dimensional blood meshes. The PC call 0x0041EBB0
-// is a RET stub. Keep its restoration entirely outside PC simulation tasks.
-void World::Impl::EmitNativePolygonBlood(const EnemyTask& enemy, int node) {
-    if (gameMode != 6 || cfg.portTyping) return;
-    const EnemyNode& hit = enemy.anim.nodes[std::clamp(node, 0, 31)];
-    Mat4 camera = cam.inverse;
-    if (runner) {
-        const auto& director = runner->camera;
-        memcpy(camera.m, director.ctx[director.activeCtx & 3].camera, sizeof(camera.m));
-    }
-    float position[3];
-    mx::Transform(camera, hit.hit, position);
-    const float scale = 0.3999999761581421f * hit.radius;  // original 0x3ECCCCCC
-    NativeVisualEffect effect;
-    effect.serial = ++nativeVisualSerial;
-    mx::Translate(effect.world, position[0], position[1], position[2]);
-    mx::Scale(effect.world, scale, scale, scale);
-    nativeVisualEffects.push_back(effect);
-}
-
-// Naomi 0x0C052718 (Actor31's lethal hit) -> 0x0C02CD2A / 0x0C02CCE8.
-// The source emits on ticks 1/21/41/61/81, ending at 100 or when the owner
-// task ends. 0x0C0C1F0C is integer remainder, not random. Keep the tracker
-// outside simulation tasks and resolve its serial anew before reading a node.
-void World::Impl::StartNativeDeathBlood(int node) {
-    if (gameMode != 6 || cfg.portTyping) return;
-    nativeBloodEmitters.push_back({CurrentSerial(), std::clamp(node, 0, 31), 0});
-}
-
-void World::Impl::UpdateNativeDeathBlood() {
-    if (paused || nativeBloodEmitters.empty()) return;
-    const auto live = ts.Live();
-    for (auto& emitter : nativeBloodEmitters) {
-        const auto owner = std::find_if(live.begin(), live.end(), [&](const Task* task) {
-            return task->alive && task->serial == emitter.owner;
-        });
-        const auto* enemy = owner == live.end() ? nullptr : dynamic_cast<const EnemyTask*>((*owner)->data.get());
-        if (!enemy || emitter.ticks >= 100) { emitter.owner = 0; continue; }
-        if (++emitter.ticks % 20 == 1) EmitNativePolygonBlood(*enemy, emitter.node);
-    }
-    std::erase_if(nativeBloodEmitters, [](const NativeBloodEmitter& emitter) { return emitter.owner == 0; });
-}
-
 // Enemy_HitEffects 0x00454050
 void World::Impl::EnemyHitEffects(EnemyTask& e, int p) {
     const int type = hitType[p], slot = std::clamp(hitSlot[p], 0, 15);
@@ -516,9 +483,9 @@ void World::Impl::EnemyHitEffects(EnemyTask& e, int p) {
     float scale = 0;
     switch (type) {
     case 1:
-        if (slot == 2 && e.anim.nodes[2].model == 0x1DC2) {
+        if (slot == 2 && e.anim.nodes[2].model == 0x210F) {
             EnemyVoice(e, 3);
-            SpawnFlyingHeadModel(e, 0x1DC1);  // 0x0040A130(obj, 0x1DC1) (first met in stage 4)
+            SpawnFlyingHeadModel(e, 0x210E);  // 0x0040A130(obj, 0x1DC1) (first met in stage 4)
             SpawnEffectAt(at, 0, 0, 2, 1, p);
             Sound(0x1116A9);
         } else {
@@ -534,7 +501,6 @@ void World::Impl::EnemyHitEffects(EnemyTask& e, int p) {
     }
     switch (type) {
     case 1: case 3: case 4:
-        EmitNativePolygonBlood(e, slot);
         EnemyArmVariant(e);  // 0x00454270
         [[fallthrough]];
     case 2: {  // 0x00407310: blood on the hit node
@@ -567,7 +533,7 @@ void World::Impl::TaskBlood(Task& t) {
             break;
         }
     const float z = b.radius + b.hit[2];
-    const float f = z < -20.0f ? 1.0f : -z * F32(exe, 0x004C4C5C) + F32(exe, 0x004C4C58);
+    const float f = z < -20.0f ? 1.0f : -z * F32(exe, 0x004DA590) + F32(exe, 0x004DA55C);
     const float s = static_cast<float>(f * 0.3) * b.scale;  // double 0x004C4C48 (0x004C4C50 with 0x009C911E == 1)
     Mat4 m = Mat4::Identity();
     mx::Translate(m, b.hit[0], b.hit[1], z);
@@ -626,8 +592,8 @@ void World::Impl::EnemyHitReaction(EnemyTask& e, int p) {
 void World::Impl::EnemyHitMotion(EnemyTask& e, int p) {
     const int slot = hitSlot[p];
     if (slot == 0 || (e.flags34 & 0x10002000)) return;
-    const uint32_t tab = exe.U32(exe.U32(0x00592FC8 + 4 * static_cast<uint32_t>(e.anim.kind)) + 4 * static_cast<uint32_t>(e.variant));
-    const int m = static_cast<int>(exe.U32(tab + static_cast<uint32_t>(exe.S16(0x004C84A8 + slot * 2) & 0xFFFF) * 4));
+    const uint32_t tab = exe.U32(exe.U32(0x0059D2E8 + 4 * static_cast<uint32_t>(e.anim.kind)) + 4 * static_cast<uint32_t>(e.variant));
+    const int m = static_cast<int>(exe.U32(tab + static_cast<uint32_t>(exe.S16(0x004E49E0 + slot * 2) & 0xFFFF) * 4));
     if (e.behaviour == 3 && e.sub == 2) {
         e.behaviour = 4;
         e.sub = 0;
@@ -662,14 +628,14 @@ void World::Impl::EnemyArmVariant(EnemyTask& e) {
     bool zero = false;
     switch (e.anim.kind) {
     case 1: {
-        int c = m5 == 0x1BA9;
-        if (m8 == 0x1BA5) ++c;
+        int c = m5 == 0x1EF4;
+        if (m8 == 0x1EEE) ++c;
         zero = c == 0;
         break;
     }
     case 2: {
-        int c = m5 == 0x1BD2;
-        if (m8 == 0x1BCC) ++c;
+        int c = m5 == 0x1F1F;
+        if (m8 == 0x1F19) ++c;
         if (c == 0) {
             Note("enemy 0x00456600 (kind 2 arms lost) not ported");
             zero = true;
@@ -681,14 +647,14 @@ void World::Impl::EnemyArmVariant(EnemyTask& e) {
         break;
     }
     case 0xE:
-        zero = m5 != 0x1E55;
+        zero = m5 != 0x21A2;
         break;
     case 0x13: case 0x14: {
         if (e.variant == 7 || e.variant == 5) break;
-        int c = m5 == 0x1ECE;
-        if (m8 == 0x1ECA) ++c;
-        if (m5 == 0x1EF9) ++c;
-        if (m8 == 0x1EF5) ++c;
+        int c = m5 == 0x221F;
+        if (m8 == 0x2217) ++c;
+        if (m5 == 0x2251) ++c;
+        if (m8 == 0x224A) ++c;
         zero = c == 0;
         break;
     }
@@ -696,7 +662,7 @@ void World::Impl::EnemyArmVariant(EnemyTask& e) {
         break;
     }
     if (zero) e.variant = 0;
-    const int b1 = static_cast<int8_t>(exe.S16(0x004C4D1C) >> 8) & 0x1F, b2 = static_cast<int8_t>(exe.S16(0x004C4D20)) & 0x1F;
+    const int b1 = static_cast<int8_t>(exe.S16(0x004E242C) >> 8) & 0x1F, b2 = static_cast<int8_t>(exe.S16(0x004E2430)) & 0x1F;
     if ((e.flags136C & 0x40) && e.variant == 0 && (static_cast<int8_t>(e.lostParts) & (1 << b1)) &&
         (static_cast<int8_t>(e.lostParts) & (1 << b2))) {
         e.variant = 5;
@@ -739,8 +705,6 @@ void World::Impl::EnemyCollectShots(EnemyTask& e) {
                 s.severMask = e.lostParts;
                 s.killer = e.killer;
                 for (const EnemyNode& n : e.anim.nodes) s.nodes.push_back({ n.model, n.flags, n.stage });
-                if (runner->cfg.gameType == 1) s.itemDamage = ItemDamage(*this, p, &s.damageFactor, &s.damageBoost);  // world_modes_orig.cpp
-                if (horde) HordeShotDamage(*this, p, s);  // port only (world_horde.cpp)
                 const int slot = std::clamp(hitSlot[p], 0, 31);  // (skeleton 0x17 nodes 16.. are hit in stage 4)
                 SetSites({ 0 });
                 // Completing a word is lethal even for an armored body node. Keep the native
@@ -758,21 +722,7 @@ void World::Impl::EnemyCollectShots(EnemyTask& e) {
                     if(!drillLeaper)s.hp = 0;
                     e.typingStrike = false;
                 }
-                EnemyShotResult r;
-                if(drillLeaper) {
-                    // Source 0x4381C0 -> 0x436300 -> 0x4366C0: full words
-                    // subtract35, partial keys carry1000 and take no HP.
-                    // Reuse native wound/death/effect rules with that exact
-                    // damage, independent of gun node/rank damage tables.
-                    EnemyTables wordTables;
-                    wordTables.partBit=enemyTables.partBit;
-                    wordTables.kinds.resize(size_t(s.kind)+1);
-                    auto& kind=wordTables.kinds[size_t(s.kind)];
-                    kind=enemyTables.kinds[size_t(s.kind)];
-                    std::fill(kind.baseDamage.begin(),kind.baseDamage.end(),int16_t(35));
-                    kind.rankMod.clear();
-                    r=EnemyApplyShot(wordTables,s,slot,cfg.gameMode,rank,&rng);
-                } else r=EnemyApplyShot(enemyTables, s, slot, cfg.gameMode, rank, &rng);
+                EnemyShotResult r = EnemyApplyShot(enemyTables, s, slot, cfg.gameMode, 0, &rng);  // FUN_00436300: 35 hp per hit. Tod_e reads DAT_00a379c3 there (0 after 0x402FD0, no other writer), not the dynamic rank
                 // Actor 0x31 has its own reaction callback that ignores deflects.
                 // A completed word must enter that callback's lethal branch.
                 if (typed && r.killed && r.type == EnemyHitType::Deflect) r.type = EnemyHitType::Plain;
@@ -787,8 +737,8 @@ void World::Impl::EnemyCollectShots(EnemyTask& e) {
                             nk.radius = 0;
                         } else {
                             auto lookup = [&](int kind) {
-                                uint32_t a = exe.U32(0x004D032C + static_cast<uint32_t>(kind) * 4) +
-                                             static_cast<uint32_t>(exe.S16(0x004E0724 + static_cast<uint32_t>(kind) * 2)) * 0x14 - 0x14;
+                                uint32_t a = exe.U32(0x004EC828 + static_cast<uint32_t>(kind) * 4) +
+                                             static_cast<uint32_t>(exe.S16(0x004FE590 + static_cast<uint32_t>(kind) * 2)) * 0x14 - 0x14;
                                 for (int guard = 0; guard < 256; ++guard, a += 0x14) {
                                     const int32_t m = static_cast<int32_t>(exe.U32(a));
                                     if (m == -1) return false;
@@ -821,7 +771,7 @@ void World::Impl::EnemyCollectShots(EnemyTask& e) {
                         for (int c : sk.nodes[found].children) SubtreeNodes(sk, c, below);
                     for (int i : below) {
                         if (i < 0 || i >= 32) continue;
-                        e.lostParts = static_cast<uint8_t>(e.lostParts | (1u << ((exe.S16(0x004C4D18 + static_cast<uint32_t>(i)) & 0xFF) & 0x1F)));
+                        e.lostParts = static_cast<uint8_t>(e.lostParts | (1u << ((exe.S16(0x004E2428 + static_cast<uint32_t>(i)) & 0xFF) & 0x1F)));
                         e.anim.nodes[i].model = 0;
                         e.anim.nodes[i].radius = 0;
                     }
@@ -837,7 +787,6 @@ void World::Impl::EnemyCollectShots(EnemyTask& e) {
                 // score / hit counters (0x00409430 tail): kill +0x50; head (slot 2) +0x78 + streak (+0x22, += 10);
                 // other slots +10 unless deflected (type 5), streak reset; hits +0x26
                 if (r.killed) AddScore(p, 0x50);
-                if (r.killed && horde) HordeEnemyKilled(*this, e, p, slot == 2);  // port only (world_horde.cpp)
                 Player& P = player[p];
                 if (slot != 2) {
                     if (r.type != EnemyHitType::Deflect) {
@@ -875,25 +824,25 @@ void World::Impl::EnemyVoice(EnemyTask& e, int which) {
     switch (which) {
     case 0: {
         const int r = Rand(0x0040A737);
-        Sound(exe.U32(0x00577674 + (r % 5) * 4));
-        Sound(exe.U32(alt ? 0x0057768C : 0x00577688));
+        Sound(exe.U32(0x0059CC38 + (r % 5) * 4));
+        Sound(exe.U32(alt ? 0x0059CC50 : 0x0059CC4C));
         return;
     }
     case 1: {
         const int r = Rand(0x0040A778);
-        Sound(exe.U32(0x00577674 + (r % 5) * 4));
-        Sound(exe.U32(alt ? 0x00577694 : 0x00577690));
+        Sound(exe.U32(0x0059CC38 + (r % 5) * 4));
+        Sound(exe.U32(alt ? 0x0059CC58 : 0x0059CC54));
         return;
     }
     case 2: {
         const int r = Rand(0x0040A7B9);
         Sound((r & 1) == 0 ? 0x516A9 : 0x116A9);
-        Sound(exe.U32(alt ? 0x0057769C : 0x00577698));
+        Sound(exe.U32(alt ? 0x0059CC60 : 0x0059CC5C));
         return;
     }
     case 3: {
         const int r = Rand(alt ? 0x0040A82B : 0x0040A808);  // (two call sites)
-        Sound(exe.U32((alt ? 0x005776A8 : 0x005776A0) + (r & 1) * 4));
+        Sound(exe.U32((alt ? 0x0059CC6C : 0x0059CC64) + (r & 1) * 4));
         return;
     }
     default:
@@ -935,7 +884,6 @@ void World::Impl::EnemyBehaviour(EnemyTask& e, int selected) {
     case 12: EnemyBeh12(e); return;  // world_st1b.cpp
     case 37: EnemyBeh37(e); return;  // world_st1b_held.cpp
     case 36: EnemyBeh36(e); return;  // world_st1b_held.cpp
-    case kHordeBehaviour: HordeEnemyBehaviour(*this, e); return;  // port only (world_horde.cpp)
     default:
         if (EnemyBehaviourSt2(e)) return;  // world_st2_enemy.cpp
         if (EnemyBehaviourSt3(e)) return;  // world_st3_enemy.cpp
@@ -950,17 +898,17 @@ void World::Impl::EnemyBehaviour(EnemyTask& e, int selected) {
     }
 }
 
-// 0x00457B50: scripted lunge
+// 0x00457B50 (Hod2) / Tod_e 0x004464D0: scripted lunge
 void World::Impl::EnemyBeh23(EnemyTask& e) {
     switch (e.sub) {
     case 0:
         e.counter1330 = e.P(1);
-        if (e.P(2) == 0xBA) {
-            AnimSetMotion(e, 0xBB);
-            e.flags34 |= 0x100;
+        // Tod_e 0x004464D0: P2 == 0xBC plays 0xBD first (flags untouched), any other P2 plays itself with flag 0x4000
+        if (e.P(2) == 0xBC) {
+            AnimSetMotion(e, 0xBD);
         } else {
             AnimSetMotion(e, e.P(2));
-            e.flags34 |= 0x4100;
+            e.flags34 |= 0x4000;
         }
         ++e.sub;
         e.flags136C |= 0x100000;
@@ -969,10 +917,10 @@ void World::Impl::EnemyBeh23(EnemyTask& e) {
         const int trig = e.counter1330;
         // trigger: -1, or the tick of context 0 (0x009A6110) or of context 2 (0x009A6458, not modelled)
         if (trig != -1 && runner->camera.tick != trig) {
-            Note("behaviour 23 trigger on the context-2 tick 0x009A6458 not modelled");
+            Note("behaviour 23 trigger on the context-2 tick 0x00A10558 not modelled");
             return;
         }
-        if (e.P(2) == 0xBA) AnimBlendTo(e, 0xBA, 0, 1);
+        if (e.P(2) == 0xBC) AnimBlendTo(e, 0xBC, 0, 1);
         TypingAttackTimer(0);  // TOTD 0x00446593: authored lunge releases immediately
         EnemyPickTarget(e);
         EnemyFaceTarget(e);
@@ -984,7 +932,7 @@ void World::Impl::EnemyBeh23(EnemyTask& e) {
     }
     case 2:
         if (e.anim.tick[0] != e.P(3)) return;
-        PlayerTakeHit(e.target, 1, e.anim.motion[0] != 0xB1 ? 9 : 0);  // 0x00415300 (no effect in game mode 5)
+        PlayerTakeHit(e.target, 1, e.anim.motion[0] != 0xB3 ? 9 : 0);  // 0x00415300 (no effect in game mode 5)
         ++e.sub;
         [[fallthrough]];
     case 3:
@@ -1054,7 +1002,7 @@ void World::Impl::EnemyFaceTarget(EnemyTask& e) {
         Mat4 m = Mat4::Identity();
         mx::Translate(m, playerPos[0], playerPos[1], playerPos[2]);
         mx::RotY(m, cam.yaw);  // 0x009A60D0 of the active context
-        const float local[3] = { static_cast<float>(e.target * -2 + 1) * F32(exe, 0x00565DFC), 0.0f, -1.5f };
+        const float local[3] = { static_cast<float>(e.target * -2 + 1) * F32(exe, 0x004EDFD0), 0.0f, -1.5f };
         float p[3];
         mx::Transform(m, local, p);
         DirToAngles(e.pos[0] - p[0], e.pos[1] - p[1], e.pos[2] - p[2], &pitch, &e.rot[1]);
@@ -1099,30 +1047,30 @@ void World::Impl::EnemyStartDeathMotion(EnemyTask& e) {
     bool fromHit = false;  // 0x00456220
     if (v == 4) {
         if (!(e.flags136C & 0x2000000) || !(e.flags136C & 0x8000000)) {
-            motion = (Rand(0x004561DE) & 1) != 0 ? 0x41A : 0x404;
+            motion = (Rand(0x004561DE) & 1) != 0 ? 0x453 : 0x43D;
         } else {
-            motion = 0x3DA;
+            motion = 0x413;
             start = 0x19;
         }
     } else if (v >= 5 && v <= 6) {
         if (e.flags136C & 7) fromHit = true;
-        else motion = 0x3DB;
+        else motion = 0x414;
     } else if (!(e.flags34 & 0x1000000)) {
         const uint32_t f = e.flags1368;
-        if (f & 8) motion = 0x1AC;
-        else if (f & 0x10) motion = 0x1A5;
-        else if (f & 0x40) motion = 0x279;
-        else if (f & 0x80) motion = 0x229;
+        if (f & 8) motion = 0x1D3;
+        else if (f & 0x10) motion = 0x1CC;
+        else if (f & 0x40) motion = 0x2A2;
+        else if (f & 0x80) motion = 0x252;
         else if (e.anim.kind == 10) {
             if (!(e.flags136C & 0x8000)) fromHit = true;
             // else: keep the current motion
         } else if (e.anim.kind >= 0xF && e.anim.kind <= 0x11 && (e.flags136C & 0x100000)) {
-            motion = 0x3DB;
+            motion = 0x414;
         } else {
             fromHit = true;
         }
     } else {
-        motion = 0x3F9;
+        motion = 0x432;
     }
     if (fromHit) EnemyDeathMotionWalk(e);
     else if (motion >= 0) AnimBlendTo(e, motion, start, 5);
@@ -1275,7 +1223,7 @@ void World::Impl::EnemyBeh7(EnemyTask& e) {
     // Enemy_CorpseTwitch 0x00454E00
     const int m = e.anim.motion[0];
     if (EnemyCorpseHoldUsesRand(m)) {
-        const uint32_t site = (m >= 0x3D9 && m <= 0x3E0) ? 0x00454E59u : 0u;
+        const uint32_t site = (m >= 0x412 && m <= 0x419) ? 0x00454E59u : 0u;
         e.anim.counter[0] = EnemyCorpseHoldTick(m, Rand(site));
     }
 }
@@ -1309,7 +1257,7 @@ void World::Impl::AnimSetMotion(EnemyTask& e, int motion) {
     a.track1 = 0;
     for (EnemyNode& n : a.nodes) n.track = 0;  // 0x00412200(0, 0)
     if (a.drawFlags & 2) {
-        const Motion* m = EnemyMotion(motion, exe.S16(0x004E0724 + a.kind * 2));
+        const Motion* m = EnemyMotion(motion, exe.S16(0x004FE590 + a.kind * 2));
         if (m && !m->data.empty()) m->RootPosition(0, a.prevRoot);
     }
 }
@@ -1355,7 +1303,7 @@ void World::Impl::AnimBlendTrack(EnemyTask& e, int partial, int motion, int trac
             for (int i = 0; i < 3; ++i) a.rootS2[i] = (a.rootS2[i] - a.rootS1[i]) * 0.5f + a.rootS1[i];
             half(a.nodes[0]);
         }
-        const uint32_t sk = exe.U32(0x004E0430 + a.kind * 4);
+        const uint32_t sk = exe.U32(0x004FE298 + a.kind * 4);
         const int top = exe.S16(sk + 0x16);
         for (int i = 0; i < top; ++i) {
             const int idx = exe.S16(exe.U32(sk + 0x18 + 4 * i) + 0x14);
@@ -1526,7 +1474,7 @@ check:
 void World::Impl::AnimLoadSlot(EnemyTask& e, int which, int motion, int frame, int track) {
     EnemyAnim& a = e.anim;
     const int partial = a.partial[track];
-    const int nodes = exe.S16(0x004E0724 + a.kind * 2);
+    const int nodes = exe.S16(0x004FE590 + a.kind * 2);
     const Motion* m = which != 0xC ? EnemyMotion(motion, nodes) : nullptr;
     const bool ok = m && !m->data.empty() && frame >= 0 && frame < m->StoredFrames();
     const Skeleton& s = EnemySkeleton(a.kind);
@@ -1637,7 +1585,6 @@ void World::Impl::EnemyAnimate(EnemyTask& e) {
 
 // Enemy_DrawSkeleton 0x004110D0 (+ root transform 0x00410920 / 0x00410C50)
 void World::Impl::AnimDraw(EnemyTask& e) {
-    NativeModelDrawScope modelScope(*this,e.anim.kind);
     // Renderer state: nearly every caller of 0x00411090 draws between the actor light 0x0041DC70 (env block 1) and
     // 0x0041DCC0 (back to block 0); callers with their own light (0x0041DC10) or none set animLight = 0 first.
     struct LightGuard {
@@ -1655,7 +1602,7 @@ void World::Impl::AnimDraw(EnemyTask& e) {
             a.factor[tr] = static_cast<float>((static_cast<double>(static_cast<float>(a.counter[tr])) - static_cast<float>(a.blendStart[tr])) /
                                               static_cast<double>(static_cast<float>(a.blendLen[tr])));
         }
-    const int nodes = exe.S16(0x004E0724 + a.kind * 2);
+    const int nodes = exe.S16(0x004FE590 + a.kind * 2);
     const Motion* m = EnemyMotion(a.motion[0], nodes);
     const bool mok = m && !m->data.empty() && a.frame[0] >= 0 && a.frame[0] < m->StoredFrames();
     // 0x00410920: root position and rotation
@@ -1737,12 +1684,11 @@ void World::Impl::AnimDraw(EnemyTask& e) {
     for (int i = 0; i < 3; ++i) r0.cur[i] = ang[i];
     r0.world = base;
     r0.mv = baseMv;
-    const size_t firstCharacterDraw = draws.size();
     const Skeleton& s = EnemySkeleton(a.kind);
     if (!s.nodes.empty())
         for (int c : s.nodes[0].children) AnimNode(e, s, c, base, baseMv);
-    const char* env_hotd2_animdbg = getenv("HOTD2_ANIMDBG");
-    static const uint32_t dbgFn = env_hotd2_animdbg ? static_cast<uint32_t>(strtoul(env_hotd2_animdbg, nullptr, 16)) : 0;
+    const char* env_tod_animdbg = getenv("TOD_ANIMDBG");
+    static const uint32_t dbgFn = env_tod_animdbg ? static_cast<uint32_t>(strtoul(env_tod_animdbg, nullptr, 16)) : 0;
     if (dbgFn && e.fn == dbgFn) {  // debug: per-frame animation state of the tasks with this function
         fprintf(stderr, "%d anim fn %X m %d/%d t %d/%d f %X/%X fr %d c %d bs %d bl %d fac %.9g root %.6f %.6f %.6f pos %.6f %.6f %.6f rot %d %d %d\n",
                 frame, e.fn, a.motion[0], a.motion[1], a.tick[0], a.tick[1], a.flags[0], a.flags[1], a.frame[0], a.counter[0],
@@ -1758,18 +1704,18 @@ void World::Impl::AnimDraw(EnemyTask& e) {
     // Attachments (0x0052ED08[kind] = {count, defs}): skinned meshes set up by 0x00419520 and drawn by
     // 0x004EDAEC[kind][i] (e.g. 0x00419E90 -> 0x00419E50): vertex groups deformed by up to four node matrices
     // (0x00419980) relative to the base node, then the model drawn with the base node's matrix (0x00419B40).
-    const uint32_t at = exe.U32(0x0052ED08 + 4 * a.kind);
+    const uint32_t at = exe.U32(0x00555E58 + 4 * a.kind);
     if ((a.drawFlags & 1) && exe.InData(at) && !a.attachHidden) {
         const int count = static_cast<int>(exe.U32(at));
         const uint32_t defs = exe.U32(at + 4);
-        uint32_t tab = 0x004ED1E0;
+        uint32_t tab = 0x005143D0;
         int skinNodes = 4;
         switch (a.kind) {
-        case 0xE: tab = 0x004ED348; break;
-        case 0x1F: case 0x46: case 0x4E: tab = 0x004ED4B0; skinNodes = 2; break;
-        case 0x41: tab = 0x004ED780; skinNodes = 2; break;
-        case 0x4C: tab = 0x004ED618; break;
-        case 0x53: tab = 0x004ED8E8; skinNodes = 2; break;
+        case 0xE: tab = 0x00514538; break;
+        case 0x1F: case 0x46: case 0x4E: tab = 0x005146A0; skinNodes = 2; break;
+        case 0x41: tab = 0x00514970; skinNodes = 2; break;
+        case 0x4C: tab = 0x00514808; break;
+        case 0x53: tab = 0x00514AD8; skinNodes = 2; break;
         default: break;
         }
         for (int i = 0; i < count && i < 32 && exe.InData(defs); ++i) {  // (skeleton 0x4C has 18)
@@ -1800,14 +1746,12 @@ void World::Impl::AnimDraw(EnemyTask& e) {
         }
     }
     if (e.parts) DrawParts(e);  // anim +0x1170 / +0x1174
-    RandomizerCharacterDraw(*this, e, firstCharacterDraw);
 }
 
 // 0x004114C0 (+ node transform 0x00411700)
 void World::Impl::AnimNode(EnemyTask& e, const Skeleton& s, int idx, const Mat4& parent, const Mat4& parentMv) {
     EnemyAnim& a = e.anim;
     const SkeletonNode& d = s.nodes[idx];
-    NativeModelDrawScope modelScope(*this,a.kind,d.index);
     EnemyNode& n = a.nodes[d.index & 31];
     Mat4 m = parent, mv = parentMv;
     mx::Translate(m, d.offset[0], d.offset[1], d.offset[2]);
@@ -1816,7 +1760,7 @@ void World::Impl::AnimNode(EnemyTask& e, const Skeleton& s, int idx, const Mat4&
     const uint8_t fl = a.flags[track];
     int ang[3] = {};
     if (!(fl & 1) && !(fl & 0x20)) {
-        const int nodes = exe.S16(0x004E0724 + a.kind * 2);
+        const int nodes = exe.S16(0x004FE590 + a.kind * 2);
         const Motion* mo = EnemyMotion(a.motion[track], nodes);
         if (mo && !mo->data.empty() && a.frame[track] >= 0 && a.frame[track] < mo->StoredFrames()) {
             int16_t r[3];
@@ -1844,8 +1788,8 @@ void World::Impl::AnimNode(EnemyTask& e, const Skeleton& s, int idx, const Mat4&
         if (a.kind == 0x17) skip = d.index > 15;
         else if (d.index == 9) {
             const int mm = a.nodes[9].model;
-            skip = mm == 0xE3C || mm == 0xE4D || mm == 0xEA2 || mm == 0xEB6 || mm == 0xEC6 || mm == 0xED6 ||
-                   mm == 0xEF6 || mm == 0xF06 || mm == 0xF83 || mm == 0x15B0;
+            skip = mm == 0xE79 || mm == 0xE8A || mm == 0xEDF || mm == 0xEF3 || mm == 0xF03 || mm == 0xF13 ||
+                   mm == 0xF33 || mm == 0xF43 || mm == 0xFC0 || mm == 0x163A;
         }
         if (!skip) {
             // Source Meat scales node 2 (the head) like the native Original items: zombies and players 2.0, civilians
@@ -1861,9 +1805,7 @@ void World::Impl::AnimNode(EnemyTask& e, const Skeleton& s, int idx, const Mat4&
             else if (e.bodyOf >= 0) PlayerBodyNode(e, d.index, mv);  // 0x00416570
             else if (e.nodeCb == 0x0049D980) Actor22Node(e, d.index, mv);
             else if (e.nodeCb == 0x00449530) {  // actor 0x20: node model, nodes 3/7/11/14 also draw their first child
-                Mat4 hm = mv;  // node 2 with item 0x15 in game type 1 (0x009C88A8 == 1): scaled (2, 2, 2)
-                if (d.index == 2 && runner->cfg.gameType == 1 && ItemFlag(*this, 0)) mx::Scale(hm, 2.0f, 2.0f, 2.0f);
-                Draw(n.model, hm, 8, -1.0f, false, d.index);
+                Draw(n.model, mv, 8, -1.0f, false, d.index);
                 const int k = d.index - 2;
                 if (k >= 0 && k <= 12 && (exe.S16(0x00449610 + static_cast<uint32_t>(k)) & 0xFF) == 1 && !d.children.empty()) {
                     const SkeletonNode& ch = s.nodes[d.children[0]];
@@ -1873,40 +1815,27 @@ void World::Impl::AnimNode(EnemyTask& e, const Skeleton& s, int idx, const Mat4&
                 }
             }
             else if (e.nodeCb == 0x00411050) Draw(e.anim.nodes[d.index].model, mv, 8, -1.0f, false, d.index);  // default
-            else if (e.nodeCb == 0x004208F0) {  // stage-3 boss intro body: game mode 6, game type 1, item 0xC (0x009C88AC)
-                Mat4 q = mv;
-                if (gameMode == 6 && runner->cfg.gameType == 1 && ItemFlag(*this, 4)) {
-                    if (d.index == 2) mx::Scale(q, 1.5f, 1.0f, 1.5f);
-                    else if (d.index == 5 || d.index == 8 || d.index == 0xC || d.index == 0xF) mx::Scale(q, 2.0f, 2.0f, 2.0f);
-                }
-                Draw(e.anim.nodes[d.index].model, q, 8, -1.0f, false, d.index);
-            }
+            else if (e.nodeCb == 0x004208F0) Draw(e.anim.nodes[d.index].model, mv, 8, -1.0f, false, d.index);  // stage-3 boss intro body
             else if (e.nodeCb == 0x004835D0) {  // actor 0x24; game type 1 with item 0xC (0x009C88AC): head / hands / feet scaled
-                Mat4 q = mv;
                 const int k = a.kind, i = d.index;
-                if (runner->cfg.gameType == 1 && modes && modes->itemFlags[4] == 1 && k >= 0x20 && k < 0x40 && k != 0x38 &&
-                    (i == 2 || i == 5 || i == 8 || i == 12 || i == 15)) {
-                    const float s = i == 2 ? 1.5f : 2.0f;
-                    mx::Scale(q, s, 1.0f, s);
-                }
-                Draw(e.anim.nodes[d.index].model, q, 8, -1.0f, false, d.index);
+                Draw(e.anim.nodes[d.index].model, mv, 8, -1.0f, false, d.index);
                 // the extras of 0x004835D0 after the node model
                 const int mo = a.motion[0], tk = a.tick[0];
-                if ((k == 0x42 || k == 0x43) && (mo == 0xE4 || mo == 0xE5) && i == 5 && tk >= 1 && tk < 4) {
+                if ((k == 0x42 || k == 0x43) && (mo == 0xE8 || mo == 0xE9) && i == 5 && tk >= 1 && tk < 4) {
                     float f;
-                    const uint32_t kb = exe.U32(0x004C4D10);
+                    const uint32_t kb = exe.U32(0x004DA4A8);
                     memcpy(&f, &kb, 4);
-                    Draw(0xE24, mv, 8, 1.0f - static_cast<float>(tk - 1) * f, false, i);  // 0x004185A0
+                    Draw(0xE61, mv, 8, 1.0f - static_cast<float>(tk - 1) * f, false, i);  // 0x004185A0
                     if (tk == 1) Note("actor 0x24 flash 0x00485DE0 (kinds 0x42 / 0x43) not ported");
                 }
                 const uint32_t c = static_cast<uint32_t>(seedCounter);  // 0x009A32A0
                 int extra = 0;
-                if (k == 0x31 && mo == 0x241 && i == 1) extra = 0xF0E;
-                else if (k == 0x53 && i == 1) extra = static_cast<int>(c % 100) + 0x9D5;
-                else if (k == 0x54 && i == 0x1B) extra = static_cast<int>(c % 50) + 0x34C;
-                else if (k == 0x55 && (i == 4 || i == 6)) extra = static_cast<int>(c % 50) + 0x3D9;
-                else if (k == 0x55 && i == 11) extra = static_cast<int>(c % 50) + 0x39A;
-                else if (k == 0x55 && i == 13) extra = static_cast<int>(c % 50) + 0x40C;
+                if (k == 0x31 && mo == 0x26A && i == 1) extra = 0xF4B;
+                else if (k == 0x53 && i == 1) extra = static_cast<int>(c % 100) + 0xA06;
+                else if (k == 0x54 && i == 0x1B) extra = static_cast<int>(c % 50) + 0x37D;
+                else if (k == 0x55 && (i == 4 || i == 6)) extra = static_cast<int>(c % 50) + 0x40A;
+                else if (k == 0x55 && i == 11) extra = static_cast<int>(c % 50) + 0x3CB;
+                else if (k == 0x55 && i == 13) extra = static_cast<int>(c % 50) + 0x43D;
                 if (extra != 0) Draw(extra, mv, 8, -1.0f, false, i);
             }
             else if (e.nodeCb == 0x00485260) Actor25Node(e, d.index, mv);  // actor 0x25 (world_npc.cpp)
@@ -1937,17 +1866,7 @@ void World::Impl::AnimNode(EnemyTask& e, const Skeleton& s, int idx, const Mat4&
             if (small && ((c7310 == 1 && !(e.flags136C & 0x2000000)) || e.variant == 5)) e.body[1] -= 3.5f;
         }
         if (!(e.flags34 & 0x8000)) {  // 0x004A8A80 on the model-view top
-            // civilians in game type 1 with item 0xC: 0x0048D1F0 scales the stack top itself (no push) for the head
-            // (1.5, 1, 1.5) and the hands / feet (2, 2, 2), so the hit point is taken on the scaled top
-            const int i = d.index;
-            if (e.civilian && runner->cfg.gameType == 1 && ItemFlag(*this, 4) && (i == 2 || i == 5 || i == 8 || i == 0xC || i == 0xF)) {
-                Mat4 hm = mv;
-                if (i == 2) mx::Scale(hm, 1.5f, 1.0f, 1.5f);
-                else mx::Scale(hm, 2.0f, 2.0f, 2.0f);
-                mx::Transform(hm, n.local, n.hit);
-            } else {
-                mx::Transform(mv, n.local, n.hit);
-            }
+            mx::Transform(mv, n.local, n.hit);
         }
     }
     for (int c : d.children) AnimNode(e, s, c, m, mv);
@@ -1972,31 +1891,31 @@ void World::Impl::EnemyDrawNode(EnemyTask& e, int idx, const Mat4& world) {
     const int v = frameCounter5C50 + e.actorSlot * 10;  // 0x009A5C50 + actor slot * 10
     int model = base;
     switch (base) {
-    case 0x1D99: {
-        drawM(0x1D99, m);
+    case 0x20E6: {
+        drawM(0x20E6, m);
         Mat4 q = m;
         mx::Translate(q, bits(0x3EAFD220), bits(0x3EE7EF9E), bits(0x3F84432D));
-        drawM(0xB66, q);
+        drawM(0xB9D, q);  // Tod_e 0x00441D60 (znkage_dam.bin); the Hod2 id 0xB66 is an eff_boss5 piece there, never loaded in chapter 2
         return;
     }
-    case 0x1C71: case 0x1C72: case 0x1C74: case 0x1C75: case 0x1C76: case 0x1C77: case 0x1C78: case 0x1C79:
-    case 0x1C7A: case 0x1C7B: case 0x1C7D: case 0x1C7E: case 0x1C7F: case 0x1C80:
+    case 0x1FBE: case 0x1FBF: case 0x1FC1: case 0x1FC2: case 0x1FC3: case 0x1FC4: case 0x1FC5: case 0x1FC6:
+    case 0x1FC7: case 0x1FC8: case 0x1FCA: case 0x1FCB: case 0x1FCC: case 0x1FCD:
         envMapDraw = true;  // 0x00418660: env-map uv pre-pass (renderer)
         drawM(base, m);
         envMapDraw = false;
         return;
-    case 0x1C96:
+    case 0x1FE3:
         drawM(base, m);
-        drawM(v % 0x78 + 0x1CB9, m);
+        drawM(v % 0x78 + 0x2006, m);
         return;
-    case 0x1C97: model = v % 0x12 + 0x1C97; break;
-    case 0x1CA9:
+    case 0x1FE4: model = v % 0x12 + 0x1FE4; break;
+    case 0x1FF6:
         if (e.texCounter < 0xE) ++e.texCounter;
-        model = e.texCounter + 0x1CA9;
+        model = e.texCounter + 0x1FF6;
         break;
-    case 0x1DCD: model = v % 0x32 + 0x1DCE; break;
-    case 0x1E00: model = v % 0x32 + 0x1E01; break;
-    case 0x1F09: {  // blinking face: 1..59 then one frame of the base model
+    case 0x211A: model = v % 0x32 + 0x211B; break;
+    case 0x214D: model = v % 0x32 + 0x214E; break;
+    case 0x229F: {  // blinking face: 1..59 then one frame of the base model
         int& c = e.texCounter;
         if (c == -1) c = 0;
         if (!(e.flags136C & 0x80000)) {
@@ -2008,15 +1927,15 @@ void World::Impl::EnemyDrawNode(EnemyTask& e, int idx, const Mat4& world) {
             c = 0;
             e.flags136C &= ~0x80000u;
         }
-        model = c == -1 ? base : c < 0x1E ? c + 0x1F0A : 0x1F45 - c;
+        model = c == -1 ? base : c < 0x1E ? c + 0x22A0 : 0x22DB - c;
         break;
     }
-    case 0x1C7C: case 0x1C6C:
+    case 0x1FC9: case 0x1FB9:
         EnemyFadeNode(e, base);  // world_st6_enemy.cpp
         break;
-    case 0x1BEB: case 0x1BED: {
+    case 0x1F38: case 0x1F3A: {
         drawM(base, m);
-        const int m2 = v % 0x19 + 0x161B;
+        const int m2 = v % 0x19 + 0x16CC;
         Mat4 q = m;
         mx::Translate(q, 0.0f, bits(0xC0833333), 0.0f);
         mx::Scale(q, 0.5f, 0.5f, 1.0f);
@@ -2028,16 +1947,16 @@ void World::Impl::EnemyDrawNode(EnemyTask& e, int idx, const Mat4& world) {
         drawM(m2, q);
         return;
     }
-    case 0x1B3D:
-        drawM(v % 0x14 + 0x1B3E, m);
-        drawM(v % 0x1E + 0x1B52, m);
+    case 0x1E82:
+        drawM(v % 0x14 + 0x1E83, m);
+        drawM(v % 0x1E + 0x1E97, m);
         return;
-    case 0x1B70: case 0x1B71:
+    case 0x1EB5: case 0x1EB6:
         drawM(base, m);
-        drawM(v % 0x1E + 0x1B52, m);
+        drawM(v % 0x1E + 0x1E97, m);
         return;
-    case 0x1BCC: model = v % 5 + 0x1BCD; break;
-    case 0x1BD2: model = v % 5 + 0x1BD3; break;
+    case 0x1F19: model = v % 5 + 0x1F1A; break;
+    case 0x1F1F: model = v % 5 + 0x1F20; break;
     default: break;
     }
     drawM(model, m);
@@ -2053,7 +1972,7 @@ void World::Impl::EnemyHeadLook(EnemyTask& e, Mat4& m) {
         Mat4 t = Mat4::Identity();
         mx::Translate(t, playerPos[0], playerPos[1], playerPos[2]);
         mx::RotY(t, cam.yaw);
-        const float local[3] = { static_cast<float>(e.target * -2 + 1) * F32(exe, 0x00565DFC), 15.0f, -1.5f };
+        const float local[3] = { static_cast<float>(e.target * -2 + 1) * F32(exe, 0x004EDFD0), 15.0f, -1.5f };
         float q[3];
         mx::Transform(t, local, q);
         DirToAngles(q[0] - p[0], q[1] - p[1], q[2] - p[2], &pitch, &yaw);
@@ -2072,7 +1991,7 @@ void World::Impl::EnemyHeadLook(EnemyTask& e, Mat4& m) {
     mx::RotX(m, e.headPitch);
 }
 
-// 0x0040A590 -> 0x0040A620: shadow model 0x10D0 at the floor (pass-1 mode 0xD)
+// 0x0040A590 -> 0x0040A620: shadow model 0x110D (Tod id) at the floor (pass-1 mode 0xD)
 void World::Impl::EnemyShadow(EnemyTask& e) {
     if ((e.flags34 & 0x80000) || !(e.anim.drawFlags & 1)) return;
     const bool big = e.anim.kind == 0x44 || e.anim.kind == 0x47;
@@ -2087,7 +2006,7 @@ void World::Impl::EnemyShadow(EnemyTask& e) {
     Mat4 m = e.framed ? e.frameMv : cam.view;  // the matrix-stack top (riders: the vehicle frame on the view)
     mx::Translate(m, e.pos[0], y + 0.1f, e.pos[2]);  // 0x004C4CC8
     mx::Scale(m, sx, kOneF, sz);
-    Draw(0x10D0, m, 0xD, -1.0f, false, -1, true);
+    Draw(0x110D, m, 0xD, -1.0f, false, -1, true);
 }
 
 // 0x00454900: collision callback after the root transform

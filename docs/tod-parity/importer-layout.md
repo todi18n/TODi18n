@@ -128,7 +128,7 @@ native audio, dialogue and bindings. What differs is the **US vs UK data** (the 
 - 14 resources differ in texture/palette tails (`typing_char_adv05/06`, `player1..4`, `logan`, `scr_boss`, `scr_tod_vscpu`, `scr_tod_res_boss`, ...); the
   word lists (`word/*.bin`, 414 of 489) are US spellings and a different size;
 - audio: 17 payload aliases differ (names, not content), 335 additional payloads instead of 334 (the `mech5_44.wav` fix-up).
-Loaded in the port (`HOTD2_TYPING_REFERENCE=~/tod-en-out2/iso.bank`, `--tod-front`, built with `--extra-stages 10,11`): the whole idle loop runs
+Loaded in the port (`TOD_TYPING_REFERENCE=~/tod-en-out2/iso.bank`, `--tod-front`, built with `--extra-stages 10,11`): the whole idle loop runs
 (intro 11 -> 10 -> title 3 -> how-to-play 9, frames 1178 .. 10397), so the ISO route is a working replacement and the only source of the US data.
 `--extra-stages 10,11` is clean on the ISO data; `6,8` still report the ops 0x69 (19x, mode 6), 0x6A (2x), 0x72 (142x) and 0x74 (124x) (mode 8), plus
 actor 0x6F schema (6x, one record out of bounds: 36 bytes needed) and civilian script 67.

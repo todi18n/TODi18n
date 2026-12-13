@@ -3,7 +3,7 @@
 // 0x00492460 (footsteps) / 0x00492620 (draw) / 0x00492790 (phases) / 0x00493090 (camera sweeps) / 0x00493330 (walls) /
 // 0x004934D0 (aggression) / 0x004935E0 (engine sound), the wound marks 0x004920C0 -> task 0x00492210 and the carried
 // objects (state 18: 0x00494F70 -> carried object type 2, world_st4_held.cpp).
-// Verification: notes/agents/stage4b.md (world_test --stage-start 44107 on build\scene_capture_auto_st4.txt).
+// Verification: the old stage4b note (removed) (world_test --stage-start 44107 on build\scene_capture_auto_st4.txt).
 
 #include <algorithm>
 #include <array>
@@ -91,7 +91,7 @@ struct Boss4Task : EnemyTask {
     Mat4 drawView = Mat4::Identity();  // the view of the last skeleton evaluation (the original's nodes keep model-view)
     int16_t endCam = 0, endTick = 0;   // params s16 0x40 / 0x42: removed at this camera tick
     bool lightNoted = false;
-    int dbgState = -1, dbgPhase = -1;  // HOTD2_BOSS4_DEBUG
+    int dbgState = -1, dbgPhase = -1;  // TOD_BOSS4_DEBUG
     std::array<TypingWordRecord, 4> story{};
     uint32_t storyToken = 0;
     uint32_t storyPresentationGeneration = 0;
@@ -104,7 +104,7 @@ void NoPostRoot(World::Impl&, EnemyTask&) {}  // 0x00420810
 
 int Ticks(const World::Impl& w, const EnemyTask& e) { return w.MotionTicks(e.anim.motion[0]); }
 
-float Thr(const World::Impl& w, int phase) { return F32(w.exe, 0x00570490 + static_cast<uint32_t>(phase) * 4); }
+float Thr(const World::Impl& w, int phase) { return F32(w.exe, 0x00513DD8 + static_cast<uint32_t>(phase) * 4); }
 
 // ftol((float)hpMax * thr[phase]) stored as a float (+0x24)
 void SetThr(World::Impl& w, Boss4Task& b) {
@@ -199,49 +199,6 @@ int Wall(float* p, const float* a, const float* b, float d, int push) {
     return 0;
 }
 
-// 0x00445B10(center, p0, p1, &closest): closest point of the line p0 p1 to center; returns the distance
-float ClosestOnLine(const float* c, const float* p0, const float* p1, float* out) {
-    const float ex = p1[0] - p0[0], ey = p1[1] - p0[1], ez = p1[2] - p0[2];
-    const float dx = p0[0] - c[0], dy = p0[1] - c[1], dz = p0[2] - c[2];
-    const float t = -(((dx * ex + dy * ey) + dz * ez) / ((ex * ex + ey * ey) + ez * ez));
-    const float ox = t * ex + dx, oy = t * ey + dy, oz = t * ez + dz;
-    out[0] = ox + c[0];
-    out[1] = oy + c[1];
-    out[2] = oz + c[2];
-    return std::sqrt((oz * oz + oy * oy) + ox * ox);
-}
-
-// 0x00445C00(radius, center, p0, p1, &near, &far): the line's intersections with the sphere (2), touching (1), none (0)
-int LineSphere(float r, const float* c, const float* p0, const float* p1, float* a, float* b) {
-    float q[3];
-    const float d = ClosestOnLine(c, p0, p1, q);
-    if (d < r) {
-        const float* pf = (q[0] == p0[0] && q[1] == p0[1] && q[2] == p0[2]) ? p1 : p0;
-        const float dx = c[0] - pf[0], dy = c[1] - pf[1], dz = c[2] - pf[2];
-        float f2, f3, l;
-        if (d == 0.0f) {
-            l = std::sqrt((dx * dx + dy * dy) + dz * dz);
-            f2 = r / l;
-            f3 = l + r;
-        } else {
-            l = std::sqrt(((dx * dx + dy * dy) + dz * dz) - d * d);
-            const float s = std::sqrt(r * r - d * d);
-            f2 = s / l;
-            f3 = s + l;
-        }
-        f3 = f3 / l;
-        for (int i = 0; i < 3; ++i) a[i] = (pf[i] - q[i]) * f2 + q[i];
-        for (int i = 0; i < 3; ++i) b[i] = f3 * q[i] - f2 * pf[i];
-        return 2;
-    }
-    if (d == r) {
-        memcpy(a, q, 12);
-        memcpy(b, q, 12);
-        return 1;
-    }
-    return 0;
-}
-
 // node n's world matrix as the original sees it at the start of the frame: the model-view of the last draw times the
 // current camera matrix
 Mat4 NodeWorldNow(const World::Impl& w, const Boss4Task& b, int n) {
@@ -264,7 +221,7 @@ void CamRequest(Boss4Task& b, int row) {
 void SetupPoints(World::Impl& w, Boss4Task& b) {
     Boss4Ctl& c = b.c;
     for (int i = 0; i < 6; ++i) {
-        const uint32_t row = 0x00570640 + static_cast<uint32_t>(c.phase * 6 + i) * 8;
+        const uint32_t row = 0x00513F88 + static_cast<uint32_t>(c.phase * 6 + i) * 8;
         c.pt[i][0] = F32(w.exe, row);
         c.pt[i][2] = F32(w.exe, row + 4);
         c.pt[i][1] = b.pos[1];
@@ -320,10 +277,10 @@ void TaskWound(Task& t) {
     mx::RotY(m, k.rot[1]);
     mx::RotX(m, k.rot[0]);
     if (k.count < 0x3C) {
-        const float s = static_cast<float>(k.count) * F32(w.exe, 0x0055CB80);
+        const float s = static_cast<float>(k.count) * F32(w.exe, 0x004DA598);
         mx::Scale(m, s, s, s);
     }
-    w.Draw(0x3CD, m);
+    w.Draw(0x3FE, m);
     if (!k.dead && --k.count == 0) w.ts.KillCurrent();
 }
 
@@ -369,21 +326,8 @@ void Shots(World::Impl& w, Boss4Task& b) {
         if (node <= 0) continue;
         const EnemyNode& n = b.anim.nodes[node & 31];
         float pt[3];
-        if (b.typingStrike) {
-            mx::Transform(w.cam.inverse, n.hit, pt);
-        } else if (n.mesh == -1) {
-            const float o[3] = { 0, 0, 0 };
-            float A[3] = {}, B[3] = {};
-            const int r = LineSphere(n.radius, n.hit, o, w.player[p].ray.dir, A, B);
-            float v[3];
-            if (r == 1 || (r == 2 && A[2] < 0.0f && B[2] < 0.0f && B[2] <= A[2])) memcpy(v, A, 12);
-            else if (r == 2 && A[2] < 0.0f && B[2] < 0.0f) memcpy(v, B, 12);
-            else memcpy(v, n.hit, 12);
-            mx::Transform(w.cam.inverse, v, pt);
-        } else {
-            memcpy(pt, w.impactPos[p], 12);
-            material = static_cast<int>(w.impactMat[p]);
-        }
+        // (the gun's mesh / ray hit points are gone with the gun: a hit is the node's hit point)
+        mx::Transform(w.cam.inverse, n.hit, pt);
         if (material == 0x3D) {
             SpawnWound(w, b, p, node);    // 0x004920C0
             w.SpawnHitBlood(b, node, 0.8f);  // 0x00407310(obj, node, 0.8)
@@ -401,30 +345,17 @@ void Shots(World::Impl& w, Boss4Task& b) {
             float dmg = 1.0f;  // 0x004C4380
             if (node == 2) {
                 dmg = static_cast<float>(static_cast<int8_t>(
-                    U8(w.exe, 0x005704D7 + static_cast<uint32_t>(w.players) + static_cast<uint32_t>(c.level) * 2)));
+                    U8(w.exe, 0x00513E1F + static_cast<uint32_t>(w.players) + static_cast<uint32_t>(c.level) * 2)));
                 ++c.hits;
                 w.AddScore(p, 10);
             }
-            if (w.runner->cfg.gameType == 1) {
-                // 0x00491E31: the shooter's item factor 0x009A224C + p * 0x14 (bits 0xBF800000: x 2), the cap, then
-                // _ftol(hp - dmg) on the x87 stack (53-bit precision: double)
-                double d = dmg;
-                float factor = 1.0f, boost = 0.0f;
-                if (ItemDamage(w, p, &factor, &boost)) d = factor == -1.0f ? d + d : d * static_cast<double>(factor);
-                if (!(d <= static_cast<double>(F32(w.exe, 0x0055E1B4)))) d = F32(w.exe, 0x0055E1B4);
-                if (b.typingStrike) {
-                    const float floor = std::max(0.0f, std::floor(c.thr));
-                    d = std::min(TypingDamage(b, static_cast<float>(d)), std::max(0.0f, static_cast<float>(b.hp) - floor));
-                }
-                b.hp = static_cast<int16_t>(static_cast<int>(static_cast<double>(b.hp) - d));
-            } else {
-                if (!(dmg <= F32(w.exe, 0x0055E1B4))) dmg = F32(w.exe, 0x0055E1B4);
-                if (b.typingStrike) {
-                    const float floor = std::max(0.0f, std::floor(c.thr));
-                    dmg = std::min(TypingDamage(b, dmg), std::max(0.0f, static_cast<float>(b.hp) - floor));
-                }
-                b.hp = static_cast<int16_t>(static_cast<int>(static_cast<float>(b.hp) - dmg));
+            if (!(dmg <= F32(w.exe, 0x004DBE40))) dmg = F32(w.exe, 0x004DBE40);
+            if (b.typingStrike) {
+                const float floor = std::max(0.0f, std::floor(c.thr));
+                dmg = std::min(TypingDamage(b, dmg), std::max(0.0f, static_cast<float>(b.hp) - floor));
             }
+            b.hp = static_cast<int16_t>(static_cast<int>(static_cast<float>(b.hp) - dmg));
+        
             if (b.hp < 1) {
                 w.bossBar = 0.0f;
                 b.flags34 = (b.flags34 & ~0x2000u) | 0x4000100u;
@@ -439,8 +370,8 @@ void Shots(World::Impl& w, Boss4Task& b) {
                 }
             }
             if (w.bossBar < 1.0f) {  // head model by the damage (0x005709A0 - i)
-                const int i = static_cast<int>(w.bossBar * F32(w.exe, 0x00570A44));
-                b.anim.nodes[2].model = w.exe.S16(0x005709A0 - static_cast<uint32_t>(i) * 2);
+                const int i = static_cast<int>(w.bossBar * F32(w.exe, 0x00514398));
+                b.anim.nodes[2].model = w.exe.S16(0x005142E8 - static_cast<uint32_t>(i) * 2);
             }
         }
         if (!(b.flags34 & 0x4000000)) {
@@ -460,202 +391,6 @@ void Shots(World::Impl& w, Boss4Task& b) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// 0x004928D0: a phase change pending (+0 & 8): at the phase's camera tick the boss is placed at the next arena position
-void RelocEnd(World::Impl& w, Boss4Task& b, uint32_t clear34) {
-    b.c.flags &= ~0xAu;
-    b.flags34 &= 0xBFFFDFFFu;
-    SetupPoints(w, b);
-    b.flags34 &= ~clear34;
-}
-
-void Relocate(World::Impl& w, Boss4Task& b) {
-    Boss4Ctl& c = b.c;
-    if (!(c.flags & 8)) return;
-    const int tick = w.runner->camera.tick;
-    const bool waiting = c.state == 7 || c.state == 4;
-    auto approach = [&](uint32_t x, uint32_t z) {  // LAB_00492FC0: walking at the next point: state 5 once it is passed
-        if (!waiting) return;
-        const float p[3] = { Bits(x), b.pos[1], Bits(z) };
-        if (!w.EnemyPointBehind(b, p)) return;
-        c.state = 5;
-        c.sub = 0;
-    };
-    auto place = [&](uint32_t x, uint32_t z, int yaw) {
-        b.pos[0] = Bits(x);
-        b.pos[2] = Bits(z);
-        b.rot[1] = yaw;
-    };
-    auto setState = [&](int s) {
-        c.state = static_cast<uint8_t>(s);
-        c.sub = 0;
-    };
-    switch (c.phase) {
-    case 1:
-    case 10: {
-        if (tick < (c.phase == 1 ? 0x104 : 0x8C)) return;
-        const float p[3] = { Bits(c.phase == 1 ? 0x434D0000 : 0xC3C30000), b.pos[1], Bits(c.phase == 1 ? 0xC4CA8000 : 0xC4C8A000) };
-        if (!w.EnemyPointBehind(b, p)) {
-            b.pos[0] = p[0];
-            b.pos[2] = p[2];
-            b.rot[1] = c.phase == 1 ? 0xC000 : 0x4000;
-            w.AnimSetMotion(b, 0x6B);
-        } else if (b.anim.motion[0] != 0x6B) {
-            w.AnimBlendTo(b, 0x6B, 0, 10);
-        }
-        setState(7);
-        RelocEnd(w, b, 0);
-        return;
-    }
-    case 2:
-        if (tick < 0x1CC) return;
-        place(0x437F0000, 0xC4D48000, 0xC000);
-        setState(8);
-        RelocEnd(w, b, 0x10000);
-        return;
-    case 3:
-        if (tick < 600) {
-            approach(0x43D20000, 0xC4D2A000);
-            return;
-        }
-        place(0x43D20000, 0xC4D2A000, 0xC000);
-        if (b.anim.motion[0] != 0x6B) w.AnimBlendTo(b, 0x6B, 0, 2);
-        setState(7);
-        RelocEnd(w, b, 0);
-        return;
-    case 4:
-        if (tick < 0x2A9) return;
-        place(0x440AC000, 0xC4E88000, 0x400);
-        w.AnimSetMotion(b, 0x6B);
-        setState(7);
-        RelocEnd(w, b, 0);
-        return;
-    case 5:
-        if (tick < 0x316) {
-            approach(0x43EB0000, 0xC4F0A000);
-            return;
-        }
-        place(0x43D48000, 0xC4F64000, 0x2000);
-        setState(0x13);
-        c.c74 = 0x334;
-        c.c78 = 0x32A;
-        RelocEnd(w, b, 0);
-        return;
-    case 6:
-        if (tick < 0x3CA) {
-            approach(0x43B90000, 0xC5011000);
-            return;
-        }
-        place(0x43AF0000, 0xC4F8C000, 0x2800);
-        setState(8);
-        RelocEnd(w, b, 0x10000);
-        return;
-    case 7:
-        if (tick < 0x42E) {
-            approach(0x43700000, 0xC4FE6000);
-            return;
-        }
-        place(0x432F0000, 0xC4EFC000, 0x4000);
-        setState(0x13);
-        c.c74 = 0x46A;
-        c.c78 = 0x456;
-        RelocEnd(w, b, 0);
-        return;
-    case 8:
-        if (tick < 0x4E2) {
-            approach(0x42700000, 0xC4F00000);
-            return;
-        }
-        place(0x42820000, 0xC4F14000, 0x5000);
-        if (b.anim.motion[0] != 0x6D) w.AnimBlendTo(b, 0x6D, 0, 5);
-        setState(7);
-        RelocEnd(w, b, 0);
-        return;
-    case 11:
-        if (tick < 0xFA) {
-            approach(0xC3E60000, 0xC4DC0000);
-            return;
-        }
-        place(0xC3DC0000, 0xC4D84000, 0xBB00);
-        setState(0x13);
-        c.c74 = 0x154;
-        c.c78 = 0x136;
-        RelocEnd(w, b, 0);
-        return;
-    case 12:
-        if (tick < 0x212) return;
-        place(0xC3870000, 0xC4DF2000, 0xDC00);
-        setState(8);
-        RelocEnd(w, b, 0x10000);
-        return;
-    case 13:
-        if (tick < 0x26C) {
-            approach(0xC3430000, 0xC4EF6000);
-            return;
-        }
-        if (b.anim.motion[0] != 0x6B) w.AnimBlendTo(b, 0x6B, 0, 5);
-        setState(9);
-        c.c74 = 10;
-        c.f84 = b.pos[0];
-        c.f88 = Bits(0xC4F14000);
-        c.flags &= ~0xAu;
-        b.flags34 &= 0xBFFFDFFFu;
-        SetupPoints(w, b);
-        return;
-    case 14:
-        if (tick < 0x30C) return;
-        place(0xC3870000, 0xC5020000, 0x4000);
-        w.AnimBlendTo(b, 0x6B, 10, 0);
-        setState(7);
-        RelocEnd(w, b, 0x14000);
-        return;
-    case 15:
-        if (tick < 0x3D4) {
-            approach(0xC3E10000, 0xC502F000);
-            return;
-        }
-        place(0xC3B40000, 0xC5020000, 0x3800);
-        setState(8);
-        RelocEnd(w, b, 0x10000);
-        return;
-    case 16:
-        if (tick < 0x442) {
-            approach(0xC3E10000, 0xC502F000);
-            return;
-        }
-        place(0xC3F28000, 0xC4F38000, 0x5800);
-        setState(0x13);
-        c.c74 = 0x474;
-        c.c78 = 0x460;
-        RelocEnd(w, b, 0);
-        return;
-    case 17:
-        if (0xE < c.state) return;
-        w.AnimBlendTo(b, 0x6D, 0, 10);
-        setState(7);
-        c.flags &= ~0xAu;
-        b.flags34 &= 0xBFFFDFFFu;
-        SetupPoints(w, b);
-        return;
-    default:
-        return;
-    }
-}
-
-// 0x00492350: +0 & 0x40: once inside the three walls 2..5 (5 units) the arena walls are on (+0 |= 2), +0x34 & 0x100 off
-void WallThreshold(World::Impl& w, Boss4Task& b) {
-    Boss4Ctl& c = b.c;
-    if (!(c.flags & 0x40)) return;
-    if (!(c.flags & 2)) {
-        if (Wall(b.pos, c.pt[2], c.pt[3], 5.0f, 0) == 0) return;
-        if (Wall(b.pos, c.pt[3], c.pt[4], 5.0f, 0) == 0) return;
-        if (Wall(b.pos, c.pt[4], c.pt[5], 5.0f, 0) == 0) return;
-        c.flags |= 2;
-    }
-    b.flags34 &= ~0x100u;
-    SetThr(w, b);
-    c.flags &= ~0x40u;
-}
-
 // 0x004922C0: +0 & 0x20: once inside the walls 2 -> 3 and 4 -> 5 the +0x34 bit 0x10000 (not a target) is cleared
 void WallClear(World::Impl& w, Boss4Task& b) {
     (void)w;
@@ -678,7 +413,7 @@ void Footsteps(World::Impl& w, Boss4Task& b) {
     Boss4Ctl& c = b.c;
     if (!(c.flags & 0x10)) return;
     int shake = 0;
-    const float hi = F32(w.exe, 0x00570A4C), lo = F32(w.exe, 0x005308DC);
+    const float hi = F32(w.exe, 0x005143A0), lo = F32(w.exe, 0x004DA67C);
     const float y15 = NodeY(w, b, 15), y12 = NodeY(w, b, 12);
     if (!(c.flags & 0x100)) {
         if (hi < y15) c.flags |= 0x100;
@@ -694,10 +429,10 @@ void Footsteps(World::Impl& w, Boss4Task& b) {
     }
     if (shake == 0) return;
     const float d = PlayerDist(w, b);
-    if (d <= F32(w.exe, 0x0055D2AC)) {
+    if (d <= F32(w.exe, 0x004DB450)) {
         shake += 10;
-    } else if (d < F32(w.exe, 0x00570A48)) {
-        shake = static_cast<int>((F32(w.exe, 0x00570A48) - d) * F32(w.exe, 0x0055D230) + static_cast<float>(shake));
+    } else if (d < F32(w.exe, 0x0051439C)) {
+        shake = static_cast<int>((F32(w.exe, 0x0051439C) - d) * F32(w.exe, 0x004DB158) + static_cast<float>(shake));
     }
     if (w.shakeTimer < shake) w.shakeTimer = shake;  // 0x009C8E8C
     w.Sound(0x151BA9);
@@ -731,17 +466,17 @@ void DrawBoss(World::Impl& w, Boss4Task& b) {
     if (!(b.flags34 & 0x4000)) ++b.anim.counter[0];
     if (c.flags & 4) {
         int& m5 = b.anim.nodes[5].model;
-        if (0x447 < ++m5) m5 = 0x444;
+        if (0x478 < ++m5) m5 = 0x475;
     }
     for (int i = 0; i < 2; ++i) {
         if (c.taken & (1 << i)) continue;
-        const uint32_t e = 0x005704F8 + static_cast<uint32_t>(i) * 0x20;
+        const uint32_t e = 0x00513E40 + static_cast<uint32_t>(i) * 0x20;
         Mat4 m = b.anim.nodes[w.exe.S16(e + 0x18) & 31].mv;  // the node's model-view (+0x28)
         mx::Translate(m, F32(w.exe, e), F32(w.exe, e + 4), F32(w.exe, e + 8));
         mx::RotZ(m, static_cast<int>(w.exe.U32(e + 0x14)));
         mx::RotY(m, static_cast<int>(w.exe.U32(e + 0x10)));
         mx::RotX(m, static_cast<int>(w.exe.U32(e + 0xC)));
-        w.Draw(0x396, m, 8, -1.0f, false, -1, true);
+        w.Draw(0x3C7, m, 8, -1.0f, false, -1, true);
     }
 }
 
@@ -755,7 +490,7 @@ void PhaseCheck(World::Impl& w, Boss4Task& b) {
         return;
     case 0x10:
         if (static_cast<float>(b.hpMax) * Thr(w, ph) < static_cast<float>(b.hp)) return;
-        if (static_cast<int16_t>(static_cast<int>(c.camT)) != w.exe.S16(0x00570636)) return;
+        if (static_cast<int16_t>(static_cast<int>(c.camT)) != w.exe.S16(0x00513F7E)) return;
         c.phase = static_cast<uint8_t>(ph + 1);
         break;
     default:
@@ -782,8 +517,8 @@ void ViewPos(World::Impl& w, EnemyTask& e, float dy) {
 // sample. Expiry narrows that gap; the swing waits for its facing and range.
 bool TypingStrengthCamera(World::Impl& w, Boss4Task& b) {
     Boss4Ctl& c = b.c;
-    const bool first = c.camPath == 0x40DB || c.camPath == 0xB9;
-    const bool second = c.camPath == 0x40DC || c.camPath == 0xC1;
+    const bool first = c.camPath == 0xDB || c.camPath == 0xB9;
+    const bool second = c.camPath == 0xDC || c.camPath == 0xC1;
     if (!w.cfg.portTyping || b.hp < 1 || (!first && !second)) return false;
     CameraDirector& cd = w.runner->camera;
     CameraContext& camera = cd.ctx[0];
@@ -840,29 +575,12 @@ void CameraSweep(World::Impl& w, Boss4Task& b) {
         const int row = c.camNext;
         if (row != 5 && row != 7 && row != 0xB && row != 0x10) c.flags &= ~0x80u;
         c.camNext = -1;
-        if (w.cfg.portTyping && w.typingReferenceActive && row >= 0 && row < 22) {
-            struct Sweep { int from, to; float step; int path; };
-            static constexpr Sweep source[] = {
-                {0,220,.7f,0x40DB},{231,350,.55f,0x40DB},{361,560,.73f,0x40DB},
-                {571,680,.55f,0x40DB},{721,750,.4f,0x40DB},{751,860,.4f,0x40DB},
-                {881,1020,.5f,0x40DB},{1031,1175,.6f,0x40DB},{1211,1310,.6f,0x40DB},
-                {0,100,.5f,0x40DC},{111,200,.5f,0x40DC},{211,388,.6f,0x40DC},
-                {451,590,.5f,0x40DC},{601,670,.4f,0x40DC},{681,850,.75f,0x40DC},
-                {861,1030,.6f,0x40DC},{1041,1180,.6f,0x40DC},{1221,1310,.5f,0x40DC},
-                {861,880,.5f,0x40DB},{1176,1210,.6f,0x40DB},
-                {389,440,.45f,0x40DC},{1181,1220,.45f,0x40DC}};
-            const auto& sweep = source[row];
-            c.camT = float(sweep.from);
-            c.camEnd = float(sweep.to);
-            c.camStep = sweep.step;
-            c.camPath = static_cast<int16_t>(sweep.path);
-        } else {
-            const uint32_t r = 0x00570538 + static_cast<uint32_t>(row) * 0xC;
-            c.camT = static_cast<float>(w.exe.S16(r));
-            c.camEnd = static_cast<float>(w.exe.S16(r + 2));
-            c.camStep = F32(w.exe, r + 4);
-            c.camPath = w.exe.S16(r + 8);
-        }
+        // Tod_e sweep table 0x00513E80 (22 rows x 0xC: s16 start, s16 end, f32 step, s16 path = Tod camera path 0xDB / 0xDC)
+        const uint32_t r = 0x00513E80 + static_cast<uint32_t>(row) * 0xC;
+        c.camT = static_cast<float>(w.exe.S16(r));
+        c.camEnd = static_cast<float>(w.exe.S16(r + 2));
+        c.camStep = F32(w.exe, r + 4);
+        c.camPath = w.exe.S16(r + 8);
         cd.railTick = static_cast<int>(c.camT);      // 0x009C70AC
         cd.railEnd = static_cast<int>(c.camEnd);   // 0x009C70B0
         cd.forceState6 = true;           // 0x009CA094
@@ -923,10 +641,11 @@ void Aggression(World::Impl& w, Boss4Task& b) {
 
 // 0x004935E0: the engine sound loop by the camera path / tick
 void EngineSound(World::Impl& w, Boss4Task& b) {
-    const int cam = w.runner->camera.camId, t = w.runner->camera.tick;
+    const int cam = w.runner->camera.camId;
+    const int t = w.runner->camera.tick;
     int what = 0;  // 1 on, 2 off
-    // Todus.exe 0x0048D8C0 (same ticks): the truck cameras 0xB9 / 0xC1 are TOD's 0xDB / 0xDC
-    if (cam == Cam(w.typingReferenceActive, 0xB9, 0xDB)) {
+    // the truck cameras 0xDB / 0xDC (Tod_e script ids)
+    if (cam == 0xDB) {
         if (0x3C0 < t) {
             if (t == 0x433 || t == 0x4D3) what = 2;
             else if (t == 0x456 || t == 0x500) what = 1;
@@ -940,7 +659,7 @@ void EngineSound(World::Impl& w, Boss4Task& b) {
         } else if (t == 0x3A2) {
             what = 2;
         }
-    } else if (cam == Cam(w.typingReferenceActive, 0xC1, 0xDC)) {
+    } else if (cam == 0xDC) {
         if (t < 0x2F9) {
             if (t == 0x2F8 || t == 0x136 || t == 0x208) what = 1;
             else if (t == 500 || t == 0xF0 || t == 700) what = 2;
@@ -950,7 +669,7 @@ void EngineSound(World::Impl& w, Boss4Task& b) {
             what = 1;
         }
     }
-    if (what != 0 && getenv("HOTD2_RUNLOG")) fprintf(stderr, "ENGINESOUND %s cam %X tick %d\n", what == 1 ? "on" : "off", cam, t);  // debug
+    if (what != 0 && getenv("TOD_RUNLOG")) fprintf(stderr, "ENGINESOUND %s cam %X tick %d\n", what == 1 ? "on" : "off", cam, t);  // debug
     if (what == 1) SoundOn(w, b);
     else if (what == 2) SoundOff(w, b);
 }
@@ -979,7 +698,7 @@ void PickAttack(World::Impl& w, Boss4Task& b) {
         return;
     }
     const int r = w.Rand(0x00493F67);
-    int8_t a = static_cast<int8_t>(U8(w.exe, 0x005709B4 + static_cast<uint32_t>(c.level * 9 + r % 9)));
+    int8_t a = static_cast<int8_t>(U8(w.exe, 0x00514300 + static_cast<uint32_t>(c.level * 9 + r % 9)));
     if (c.state == 7 && a == 0) a = 1;
     if (a == 0) {
         c.c74 = 0xF;
@@ -1008,7 +727,7 @@ void BackToWalk(World::Impl& w, Boss4Task& b) {
     case 0x10: CamRequest(b, 0x15); break;
     default: break;
     }
-    w.AnimBlendTo(b, 0x6B, 0, 10);
+    w.AnimBlendTo(b, 0x6D, 0, 10);
     c.state = 7;
     c.sub = 0;
 }
@@ -1019,17 +738,17 @@ void StIntro(World::Impl& w, Boss4Task& b, bool second) {
     Boss4Ctl& c = b.c;
     switch (c.sub) {
     case 0:
-        w.SpawnNameCard(second ? 0x00597338 : 0x005972F8);  // 0x00437A70
+        w.SpawnNameCard(second ? 0x005B4D60 : 0x005B4D20);  // 0x00437A70
         c.phase = second ? 9 : 0;
         SetThr(w, b);
         if (c.state == (second ? 3 : 2)) {
-            w.AnimSetMotion(b, 0x75);
+            w.AnimSetMotion(b, 0x77);
             SoundOn(w, b);
             c.flags &= ~0x10u;
             c.sub = 2;
             return;
         }
-        w.AnimSetMotion(b, 0x7C);
+        w.AnimSetMotion(b, 0x7E);
         ++c.sub;
         return;
     case 1: {
@@ -1052,13 +771,13 @@ void StIntro(World::Impl& w, Boss4Task& b, bool second) {
             w.Note("stage-4 boss: no vehicle (0x009A2C88) to jump off");
         }
         b.framed = false;
-        w.AnimBlendTo(b, 0x75, 0, 10);
+        w.AnimBlendTo(b, 0x77, 0, 10);
         w.Sound(0x231BA9);
         ++c.sub;
         return;
     }
     case 2:
-        if (b.anim.motion[0] == 0x75 && b.anim.tick[0] == 0x5A) w.AnimBlendTo(b, 0x74, 0, 10);
+        if (b.anim.motion[0] == 0x77 && b.anim.tick[0] == 0x5A) w.AnimBlendTo(b, 0x76, 0, 10);
         if (w.letterbox == 1) {  // 0x009CA0F4
             w.runner->flags[0x1F] = 1;  // 0x009C721F
             CamRequest(b, c.phase);
@@ -1068,7 +787,7 @@ void StIntro(World::Impl& w, Boss4Task& b, bool second) {
             c.flags |= 0x12;
             c.state = 7;
             c.sub = 0;
-            w.AnimBlendTo(b, 0x6B, 0, 0x16);
+            w.AnimBlendTo(b, 0x6D, 0, 0x16);
             w.bossActive = 1;  // 0x009CA0EA
         }
         return;
@@ -1083,9 +802,8 @@ void St4(World::Impl& w, Boss4Task& b) {
     if (w.cfg.portTyping) {
         if (c.sub == 0) {
             PickAttack(w, b);
-            // Todus 0x0048E110 blends to its motion 0x6D; Todus numbers this block 2 above the port's bank (0x6B..0x7C -> 0x6D..0x7E:
-            // state 0 0x6B -> 0x6D, flinch 0x73 -> 0x75, measured in the original), so the port's id is 0x6B (HOTD2's walk), not 0x6D.
-            if (b.anim.motion[0] != 0x6B) w.AnimBlendTo(b, 0x6B, 0, 10);
+            // Tod_e 0x0048E110 blends to the walk motion 0x6D (Tod motion ids are used directly)
+            if (b.anim.motion[0] != 0x6D) w.AnimBlendTo(b, 0x6D, 0, 10);
             ++c.sub;
         }
         return;
@@ -1122,9 +840,9 @@ void St5(World::Impl& w, Boss4Task& b) {
     Boss4Ctl& c = b.c;
     if (c.sub == 0) {
         if (c.phase == 8 || c.phase == 0x11) {
-            if (b.anim.motion[0] != 0x6E) w.AnimBlendTo(b, 0x6E, 0, 3);
-        } else if (b.anim.motion[0] != 0x6C) {
-            w.AnimBlendTo(b, 0x6C, 0, 10);
+            if (b.anim.motion[0] != 0x70) w.AnimBlendTo(b, 0x70, 0, 3);
+        } else if (b.anim.motion[0] != 0x6E) {
+            w.AnimBlendTo(b, 0x6E, 0, 10);
         }
         ++c.sub;
     } else if (c.sub != 1) {
@@ -1135,7 +853,7 @@ void St5(World::Impl& w, Boss4Task& b) {
     switch (c.phase) {
     case 3:
         if (AtPhaseHp(w, b, 3) || c.objects == 0) {
-            if (F32(w.exe, 0x005691C4) < d) {
+            if (F32(w.exe, 0x004F458C) < d) {
                 if (PlayersAttackable(w)) {
                     c.state = 9;
                     c.sub = 0;
@@ -1150,14 +868,14 @@ void St5(World::Impl& w, Boss4Task& b) {
                 c.state = 0xE;
                 c.sub = 0;
             }
-        } else if (F32(w.exe, 0x00570A5C) < d) {
+        } else if (F32(w.exe, 0x004DBC68) < d) {
             c.state = 4;
             c.sub = 0;
         }
         return;
     case 8:
     case 0x11:
-        if (F32(w.exe, 0x00570A58) < d) {
+        if (F32(w.exe, 0x005143B8) < d) {
             c.state = 6;
             c.sub = 0;
             c.c74 = 1;
@@ -1169,13 +887,13 @@ void St5(World::Impl& w, Boss4Task& b) {
             c.sub = 0;
             return;
         }
-        if (F32(w.exe, 0x00570A54) < d) {
+        if (F32(w.exe, 0x005143B4) < d) {
             c.state = 4;
             c.sub = 0;
         }
         return;
     default:
-        if (!(c.flags & 8) && F32(w.exe, 0x00570A50) < d) {
+        if (!(c.flags & 8) && F32(w.exe, 0x005143B0) < d) {
             c.state = 6;
             c.sub = 0;
             c.c74 = 1;
@@ -1188,25 +906,13 @@ void St5(World::Impl& w, Boss4Task& b) {
 void St6(World::Impl& w, Boss4Task& b) {
     Boss4Ctl& c = b.c;
     if (c.sub == 0) {
-        if (w.typingReferenceActive) {
-            // Todus 0x0048E4D0: only phases 8 / 0x11 roar (0x7F = native 0x7D); the other phases keep the current motion and
-            // stay silent. +0x74 += 0x0048BB90 (4 while the hp is above the phase threshold, else 1), then -1.
-            if (c.phase == 8 || c.phase == 0x11) {
-                if (b.anim.motion[0] != 0x7D) w.AnimBlendTo(b, 0x7D, 0, 3);
-                if (!(c.flags & 8)) w.Sound(0x271BA9);
-            }
-            c.c74 += AtPhaseHp(w, b, c.phase) ? 1 : 4;
-            --c.c74;
-            ++c.sub;
-            return;
-        }
+        // Tod_e 0x0048E4D0: only phases 8 / 0x11 roar (motion 0x7F); the other phases keep the current motion and stay
+        // silent. +0x74 += (4 while the hp is above the phase threshold, else 1), then -1.
         if (c.phase == 8 || c.phase == 0x11) {
-            if (b.anim.motion[0] != 0x7D) w.AnimBlendTo(b, 0x7D, 0, 3);
+            if (b.anim.motion[0] != 0x7F) w.AnimBlendTo(b, 0x7F, 0, 3);
             if (!(c.flags & 8)) w.Sound(0x271BA9);
-        } else {
-            if (b.anim.motion[0] != 0x7C) w.AnimBlendTo(b, 0x7C, 0, 10);
-            if (!(c.flags & 8)) w.Sound(0x231BA9);
         }
+        c.c74 += AtPhaseHp(w, b, c.phase) ? 1 : 4;
         --c.c74;
         ++c.sub;
         return;
@@ -1225,30 +931,21 @@ void St6(World::Impl& w, Boss4Task& b) {
 // 0x004944A0 (state 7): walk at the players; facing them (< 0x800) and past point 1: attack pick, state 4 sub 1
 void St7(World::Impl& w, Boss4Task& b) {
     Boss4Ctl& c = b.c;
-    if (w.typingReferenceActive) {  // Todus 0x0048E5A0: state 4, sub 0 (the strength camera does the walking)
-        c.state = 4;
-        c.sub = 0;
-        return;
-    }
-    if (!(c.flags & 8) && !(b.anim.flags[0] & 1)) TurnToPlayers(w, b, 0x100);
-    if (b.flags34 & 0x10000) return;
-    int a = LocalAngle(w, b, b.pos[0] - w.playerPos[0], b.pos[2] - w.playerPos[2]);
-    if (a < 0) a = -a;
-    if (a < 0x800 && w.EnemyPointBehind(b, c.pt[1])) {
-        PickAttack(w, b);
-        c.state = 4;
-        c.sub = 1;
-    }
+    // Tod_e 0x0048E5A0: state 4, sub 0 (the strength camera does the walking)
+    c.state = 4;
+    c.sub = 0;
+    (void)w;
+    (void)b;
 }
 
 // 0x004945A0 (state 8): motion 0x72 to its end, then 0x78, state 7
 void St8(World::Impl& w, Boss4Task& b) {
     Boss4Ctl& c = b.c;
     if (c.sub == 0) {
-        w.AnimSetMotion(b, 0x72);
+        w.AnimSetMotion(b, 0x74);
         ++c.sub;
     } else if (c.sub == 1 && b.anim.tick[0] == Ticks(w, b)) {
-        w.AnimBlendTo(b, 0x78, 0, 10);
+        w.AnimBlendTo(b, 0x7A, 0, 10);
         c.state = 7;
         c.sub = 0;
     }
@@ -1258,7 +955,7 @@ void St8(World::Impl& w, Boss4Task& b) {
 void St9(World::Impl& w, Boss4Task& b) {
     Boss4Ctl& c = b.c;
     if (c.sub == 0) {
-        if (b.anim.motion[0] != 0x78) w.AnimBlendTo(b, 0x78, 0, 10);
+        if (b.anim.motion[0] != 0x7A) w.AnimBlendTo(b, 0x7A, 0, 10);
         ++c.sub;
     } else if (c.sub != 1) {
         return;
@@ -1277,13 +974,13 @@ void St9(World::Impl& w, Boss4Task& b) {
 void St10(World::Impl& w, Boss4Task& b) {
     Boss4Ctl& c = b.c;
     if (c.sub == 0) {
-        if (b.anim.motion[0] != 0x76) w.AnimBlendTo(b, 0x76, 0, 10);
+        if (b.anim.motion[0] != 0x78) w.AnimBlendTo(b, 0x78, 0, 10);
         ++c.sub;
     } else if (c.sub == 1 && b.anim.tick[0] == Ticks(w, b) - 1) {
         w.Note("stage-4 boss state 10 turn end (0x00494730: root / node 1 / node 9 angles re-derived) not ported");
-        b.anim.motion[0] = 0x6B;
+        b.anim.motion[0] = 0x6D;
         b.anim.tick[0] = 0;
-        w.AnimBlendTo(b, 0x6B, 0, 10);
+        w.AnimBlendTo(b, 0x6D, 0, 10);
         PickAttack(w, b);
         c.state = 4;
         c.sub = 1;
@@ -1293,10 +990,10 @@ void St10(World::Impl& w, Boss4Task& b) {
 // 0x004958F0 (state 11): walk to (535, -1900): sweep + relocation within 0x004C4C8C; footsteps on near the players
 void St11(World::Impl& w, Boss4Task& b) {
     Boss4Ctl& c = b.c;
-    const float tx = F32(w.exe, 0x00570A60), tz = F32(w.exe, 0x00570A64);
+    const float tx = F32(w.exe, 0x005143BC), tz = F32(w.exe, 0x005143C0);
     if (c.sub == 0) {
         b.flags34 |= 0x10000;
-        if (b.anim.motion[0] != 0x6B) w.AnimBlendTo(b, 0x6B, 0, 10);
+        if (b.anim.motion[0] != 0x6D) w.AnimBlendTo(b, 0x6D, 0, 10);
         c.flags &= ~0x10u;
         SoundOff(w, b);
         ++c.sub;
@@ -1305,11 +1002,11 @@ void St11(World::Impl& w, Boss4Task& b) {
     }
     TurnTo(w, b, b.pos[0] - tx, b.pos[2] - tz, 0x200);
     const float dz = b.pos[2] - tz, dx = b.pos[0] - tx;
-    if (std::sqrt(dz * dz + dx * dx) < F32(w.exe, 0x004C4C8C)) {
+    if (std::sqrt(dz * dz + dx * dx) < F32(w.exe, 0x004DB124)) {
         CamRequest(b, c.phase);
         c.flags |= 8;
     }
-    if (!(c.flags & 0x10) && PlayerDist(w, b) < F32(w.exe, 0x00570A48)) {
+    if (!(c.flags & 0x10) && PlayerDist(w, b) < F32(w.exe, 0x0051439C)) {
         c.flags |= 0x10;
         SoundOn(w, b);
     }
@@ -1329,31 +1026,31 @@ void St12(World::Impl& w, Boss4Task& b) {
     switch (c.sub) {
     case 0: {
         const float d = PlayerDist(w, b);
-        if (d < F32(w.exe, 0x00570A74)) {
-            if (b.anim.motion[0] != 0x6C) w.AnimBlendTo(b, 0x6C, 0, 10);
+        if (d < F32(w.exe, 0x004E2558)) {
+            if (b.anim.motion[0] != 0x6E) w.AnimBlendTo(b, 0x6E, 0, 10);
             c.sub = 2;
             return;
         }
-        if (F32(w.exe, 0x00570A70) < d) {
-            if (b.anim.motion[0] != 0x6B) w.AnimBlendTo(b, 0x6B, 0, 10);
+        if (F32(w.exe, 0x005143CC) < d) {
+            if (b.anim.motion[0] != 0x6D) w.AnimBlendTo(b, 0x6D, 0, 10);
             c.sub = 1;
             return;
         }
-        if (b.anim.motion[0] != 0x6B) w.AnimBlendTo(b, 0x6B, 0, 10);
+        if (b.anim.motion[0] != 0x6D) w.AnimBlendTo(b, 0x6D, 0, 10);
         c.sub = 3;
         leave();
         return;
     }
     case 1:
         TurnToPlayers(w, b, 0x200);
-        if (F32(w.exe, 0x004C43B0) <= PlayerDist(w, b)) return;
+        if (F32(w.exe, 0x004DA898) <= PlayerDist(w, b)) return;
         c.sub = 3;
         leave();
         return;
     case 2:
         TurnTo(w, b, c.pt[0][0] - b.pos[0], c.pt[0][2] - b.pos[2], 0x200);
-        if (F32(w.exe, 0x004C43B0) < PlayerDist(w, b)) {
-            if (b.anim.motion[0] != 0x6B) w.AnimBlendTo(b, 0x6B, 0, 10);
+        if (F32(w.exe, 0x004DA898) < PlayerDist(w, b)) {
+            if (b.anim.motion[0] != 0x6D) w.AnimBlendTo(b, 0x6D, 0, 10);
             c.sub = 3;
             leave();
         }
@@ -1361,7 +1058,7 @@ void St12(World::Impl& w, Boss4Task& b) {
     case 3: {
         if (!(b.flags34 & 0x10000) && Wall(b.pos, c.pt[4], c.pt[5], 0.0f, 0) == 0) b.flags34 |= 0x10000;
         const float p[3] = { Bits(0xC3820000), b.pos[1], Bits(0xC4F8C000) };
-        TurnTo(w, b, b.pos[0] - F32(w.exe, 0x00570A68), b.pos[2] - F32(w.exe, 0x00570A6C), 0x200);
+        TurnTo(w, b, b.pos[0] - F32(w.exe, 0x005143C4), b.pos[2] - F32(w.exe, 0x005143C8), 0x200);
         if (w.EnemyPointBehind(b, p)) {
             b.flags34 |= 0x4000;
             ++c.sub;
@@ -1377,7 +1074,7 @@ void St12(World::Impl& w, Boss4Task& b) {
 void St13(World::Impl& w, Boss4Task& b) {
     Boss4Ctl& c = b.c;
     if (c.sub == 0) {
-        if (b.anim.motion[0] != 0x7C) w.AnimBlendTo(b, 0x7C, 0, 10);
+        if (b.anim.motion[0] != 0x7E) w.AnimBlendTo(b, 0x7E, 0, 10);
         w.Sound(0x231BA9);
         ++c.sub;
     } else if (c.sub == 1 && 0 < w.players) {
@@ -1389,7 +1086,7 @@ void St13(World::Impl& w, Boss4Task& b) {
 void St14(World::Impl& w, Boss4Task& b) {
     Boss4Ctl& c = b.c;
     if (c.sub == 0) {
-        if (b.anim.motion[0] != 0x7C) w.AnimBlendTo(b, 0x7C, 0, 10);
+        if (b.anim.motion[0] != 0x7E) w.AnimBlendTo(b, 0x7E, 0, 10);
         w.Sound(0x231BA9);
         ++c.sub;
     } else if (c.sub == 1 && PlayersAttackable(w)) {
@@ -1430,17 +1127,18 @@ void StAttack(World::Impl& w, Boss4Task& b, int motion, int t0, int t1, int lock
             b.flags34 &= ~0x2000u;
         }
     } else if (tick == Ticks(w, b) - 1) {
-        // Todus 0x0048EAA0 / 0x0048EB90 (states 15 / 16) go to state 4, 0x0048EC70 (state 17) still to state 5
+        // Tod_e 0x0048EAA0 / 0x0048EB90 (states 15 / 16) go to state 4, 0x0048EC70 (state 17) still to state 5
         c.state = w.cfg.portTyping && c.state != 17 ? 4 : 5;
         c.sub = 0;
         b.flags34 &= 0xEFFFDFFFu;
     }
 }
 
-// 0x00494D60 (state 18): take one of the objects on the body (rand among the ones left), throw it at the target
+// 0x00494D60 (state 18; Tod_e 0x0048ED50): the Hod2 object grab / throw is not in Tod_e
 void St18(World::Impl& w, Boss4Task& b) {
     Boss4Ctl& c = b.c;
-    if (w.typingReferenceActive) {  // Todus 0x0048ED50: no object is thrown; with players: no objects left, state 5; else state 6
+    // Tod_e 0x0048ED50: no object is thrown; with players: no objects left, state 5; else state 6
+    {
         if (c.sub != 0) return;
         if (w.players > 0) {
             c.objects = 0;
@@ -1452,50 +1150,6 @@ void St18(World::Impl& w, Boss4Task& b) {
         c.sub = 0;
         return;
     }
-    if (c.sub == 0) {
-        if (w.players < 1 || (w.players == 1 && w.targetTaken[w.playersInGame & 1] != 0)) {
-            c.state = 6;
-            c.sub = 0;
-            c.c74 = 1;
-            return;
-        }
-        c.c74 = -1;
-        int n = w.Rand(0x00494DC7) % static_cast<int>(c.objects) + 1;
-        while (n != 0) {
-            ++c.c74;
-            if (!(c.taken & (1 << (c.c74 & 31)))) --n;
-        }
-        w.AnimBlendTo(b, w.exe.S16(0x00570512 + static_cast<uint32_t>(c.c74) * 0x20), 0, 10);
-        ++c.sub;
-    } else if (c.sub != 1) {
-        return;
-    }
-    const uint32_t e = static_cast<uint32_t>(c.c74) * 0x20;
-    const int grab = w.exe.S16(0x00570514 + e), thr = w.exe.S16(0x00570516 + e);
-    const int tick = b.anim.tick[0];
-    if (tick == grab) {
-        c.carried = SpawnCarriedType2(w, b, c.phase == 3);  // 0x00494F70
-        b.flags34 |= 0x10002000;
-        b.anim.nodes[8].model = 0x442;  // anim +0x4F8 = node 8 model: the hand holding
-        c.taken |= static_cast<uint8_t>(1 << (c.c74 & 31));
-        --c.objects;
-    } else if (tick == thr - 5) {
-        w.Sound(0x1BA9);
-    } else if (tick == thr) {
-        if (c.carried && HeldAlive(c.carried)) {
-            c.carried->state = 4;  // throw (0x005926A8[4] = 0x00443B90)
-            PickTarget(w, c.carried->slot121);
-            if (c.carried->slot121 >= 0) w.targetTaken[c.carried->slot121] = 1;
-        } else {
-            w.Note("stage-4 boss: carried object gone at the throw tick (0x00494D60)");
-        }
-        b.flags34 &= 0xEFFFDFFFu;
-        b.anim.nodes[8].model = 0x441;
-    } else if (tick == Ticks(w, b) - 1) {
-        c.state = 5;
-        c.sub = 0;
-    }
-    if (grab < tick && tick < thr) TurnToPlayers(w, b, 0x200);
 }
 
 // 0x00495070 (state 19): crouch (0x70, not a target) until camera tick +0x74 (+0x78: becomes a target), then the leap
@@ -1503,7 +1157,7 @@ void St18(World::Impl& w, Boss4Task& b) {
 void St19(World::Impl& w, Boss4Task& b) {
     Boss4Ctl& c = b.c;
     if (c.sub == 0) {
-        w.AnimSetMotion(b, 0x70);
+        w.AnimSetMotion(b, 0x72);
         b.flags34 |= 0x4000;
         ++c.sub;
     }
@@ -1540,17 +1194,17 @@ void St19(World::Impl& w, Boss4Task& b) {
     }
 }
 
-// 0x00495340 (state 20): flinch (0x6F / 0x73 by the old state), then back to it (or by the old state to 4 / 5 / 7)
+// 0x00495340 (state 20): flinch (0x71 / 0x75 by the old state), then back to it (or by the old state to 4 / 5 / 7)
 void St20(World::Impl& w, Boss4Task& b) {
     Boss4Ctl& c = b.c;
     if (c.sub == 0) {
         int m;
         if (c.prevState == 7) {
             c.c74 = b.anim.motion[0];
-            m = c.phase == 3 ? 0x73 : 0x6F;
+            m = c.phase == 3 ? 0x75 : 0x71;
         } else {
             c.radius = 6.0f;
-            m = 0x73;
+            m = 0x75;
         }
         w.AnimBlendTo(b, m, 0, 10);
         w.Sound(0x281BA9);
@@ -1559,12 +1213,12 @@ void St20(World::Impl& w, Boss4Task& b) {
         return;
     }
     if (c.prevState != 0x13) {
-        if (b.anim.motion[0] == 0x6F) TurnTo(w, b, b.pos[0] - w.playerPos[0], b.pos[2] - w.playerPos[2], 0x200);
+        if (b.anim.motion[0] == 0x71) TurnTo(w, b, b.pos[0] - w.playerPos[0], b.pos[2] - w.playerPos[2], 0x200);
         else TurnTo(w, b, c.pt[0][0] - b.pos[0], c.pt[0][2] - b.pos[2], 0x200);
     }
     if (b.anim.tick[0] != Ticks(w, b) - 1) return;
-    if (w.cfg.portTyping) {  // Todus 0x0048F150 (0x0048F030): back to the walk (its 0x6D = 0x6B here), state 4, hit flag off
-        if (b.anim.motion[0] != 0x6B) w.AnimBlendTo(b, 0x6B, 0, 10);
+    if (w.cfg.portTyping) {  // Tod_e 0x0048F150 (0x0048F030): back to the walk (motion 0x6D), state 4, hit flag off
+        if (b.anim.motion[0] != 0x6D) w.AnimBlendTo(b, 0x6D, 0, 10);
         c.state = 4;
         c.sub = 0;
         b.flags34 &= ~0x40000000u;
@@ -1585,7 +1239,7 @@ void St20(World::Impl& w, Boss4Task& b) {
         done();
         return;
     case 8:
-        w.AnimBlendTo(b, 0x78, 0, 10);
+        w.AnimBlendTo(b, 0x7A, 0, 10);
         c.state = 7;
         break;
     case 9:
@@ -1618,10 +1272,10 @@ void St21(World::Impl& w, Boss4Task& b) {
     Boss4Ctl& c = b.c;
     if (c.sub == 0) {
         c.radius = 6.0f;
-        b.anim.motion[0] = 0x71;
+        b.anim.motion[0] = 0x73;
         b.anim.tick[0] = 0;
         {  // 0x0045CE70: the new motion's root (frame tick / 2) placed so node 1 stays where it is
-            const int nodes = w.exe.S16(0x004E0724 + b.anim.kind * 2);
+            const int nodes = w.exe.S16(0x004FE590 + b.anim.kind * 2);
             const Motion* m = w.EnemyMotion(b.anim.motion[0], nodes);
             float root[3] = {};
             int16_t r0[3] = {};
@@ -1634,7 +1288,7 @@ void St21(World::Impl& w, Boss4Task& b) {
             const Mat4 n1 = NodeWorldNow(w, b, 1);
             float cur[3];
             mx::GetTranslation(n1, cur);
-            const uint32_t sk = w.exe.U32(w.exe.U32(0x004E0430 + 4 * static_cast<uint32_t>(b.anim.kind)) + 0x18);
+            const uint32_t sk = w.exe.U32(w.exe.U32(0x004FE298 + 4 * static_cast<uint32_t>(b.anim.kind)) + 0x18);
             Mat4 a = Mat4::Identity();
             mx::Translate(a, b.pos[0], b.pos[1], b.pos[2]);
             mx::RotX(a, b.rot[0]);
@@ -1657,10 +1311,10 @@ void St21(World::Impl& w, Boss4Task& b) {
         const float dz = b.pos[2] - w.playerPos[2], dx = b.pos[0] - w.playerPos[0], dy = b.pos[1] - w.playerPos[1];
         const int pitch = AngleOf(dy, std::sqrt(dx * dx + dz * dz));
         const int yaw = AngleOf(dx, dz);
-        const float k = F32(w.exe, 0x004C4D10);
+        const float k = F32(w.exe, 0x004DA4A8);
         const float cp = CosA(pitch);
         b.vel[0] = SinA(yaw) * cp * k;
-        b.vel[1] = SinA(pitch) * k - F32(w.exe, 0x004E30F0);
+        b.vel[1] = SinA(pitch) * k - F32(w.exe, 0x004DA6C0);
         b.vel[2] = CosA(yaw) * cp * k;
         b.acc[1] = -0.054444443f;
         w.Sound(0x281BA9);
@@ -1690,8 +1344,8 @@ void St21(World::Impl& w, Boss4Task& b) {
 void St22(World::Impl& w, Boss4Task& b) {
     Boss4Ctl& c = b.c;
     if (c.sub == 0) {
-        if (w.typingReferenceActive) {
-            // Todus 0x0048F3B6: the boss is placed at once (phase <= 8: the first spot), not at motion tick 0x46 as in HOTD2
+        {
+            // Tod_e 0x0048F3B6: the boss is placed at once (phase <= 8: the first spot)
             if (c.phase <= 8) {
                 b.pos[0] = Bits(0x43870000);
                 b.pos[1] = Bits(0x422A6666);
@@ -1704,7 +1358,7 @@ void St22(World::Impl& w, Boss4Task& b) {
                 b.rot[1] = 0x8000;
             }
         }
-        w.AnimBlendTo(b, 0x69, 0, 10);
+        w.AnimBlendTo(b, 0x6B, 0, 10);
         c.flags &= ~2u;
         c.c74 = 0xF0;
         w.Sound(0x241BA9);
@@ -1720,19 +1374,6 @@ void St22(World::Impl& w, Boss4Task& b) {
         b.flags34 |= 0x4000;
         ++c.sub;
     } else if (tick == 0x46) {
-        if (w.typingReferenceActive) {
-            // placed at the start of the state (Todus 0x0048F3B6)
-        } else if (c.phase == 8) {
-            b.pos[0] = Bits(0x43870000);
-            b.pos[1] = Bits(0x422A6666);
-            b.pos[2] = Bits(0xC4DFACCD);
-            b.rot[1] = 0;
-        } else {
-            b.pos[0] = Bits(0xC400C666);
-            b.pos[1] = Bits(0x422A6666);
-            b.pos[2] = Bits(0xC4D6CCCD);
-            b.rot[1] = 0x8000;
-        }
         b.flags34 |= 0x10000;
         c.flags &= ~0x10u;
         w.runner->flags[0x20] = 1;  // 0x009C7220
@@ -1777,7 +1418,8 @@ void TickTypingStory(World::Impl& w, Boss4Task& b, uint32_t serial) {
         return;
     }
     b.storyReveal.tick();
-    if (b.storyDeadline < 0)
+    // an expired line leaves the deadline at -1 while the boss walks up (flag 0x10000000); restarting the timer here would cancel that approach
+    if (b.storyDeadline < 0 && !(b.flags34 & 0x10000000u))
         b.storyDeadline = int(TypingStrengthTimeFrames(b.story[b.storyReveal.line()].measure, w.rank));
     if (b.storyDeadline > 0) --b.storyDeadline;
     TypingStrengthPostersHud(w, serial, b.storyPresentationGeneration, b.story, b.storyReveal.line(),
@@ -1794,9 +1436,9 @@ void CompleteTypingStoryLine(World::Impl& w, Boss4Task& b) {
         b.hp = static_cast<int16_t>(TypingStrengthLifeAfterStory(b.hp, b.hpMax));
         w.bossBar = float(b.hp) / float(b.hpMax);
     }
-    if (w.bossBar < 1.0f) {  // Todus 0x0048C79C (Hod2 0x00491FFD): the head model by the damage
-        const int i = static_cast<int>(w.bossBar * F32(w.exe, 0x00570A44));
-        b.anim.nodes[2].model = w.exe.S16(0x005709A0 - static_cast<uint32_t>(i) * 2);
+    if (w.bossBar < 1.0f) {  // Tod_e 0x0048C79C: the head model by the damage
+        const int i = static_cast<int>(w.bossBar * F32(w.exe, 0x00514398));
+        b.anim.nodes[2].model = w.exe.S16(0x005142E8 - static_cast<uint32_t>(i) * 2);
     }
     if (b.hp == 0) {
         b.flags34 = (b.flags34 & ~0x2000u) | 0x4000100u;
@@ -1814,7 +1456,7 @@ void CompleteTypingStoryLine(World::Impl& w, Boss4Task& b) {
         b.flags34 = (b.flags34 & 0xEFFFBFFFu) | 0x40000000u;
         b.c.prevState = b.c.state;
         b.c.prevSub = b.c.sub;
-        // Todus 0x0048C8A7 (as Hod2 0x00491F6E): a foot node (15 / 12) below the floor + 10: flinch 0x14, else thrown back 0x15
+        // Tod_e 0x0048C8A7: a foot node (15 / 12) below the floor + 10: flinch 0x14, else thrown back 0x15
         const float g = w.ground + 10.0f;
         b.c.state = (NodeY(w, b, 15) < g || NodeY(w, b, 12) < g) ? 20 : 21;
         b.c.sub = 0;
@@ -1828,12 +1470,8 @@ void TaskBoss4(Task& t) {
     Boss4Ctl& c = b.c;
     if (b.lock) b.slot120 = static_cast<int8_t>(b.lock->slot);
     if (!w.cfg.portTyping) Shots(w, b);          // 0x00491B40
-    // Todus.exe's task (0x0048C380) calls the shot handler, then only WallClear (0x0048CB20 = 0x004922C0) before the state: the
+    // Tod_e's task (0x0048C380) calls the shot handler, then only WallClear (0x0048CB20 = 0x004922C0) before the state: the
     // HOTD2 calls Relocate (0x004928D0) and WallThreshold (0x00492350) are gone (tools/bossdiff.py; the original's flags keep 0x40).
-    if (!w.typingReferenceActive) {
-        Relocate(w, b);       // 0x004928D0
-        WallThreshold(w, b);  // 0x00492350
-    }
     WallClear(w, b);      // 0x004922C0
     switch (c.state) {    // 0x00597298
     case 0: case 2: StIntro(w, b, false); break;
@@ -1849,9 +1487,9 @@ void TaskBoss4(Task& t) {
     case 12: St12(w, b); break;
     case 13: St13(w, b); break;
     case 14: St14(w, b); break;
-    case 15: StAttack(w, b, 0x65, 0x27, 0x33, 0x32, 0x37, true); break;
-    case 16: StAttack(w, b, 0x7A, 0x1D, 0x29, 0x2B, 0x30, false); break;
-    case 17: StAttack(w, b, 0x7B, 0x13, 0x1F, 0x21, 0x26, false); break;
+    case 15: StAttack(w, b, 0x67, 0x27, 0x33, 0x32, 0x37, true); break;
+    case 16: StAttack(w, b, 0x7C, 0x1D, 0x29, 0x2B, 0x30, false); break;
+    case 17: StAttack(w, b, 0x7D, 0x13, 0x1F, 0x21, 0x26, false); break;
     case 18: St18(w, b); break;
     case 19: St19(w, b); break;
     case 20: St20(w, b); break;
@@ -1860,7 +1498,7 @@ void TaskBoss4(Task& t) {
     case 23: w.Note("stage-4 boss state 23 (0x00495E20: pad-controlled debug move) not ported"); break;
     default: w.Note("stage-4 boss state " + std::to_string(c.state) + " out of range"); break;
     }
-    static const bool dbg = getenv("HOTD2_BOSS4_DEBUG") != nullptr;  // state / phase trace on stderr
+    static const bool dbg = getenv("TOD_BOSS4_DEBUG") != nullptr;  // state / phase trace on stderr
     if (dbg && (c.state != b.dbgState || c.phase != b.dbgPhase)) {
         fprintf(stderr, "boss4 %d: state %d sub %d phase %d hp %d motion 0x%X flags %X/%X cam %X tick %d camT %.0f path %X pos %.0f %.0f bar %.2f head 0x%X\n",
                 w.frame, c.state, c.sub, c.phase, b.hp, b.anim.motion[0], c.flags, b.flags34, w.runner->camera.camId,
@@ -1868,7 +1506,7 @@ void TaskBoss4(Task& t) {
         b.dbgState = c.state;
         b.dbgPhase = c.phase;
     }
-    static const bool dbgTrace = getenv("HOTD2_BOSS4_TRACE") != nullptr;  // per-frame position / camera tick on stderr
+    static const bool dbgTrace = getenv("TOD_BOSS4_TRACE") != nullptr;  // per-frame position / camera tick on stderr
     if (dbgTrace && w.frame % 3 == 0)
         fprintf(stderr, "b4t %d st %d motion 0x%X mtick %d camT %.0f pos %.0f %.0f rotY %d\n", w.frame, c.state, b.anim.motion[0],
                 b.anim.tick[0], c.camT, b.pos[0], b.pos[2], int(b.rot[1]));
@@ -1877,12 +1515,7 @@ void TaskBoss4(Task& t) {
     PhaseCheck(w, b);  // 0x00492790
     ViewPos(w, b, c.radius);  // 0x00409B70(+0x70)
     CameraSweep(w, b); // 0x00493090
-    // Todus.exe's task has no arena-wall block here (the four Wall calls of HOTD2 0x00491A56..0x00491AED are not in 0x0048C380):
-    // flag 2 is still set and the points hold the cage, but nothing clamps the boss to them.
-    if ((c.flags & 2) && !w.typingReferenceActive) {
-        if (Wall(b.pos, c.pt[2], c.pt[3], 5.0f, 1) != 0) Wall(b.pos, c.pt[4], c.pt[5], 5.0f, 1);
-        if (Wall(b.pos, c.pt[3], c.pt[4], 5.0f, 1) != 0) Wall(b.pos, c.pt[5], c.pt[2], 0.0f, 1);
-    }
+    // Tod_e's task has no arena-wall block: flag 2 is still set and the points hold the cage, nothing clamps the boss.
     Aggression(w, b);   // 0x004934D0
     EngineSound(w, b);  // 0x004935E0
     if (w.cfg.portTyping) TickTypingStory(w, b, t.serial);
@@ -1915,14 +1548,14 @@ bool World::Impl::SpawnBoss4(Task& t, SpawnTask& s) {
     b.lo = static_cast<int16_t>(r.lo);
     b.flags34 |= 0x8000;
     b.anim.kind = static_cast<int16_t>(r.params[0]);
-    b.anim.motion[0] = 0x7C;
+    b.anim.motion[0] = 0x7E;
     b.anim.counter[0] = 0;
     b.anim.tick[0] = 0;
     EnemyInitPose(b);  // Anim_InitEnemy 0x00410440 (+ actor slot)
     b.nodeCb = 0x00411050;      // default node draw
     b.postRootFn = NoPostRoot;  // 0x00420810
     b.anim.rotOrder = 1;
-    b.anim.nodes[5].model = 0x444;
+    b.anim.nodes[5].model = 0x475;
     b.radius = 30.0f;
     ++attackers;
     ++liveEnemies;

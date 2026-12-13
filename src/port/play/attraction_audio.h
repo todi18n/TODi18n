@@ -6,7 +6,7 @@
 #include <optional>
 
 #include "game/world_sound.h"
-#include "port/play/night_shift_menu.h"
+#include "port/play/attract_preview.h"
 
 namespace play {
 
@@ -19,16 +19,15 @@ inline float MasterVolumeGain(int level) {
 
 // Category sliders remain linear. The attraction has its own whole-mix control,
 // independent of the gameplay sliders, and obeys the same master curve.
-inline game::SoundDriver::Volumes GameAudioVolumes(int master,int music,int guns,int sfx) {
+inline game::SoundDriver::Volumes GameAudioVolumes(int master,int music,int sfx) {
     game::SoundDriver::Volumes out;
     const float gain=MasterVolumeGain(master)/10.f;
     out.gain[game::SoundDriver::kMusic]=gain*std::clamp(music,0,10);
-    out.gain[game::SoundDriver::kGuns]=gain*std::clamp(guns,0,10);
     out.gain[game::SoundDriver::kSfx]=gain*std::clamp(sfx,0,10);
     return out;
 }
 inline game::SoundDriver::Volumes AttractionAudioVolumes(int master,int attraction) {
-    return GameAudioVolumes(master,attraction,attraction,attraction);
+    return GameAudioVolumes(master,attraction,attraction);
 }
 
 // Drives only the separate attraction SoundDriver. Stop/mute never touches menu

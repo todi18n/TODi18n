@@ -1,0 +1,67 @@
+# French language profile; see lang/de.toml for the field descriptions.
+# French needs all 26 Latin letters and keeps . , ? ! ' - (l'arbre,
+# week-end), which leaves 21 cells (the digits and $ @ / # % & * " ( ) :)
+# for its accented letters: every lower-case one but æ and ÿ, and the
+# capitals that begin words (École, À bientôt, Ça va, Être, Âge, Île,
+# Œuf). The other capitals are written in lower case (aliases).
+# No cell drawn lower is free, so ç keeps its cedilla inside the line
+# (a shorter c).
+
+name = "Français"
+menu = "French"
+weight = 5
+
+[letters]
+"é" = { cell = "0", base = "e", marks = ["acute"], case = "É" }
+"É" = { cell = "$", base = "E", marks = ["acute"], case = "é" }
+"è" = { cell = "1", base = "e", marks = ["grave"] }
+"ê" = { cell = "2", base = "e", marks = ["circumflex"], case = "Ê" }
+"Ê" = { cell = '"', base = "E", marks = ["circumflex"], case = "ê" }
+"ë" = { cell = "#", base = "e", marks = ["diaeresis"] }
+"à" = { cell = "3", base = "a", marks = ["grave"], case = "À" }
+"À" = { cell = "/", base = "A", marks = ["grave"], case = "à" }
+"â" = { cell = "4", base = "a", marks = ["circumflex"], case = "Â" }
+"Â" = { cell = "(", base = "A", marks = ["circumflex"], case = "â" }
+"ç" = { cell = "5", base = "c", marks = ["cedilla"], case = "Ç" }
+"Ç" = { cell = "&", base = "C", marks = ["cedilla"], case = "ç" }
+"î" = { cell = "7", base = "i", marks = ["dotless", "circumflex"], case = "Î" }
+"Î" = { cell = ")", base = "I", marks = ["circumflex"], case = "î" }
+"ï" = { cell = "@", base = "i", marks = ["dotless", "diaeresis"] }
+"ô" = { cell = "6", base = "o", marks = ["circumflex"] }
+"û" = { cell = "8", base = "u", marks = ["circumflex"] }
+"ù" = { cell = "9", base = "u", marks = ["grave"] }
+"ü" = { cell = "%", base = "u", marks = ["diaeresis"] }
+"œ" = { cell = "*", parts = "oe", like = "m", case = "Œ" }
+"Œ" = { cell = ":", parts = "OE", like = "M", case = "œ" }
+
+[aliases]
+"È" = "è"
+"Ë" = "ë"
+"Ï" = "ï"
+"Ô" = "ô"
+"Û" = "û"
+"Ù" = "ù"
+"Ü" = "ü"
+
+[ascii]
+"é" = "e"
+"É" = "E"
+"è" = "e"
+"ê" = "e"
+"Ê" = "E"
+"ë" = "e"
+"à" = "a"
+"À" = "A"
+"â" = "a"
+"Â" = "A"
+"ç" = "c"
+"Ç" = "C"
+"î" = "i"
+"Î" = "I"
+"ï" = "i"
+"ô" = "o"
+"û" = "u"
+"ù" = "u"
+"ü" = "u"
+"œ" = "oe"
+"Œ" = "Oe"

@@ -15,7 +15,7 @@ bool SpelledWith(char cell, size_t step, char typed) {
 }
 bool Typable(unsigned char c) { return c >= 33 && c <= 126; }
 
-// Test hook (tools/check_edited_arcade.py): HOTD2_WORDLOG=<file> appends one JSON line per assigned word with the bank the record lives
+// Test hook (tools/check_edited_arcade.py): TOD_WORDLOG=<file> appends one JSON line per assigned word with the bank the record lives
 // in ("" if none: a record outside every bank), found by the address of the record's text. Off (one getenv) in normal runs.
 std::string BankOfRecord(const char* text) {
     const auto in = [&](std::span<const TypingWordRecord> words) {
@@ -27,7 +27,7 @@ std::string BankOfRecord(const char* text) {
     return {};
 }
 void LogAssignedWord(int chapter, uint32_t frame, const TypingWordRecord& word, bool forced) {
-    static const char* path = std::getenv("HOTD2_WORDLOG");
+    static const char* path = std::getenv("TOD_WORDLOG");
     if (!path) return;
     if (FILE* f = std::fopen(path, "a")) {
         std::string escaped;
@@ -72,6 +72,7 @@ void TypingModeController::reset(uint32_t seed) {
     random_ = seed;
     wordGroup_ = 0;
     wordSelector_ = 100;
+    wordScale_ = .1f;
     dynamicRank_ = 1;
     fixedWordLevel_ = false;
     actorWordOverrides_ = true;
@@ -133,7 +134,7 @@ int TypingModeController::randomWordIndex(int count, int first) {
 void TypingModeController::setWordSelection(int group, int selector) {
     const int previousGroup=wordGroup_;
     const int previousLevel=fixedWordLevel_?selectedWordLevel_:wordSelector_>=0?
-        TypingWordBankLevel(wordSelector_,dynamicRank_,minimumWord_,maximumWord_):1;
+        TypingWordBankLevel(wordSelector_,dynamicRank_,minimumWord_,maximumWord_,wordScale_):1;
     const bool genre=originalMode_ && group==0 && !original_.alienDictionary() && original_.genreDictionary();
     if (genre && originalGenreBank_) {
         wordGroup_=7;wordSelector_=-2;fixedWordLevel_=true;
@@ -164,7 +165,7 @@ void TypingModeController::setWordSelection(int group, int selector) {
             if (count > 0) selectedWordLevel_ += randomWordIndex(count);
         }
     } else if (unadjusted) {
-        const float value = float(wordSelector_) * 0.1f;
+        const float value = float(wordSelector_) * wordScale_;
         selectedWordLevel_ = value <= 3.0f ? 0 : std::clamp(int((value + 5.0f) * 0.1f), 0, 19);
         fixedWordLevel_ = true;
     }
@@ -175,7 +176,7 @@ void TypingModeController::setWordSelection(int group, int selector) {
         else originalGenreBank_=FindTypingWordBank(7,selectedWordLevel_);
     }
     const int level=fixedWordLevel_?selectedWordLevel_:wordSelector_>=0?
-        TypingWordBankLevel(wordSelector_,dynamicRank_,minimumWord_,maximumWord_):1;
+        TypingWordBankLevel(wordSelector_,dynamicRank_,minimumWord_,maximumWord_,wordScale_):1;
     // Source4B2B80 reloads only when its file identity changes.4B2C2E
     // leaves that file pending until an ordinary file-bank lookup resolves it.
     if(wordGroup_!=previousGroup || level!=previousLevel)bookDictionaryPending_=true;
@@ -250,6 +251,17 @@ const TypingChapterScore& TypingModeController::finishChapter(TypingDifficulty d
     return chapterScore_;
 }
 
+int TypingModeController::chapterRankOfResult() const {
+    if (chapter_<1 || chapter_>5 || !chapterFinished_) return -1;
+    return profile_.chapterRankOf(chapter_-1,int(chapters_[chapter_-1].points));
+}
+int TypingModeController::storeChapterRank(std::string_view name) {
+    if (chapter_<1 || chapter_>5 || !chapterFinished_) return -1;
+    const int at=profile_.storeChapterRank(chapter_-1,int(chapters_[chapter_-1].points),name);
+    if (at>=0 && !profilePath_.empty()) profile_.save(profilePath_);
+    return at;
+}
+
 void TypingModeController::setProfilePath(std::string path) {
     if (profilePath_ == path) return;
     profilePath_ = std::move(path);
@@ -321,7 +333,7 @@ const TypingWordRecord& TypingModeController::assignWord(const TypingTarget& tar
     else if (actorFlags & 0x1C0u) words = TypingWords(*FindTypingBuiltinBank("ABBREVIATIONS"));
     else {
         const int level = fixedWordLevel_ ? selectedWordLevel_ : wordSelector_ >= 0
-            ? TypingWordBankLevel(wordSelector_, dynamicRank_, minimumWord_, maximumWord_)
+            ? TypingWordBankLevel(wordSelector_, dynamicRank_, minimumWord_, maximumWord_, wordScale_)
             : 1;
         if (level == 0) words = TypingWords(*FindTypingBuiltinBank("SHORT"));
         else if (const auto* bank = FindTypingWordBank(wordGroup_, level)) {
@@ -347,8 +359,8 @@ const TypingWordRecord& TypingModeController::assignWord(const TypingTarget& tar
             return !e.complete && !e.text.empty() && Fold(e.text.front()) == Fold(candidate.text.front());
         });
     };
-    // Test aid (Special Keys drills): HOTD2_DRILL_FORCE_KEY="@" picks only words that contain that character, when the bank has any.
-    if (const char* forced = drillSpecialKeyWeights_ ? std::getenv("HOTD2_DRILL_FORCE_KEY") : nullptr; forced && forced[0]) {
+    // Test aid (Special Keys drills): TOD_DRILL_FORCE_KEY="@" picks only words that contain that character, when the bank has any.
+    if (const char* forced = drillSpecialKeyWeights_ ? std::getenv("TOD_DRILL_FORCE_KEY") : nullptr; forced && forced[0]) {
         std::vector<const TypingWordRecord*> matches;
         for (int index = first; index < end; ++index)
             if (words[index].text.find(forced[0]) != std::string_view::npos && available(words[index])) matches.push_back(&words[index]);

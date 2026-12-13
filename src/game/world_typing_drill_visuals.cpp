@@ -1,4 +1,5 @@
 #include <fstream>
+#include "game/tod_tables.h"
 #include "game/world_typing_drill_visuals.h"
 #include "game/world_internal.h"
 #include "game/config_ui_draw.h"
@@ -39,7 +40,7 @@ constexpr std::array<Entry,14> kEntries = {{
 void Sprite(World::Impl& w, int source, float x, float y, float depth,
             uint32_t flags=0, float scale=1, float brightness=1) {
     SpriteDef d;
-    d.id=0x4000+source;
+    d.id=source;
     d.x=x; d.y=y; d.depth=depth;
     d.sx=d.sy=scale;
     d.flags=flags;
@@ -84,35 +85,35 @@ EnemyTask MakeAgent(World::Impl& w) {
         auto& slot=agent.anim.nodes[size_t(node.index)];
         slot.model=int(node.modelId);
         slot.used=true;
-        resident(w.typingReference.NativeEnemyModel(0x39,node.index,slot.model));
+        resident(slot.model);
     }
     // Source init replaces node5's hand with the pointing-hand mesh.
-    agent.anim.nodes[5].model=w.typingReference.SourceModel(0x1619);
+    agent.anim.nodes[5].model=0x1619;
     resident(agent.anim.nodes[5].model);
-    const uint32_t attachment=w.exe.U32(0x0052ED08+0x39*4);
+    const uint32_t attachment=w.exe.U32(tod::kEnemyAttachPtrs+0x39*4);
     if(w.exe.InData(attachment)) {
         const uint32_t definitions=w.exe.U32(attachment+4);
         for(uint32_t i=0;i<w.exe.U32(attachment) && i<32;++i) {
             const uint32_t definition=w.exe.U32(definitions+4*i);
             if(definition && w.exe.InData(definition))
-                resident(w.typingReference.NativeEnemyModel(0x39,-1,int(w.exe.U32(definition))));
+                resident(int(w.exe.U32(definition)));
         }
     }
     return agent;
 }
 
-void Agent(World::Impl& w, int age, int firstMotion=0x31A, int second=0x31C, float yOffset=0.f) {
+void Agent(World::Impl& w, int age, int firstMotion=0x343, int second=0x345, float yOffset=0.f) {
     EnemyTask agent=MakeAgent(w);
     agent.pos[1]+=yOffset;
     const Skeleton& skeleton=w.EnemySkeleton(0x39); (void)skeleton;
-    const int firstTicks=firstMotion==0x31A?50:std::max(1,MotionTicks(w.exe,firstMotion)-1);
+    const int firstTicks=firstMotion==0x343?50:std::max(1,MotionTicks(w.exe,firstMotion)-1);
     w.AnimSetMotion(agent,age<firstTicks?firstMotion:second);
     agent.anim.counter[0]=age<firstTicks?age:std::max(0,age-firstTicks-2);
-    if(firstMotion==0x31A && age>=50 && age<=52) {
+    if(firstMotion==0x343 && age>=50 && age<=52) {
         // The source switches at intro tick49, with a two-tick blend request
         // (three interpolation steps in the existing native animation system).
-        const int slots=w.exe.S16(0x004E0724+0x39*2);
-        const Motion* intro=w.EnemyMotion(0x31A,slots);
+        const int slots=w.exe.S16(tod::kEnemyNodeSlots+0x39*2);
+        const Motion* intro=w.EnemyMotion(0x343,slots);
         if(intro && intro->SizeConsistent()) {
             float next[3];
             intro->RootPosition(24,agent.anim.root);
@@ -127,7 +128,7 @@ void Agent(World::Impl& w, int age, int firstMotion=0x31A, int second=0x31C, flo
                 }
             }
             agent.anim.counter[0]=50;
-            w.AnimBlendTo(agent,0x31C,0,2);
+            w.AnimBlendTo(agent,0x345,0,2);
             agent.anim.counter[0]=age;
         }
     }
@@ -139,7 +140,7 @@ void Agent(World::Impl& w, int age, int firstMotion=0x31A, int second=0x31C, flo
 } // namespace
 
 bool TypingDrillSelectionVisuals(World::Impl& w) {
-    if(!w.typingReference.Available() || !w.typingReference.SourceSprite(0x4EC2)) return false;
+    if(!w.typingReference.Available() || !w.typingReference.SourceSprite(0xEC2)) return false;
     auto& ui=w.typingDrill;
     std::vector<const Entry*> available;
     for(const auto& entry:kEntries)
@@ -346,31 +347,17 @@ int TodLessonSelectFrame(World::Impl& w, bool left, bool right, bool confirm, bo
             result = 1;
         }
     }
-    // The agent: 0x343 (native 0x31A) then 0x345 (0x31C); after a move 0x343 again, or the shrug 0x349 / 0x34A (native 0x320 / 0x321) for a locked lesson.
+    // The agent: 0x343 then 0x345; after a move 0x343 again, or the shrug 0x349 / 0x34A for a locked lesson.
     const int agentAge = l.moved ? l.age - l.moveFrame : l.age;
-    // The TOD instructor (keyboard tray and straps): Draw() swaps in the source models only while the typing reference is active,
-    // which the TOD front end turns off (world_front.cpp); the Drill select does the same around its whole frame.
-    const bool previousReference = w.typingReferenceActive, previousTyping = w.cfg.portTyping;
-    if (w.typingReference.Available()) {
-        w.typingReferenceActive = w.cfg.portTyping = true;
-        if (w.modelLoaded.size() < 0x8000) w.modelLoaded.resize(0x8000);
-    }
-    if (l.moved && l.locked) Agent(w, agentAge, 0x320, 0x321);
+    if (l.moved && l.locked) Agent(w, agentAge, 0x349, 0x34A);
     else Agent(w, agentAge);
-    w.typingReferenceActive = previousReference; w.cfg.portTyping = previousTyping;
     return result;
 }
 
 
-// The select screens' agent with the reference models swapped in (for the Configuration Mode strip).
+// The select screens' agent (Configuration Mode strip, Coin and VS CPU selects): the Drill select's, with Tod's own model ids.
 void TodSelectAgent(World::Impl& w, int age, int firstMotion, int second, float yOffset) {
-    const bool previousReference = w.typingReferenceActive, previousTyping = w.cfg.portTyping;
-    if (w.typingReference.Available()) {
-        w.typingReferenceActive = w.cfg.portTyping = true;
-        if (w.modelLoaded.size() < 0x8000) w.modelLoaded.resize(0x8000);
-    }
     Agent(w, age, firstMotion, second, yOffset);
-    w.typingReferenceActive = previousReference; w.cfg.portTyping = previousTyping;
 }
 
 // The lesson screen's instructor (Todus 0x49C2D0): the Drill agent with the lesson's pose, motion and counter.

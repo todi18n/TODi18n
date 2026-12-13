@@ -28,7 +28,7 @@ Port state (2026-11-06): **done** - after the natural end of mode 10 the title r
 printed on his lower back), the letters are un-hidden with a key-stroke sound at counters 60..320 (`WorldDraw::meshHide`,
 `TodTitleLetterMask`), at 480 he drops to the street and turns (motion 0x428, voice), the camera pulls back, the logos fade in 0x320..0x35C.
 Differences left: the seven street zombies (kind 7, motion 0x439, table 0x588040) are ported,
-`HOTD2_TITLE_FULL=1` / `HOTD2_TITLE_TICK=n` start the title directly for tests.
+`TOD_TITLE_FULL=1` / `TOD_TITLE_TICK=n` start the title directly for tests.
 
 ## Sound (measured on the original, 2026-11-06)
 Original patched with `~/tod-work/orig_card.sh` (copy of Todus.exe with the three Enter-skip writes of flag 0x5EFB78 changed from 1 to 0 at

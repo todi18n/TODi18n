@@ -1,0 +1,79 @@
+{
+  "format": "todi18n-pack-keys",
+  "version": 1,
+  "language": "ha",
+  "banks": {
+    "Z000L010": {
+      "kind": "pool",
+      "next": 8,
+      "keys": [
+        ["ha.Z000L010.0001", "qa"],
+        ["ha.Z000L010.0002", "2asa"],
+        ["ha.Z000L010.0003", "ga1a"],
+        ["ha.Z000L010.0004", "0era"],
+        ["ha.Z000L010.0005", "1aki"],
+        ["ha.Z000L010.0006", "2ofa"],
+        ["ha.Z000L010.0007", "2wai"]
+      ],
+      "retired": []
+    },
+    "Z000L020": {
+      "kind": "pool",
+      "next": 7,
+      "keys": [
+        ["ha.Z000L020.0001", "0aure"],
+        ["ha.Z000L020.0002", "ka1an"],
+        ["ha.Z000L020.0003", "qar uwa"],
+        ["ha.Z000L020.0004", "Qan uwa"],
+        ["ha.Z000L020.0005", "1an 2asa"],
+        ["ha.Z000L020.0006", "qan mata"]
+      ],
+      "retired": []
+    },
+    "Z000L030": {
+      "kind": "pool",
+      "next": 5,
+      "keys": [
+        ["ha.Z000L030.0001", "Ina 2auna"],
+        ["ha.Z000L030.0002", "Lafiya lau"],
+        ["ha.Z000L030.0003", "/asar Hausa"],
+        ["ha.Z000L030.0004", "@an /arami"]
+      ],
+      "retired": []
+    },
+    "Z000L040": {
+      "kind": "pool",
+      "next": 8,
+      "keys": [
+        ["ha.Z000L040.0001", "ruwa ya 2are"],
+        ["ha.Z000L040.0002", "@$/Q 102q"],
+        ["ha.Z000L040.0003", "Allah ya 2ara"],
+        ["ha.Z000L040.0004", "Ina kwana?"],
+        ["ha.Z000L040.0005", "Na gode sosai"],
+        ["ha.Z000L040.0006", "/wallon 2afa"],
+        ["ha.Z000L040.0007", "Sannu da zuwa"]
+      ],
+      "retired": []
+    },
+    "Z000L050": {
+      "kind": "pool",
+      "next": 6,
+      "keys": [
+        ["ha.Z000L050.0001", "$arawo ya gudu"],
+        ["ha.Z000L050.0002", "Yaro 1an 2warai"],
+        ["ha.Z000L050.0003", "sarki da talakawa"],
+        ["ha.Z000L050.0004", "2aramar yarinya"],
+        ["ha.Z000L050.0005", "abinci mai da1i"]
+      ],
+      "retired": []
+    },
+    "Z000L060": {
+      "kind": "pool",
+      "next": 2,
+      "keys": [
+        ["ha.Z000L060.0001", "1alibai da malamai"]
+      ],
+      "retired": []
+    }
+  }
+}

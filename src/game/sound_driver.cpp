@@ -90,7 +90,6 @@ SoundDriver::Category SoundDriver::Classify(int channel, const std::string& path
     if (channel == kSndBgmChannel) return kMusic;
     std::string u;
     for (char c : path) u += static_cast<char>(toupper(static_cast<unsigned char>(c)));
-    if (u.find("GUN") != std::string::npos) return kGuns;  // COMMON\GUN1..5, DC_SE\TOY_GUN1 / AIR_GUN / MCHN_GUN / SHOT_GUN
     return kSfx;
 }
 
@@ -241,7 +240,7 @@ void SoundDriver::StopPreviews() {
 void SoundDriver::PlayGameSound(const SoundTable& table, uint32_t id, const SoundContext& ctx) {
     const SoundRequest r = ResolveSound(table, id, ctx);
     curGroup_ = TypingSoundGroupOf(id);
-    if (static const bool trace = getenv("HOTD2_SOUND_TRACE") != nullptr; trace) fprintf(stderr, "sound %08X group %d path %s\n", id, curGroup_, r.path.c_str());
+    if (static const bool trace = getenv("TOD_SOUND_TRACE") != nullptr; trace) fprintf(stderr, "sound %08X group %d path %s\n", id, curGroup_, r.path.c_str());
     struct Reset { int& g; ~Reset() { g = -1; } } resetGroup{curGroup_};
     switch (r.action) {
     case SoundAction::PlayFile:

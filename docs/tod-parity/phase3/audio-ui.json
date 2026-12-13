@@ -1,0 +1,419 @@
+[
+ {
+  "name": "se_table",
+  "hod2_va": "0x5845F8",
+  "tod_va": "0x5CA658",
+  "count": {
+   "hod2": 324,
+   "tod": 332
+  },
+  "stride": 52,
+  "notes": "u32 id + char[0x30]; no 0xFFFF terminator in Tod_e (use count); DC_SE ids shifted, 3 ETC + 17 DC rows gone, 9 COMMON2 + 12 TYPOD_Y added",
+  "confidence": "proved"
+ },
+ {
+  "name": "se_loop_ids",
+  "hod2_va": "0x5887FC",
+  "tod_va": "0x5CE9C8",
+  "count": {
+   "hod2": 44,
+   "tod": 45
+  },
+  "stride": 4,
+  "notes": "0xFFFFFFFF terminated; first two Tod entries 0x80000001 placeholders",
+  "confidence": "proved"
+ },
+ {
+  "name": "se_loop_off_ids",
+  "hod2_va": "0x5888B0",
+  "tod_va": "0x5CEA80",
+  "count": {
+   "hod2": 44,
+   "tod": 45
+  },
+  "stride": 4,
+  "notes": "parallel to se_loop_ids",
+  "confidence": "proved"
+ },
+ {
+  "name": "voice_table",
+  "hod2_va": "0x580448",
+  "tod_va": "0x5C3DB8",
+  "count": {
+   "hod2": 467,
+   "tod": 744
+  },
+  "stride": 36,
+  "notes": "u16 group (inconsistent, unused), s16 number (-1 empty), char[0x20]; idx remap by name: 0..56 same,57->58,58->57,59->310,60->314,61->320,62->327,63->329,64..466 +277",
+  "confidence": "proved"
+ },
+ {
+  "name": "bgm_table_a",
+  "hod2_va": "0x580354",
+  "tod_va": "0x5C3CC0",
+  "count": {
+   "hod2": 41,
+   "tod": 41
+  },
+  "stride": 4,
+  "notes": "char* ptrs, same indices; Tod has one extra null slot",
+  "confidence": "proved"
+ },
+ {
+  "name": "bgm_table_b",
+  "hod2_va": "0x5803F8",
+  "tod_va": "0x5C3D68",
+  "count": {
+   "hod2": 20,
+   "tod": 20
+  },
+  "stride": 4,
+  "notes": "char* ptrs, same indices; used when gameState==6 && alt==0",
+  "confidence": "proved"
+ },
+ {
+  "name": "snd_prefix_se",
+  "hod2_va": "0x58xxxx(string)",
+  "tod_va": "0x5CED48",
+  "count": 1,
+  "stride": 0,
+  "notes": "'Sound\\SE\\'",
+  "confidence": "proved"
+ },
+ {
+  "name": "sprite_file_table",
+  "hod2_va": "0x57A5BC",
+  "tod_va": "0x5BC050",
+  "count": {
+   "hod2": 2979,
+   "tod": 3956
+  },
+  "stride": 4,
+  "notes": "u32 texture file index (Tod name table 0x4F010C); sprite ids renumbered",
+  "confidence": "proved"
+ },
+ {
+  "name": "sprite_texture_table",
+  "hod2_va": "0x57D448",
+  "tod_va": "0x5BFE20",
+  "count": {
+   "hod2": 2979,
+   "tod": 3956
+  },
+  "stride": 4,
+  "notes": "u32 global texture id",
+  "confidence": "proved"
+ },
+ {
+  "name": "texfile_state_array",
+  "hod2_va": "0x9C7328",
+  "tod_va": "0xA34FC8",
+  "count": null,
+  "stride": 12,
+  "notes": "runtime state, state 4 = loaded",
+  "confidence": "proved"
+ },
+ {
+  "name": "sprite_quad_corners",
+  "hod2_va": "0x598B78",
+  "tod_va": "0x5E6778",
+  "count": 8,
+  "stride": 4,
+  "notes": "{1,3,3,3,1,1,3,1} i32, constant in port",
+  "confidence": "proved"
+ },
+ {
+  "name": "camera_file_names",
+  "hod2_va": "0x4D1BC8",
+  "tod_va": "0x4F0A68",
+  "count": 24,
+  "stride": 4,
+  "notes": "char* slot0 null, 1..23 identical names",
+  "confidence": "proved"
+ },
+ {
+  "name": "camera_id_list_ptrs",
+  "hod2_va": "0x4C470C",
+  "tod_va": "0x4DAC40",
+  "count": 24,
+  "stride": 4,
+  "notes": "u32 ptr to s16[count]",
+  "confidence": "proved"
+ },
+ {
+  "name": "camera_counts",
+  "hod2_va": "0x4C476C",
+  "tod_va": "0x4DACA0",
+  "count": 24,
+  "stride": 2,
+  "notes": "s16; total ids 418 -> 452",
+  "confidence": "proved"
+ },
+ {
+  "name": "camera_id_to_file",
+  "hod2_va": "0x4C479C",
+  "tod_va": "0x4DACD0",
+  "count": {
+   "hod2": 418,
+   "tod": 452
+  },
+  "stride": 1,
+  "notes": "u8 file index per camera id; ids offset +16/+18/+19/+24/+28/+31/+34 per file",
+  "confidence": "proved"
+ },
+ {
+  "name": "camera_setup_fns",
+  "hod2_va": "0x576C14",
+  "tod_va": "0x593080",
+  "count": 27,
+  "stride": 4,
+  "notes": "code pointers, port keeps value only",
+  "confidence": "proved"
+ },
+ {
+  "name": "camera_presets",
+  "hod2_va": "0x576CF0",
+  "tod_va": "0x593158",
+  "count": 3,
+  "stride": 24,
+  "notes": "3 f32 pos + i32 pitch,yaw,roll; byte equal",
+  "confidence": "proved"
+ },
+ {
+  "name": "camera_path_end_ticks",
+  "hod2_va": "0x576D38",
+  "tod_va": "0x5931A0",
+  "count": null,
+  "stride": 4,
+  "notes": "i32 per path; same numbers, id one higher per camera_ids.h",
+  "confidence": "proved"
+ },
+ {
+  "name": "camera_gameplay_start_fns",
+  "hod2_va": "0x576B20",
+  "tod_va": "0x592F88",
+  "count": 8,
+  "stride": 4,
+  "notes": "[4],[6],[7] ptrs",
+  "confidence": "proved"
+ },
+ {
+  "name": "camera_look_table_ptrs",
+  "hod2_va": "0x576C04",
+  "tod_va": "0x593070",
+  "count": 4,
+  "stride": 4,
+  "notes": "[0] runtime ptr, [1..3] -> tables",
+  "confidence": "proved"
+ },
+ {
+  "name": "camera_look_tables",
+  "hod2_va": "0x576B44",
+  "tod_va": "0x592FB0",
+  "count": 3,
+  "stride": 64,
+  "notes": "3 x 64 bytes byte-equal (0x576B84->0x592FF0, 0x576BC4->0x593030)",
+  "confidence": "proved"
+ },
+ {
+  "name": "player_fn_route_block",
+  "hod2_va": "0x579E90",
+  "tod_va": "0x5B4760",
+  "count": null,
+  "stride": 4,
+  "notes": "ptr[0..1] + route floats equal; model ids at 0x579F58.. shifted (0x93B->0x96C)",
+  "confidence": "proved/likely"
+ },
+ {
+  "name": "menu_char_sprite_table",
+  "hod2_va": "0x56AED0",
+  "tod_va": "0x503478",
+  "count": 128,
+  "stride": 2,
+  "notes": "s16 per ASCII; ids renumbered (+127..+129); digits table = +0x60 (0x5034D8)",
+  "confidence": "proved"
+ },
+ {
+  "name": "menu_digit_x_offset",
+  "hod2_va": "0x56AFD0",
+  "tod_va": "0x503580",
+  "count": 1,
+  "stride": 8,
+  "notes": "f64 32.0",
+  "confidence": "proved"
+ },
+ {
+  "name": "menu_cell_width",
+  "hod2_va": "0x55DCF0",
+  "tod_va": "0x4DA870",
+  "count": 1,
+  "stride": 4,
+  "notes": "f32 16.0",
+  "confidence": "proved"
+ },
+ {
+  "name": "menu_right_edge",
+  "hod2_va": "0x4C49CC",
+  "tod_va": "0x4DA6D8",
+  "count": 1,
+  "stride": 4,
+  "notes": "f32 320.0",
+  "confidence": "proved"
+ },
+ {
+  "name": "menu_char_right_align",
+  "hod2_va": "0x4C43A0",
+  "tod_va": "0x4DA534",
+  "count": 1,
+  "stride": 4,
+  "notes": "f32 8.0",
+  "confidence": "proved"
+ },
+ {
+  "name": "menu_lower_drop",
+  "hod2_va": "0x5644FC",
+  "tod_va": "0x4E2178",
+  "count": 1,
+  "stride": 4,
+  "notes": "f32 7.0",
+  "confidence": "proved"
+ },
+ {
+  "name": "menu_CG_shift",
+  "hod2_va": "0x4C49C0",
+  "tod_va": "0x4DA4C4",
+  "count": 1,
+  "stride": 4,
+  "notes": "f32 3.0",
+  "confidence": "proved"
+ },
+ {
+  "name": "menu_row_height",
+  "hod2_va": "0x4ECB84",
+  "tod_va": "0x4F4478",
+  "count": 1,
+  "stride": 4,
+  "notes": "f32 24.0",
+  "confidence": "proved"
+ },
+ {
+  "name": "subtitle_groups",
+  "hod2_va": "0x589DA8",
+  "tod_va": "0x593FD8",
+  "count": {
+   "hod2": 401,
+   "tod": 402
+  },
+  "stride": 16,
+  "notes": "s16 image sprite id, s16 duration, f32 x, f32 y, u32",
+  "confidence": "proved"
+ },
+ {
+  "name": "subtitle_voice_to_group",
+  "hod2_va": "0x58B6B8",
+  "tod_va": "0x5958F8",
+  "count": {
+   "hod2": 241,
+   "tod": 244
+  },
+  "stride": 6,
+  "notes": "3 x s16",
+  "confidence": "proved"
+ },
+ {
+  "name": "subtitle_records",
+  "hod2_va": "0x58BC68",
+  "tod_va": "0x595EB0",
+  "count": {
+   "hod2": 373,
+   "tod": 375
+  },
+  "stride": 64,
+  "notes": "f32 x, char[58], s16 threshold @0x3E",
+  "confidence": "proved"
+ },
+ {
+  "name": "subtitle_group_records",
+  "hod2_va": "0x5919A8",
+  "tod_va": "0x59BC70",
+  "count": {
+   "hod2": 401,
+   "tod": 402
+  },
+  "stride": 8,
+  "notes": "4 x s16",
+  "confidence": "proved"
+ },
+ {
+  "name": "subtitle_glyph_map",
+  "hod2_va": "0x55E054",
+  "tod_va": "0x4DBCF8",
+  "count": 128,
+  "stride": 2,
+  "notes": "s16 sprite id per char, renumbered +114",
+  "confidence": "proved"
+ },
+ {
+  "name": "title_object_table",
+  "hod2_va": "0x576B04",
+  "tod_va": "0x591000",
+  "count": 48,
+  "stride": 4,
+  "notes": "s16 model, s16 flag; objs 1,2,3,0x22,0x2E = 0x1887,0x18B7,0x18B8,0x18C0,0x18A9",
+  "confidence": "proved"
+ },
+ {
+  "name": "title_section_list",
+  "hod2_va": "0x576AEC",
+  "tod_va": null,
+  "count": 12,
+  "stride": 2,
+  "notes": "no Tod_e counterpart found (0x590FE8 is something else); TOD title list built in port code",
+  "confidence": "unknown"
+ },
+ {
+  "name": "glyph_model_table",
+  "hod2_va": "0x58A130(Todus)",
+  "tod_va": "0x58A130",
+  "count": 96,
+  "stride": 2,
+  "notes": "typing glyph model ids, char c at +2*c (cross-family models)",
+  "confidence": "proved"
+ },
+ {
+  "name": "front_screen_add",
+  "hod2_va": "0x49E950",
+  "tod_va": "none",
+  "count": null,
+  "stride": null,
+  "notes": "HOTD2-only (hod2title/label/logo bitmaps 0x588CCC-0x588DD4, 0x597954-0x597B60); delete",
+  "confidence": "proved"
+ },
+ {
+  "name": "next_mode_table",
+  "hod2_va": "0x4E1014",
+  "tod_va": "none",
+  "count": null,
+  "stride": 1,
+  "notes": "HOTD2-only; not found in Tod_e",
+  "confidence": "likely"
+ },
+ {
+  "name": "press_start_modes",
+  "hod2_va": "0x4C4B90",
+  "tod_va": "none",
+  "count": null,
+  "stride": 4,
+  "notes": "HOTD2-only branch",
+  "confidence": "likely"
+ },
+ {
+  "name": "lives_table",
+  "hod2_va": "0x4D0EDC",
+  "tod_va": null,
+  "count": 5,
+  "stride": 2,
+  "notes": "values 1..5, use literal",
+  "confidence": "likely"
+ }
+]

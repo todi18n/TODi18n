@@ -1,0 +1,8 @@
+# Simplified Chinese test words: HANZI PINYIN (one syllable per character,
+# punctuation of the hanzi pairs with ASCII punctuation in the pinyin).
+你好吗？ ni hao ma?
+僵尸 jiangshi
+女孩 nv hai
+西安，你好 xi'an, ni hao
+一二三 yi er san
+中国 zhong guo

@@ -1,0 +1,6319 @@
+{
+ "pol": {
+  "hod2_only": [],
+  "files": {
+   "common.bin": {
+    "hod2": 1,
+    "tod": 1,
+    "hod2_count": 373,
+    "tod_count": 368,
+    "id_delta": null
+   },
+   "bg_adv00.bin": {
+    "hod2": 2,
+    "tod": 2,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "bg_adv01.bin": {
+    "hod2": 3,
+    "tod": 3,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "bg_adv02.bin": {
+    "hod2": 4,
+    "tod": 4,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "bg_adv03.bin": {
+    "hod2": 5,
+    "tod": 5,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "bg_adv04.bin": {
+    "hod2": 6,
+    "tod": 6,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "bg_adv05.bin": {
+    "hod2": 7,
+    "tod": 7,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     60
+    ]
+   },
+   "bg_adv06.bin": {
+    "hod2": 8,
+    "tod": 8,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "bg_adv07.bin": {
+    "hod2": 9,
+    "tod": 9,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "bg_adv08.bin": {
+    "hod2": 10,
+    "tod": 10,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "bg_adv09.bin": {
+    "hod2": 11,
+    "tod": 11,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "bg_adv10.bin": {
+    "hod2": 12,
+    "tod": 12,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "bg_adv11.bin": {
+    "hod2": 13,
+    "tod": 13,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "bg_adv12.bin": {
+    "hod2": 14,
+    "tod": 14,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "bg_adv13.bin": {
+    "hod2": 15,
+    "tod": 15,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "bg_adv14.bin": {
+    "hod2": 16,
+    "tod": 16,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "bg_adv15.bin": {
+    "hod2": 17,
+    "tod": 17,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "bg_adv16.bin": {
+    "hod2": 18,
+    "tod": 18,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "bg_adv17.bin": {
+    "hod2": 19,
+    "tod": 19,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "bg_adv18.bin": {
+    "hod2": 20,
+    "tod": 20,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "bg_result01.bin": {
+    "hod2": 21,
+    "tod": 21,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     178
+    ]
+   },
+   "bg_result02.bin": {
+    "hod2": 22,
+    "tod": 22,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     178
+    ]
+   },
+   "bg_result03.bin": {
+    "hod2": 23,
+    "tod": 23,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     178
+    ]
+   },
+   "bg_result04.bin": {
+    "hod2": 24,
+    "tod": 24,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     178
+    ]
+   },
+   "boss5b.bin": {
+    "hod2": 25,
+    "tod": 25,
+    "hod2_count": 362,
+    "tod_count": 121,
+    "id_delta": null
+   },
+   "bridge.bin": {
+    "hod2": 26,
+    "tod": 32,
+    "hod2_count": 28,
+    "tod_count": 28,
+    "id_delta": [
+     49
+    ]
+   },
+   "bridge_st5.bin": {
+    "hod2": 27,
+    "tod": 33,
+    "hod2_count": 25,
+    "tod_count": 25,
+    "id_delta": [
+     138
+    ]
+   },
+   "char_adv00.bin": {
+    "hod2": 28,
+    "tod": 34,
+    "hod2_count": 113,
+    "tod_count": 113,
+    "id_delta": [
+     49,
+     55,
+     79,
+     138,
+     710,
+     918
+    ]
+   },
+   "char_adv01.bin": {
+    "hod2": 29,
+    "tod": 35,
+    "hod2_count": 34,
+    "tod_count": 34,
+    "id_delta": [
+     55,
+     61,
+     180,
+     918
+    ]
+   },
+   "char_adv02.bin": {
+    "hod2": 30,
+    "tod": 36,
+    "hod2_count": 102,
+    "tod_count": 102,
+    "id_delta": [
+     49,
+     61,
+     180,
+     837
+    ]
+   },
+   "char_adv03.bin": {
+    "hod2": 31,
+    "tod": 37,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "char_adv04.bin": {
+    "hod2": 32,
+    "tod": 38,
+    "hod2_count": 98,
+    "tod_count": 98,
+    "id_delta": [
+     0,
+     49,
+     55,
+     78,
+     180
+    ]
+   },
+   "char_adv05.bin": {
+    "hod2": 33,
+    "tod": 39,
+    "hod2_count": 69,
+    "tod_count": 69,
+    "id_delta": [
+     124,
+     138
+    ]
+   },
+   "char_adv06.bin": {
+    "hod2": 34,
+    "tod": 40,
+    "hod2_count": 81,
+    "tod_count": 81,
+    "id_delta": [
+     47,
+     138
+    ]
+   },
+   "char_adv07.bin": {
+    "hod2": 35,
+    "tod": 41,
+    "hod2_count": 143,
+    "tod_count": 143,
+    "id_delta": [
+     75,
+     124,
+     837,
+     918
+    ]
+   },
+   "colo_monitor.bin": {
+    "hod2": 36,
+    "tod": 42,
+    "hod2_count": 15,
+    "tod_count": 15,
+    "id_delta": [
+     49
+    ]
+   },
+   "dc_ctrl.bin": {
+    "hod2": 37,
+    "tod": 43,
+    "hod2_count": 18,
+    "tod_count": 18,
+    "id_delta": [
+     49,
+     61,
+     180
+    ]
+   },
+   "stage1.bin": {
+    "hod2": 38,
+    "tod": 44,
+    "hod2_count": 2,
+    "tod_count": 2,
+    "id_delta": [
+     0,
+     177
+    ]
+   },
+   "stage2.bin": {
+    "hod2": 39,
+    "tod": 45,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     180
+    ]
+   },
+   "stage3.bin": {
+    "hod2": 40,
+    "tod": 46,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     180
+    ]
+   },
+   "stage4.bin": {
+    "hod2": 41,
+    "tod": 47,
+    "hod2_count": 1,
+    "tod_count": 0,
+    "id_delta": null
+   },
+   "eff_1.bin": {
+    "hod2": 42,
+    "tod": 48,
+    "hod2_count": 151,
+    "tod_count": 151,
+    "id_delta": [
+     40,
+     55,
+     78,
+     79,
+     710
+    ]
+   },
+   "eff_2.bin": {
+    "hod2": 43,
+    "tod": 49,
+    "hod2_count": 84,
+    "tod_count": 84,
+    "id_delta": [
+     0,
+     40,
+     61,
+     177,
+     180
+    ]
+   },
+   "eff_3.bin": {
+    "hod2": 44,
+    "tod": 50,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "eff_4.bin": {
+    "hod2": 45,
+    "tod": 51,
+    "hod2_count": 48,
+    "tod_count": 48,
+    "id_delta": [
+     1
+    ]
+   },
+   "eff_boss3.bin": {
+    "hod2": 46,
+    "tod": 52,
+    "hod2_count": 88,
+    "tod_count": 88,
+    "id_delta": [
+     49,
+     180
+    ]
+   },
+   "eff_boss4.bin": {
+    "hod2": 47,
+    "tod": 53,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "eff_boss5.bin": {
+    "hod2": 48,
+    "tod": 54,
+    "hod2_count": 163,
+    "tod_count": 163,
+    "id_delta": [
+     0,
+     49,
+     55,
+     76
+    ]
+   },
+   "eff_boss6.bin": {
+    "hod2": 49,
+    "tod": 55,
+    "hod2_count": 170,
+    "tod_count": 170,
+    "id_delta": [
+     49,
+     55,
+     180
+    ]
+   },
+   "eff_car.bin": {
+    "hod2": 50,
+    "tod": 56,
+    "hod2_count": 46,
+    "tod_count": 46,
+    "id_delta": [
+     49
+    ]
+   },
+   "eff_colo.bin": {
+    "hod2": 51,
+    "tod": 57,
+    "hod2_count": 46,
+    "tod_count": 46,
+    "id_delta": [
+     0,
+     49,
+     838
+    ]
+   },
+   "eff_dokan.bin": {
+    "hod2": 52,
+    "tod": 58,
+    "hod2_count": 94,
+    "tod_count": 94,
+    "id_delta": [
+     61
+    ]
+   },
+   "eff_funsui.bin": {
+    "hod2": 53,
+    "tod": 59,
+    "hod2_count": 50,
+    "tod_count": 50,
+    "id_delta": [
+     61
+    ]
+   },
+   "eff_funsui2.bin": {
+    "hod2": 54,
+    "tod": 60,
+    "hod2_count": 10,
+    "tod_count": 10,
+    "id_delta": [
+     75
+    ]
+   },
+   "eff_izumi.bin": {
+    "hod2": 55,
+    "tod": 61,
+    "hod2_count": 10,
+    "tod_count": 10,
+    "id_delta": [
+     61
+    ]
+   },
+   "eff_org.bin": {
+    "hod2": 56,
+    "tod": 62,
+    "hod2_count": 11,
+    "tod_count": 11,
+    "id_delta": [
+     55
+    ]
+   },
+   "eff_org2.bin": {
+    "hod2": 57,
+    "tod": 63,
+    "hod2_count": 9,
+    "tod_count": 9,
+    "id_delta": [
+     61
+    ]
+   },
+   "eff_org3.bin": {
+    "hod2": 58,
+    "tod": 64,
+    "hod2_count": 6,
+    "tod_count": 6,
+    "id_delta": [
+     61
+    ]
+   },
+   "eff_org4.bin": {
+    "hod2": 59,
+    "tod": 65,
+    "hod2_count": 30,
+    "tod_count": 30,
+    "id_delta": [
+     61
+    ]
+   },
+   "eff_org5.bin": {
+    "hod2": 60,
+    "tod": 66,
+    "hod2_count": 30,
+    "tod_count": 30,
+    "id_delta": [
+     61
+    ]
+   },
+   "eff_org5b.bin": {
+    "hod2": 61,
+    "tod": 67,
+    "hod2_count": 25,
+    "tod_count": 25,
+    "id_delta": [
+     0
+    ]
+   },
+   "eff_org6.bin": {
+    "hod2": 62,
+    "tod": 68,
+    "hod2_count": 9,
+    "tod_count": 9,
+    "id_delta": [
+     61
+    ]
+   },
+   "eff_org7.bin": {
+    "hod2": 63,
+    "tod": 69,
+    "hod2_count": 8,
+    "tod_count": 8,
+    "id_delta": [
+     61
+    ]
+   },
+   "eff_org8.bin": {
+    "hod2": 64,
+    "tod": 70,
+    "hod2_count": 8,
+    "tod_count": 8,
+    "id_delta": [
+     61
+    ]
+   },
+   "eff_org9.bin": {
+    "hod2": 65,
+    "tod": 71,
+    "hod2_count": 24,
+    "tod_count": 24,
+    "id_delta": [
+     49
+    ]
+   },
+   "eff_org10.bin": {
+    "hod2": 66,
+    "tod": 72,
+    "hod2_count": 7,
+    "tod_count": 7,
+    "id_delta": [
+     61
+    ]
+   },
+   "eff_org11.bin": {
+    "hod2": 67,
+    "tod": 73,
+    "hod2_count": 25,
+    "tod_count": 25,
+    "id_delta": [
+     0
+    ]
+   },
+   "eff_org12.bin": {
+    "hod2": 68,
+    "tod": 74,
+    "hod2_count": 25,
+    "tod_count": 25,
+    "id_delta": [
+     0
+    ]
+   },
+   "eff_shop.bin": {
+    "hod2": 69,
+    "tod": 75,
+    "hod2_count": 60,
+    "tod_count": 60,
+    "id_delta": [
+     180
+    ]
+   },
+   "eff_taki.bin": {
+    "hod2": 70,
+    "tod": 76,
+    "hod2_count": 60,
+    "tod_count": 60,
+    "id_delta": [
+     55,
+     180
+    ]
+   },
+   "car_1.bin": {
+    "hod2": 71,
+    "tod": 77,
+    "hod2_count": 17,
+    "tod_count": 17,
+    "id_delta": [
+     0,
+     180
+    ]
+   },
+   "car_2.bin": {
+    "hod2": 72,
+    "tod": 78,
+    "hod2_count": 5,
+    "tod_count": 5,
+    "id_delta": [
+     837
+    ]
+   },
+   "car_org.bin": {
+    "hod2": 73,
+    "tod": 79,
+    "hod2_count": 3,
+    "tod_count": 3,
+    "id_delta": [
+     124
+    ]
+   },
+   "car_pl.bin": {
+    "hod2": 74,
+    "tod": 80,
+    "hod2_count": 50,
+    "tod_count": 50,
+    "id_delta": [
+     49,
+     124,
+     138
+    ]
+   },
+   "dolam.bin": {
+    "hod2": 75,
+    "tod": 81,
+    "hod2_count": 8,
+    "tod_count": 8,
+    "id_delta": [
+     49
+    ]
+   },
+   "door_1.bin": {
+    "hod2": 76,
+    "tod": 82,
+    "hod2_count": 118,
+    "tod_count": 118,
+    "id_delta": [
+     0,
+     40,
+     73,
+     180
+    ]
+   },
+   "gameover_player.bin": {
+    "hod2": 77,
+    "tod": 83,
+    "hod2_count": 36,
+    "tod_count": 36,
+    "id_delta": [
+     124,
+     138
+    ]
+   },
+   "gameover_route.bin": {
+    "hod2": 78,
+    "tod": 84,
+    "hod2_count": 3,
+    "tod_count": 3,
+    "id_delta": [
+     85,
+     124
+    ]
+   },
+   "garasu.bin": {
+    "hod2": 79,
+    "tod": 85,
+    "hod2_count": 74,
+    "tod_count": 74,
+    "id_delta": [
+     55,
+     180
+    ]
+   },
+   "tv.bin": {
+    "hod2": 80,
+    "tod": 86,
+    "hod2_count": 18,
+    "tod_count": 18,
+    "id_delta": [
+     40,
+     180
+    ]
+   },
+   "hito_kao_baba.bin": {
+    "hod2": 81,
+    "tod": 87,
+    "hod2_count": 20,
+    "tod_count": 20,
+    "id_delta": [
+     0
+    ]
+   },
+   "hito_kao_boy.bin": {
+    "hod2": 82,
+    "tod": 88,
+    "hod2_count": 40,
+    "tod_count": 40,
+    "id_delta": [
+     49
+    ]
+   },
+   "hito_kao_gal.bin": {
+    "hod2": 83,
+    "tod": 89,
+    "hod2_count": 60,
+    "tod_count": 60,
+    "id_delta": [
+     55
+    ]
+   },
+   "hito_kao_garl.bin": {
+    "hod2": 84,
+    "tod": 90,
+    "hod2_count": 20,
+    "tod_count": 20,
+    "id_delta": [
+     55
+    ]
+   },
+   "hito_kao_man.bin": {
+    "hod2": 85,
+    "tod": 91,
+    "hod2_count": 60,
+    "tod_count": 60,
+    "id_delta": [
+     76
+    ]
+   },
+   "hito_kao_mario.bin": {
+    "hod2": 86,
+    "tod": 92,
+    "hod2_count": 80,
+    "tod_count": 80,
+    "id_delta": [
+     76
+    ]
+   },
+   "hito_kao_oyaji.bin": {
+    "hod2": 87,
+    "tod": 93,
+    "hod2_count": 80,
+    "tod_count": 80,
+    "id_delta": [
+     124
+    ]
+   },
+   "item_dia.bin": {
+    "hod2": 88,
+    "tod": 94,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     61
+    ]
+   },
+   "komono_1.bin": {
+    "hod2": 89,
+    "tod": 95,
+    "hod2_count": 117,
+    "tod_count": 156,
+    "id_delta": null
+   },
+   "komono_2.bin": {
+    "hod2": 90,
+    "tod": 96,
+    "hod2_count": 79,
+    "tod_count": 79,
+    "id_delta": [
+     180
+    ]
+   },
+   "komono_3.bin": {
+    "hod2": 91,
+    "tod": 97,
+    "hod2_count": 35,
+    "tod_count": 35,
+    "id_delta": [
+     40,
+     709
+    ]
+   },
+   "komono_4.bin": {
+    "hod2": 92,
+    "tod": 98,
+    "hod2_count": 1,
+    "tod_count": 224,
+    "id_delta": null
+   },
+   "komono_5.bin": {
+    "hod2": 93,
+    "tod": 99,
+    "hod2_count": 41,
+    "tod_count": 41,
+    "id_delta": [
+     180
+    ]
+   },
+   "komono_6.bin": {
+    "hod2": 94,
+    "tod": 100,
+    "hod2_count": 17,
+    "tod_count": 17,
+    "id_delta": [
+     60
+    ]
+   },
+   "komono_7.bin": {
+    "hod2": 95,
+    "tod": 101,
+    "hod2_count": 21,
+    "tod_count": 21,
+    "id_delta": [
+     61
+    ]
+   },
+   "komono_8.bin": {
+    "hod2": 96,
+    "tod": 102,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "komono_anna.bin": {
+    "hod2": 97,
+    "tod": 103,
+    "hod2_count": 6,
+    "tod_count": 6,
+    "id_delta": [
+     180
+    ]
+   },
+   "komono_bar.bin": {
+    "hod2": 98,
+    "tod": 104,
+    "hod2_count": 18,
+    "tod_count": 18,
+    "id_delta": [
+     40,
+     61,
+     179,
+     180
+    ]
+   },
+   "komono_barmae.bin": {
+    "hod2": 99,
+    "tod": 105,
+    "hod2_count": 7,
+    "tod_count": 7,
+    "id_delta": [
+     40,
+     61,
+     180
+    ]
+   },
+   "komono_boat.bin": {
+    "hod2": 100,
+    "tod": 106,
+    "hod2_count": 3,
+    "tod_count": 3,
+    "id_delta": [
+     180,
+     710
+    ]
+   },
+   "komono_boss2.bin": {
+    "hod2": 101,
+    "tod": 107,
+    "hod2_count": 8,
+    "tod_count": 8,
+    "id_delta": [
+     79,
+     180
+    ]
+   },
+   "komono_ido_oke.bin": {
+    "hod2": 102,
+    "tod": 108,
+    "hod2_count": 3,
+    "tod_count": 3,
+    "id_delta": [
+     79
+    ]
+   },
+   "komono_kanban.bin": {
+    "hod2": 103,
+    "tod": 109,
+    "hod2_count": 12,
+    "tod_count": 12,
+    "id_delta": [
+     61,
+     180
+    ]
+   },
+   "komono_room.bin": {
+    "hod2": 104,
+    "tod": 110,
+    "hod2_count": 21,
+    "tod_count": 21,
+    "id_delta": [
+     61,
+     179
+    ]
+   },
+   "komono_st1.bin": {
+    "hod2": 105,
+    "tod": 111,
+    "hod2_count": 11,
+    "tod_count": 11,
+    "id_delta": [
+     49,
+     73,
+     79,
+     180
+    ]
+   },
+   "komono_st1b.bin": {
+    "hod2": 106,
+    "tod": 112,
+    "hod2_count": 18,
+    "tod_count": 18,
+    "id_delta": [
+     60,
+     180
+    ]
+   },
+   "komono_st2.bin": {
+    "hod2": 107,
+    "tod": 113,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "komono_st4.bin": {
+    "hod2": 108,
+    "tod": 114,
+    "hod2_count": 9,
+    "tod_count": 9,
+    "id_delta": [
+     61,
+     73,
+     180,
+     710
+    ]
+   },
+   "komono_st6.bin": {
+    "hod2": 109,
+    "tod": 115,
+    "hod2_count": 62,
+    "tod_count": 62,
+    "id_delta": [
+     49,
+     55,
+     180
+    ]
+   },
+   "komono_shop.bin": {
+    "hod2": 110,
+    "tod": 116,
+    "hod2_count": 3,
+    "tod_count": 3,
+    "id_delta": [
+     180
+    ]
+   },
+   "komono_shop2.bin": {
+    "hod2": 111,
+    "tod": 117,
+    "hod2_count": 5,
+    "tod_count": 5,
+    "id_delta": [
+     180
+    ]
+   },
+   "komono_souko.bin": {
+    "hod2": 112,
+    "tod": 118,
+    "hod2_count": 10,
+    "tod_count": 10,
+    "id_delta": [
+     40,
+     73,
+     180
+    ]
+   },
+   "komono_suimon.bin": {
+    "hod2": 113,
+    "tod": 119,
+    "hod2_count": 10,
+    "tod_count": 10,
+    "id_delta": [
+     180
+    ]
+   },
+   "komono_suimonie.bin": {
+    "hod2": 114,
+    "tod": 120,
+    "hod2_count": 9,
+    "tod_count": 9,
+    "id_delta": [
+     55,
+     61,
+     73,
+     180,
+     708
+    ]
+   },
+   "komono_title.bin": {
+    "hod2": 115,
+    "tod": 121,
+    "hod2_count": 7,
+    "tod_count": 10,
+    "id_delta": null
+   },
+   "komono_tokeidai.bin": {
+    "hod2": 116,
+    "tod": 122,
+    "hod2_count": 4,
+    "tod_count": 4,
+    "id_delta": [
+     708
+    ]
+   },
+   "komono_uemiti.bin": {
+    "hod2": 117,
+    "tod": 123,
+    "hod2_count": 8,
+    "tod_count": 8,
+    "id_delta": [
+     61,
+     180,
+     710
+    ]
+   },
+   "komono_unga.bin": {
+    "hod2": 118,
+    "tod": 124,
+    "hod2_count": 6,
+    "tod_count": 6,
+    "id_delta": [
+     49,
+     61,
+     708
+    ]
+   },
+   "komono_venis.bin": {
+    "hod2": 119,
+    "tod": 125,
+    "hod2_count": 7,
+    "tod_count": 7,
+    "id_delta": [
+     49,
+     79,
+     710
+    ]
+   },
+   "kyoukai_garasu.bin": {
+    "hod2": 120,
+    "tod": 126,
+    "hod2_count": 171,
+    "tod_count": 171,
+    "id_delta": [
+     73,
+     138,
+     710
+    ]
+   },
+   "nment.bin": {
+    "hod2": 121,
+    "tod": 127,
+    "hod2_count": 57,
+    "tod_count": 57,
+    "id_delta": [
+     79
+    ]
+   },
+   "ranking.bin": {
+    "hod2": 122,
+    "tod": 128,
+    "hod2_count": 23,
+    "tod_count": 23,
+    "id_delta": [
+     138
+    ]
+   },
+   "rating.bin": {
+    "hod2": 123,
+    "tod": 129,
+    "hod2_count": 15,
+    "tod_count": 15,
+    "id_delta": [
+     177
+    ]
+   },
+   "result.bin": {
+    "hod2": 124,
+    "tod": 130,
+    "hod2_count": 39,
+    "tod_count": 39,
+    "id_delta": [
+     178
+    ]
+   },
+   "sanbasi.bin": {
+    "hod2": 125,
+    "tod": 131,
+    "hod2_count": 91,
+    "tod_count": 91,
+    "id_delta": [
+     49,
+     180
+    ]
+   },
+   "st3_tika_bos.bin": {
+    "hod2": 126,
+    "tod": 132,
+    "hod2_count": 9,
+    "tod_count": 9,
+    "id_delta": [
+     180
+    ]
+   },
+   "tokei_gear.bin": {
+    "hod2": 127,
+    "tod": 133,
+    "hod2_count": 9,
+    "tod_count": 9,
+    "id_delta": [
+     708
+    ]
+   },
+   "tutorial.bin": {
+    "hod2": 128,
+    "tod": 134,
+    "hod2_count": 50,
+    "tod_count": 42,
+    "id_delta": null
+   },
+   "water.bin": {
+    "hod2": 129,
+    "tod": 135,
+    "hod2_count": 63,
+    "tod_count": 63,
+    "id_delta": [
+     0,
+     180,
+     709
+    ]
+   },
+   "water_boat.bin": {
+    "hod2": 130,
+    "tod": 136,
+    "hod2_count": 44,
+    "tod_count": 44,
+    "id_delta": [
+     47
+    ]
+   },
+   "water_hamon.bin": {
+    "hod2": 131,
+    "tod": 137,
+    "hod2_count": 76,
+    "tod_count": 76,
+    "id_delta": [
+     61
+    ]
+   },
+   "znkage_dam.bin": {
+    "hod2": 132,
+    "tod": 138,
+    "hod2_count": 34,
+    "tod_count": 34,
+    "id_delta": [
+     55,
+     845
+    ]
+   },
+   "harold.bin": {
+    "hod2": 133,
+    "tod": 139,
+    "hod2_count": 122,
+    "tod_count": 122,
+    "id_delta": [
+     837
+    ]
+   },
+   "znassb.bin": {
+    "hod2": 134,
+    "tod": 140,
+    "hod2_count": 41,
+    "tod_count": 49,
+    "id_delta": null
+   },
+   "znchain.bin": {
+    "hod2": 135,
+    "tod": 141,
+    "hod2_count": 43,
+    "tod_count": 43,
+    "id_delta": [
+     845
+    ]
+   },
+   "zndina.bin": {
+    "hod2": 136,
+    "tod": 142,
+    "hod2_count": 20,
+    "tod_count": 20,
+    "id_delta": [
+     845
+    ]
+   },
+   "zngold.bin": {
+    "hod2": 137,
+    "tod": 143,
+    "hod2_count": 17,
+    "tod_count": 17,
+    "id_delta": [
+     961
+    ]
+   },
+   "znnick.bin": {
+    "hod2": 138,
+    "tod": 144,
+    "hod2_count": 39,
+    "tod_count": 39,
+    "id_delta": [
+     845
+    ]
+   },
+   "znnickb.bin": {
+    "hod2": 139,
+    "tod": 145,
+    "hod2_count": 39,
+    "tod_count": 39,
+    "id_delta": [
+     845
+    ]
+   },
+   "znsam2.bin": {
+    "hod2": 140,
+    "tod": 146,
+    "hod2_count": 73,
+    "tod_count": 73,
+    "id_delta": [
+     918
+    ]
+   },
+   "znsam2b.bin": {
+    "hod2": 141,
+    "tod": 147,
+    "hod2_count": 37,
+    "tod_count": 37,
+    "id_delta": [
+     918
+    ]
+   },
+   "znjikken1.bin": {
+    "hod2": 142,
+    "tod": 148,
+    "hod2_count": 16,
+    "tod_count": 16,
+    "id_delta": [
+     845
+    ]
+   },
+   "znjoe.bin": {
+    "hod2": 143,
+    "tod": 149,
+    "hod2_count": 228,
+    "tod_count": 228,
+    "id_delta": [
+     845
+    ]
+   },
+   "znkage.bin": {
+    "hod2": 144,
+    "tod": 150,
+    "hod2_count": 16,
+    "tod_count": 16,
+    "id_delta": [
+     845
+    ]
+   },
+   "znkager.bin": {
+    "hod2": 145,
+    "tod": 151,
+    "hod2_count": 43,
+    "tod_count": 43,
+    "id_delta": [
+     845
+    ]
+   },
+   "znkagex.bin": {
+    "hod2": 146,
+    "tod": 152,
+    "hod2_count": 116,
+    "tod_count": 116,
+    "id_delta": [
+     845
+    ]
+   },
+   "znken.bin": {
+    "hod2": 147,
+    "tod": 153,
+    "hod2_count": 39,
+    "tod_count": 39,
+    "id_delta": [
+     845
+    ]
+   },
+   "znebi2.bin": {
+    "hod2": 148,
+    "tod": 154,
+    "hod2_count": 37,
+    "tod_count": 37,
+    "id_delta": [
+     845
+    ]
+   },
+   "znebi3.bin": {
+    "hod2": 149,
+    "tod": 155,
+    "hod2_count": 37,
+    "tod_count": 37,
+    "id_delta": [
+     845
+    ]
+   },
+   "znebi4.bin": {
+    "hod2": 150,
+    "tod": 156,
+    "hod2_count": 37,
+    "tod_count": 37,
+    "id_delta": [
+     845
+    ]
+   },
+   "znele.bin": {
+    "hod2": 151,
+    "tod": 157,
+    "hod2_count": 16,
+    "tod_count": 16,
+    "id_delta": [
+     845
+    ]
+   },
+   "znonoo.bin": {
+    "hod2": 152,
+    "tod": 158,
+    "hod2_count": 44,
+    "tod_count": 56,
+    "id_delta": null
+   },
+   "znonoopa.bin": {
+    "hod2": 153,
+    "tod": 159,
+    "hod2_count": 43,
+    "tod_count": 52,
+    "id_delta": null
+   },
+   "samson.bin": {
+    "hod2": 154,
+    "tod": 160,
+    "hod2_count": 30,
+    "tod_count": 30,
+    "id_delta": [
+     180
+    ]
+   },
+   "zsass.bin": {
+    "hod2": 155,
+    "tod": 161,
+    "hod2_count": 42,
+    "tod_count": 54,
+    "id_delta": null
+   },
+   "zskamere.bin": {
+    "hod2": 156,
+    "tod": 162,
+    "hod2_count": 46,
+    "tod_count": 46,
+    "id_delta": [
+     973
+    ]
+   },
+   "zslman.bin": {
+    "hod2": 157,
+    "tod": 163,
+    "hod2_count": 32,
+    "tod_count": 32,
+    "id_delta": [
+     973
+    ]
+   },
+   "zstin.bin": {
+    "hod2": 158,
+    "tod": 164,
+    "hod2_count": 141,
+    "tod_count": 129,
+    "id_delta": null
+   },
+   "cat.bin": {
+    "hod2": 159,
+    "tod": 165,
+    "hod2_count": 18,
+    "tod_count": 18,
+    "id_delta": [
+     49
+    ]
+   },
+   "frog.bin": {
+    "hod2": 160,
+    "tod": 166,
+    "hod2_count": 47,
+    "tod_count": 47,
+    "id_delta": [
+     55
+    ]
+   },
+   "frog_gold.bin": {
+    "hod2": 161,
+    "tod": 167,
+    "hod2_count": 14,
+    "tod_count": 14,
+    "id_delta": [
+     61
+    ]
+   },
+   "mol.bin": {
+    "hod2": 162,
+    "tod": 168,
+    "hod2_count": 20,
+    "tod_count": 20,
+    "id_delta": [
+     78
+    ]
+   },
+   "zabat.bin": {
+    "hod2": 163,
+    "tod": 169,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     837
+    ]
+   },
+   "zabat_wing.bin": {
+    "hod2": 164,
+    "tod": 170,
+    "hod2_count": 8,
+    "tod_count": 8,
+    "id_delta": [
+     837
+    ]
+   },
+   "hitoc.bin": {
+    "hod2": 165,
+    "tod": 171,
+    "hod2_count": 21,
+    "tod_count": 21,
+    "id_delta": [
+     61
+    ]
+   },
+   "hito_baba.bin": {
+    "hod2": 166,
+    "tod": 172,
+    "hod2_count": 18,
+    "tod_count": 18,
+    "id_delta": [
+     61
+    ]
+   },
+   "hito_babann.bin": {
+    "hod2": 167,
+    "tod": 173,
+    "hod2_count": 15,
+    "tod_count": 15,
+    "id_delta": [
+     61
+    ]
+   },
+   "hito_boyaa.bin": {
+    "hod2": 168,
+    "tod": 174,
+    "hod2_count": 16,
+    "tod_count": 16,
+    "id_delta": [
+     61
+    ]
+   },
+   "hito_buru.bin": {
+    "hod2": 169,
+    "tod": 175,
+    "hod2_count": 16,
+    "tod_count": 16,
+    "id_delta": [
+     61
+    ]
+   },
+   "hito_fem.bin": {
+    "hod2": 170,
+    "tod": 176,
+    "hod2_count": 17,
+    "tod_count": 17,
+    "id_delta": [
+     61
+    ]
+   },
+   "hito_gal.bin": {
+    "hod2": 171,
+    "tod": 177,
+    "hod2_count": 16,
+    "tod_count": 16,
+    "id_delta": [
+     61
+    ]
+   },
+   "hito_gal2.bin": {
+    "hod2": 172,
+    "tod": 178,
+    "hod2_count": 16,
+    "tod_count": 16,
+    "id_delta": [
+     61
+    ]
+   },
+   "hito_gal3.bin": {
+    "hod2": 173,
+    "tod": 179,
+    "hod2_count": 16,
+    "tod_count": 16,
+    "id_delta": [
+     61
+    ]
+   },
+   "hito_galaa.bin": {
+    "hod2": 174,
+    "tod": 180,
+    "hod2_count": 16,
+    "tod_count": 16,
+    "id_delta": [
+     61
+    ]
+   },
+   "hito_galjk.bin": {
+    "hod2": 175,
+    "tod": 181,
+    "hod2_count": 16,
+    "tod_count": 16,
+    "id_delta": [
+     61
+    ]
+   },
+   "hito_galjkaa.bin": {
+    "hod2": 176,
+    "tod": 182,
+    "hod2_count": 16,
+    "tod_count": 16,
+    "id_delta": [
+     61
+    ]
+   },
+   "hito_garl.bin": {
+    "hod2": 177,
+    "tod": 183,
+    "hod2_count": 16,
+    "tod_count": 16,
+    "id_delta": [
+     61
+    ]
+   },
+   "hito_garl2.bin": {
+    "hod2": 178,
+    "tod": 184,
+    "hod2_count": 16,
+    "tod_count": 16,
+    "id_delta": [
+     61
+    ]
+   },
+   "hito_man.bin": {
+    "hod2": 179,
+    "tod": 185,
+    "hod2_count": 17,
+    "tod_count": 17,
+    "id_delta": [
+     61
+    ]
+   },
+   "hito_man2.bin": {
+    "hod2": 180,
+    "tod": 186,
+    "hod2_count": 16,
+    "tod_count": 16,
+    "id_delta": [
+     61
+    ]
+   },
+   "hito_manbest.bin": {
+    "hod2": 181,
+    "tod": 187,
+    "hod2_count": 16,
+    "tod_count": 16,
+    "id_delta": [
+     61
+    ]
+   },
+   "hito_mario.bin": {
+    "hod2": 182,
+    "tod": 188,
+    "hod2_count": 21,
+    "tod_count": 21,
+    "id_delta": [
+     61
+    ]
+   },
+   "hito_mario2.bin": {
+    "hod2": 183,
+    "tod": 189,
+    "hod2_count": 16,
+    "tod_count": 16,
+    "id_delta": [
+     61
+    ]
+   },
+   "hito_marioaa.bin": {
+    "hod2": 184,
+    "tod": 190,
+    "hod2_count": 17,
+    "tod_count": 17,
+    "id_delta": [
+     61
+    ]
+   },
+   "hito_oyaji.bin": {
+    "hod2": 185,
+    "tod": 191,
+    "hod2_count": 17,
+    "tod_count": 17,
+    "id_delta": [
+     61,
+     124
+    ]
+   },
+   "hito_oyaji2.bin": {
+    "hod2": 186,
+    "tod": 192,
+    "hod2_count": 15,
+    "tod_count": 15,
+    "id_delta": [
+     61
+    ]
+   },
+   "hito_oyajiaa.bin": {
+    "hod2": 187,
+    "tod": 193,
+    "hod2_count": 15,
+    "tod_count": 15,
+    "id_delta": [
+     61
+    ]
+   },
+   "hito_oyajisagyo.bin": {
+    "hod2": 188,
+    "tod": 194,
+    "hod2_count": 15,
+    "tod_count": 15,
+    "id_delta": [
+     61
+    ]
+   },
+   "deka_musume.bin": {
+    "hod2": 189,
+    "tod": 195,
+    "hod2_count": 16,
+    "tod_count": 16,
+    "id_delta": [
+     79
+    ]
+   },
+   "player1.bin": {
+    "hod2": 190,
+    "tod": 196,
+    "hod2_count": 35,
+    "tod_count": 35,
+    "id_delta": [
+     124,
+     138
+    ]
+   },
+   "player2.bin": {
+    "hod2": 191,
+    "tod": 197,
+    "hod2_count": 34,
+    "tod_count": 34,
+    "id_delta": [
+     124,
+     138
+    ]
+   },
+   "player3.bin": {
+    "hod2": 192,
+    "tod": 198,
+    "hod2_count": 32,
+    "tod_count": 32,
+    "id_delta": [
+     124,
+     138
+    ]
+   },
+   "player4.bin": {
+    "hod2": 193,
+    "tod": 199,
+    "hod2_count": 26,
+    "tod_count": 26,
+    "id_delta": [
+     124,
+     138
+    ]
+   },
+   "player_gold.bin": {
+    "hod2": 194,
+    "tod": 200,
+    "hod2_count": 26,
+    "tod_count": 26,
+    "id_delta": [
+     60
+    ]
+   },
+   "hou.bin": {
+    "hod2": 195,
+    "tod": 201,
+    "hod2_count": 26,
+    "tod_count": 26,
+    "id_delta": [
+     55
+    ]
+   },
+   "logan.bin": {
+    "hod2": 196,
+    "tod": 202,
+    "hod2_count": 33,
+    "tod_count": 33,
+    "id_delta": [
+     75
+    ]
+   },
+   "deka_otoko.bin": {
+    "hod2": 197,
+    "tod": 203,
+    "hod2_count": 17,
+    "tod_count": 17,
+    "id_delta": [
+     49
+    ]
+   },
+   "curien.bin": {
+    "hod2": 198,
+    "tod": 204,
+    "hod2_count": 19,
+    "tod_count": 19,
+    "id_delta": [
+     73
+    ]
+   },
+   "hou_hod1.bin": {
+    "hod2": 199,
+    "tod": 205,
+    "hod2_count": 17,
+    "tod_count": 17,
+    "id_delta": [
+     55
+    ]
+   },
+   "logan_hod1.bin": {
+    "hod2": 200,
+    "tod": 206,
+    "hod2_count": 17,
+    "tod_count": 17,
+    "id_delta": [
+     179
+    ]
+   },
+   "boss1q.bin": {
+    "hod2": 201,
+    "tod": 207,
+    "hod2_count": 95,
+    "tod_count": 95,
+    "id_delta": [
+     49,
+     180
+    ]
+   },
+   "boss1z.bin": {
+    "hod2": 202,
+    "tod": 208,
+    "hod2_count": 34,
+    "tod_count": 34,
+    "id_delta": [
+     49,
+     180
+    ]
+   },
+   "boss1z_wing.bin": {
+    "hod2": 203,
+    "tod": 209,
+    "hod2_count": 8,
+    "tod_count": 8,
+    "id_delta": [
+     49
+    ]
+   },
+   "boss2.bin": {
+    "hod2": 204,
+    "tod": 210,
+    "hod2_count": 92,
+    "tod_count": 92,
+    "id_delta": [
+     49,
+     180
+    ]
+   },
+   "boss3l.bin": {
+    "hod2": 205,
+    "tod": 211,
+    "hod2_count": 13,
+    "tod_count": 13,
+    "id_delta": [
+     49
+    ]
+   },
+   "boss3.bin": {
+    "hod2": 206,
+    "tod": 212,
+    "hod2_count": 6,
+    "tod_count": 6,
+    "id_delta": [
+     49,
+     180
+    ]
+   },
+   "boss4.bin": {
+    "hod2": 207,
+    "tod": 213,
+    "hod2_count": 33,
+    "tod_count": 33,
+    "id_delta": [
+     49,
+     180
+    ]
+   },
+   "boss5.bin": {
+    "hod2": 208,
+    "tod": 214,
+    "hod2_count": 376,
+    "tod_count": 133,
+    "id_delta": null
+   },
+   "boss6.bin": {
+    "hod2": 209,
+    "tod": 215,
+    "hod2_count": 189,
+    "tod_count": 189,
+    "id_delta": [
+     49,
+     180
+    ]
+   },
+   "b6boss1z.bin": {
+    "hod2": 210,
+    "tod": 216,
+    "hod2_count": 18,
+    "tod_count": 18,
+    "id_delta": [
+     0
+    ]
+   },
+   "b6boss1z_wing.bin": {
+    "hod2": 211,
+    "tod": 217,
+    "hod2_count": 8,
+    "tod_count": 8,
+    "id_delta": [
+     0
+    ]
+   },
+   "b6boss2.bin": {
+    "hod2": 212,
+    "tod": 218,
+    "hod2_count": 16,
+    "tod_count": 16,
+    "id_delta": [
+     0
+    ]
+   },
+   "b6boss3.bin": {
+    "hod2": 213,
+    "tod": 219,
+    "hod2_count": 13,
+    "tod_count": 13,
+    "id_delta": [
+     0
+    ]
+   },
+   "b6boss4.bin": {
+    "hod2": 214,
+    "tod": 220,
+    "hod2_count": 16,
+    "tod_count": 16,
+    "id_delta": [
+     0
+    ]
+   },
+   "b6boss5.bin": {
+    "hod2": 215,
+    "tod": 221,
+    "hod2_count": 16,
+    "tod_count": 16,
+    "id_delta": [
+     0
+    ]
+   },
+   "boss2_hod1.bin": {
+    "hod2": 216,
+    "tod": 222,
+    "hod2_count": 25,
+    "tod_count": 25,
+    "id_delta": [
+     49
+    ]
+   },
+   "boss3_hod1.bin": {
+    "hod2": 217,
+    "tod": 223,
+    "hod2_count": 94,
+    "tod_count": 94,
+    "id_delta": [
+     49
+    ]
+   },
+   "boss4_hod1.bin": {
+    "hod2": 218,
+    "tod": 224,
+    "hod2_count": 16,
+    "tod_count": 16,
+    "id_delta": [
+     49
+    ]
+   },
+   "buyo.bin": {
+    "hod2": 219,
+    "tod": 225,
+    "hod2_count": 54,
+    "tod_count": 54,
+    "id_delta": [
+     49
+    ]
+   },
+   "fish.bin": {
+    "hod2": 220,
+    "tod": 226,
+    "hod2_count": 23,
+    "tod_count": 23,
+    "id_delta": [
+     55,
+     73
+    ]
+   },
+   "mouse.bin": {
+    "hod2": 221,
+    "tod": 227,
+    "hod2_count": 10,
+    "tod_count": 10,
+    "id_delta": [
+     78
+    ]
+   },
+   "owl.bin": {
+    "hod2": 222,
+    "tod": 228,
+    "hod2_count": 106,
+    "tod_count": 106,
+    "id_delta": [
+     55
+    ]
+   },
+   "zabat_hod1.bin": {
+    "hod2": 223,
+    "tod": 229,
+    "hod2_count": 19,
+    "tod_count": 19,
+    "id_delta": [
+     40
+    ]
+   },
+   "boss2_hane_hod1.bin": {
+    "hod2": 224,
+    "tod": 230,
+    "hod2_count": 100,
+    "tod_count": 100,
+    "id_delta": [
+     49
+    ]
+   },
+   "boss4_hrs_hod1.bin": {
+    "hod2": 225,
+    "tod": 231,
+    "hod2_count": 50,
+    "tod_count": 50,
+    "id_delta": [
+     49
+    ]
+   },
+   "boss4_kls_hod1.bin": {
+    "hod2": 226,
+    "tod": 232,
+    "hod2_count": 50,
+    "tod_count": 50,
+    "id_delta": [
+     49
+    ]
+   },
+   "boss4_mls_hod1.bin": {
+    "hod2": 227,
+    "tod": 233,
+    "hod2_count": 50,
+    "tod_count": 50,
+    "id_delta": [
+     49
+    ]
+   },
+   "test_1.bin": {
+    "hod2": 228,
+    "tod": 255,
+    "hod2_count": 19,
+    "tod_count": 19,
+    "id_delta": [
+     0,
+     49,
+     55,
+     73,
+     76,
+     77,
+     179,
+     180
+    ]
+   },
+   "test_2.bin": {
+    "hod2": 229,
+    "tod": 256,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "test_3.bin": {
+    "hod2": 230,
+    "tod": 257,
+    "hod2_count": 120,
+    "tod_count": 120,
+    "id_delta": [
+     0,
+     79,
+     180,
+     838
+    ]
+   },
+   "st1_1.bin": {
+    "hod2": 231,
+    "tod": 258,
+    "hod2_count": 40,
+    "tod_count": 40,
+    "id_delta": [
+     49,
+     61,
+     79,
+     180,
+     710,
+     837
+    ]
+   },
+   "st1_1b.bin": {
+    "hod2": 232,
+    "tod": 259,
+    "hod2_count": 16,
+    "tod_count": 16,
+    "id_delta": [
+     49,
+     180
+    ]
+   },
+   "st1_01.bin": {
+    "hod2": 233,
+    "tod": 260,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     180
+    ]
+   },
+   "st1_01b.bin": {
+    "hod2": 234,
+    "tod": 261,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     180
+    ]
+   },
+   "st1_01c.bin": {
+    "hod2": 235,
+    "tod": 262,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     180
+    ]
+   },
+   "st1_02.bin": {
+    "hod2": 236,
+    "tod": 263,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     73
+    ]
+   },
+   "st1_03.bin": {
+    "hod2": 237,
+    "tod": 264,
+    "hod2_count": 5,
+    "tod_count": 5,
+    "id_delta": [
+     180
+    ]
+   },
+   "st1_03b.bin": {
+    "hod2": 238,
+    "tod": 265,
+    "hod2_count": 3,
+    "tod_count": 3,
+    "id_delta": [
+     180
+    ]
+   },
+   "st1_03c.bin": {
+    "hod2": 239,
+    "tod": 266,
+    "hod2_count": 3,
+    "tod_count": 3,
+    "id_delta": [
+     180
+    ]
+   },
+   "st1_04.bin": {
+    "hod2": 240,
+    "tod": 267,
+    "hod2_count": 4,
+    "tod_count": 4,
+    "id_delta": [
+     180
+    ]
+   },
+   "st1_04b.bin": {
+    "hod2": 241,
+    "tod": 268,
+    "hod2_count": 2,
+    "tod_count": 2,
+    "id_delta": [
+     180
+    ]
+   },
+   "st1_04c.bin": {
+    "hod2": 242,
+    "tod": 269,
+    "hod2_count": 2,
+    "tod_count": 2,
+    "id_delta": [
+     180
+    ]
+   },
+   "st1_05.bin": {
+    "hod2": 243,
+    "tod": 270,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     180
+    ]
+   },
+   "st2_01.bin": {
+    "hod2": 244,
+    "tod": 271,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     60
+    ]
+   },
+   "st2_02.bin": {
+    "hod2": 245,
+    "tod": 272,
+    "hod2_count": 3,
+    "tod_count": 3,
+    "id_delta": [
+     180
+    ]
+   },
+   "st2_02b.bin": {
+    "hod2": 246,
+    "tod": 273,
+    "hod2_count": 2,
+    "tod_count": 2,
+    "id_delta": [
+     180
+    ]
+   },
+   "st2_03.bin": {
+    "hod2": 247,
+    "tod": 274,
+    "hod2_count": 3,
+    "tod_count": 3,
+    "id_delta": [
+     180
+    ]
+   },
+   "st2_04.bin": {
+    "hod2": 248,
+    "tod": 275,
+    "hod2_count": 3,
+    "tod_count": 3,
+    "id_delta": [
+     180
+    ]
+   },
+   "st2_05.bin": {
+    "hod2": 249,
+    "tod": 276,
+    "hod2_count": 2,
+    "tod_count": 2,
+    "id_delta": [
+     708
+    ]
+   },
+   "st2_06.bin": {
+    "hod2": 250,
+    "tod": 277,
+    "hod2_count": 5,
+    "tod_count": 5,
+    "id_delta": [
+     40
+    ]
+   },
+   "st2_06b.bin": {
+    "hod2": 251,
+    "tod": 278,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     180
+    ]
+   },
+   "st2_06c.bin": {
+    "hod2": 252,
+    "tod": 279,
+    "hod2_count": 2,
+    "tod_count": 2,
+    "id_delta": [
+     180
+    ]
+   },
+   "st2_07.bin": {
+    "hod2": 253,
+    "tod": 280,
+    "hod2_count": 14,
+    "tod_count": 14,
+    "id_delta": [
+     79,
+     180
+    ]
+   },
+   "st2_08.bin": {
+    "hod2": 254,
+    "tod": 281,
+    "hod2_count": 2,
+    "tod_count": 2,
+    "id_delta": [
+     180
+    ]
+   },
+   "st2_09.bin": {
+    "hod2": 255,
+    "tod": 282,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     180
+    ]
+   },
+   "st2_10.bin": {
+    "hod2": 256,
+    "tod": 283,
+    "hod2_count": 3,
+    "tod_count": 3,
+    "id_delta": [
+     180
+    ]
+   },
+   "st2_11.bin": {
+    "hod2": 257,
+    "tod": 284,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     180
+    ]
+   },
+   "st2_11b.bin": {
+    "hod2": 258,
+    "tod": 285,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     180
+    ]
+   },
+   "st2_12.bin": {
+    "hod2": 259,
+    "tod": 286,
+    "hod2_count": 2,
+    "tod_count": 2,
+    "id_delta": [
+     179
+    ]
+   },
+   "st2_13.bin": {
+    "hod2": 260,
+    "tod": 287,
+    "hod2_count": 4,
+    "tod_count": 4,
+    "id_delta": [
+     180
+    ]
+   },
+   "st2_14.bin": {
+    "hod2": 261,
+    "tod": 288,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     180
+    ]
+   },
+   "st3.bin": {
+    "hod2": 262,
+    "tod": 289,
+    "hod2_count": 2,
+    "tod_count": 2,
+    "id_delta": [
+     180
+    ]
+   },
+   "st3_01.bin": {
+    "hod2": 263,
+    "tod": 290,
+    "hod2_count": 4,
+    "tod_count": 4,
+    "id_delta": [
+     180
+    ]
+   },
+   "st3_02.bin": {
+    "hod2": 264,
+    "tod": 291,
+    "hod2_count": 3,
+    "tod_count": 3,
+    "id_delta": [
+     180
+    ]
+   },
+   "st3_03.bin": {
+    "hod2": 265,
+    "tod": 292,
+    "hod2_count": 3,
+    "tod_count": 3,
+    "id_delta": [
+     180
+    ]
+   },
+   "st3_04.bin": {
+    "hod2": 266,
+    "tod": 293,
+    "hod2_count": 3,
+    "tod_count": 3,
+    "id_delta": [
+     49,
+     180
+    ]
+   },
+   "st3_05.bin": {
+    "hod2": 267,
+    "tod": 294,
+    "hod2_count": 2,
+    "tod_count": 2,
+    "id_delta": [
+     180
+    ]
+   },
+   "st3_06.bin": {
+    "hod2": 268,
+    "tod": 295,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     180
+    ]
+   },
+   "st3_07.bin": {
+    "hod2": 269,
+    "tod": 296,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     49
+    ]
+   },
+   "st3_08.bin": {
+    "hod2": 270,
+    "tod": 297,
+    "hod2_count": 14,
+    "tod_count": 14,
+    "id_delta": [
+     180
+    ]
+   },
+   "st4.bin": {
+    "hod2": 271,
+    "tod": 298,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "st4_01.bin": {
+    "hod2": 272,
+    "tod": 299,
+    "hod2_count": 6,
+    "tod_count": 6,
+    "id_delta": [
+     180
+    ]
+   },
+   "st4_02.bin": {
+    "hod2": 273,
+    "tod": 300,
+    "hod2_count": 5,
+    "tod_count": 5,
+    "id_delta": [
+     180
+    ]
+   },
+   "st4_03.bin": {
+    "hod2": 274,
+    "tod": 301,
+    "hod2_count": 3,
+    "tod_count": 3,
+    "id_delta": [
+     180
+    ]
+   },
+   "st4_04.bin": {
+    "hod2": 275,
+    "tod": 302,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     180
+    ]
+   },
+   "st4_05.bin": {
+    "hod2": 276,
+    "tod": 303,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     180
+    ]
+   },
+   "st4_06.bin": {
+    "hod2": 277,
+    "tod": 304,
+    "hod2_count": 10,
+    "tod_count": 10,
+    "id_delta": [
+     708
+    ]
+   },
+   "st4_07.bin": {
+    "hod2": 278,
+    "tod": 305,
+    "hod2_count": 4,
+    "tod_count": 4,
+    "id_delta": [
+     708
+    ]
+   },
+   "st4_08.bin": {
+    "hod2": 279,
+    "tod": 306,
+    "hod2_count": 5,
+    "tod_count": 5,
+    "id_delta": [
+     708
+    ]
+   },
+   "st4_09.bin": {
+    "hod2": 280,
+    "tod": 307,
+    "hod2_count": 3,
+    "tod_count": 3,
+    "id_delta": [
+     49
+    ]
+   },
+   "st5.bin": {
+    "hod2": 281,
+    "tod": 308,
+    "hod2_count": 11,
+    "tod_count": 11,
+    "id_delta": [
+     74,
+     180
+    ]
+   },
+   "st5_01.bin": {
+    "hod2": 282,
+    "tod": 309,
+    "hod2_count": 6,
+    "tod_count": 6,
+    "id_delta": [
+     49
+    ]
+   },
+   "st5_01b.bin": {
+    "hod2": 283,
+    "tod": 310,
+    "hod2_count": 12,
+    "tod_count": 12,
+    "id_delta": [
+     180
+    ]
+   },
+   "st5_02.bin": {
+    "hod2": 284,
+    "tod": 311,
+    "hod2_count": 5,
+    "tod_count": 5,
+    "id_delta": [
+     60
+    ]
+   },
+   "st5_02b.bin": {
+    "hod2": 285,
+    "tod": 312,
+    "hod2_count": 8,
+    "tod_count": 8,
+    "id_delta": [
+     180
+    ]
+   },
+   "st6_01.bin": {
+    "hod2": 286,
+    "tod": 313,
+    "hod2_count": 19,
+    "tod_count": 19,
+    "id_delta": [
+     180
+    ]
+   },
+   "st6_01b.bin": {
+    "hod2": 287,
+    "tod": 314,
+    "hod2_count": 8,
+    "tod_count": 8,
+    "id_delta": [
+     180
+    ]
+   },
+   "st_adver.bin": {
+    "hod2": 288,
+    "tod": 315,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "st_adver00.bin": {
+    "hod2": 289,
+    "tod": 316,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "st_adver01.bin": {
+    "hod2": 290,
+    "tod": 317,
+    "hod2_count": 3,
+    "tod_count": 3,
+    "id_delta": [
+     0,
+     179
+    ]
+   },
+   "st_adver02.bin": {
+    "hod2": 291,
+    "tod": 318,
+    "hod2_count": 2,
+    "tod_count": 2,
+    "id_delta": [
+     179
+    ]
+   },
+   "st_adver03.bin": {
+    "hod2": 292,
+    "tod": 319,
+    "hod2_count": 3,
+    "tod_count": 3,
+    "id_delta": [
+     0,
+     179
+    ]
+   },
+   "st_adver04.bin": {
+    "hod2": 293,
+    "tod": 320,
+    "hod2_count": 3,
+    "tod_count": 3,
+    "id_delta": [
+     0,
+     179
+    ]
+   },
+   "st_adver05.bin": {
+    "hod2": 294,
+    "tod": 321,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "st_adver06.bin": {
+    "hod2": 295,
+    "tod": 322,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "st_adver07.bin": {
+    "hod2": 296,
+    "tod": 323,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "st_adver08.bin": {
+    "hod2": 297,
+    "tod": 324,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "st_org00.bin": {
+    "hod2": 298,
+    "tod": 325,
+    "hod2_count": 2,
+    "tod_count": 2,
+    "id_delta": [
+     49
+    ]
+   },
+   "st_org01.bin": {
+    "hod2": 299,
+    "tod": 326,
+    "hod2_count": 4,
+    "tod_count": 4,
+    "id_delta": [
+     180
+    ]
+   },
+   "st_org02.bin": {
+    "hod2": 300,
+    "tod": 327,
+    "hod2_count": 10,
+    "tod_count": 10,
+    "id_delta": [
+     49
+    ]
+   },
+   "st_org03.bin": {
+    "hod2": 301,
+    "tod": 328,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     180
+    ]
+   },
+   "etc_1.bin": {
+    "hod2": 302,
+    "tod": 329,
+    "hod2_count": 68,
+    "tod_count": 68,
+    "id_delta": [
+     0,
+     49,
+     61,
+     73,
+     74,
+     78,
+     180,
+     708
+    ]
+   },
+   "etc_1_01.bin": {
+    "hod2": 303,
+    "tod": 330,
+    "hod2_count": 2,
+    "tod_count": 2,
+    "id_delta": [
+     180
+    ]
+   },
+   "etc_1_02.bin": {
+    "hod2": 304,
+    "tod": 331,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     708
+    ]
+   },
+   "etc_1_03.bin": {
+    "hod2": 305,
+    "tod": 332,
+    "hod2_count": 3,
+    "tod_count": 3,
+    "id_delta": [
+     180
+    ]
+   },
+   "etc_1_04.bin": {
+    "hod2": 306,
+    "tod": 333,
+    "hod2_count": 2,
+    "tod_count": 2,
+    "id_delta": [
+     180
+    ]
+   },
+   "etc_1_05.bin": {
+    "hod2": 307,
+    "tod": 334,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     180
+    ]
+   },
+   "etc_1_06.bin": {
+    "hod2": 308,
+    "tod": 335,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "etc_1_07.bin": {
+    "hod2": 309,
+    "tod": 336,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "etc_1_08.bin": {
+    "hod2": 310,
+    "tod": 337,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "etc_1_09.bin": {
+    "hod2": 311,
+    "tod": 338,
+    "hod2_count": 1,
+    "tod_count": 1,
+    "id_delta": [
+     0
+    ]
+   },
+   "etc_2.bin": {
+    "hod2": 312,
+    "tod": 339,
+    "hod2_count": 19,
+    "tod_count": 19,
+    "id_delta": [
+     0,
+     40,
+     49,
+     61,
+     71,
+     73,
+     180,
+     837
+    ]
+   },
+   "etc_door.bin": {
+    "hod2": 313,
+    "tod": 342,
+    "hod2_count": 10,
+    "tod_count": 10,
+    "id_delta": [
+     40,
+     49,
+     180
+    ]
+   },
+   "etc_boy_kao.bin": {
+    "hod2": 314,
+    "tod": 343,
+    "hod2_count": 3,
+    "tod_count": 3,
+    "id_delta": [
+     61
+    ]
+   },
+   "etc_gal_kao.bin": {
+    "hod2": 315,
+    "tod": 344,
+    "hod2_count": 4,
+    "tod_count": 4,
+    "id_delta": [
+     61
+    ]
+   },
+   "etc_man_kao.bin": {
+    "hod2": 316,
+    "tod": 345,
+    "hod2_count": 7,
+    "tod_count": 7,
+    "id_delta": [
+     61
+    ]
+   },
+   "etc_oyaji_kao.bin": {
+    "hod2": 317,
+    "tod": 346,
+    "hod2_count": 4,
+    "tod_count": 4,
+    "id_delta": [
+     61
+    ]
+   },
+   "etc_komono_baba.bin": {
+    "hod2": 318,
+    "tod": 347,
+    "hod2_count": 2,
+    "tod_count": 2,
+    "id_delta": [
+     73
+    ]
+   },
+   "etc_komono_boy.bin": {
+    "hod2": 319,
+    "tod": 348,
+    "hod2_count": 3,
+    "tod_count": 3,
+    "id_delta": [
+     73
+    ]
+   },
+   "etc_komono_buru.bin": {
+    "hod2": 320,
+    "tod": 349,
+    "hod2_count": 2,
+    "tod_count": 2,
+    "id_delta": [
+     73
+    ]
+   },
+   "etc_komono_fem.bin": {
+    "hod2": 321,
+    "tod": 350,
+    "hod2_count": 2,
+    "tod_count": 2,
+    "id_delta": [
+     73
+    ]
+   },
+   "etc_komono_gal.bin": {
+    "hod2": 322,
+    "tod": 351,
+    "hod2_count": 12,
+    "tod_count": 12,
+    "id_delta": [
+     73
+    ]
+   },
+   "etc_komono_garl.bin": {
+    "hod2": 323,
+    "tod": 352,
+    "hod2_count": 2,
+    "tod_count": 2,
+    "id_delta": [
+     73
+    ]
+   },
+   "etc_komono_man.bin": {
+    "hod2": 324,
+    "tod": 353,
+    "hod2_count": 5,
+    "tod_count": 5,
+    "id_delta": [
+     73
+    ]
+   },
+   "etc_komono_mario.bin": {
+    "hod2": 325,
+    "tod": 354,
+    "hod2_count": 8,
+    "tod_count": 8,
+    "id_delta": [
+     73
+    ]
+   },
+   "etc_komono_oyaji.bin": {
+    "hod2": 326,
+    "tod": 355,
+    "hod2_count": 10,
+    "tod_count": 10,
+    "id_delta": [
+     73
+    ]
+   }
+  },
+  "tod_only": [
+   [
+    26,
+    "boss5c.bin"
+   ],
+   [
+    27,
+    "boss5d.bin"
+   ],
+   [
+    28,
+    "boss5e.bin"
+   ],
+   [
+    29,
+    "boss5f.bin"
+   ],
+   [
+    30,
+    "boss5g.bin"
+   ],
+   [
+    31,
+    "boss5h.bin"
+   ],
+   [
+    234,
+    "tod_boxetc.bin"
+   ],
+   [
+    235,
+    "tod_wordpoly.bin"
+   ],
+   [
+    236,
+    "tod_item.bin"
+   ],
+   [
+    237,
+    "tod_item2.bin"
+   ],
+   [
+    238,
+    "tod_book.bin"
+   ],
+   [
+    239,
+    "tod_rank_ac.bin"
+   ],
+   [
+    240,
+    "tod_rank_drill.bin"
+   ],
+   [
+    241,
+    "tod_rank_pres.bin"
+   ],
+   [
+    242,
+    "tod_res_ac.bin"
+   ],
+   [
+    243,
+    "tod_res_ac2.bin"
+   ],
+   [
+    244,
+    "tod_res_drill.bin"
+   ],
+   [
+    245,
+    "tod_ext01.bin"
+   ],
+   [
+    246,
+    "tod_ext02.bin"
+   ],
+   [
+    247,
+    "tod_ext03.bin"
+   ],
+   [
+    248,
+    "tod_ext04.bin"
+   ],
+   [
+    249,
+    "tod_ext05.bin"
+   ],
+   [
+    250,
+    "tod_les_notepc.bin"
+   ],
+   [
+    251,
+    "tod_les_etc.bin"
+   ],
+   [
+    252,
+    "tod_les_stage2.bin"
+   ],
+   [
+    253,
+    "tod_les_stage4.bin"
+   ],
+   [
+    254,
+    "tod_les_blaster.bin"
+   ],
+   [
+    340,
+    "tod_etc.bin"
+   ],
+   [
+    341,
+    "tod_etc2.bin"
+   ]
+  ]
+ },
+ "tex": {
+  "files": {
+   "common.bin": {
+    "hod2": 1,
+    "tod": 1,
+    "hod2_count": 85,
+    "tod_count": 80
+   },
+   "bg_adv00.bin": {
+    "hod2": 2,
+    "tod": 2,
+    "hod2_count": 92,
+    "tod_count": 92
+   },
+   "bg_adv01.bin": {
+    "hod2": 3,
+    "tod": 3,
+    "hod2_count": 57,
+    "tod_count": 57
+   },
+   "bg_adv02.bin": {
+    "hod2": 4,
+    "tod": 4,
+    "hod2_count": 67,
+    "tod_count": 67
+   },
+   "bg_adv03.bin": {
+    "hod2": 5,
+    "tod": 5,
+    "hod2_count": 57,
+    "tod_count": 57
+   },
+   "bg_adv04.bin": {
+    "hod2": 6,
+    "tod": 6,
+    "hod2_count": 9,
+    "tod_count": 9
+   },
+   "bg_adv05.bin": {
+    "hod2": 7,
+    "tod": 7,
+    "hod2_count": 28,
+    "tod_count": 28
+   },
+   "bg_adv06.bin": {
+    "hod2": 8,
+    "tod": 8,
+    "hod2_count": 22,
+    "tod_count": 22
+   },
+   "bg_adv07.bin": {
+    "hod2": 9,
+    "tod": 9,
+    "hod2_count": 32,
+    "tod_count": 32
+   },
+   "bg_adv08.bin": {
+    "hod2": 10,
+    "tod": 10,
+    "hod2_count": 56,
+    "tod_count": 56
+   },
+   "bg_adv09.bin": {
+    "hod2": 11,
+    "tod": 11,
+    "hod2_count": 43,
+    "tod_count": 43
+   },
+   "bg_adv10.bin": {
+    "hod2": 12,
+    "tod": 12,
+    "hod2_count": 0,
+    "tod_count": 0
+   },
+   "bg_adv11.bin": {
+    "hod2": 13,
+    "tod": 13,
+    "hod2_count": 14,
+    "tod_count": 14
+   },
+   "bg_adv12.bin": {
+    "hod2": 14,
+    "tod": 14,
+    "hod2_count": 19,
+    "tod_count": 19
+   },
+   "bg_adv13.bin": {
+    "hod2": 15,
+    "tod": 15,
+    "hod2_count": 26,
+    "tod_count": 26
+   },
+   "bg_adv14.bin": {
+    "hod2": 16,
+    "tod": 16,
+    "hod2_count": 29,
+    "tod_count": 29
+   },
+   "bg_adv15.bin": {
+    "hod2": 17,
+    "tod": 17,
+    "hod2_count": 32,
+    "tod_count": 32
+   },
+   "bg_adv16.bin": {
+    "hod2": 18,
+    "tod": 18,
+    "hod2_count": 10,
+    "tod_count": 10
+   },
+   "bg_adv17.bin": {
+    "hod2": 19,
+    "tod": 19,
+    "hod2_count": 38,
+    "tod_count": 38
+   },
+   "bg_adv18.bin": {
+    "hod2": 20,
+    "tod": 20,
+    "hod2_count": 57,
+    "tod_count": 57
+   },
+   "bg_result01.bin": {
+    "hod2": 21,
+    "tod": 21,
+    "hod2_count": 80,
+    "tod_count": 80
+   },
+   "bg_result02.bin": {
+    "hod2": 22,
+    "tod": 22,
+    "hod2_count": 68,
+    "tod_count": 68
+   },
+   "bg_result03.bin": {
+    "hod2": 23,
+    "tod": 23,
+    "hod2_count": 17,
+    "tod_count": 17
+   },
+   "bg_result04.bin": {
+    "hod2": 24,
+    "tod": 24,
+    "hod2_count": 19,
+    "tod_count": 19
+   },
+   "boss5b.bin": {
+    "hod2": 25,
+    "tod": 25,
+    "hod2_count": 7,
+    "tod_count": 2
+   },
+   "bridge.bin": {
+    "hod2": 26,
+    "tod": 32,
+    "hod2_count": 12,
+    "tod_count": 12
+   },
+   "bridge_st5.bin": {
+    "hod2": 27,
+    "tod": 33,
+    "hod2_count": 6,
+    "tod_count": 6
+   },
+   "char_adv00.bin": {
+    "hod2": 28,
+    "tod": 34,
+    "hod2_count": 62,
+    "tod_count": 62
+   },
+   "char_adv01.bin": {
+    "hod2": 29,
+    "tod": 35,
+    "hod2_count": 40,
+    "tod_count": 40
+   },
+   "char_adv02.bin": {
+    "hod2": 30,
+    "tod": 36,
+    "hod2_count": 38,
+    "tod_count": 38
+   },
+   "char_adv03.bin": {
+    "hod2": 31,
+    "tod": 37,
+    "hod2_count": 0,
+    "tod_count": 0
+   },
+   "char_adv04.bin": {
+    "hod2": 32,
+    "tod": 38,
+    "hod2_count": 81,
+    "tod_count": 81
+   },
+   "char_adv05.bin": {
+    "hod2": 33,
+    "tod": 39,
+    "hod2_count": 66,
+    "tod_count": 79
+   },
+   "char_adv06.bin": {
+    "hod2": 34,
+    "tod": 40,
+    "hod2_count": 58,
+    "tod_count": 71
+   },
+   "char_adv07.bin": {
+    "hod2": 35,
+    "tod": 41,
+    "hod2_count": 52,
+    "tod_count": 52
+   },
+   "colo_monitor.bin": {
+    "hod2": 36,
+    "tod": 42,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "dc_ctrl.bin": {
+    "hod2": 37,
+    "tod": 43,
+    "hod2_count": 0,
+    "tod_count": 0
+   },
+   "stage1.bin": {
+    "hod2": 38,
+    "tod": 44,
+    "hod2_count": 2,
+    "tod_count": 2
+   },
+   "stage2.bin": {
+    "hod2": 39,
+    "tod": 45,
+    "hod2_count": 0,
+    "tod_count": 0
+   },
+   "stage3.bin": {
+    "hod2": 40,
+    "tod": 46,
+    "hod2_count": 0,
+    "tod_count": 0
+   },
+   "stage4.bin": {
+    "hod2": 41,
+    "tod": 47,
+    "hod2_count": 0,
+    "tod_count": 0
+   },
+   "eff_1.bin": {
+    "hod2": 42,
+    "tod": 48,
+    "hod2_count": 53,
+    "tod_count": 53
+   },
+   "eff_2.bin": {
+    "hod2": 43,
+    "tod": 49,
+    "hod2_count": 5,
+    "tod_count": 5
+   },
+   "eff_3.bin": {
+    "hod2": 44,
+    "tod": 50,
+    "hod2_count": 0,
+    "tod_count": 0
+   },
+   "eff_4.bin": {
+    "hod2": 45,
+    "tod": 51,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "eff_boss3.bin": {
+    "hod2": 46,
+    "tod": 52,
+    "hod2_count": 3,
+    "tod_count": 3
+   },
+   "eff_boss4.bin": {
+    "hod2": 47,
+    "tod": 53,
+    "hod2_count": 0,
+    "tod_count": 0
+   },
+   "eff_boss5.bin": {
+    "hod2": 48,
+    "tod": 54,
+    "hod2_count": 26,
+    "tod_count": 26
+   },
+   "eff_boss6.bin": {
+    "hod2": 49,
+    "tod": 55,
+    "hod2_count": 29,
+    "tod_count": 29
+   },
+   "eff_car.bin": {
+    "hod2": 50,
+    "tod": 56,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "eff_colo.bin": {
+    "hod2": 51,
+    "tod": 57,
+    "hod2_count": 12,
+    "tod_count": 12
+   },
+   "eff_dokan.bin": {
+    "hod2": 52,
+    "tod": 58,
+    "hod2_count": 2,
+    "tod_count": 2
+   },
+   "eff_funsui.bin": {
+    "hod2": 53,
+    "tod": 59,
+    "hod2_count": 10,
+    "tod_count": 10
+   },
+   "eff_funsui2.bin": {
+    "hod2": 54,
+    "tod": 60,
+    "hod2_count": 10,
+    "tod_count": 10
+   },
+   "eff_izumi.bin": {
+    "hod2": 55,
+    "tod": 61,
+    "hod2_count": 10,
+    "tod_count": 10
+   },
+   "eff_org.bin": {
+    "hod2": 56,
+    "tod": 62,
+    "hod2_count": 11,
+    "tod_count": 11
+   },
+   "eff_org2.bin": {
+    "hod2": 57,
+    "tod": 63,
+    "hod2_count": 2,
+    "tod_count": 2
+   },
+   "eff_org3.bin": {
+    "hod2": 58,
+    "tod": 64,
+    "hod2_count": 2,
+    "tod_count": 2
+   },
+   "eff_org4.bin": {
+    "hod2": 59,
+    "tod": 65,
+    "hod2_count": 30,
+    "tod_count": 30
+   },
+   "eff_org5.bin": {
+    "hod2": 60,
+    "tod": 66,
+    "hod2_count": 30,
+    "tod_count": 30
+   },
+   "eff_org5b.bin": {
+    "hod2": 61,
+    "tod": 67,
+    "hod2_count": 25,
+    "tod_count": 25
+   },
+   "eff_org6.bin": {
+    "hod2": 62,
+    "tod": 68,
+    "hod2_count": 2,
+    "tod_count": 2
+   },
+   "eff_org7.bin": {
+    "hod2": 63,
+    "tod": 69,
+    "hod2_count": 8,
+    "tod_count": 8
+   },
+   "eff_org8.bin": {
+    "hod2": 64,
+    "tod": 70,
+    "hod2_count": 9,
+    "tod_count": 9
+   },
+   "eff_org9.bin": {
+    "hod2": 65,
+    "tod": 71,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "eff_org10.bin": {
+    "hod2": 66,
+    "tod": 72,
+    "hod2_count": 2,
+    "tod_count": 2
+   },
+   "eff_org11.bin": {
+    "hod2": 67,
+    "tod": 73,
+    "hod2_count": 25,
+    "tod_count": 25
+   },
+   "eff_org12.bin": {
+    "hod2": 68,
+    "tod": 74,
+    "hod2_count": 18,
+    "tod_count": 18
+   },
+   "eff_shop.bin": {
+    "hod2": 69,
+    "tod": 75,
+    "hod2_count": 22,
+    "tod_count": 22
+   },
+   "eff_taki.bin": {
+    "hod2": 70,
+    "tod": 76,
+    "hod2_count": 8,
+    "tod_count": 8
+   },
+   "car_1.bin": {
+    "hod2": 71,
+    "tod": 77,
+    "hod2_count": 29,
+    "tod_count": 29
+   },
+   "car_2.bin": {
+    "hod2": 72,
+    "tod": 78,
+    "hod2_count": 15,
+    "tod_count": 15
+   },
+   "car_org.bin": {
+    "hod2": 73,
+    "tod": 79,
+    "hod2_count": 15,
+    "tod_count": 15
+   },
+   "car_pl.bin": {
+    "hod2": 74,
+    "tod": 80,
+    "hod2_count": 31,
+    "tod_count": 31
+   },
+   "dolam.bin": {
+    "hod2": 75,
+    "tod": 81,
+    "hod2_count": 3,
+    "tod_count": 3
+   },
+   "door_1.bin": {
+    "hod2": 76,
+    "tod": 82,
+    "hod2_count": 6,
+    "tod_count": 6
+   },
+   "gameover_player.bin": {
+    "hod2": 77,
+    "tod": 83,
+    "hod2_count": 39,
+    "tod_count": 39
+   },
+   "gameover_route.bin": {
+    "hod2": 78,
+    "tod": 84,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "garasu.bin": {
+    "hod2": 79,
+    "tod": 85,
+    "hod2_count": 2,
+    "tod_count": 2
+   },
+   "tv.bin": {
+    "hod2": 80,
+    "tod": 86,
+    "hod2_count": 9,
+    "tod_count": 9
+   },
+   "hito_kao_baba.bin": {
+    "hod2": 81,
+    "tod": 87,
+    "hod2_count": 5,
+    "tod_count": 5
+   },
+   "hito_kao_boy.bin": {
+    "hod2": 82,
+    "tod": 88,
+    "hod2_count": 4,
+    "tod_count": 4
+   },
+   "hito_kao_gal.bin": {
+    "hod2": 83,
+    "tod": 89,
+    "hod2_count": 4,
+    "tod_count": 4
+   },
+   "hito_kao_garl.bin": {
+    "hod2": 84,
+    "tod": 90,
+    "hod2_count": 2,
+    "tod_count": 2
+   },
+   "hito_kao_man.bin": {
+    "hod2": 85,
+    "tod": 91,
+    "hod2_count": 4,
+    "tod_count": 4
+   },
+   "hito_kao_mario.bin": {
+    "hod2": 86,
+    "tod": 92,
+    "hod2_count": 5,
+    "tod_count": 5
+   },
+   "hito_kao_oyaji.bin": {
+    "hod2": 87,
+    "tod": 93,
+    "hod2_count": 9,
+    "tod_count": 9
+   },
+   "item_dia.bin": {
+    "hod2": 88,
+    "tod": 94,
+    "hod2_count": 2,
+    "tod_count": 2
+   },
+   "komono_1.bin": {
+    "hod2": 89,
+    "tod": 95,
+    "hod2_count": 6,
+    "tod_count": 8
+   },
+   "komono_2.bin": {
+    "hod2": 90,
+    "tod": 96,
+    "hod2_count": 4,
+    "tod_count": 4
+   },
+   "komono_3.bin": {
+    "hod2": 91,
+    "tod": 97,
+    "hod2_count": 6,
+    "tod_count": 6
+   },
+   "komono_4.bin": {
+    "hod2": 92,
+    "tod": 98,
+    "hod2_count": 0,
+    "tod_count": 3
+   },
+   "komono_5.bin": {
+    "hod2": 93,
+    "tod": 99,
+    "hod2_count": 3,
+    "tod_count": 3
+   },
+   "komono_6.bin": {
+    "hod2": 94,
+    "tod": 100,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "komono_7.bin": {
+    "hod2": 95,
+    "tod": 101,
+    "hod2_count": 5,
+    "tod_count": 5
+   },
+   "komono_8.bin": {
+    "hod2": 96,
+    "tod": 102,
+    "hod2_count": 0,
+    "tod_count": 0
+   },
+   "komono_anna.bin": {
+    "hod2": 97,
+    "tod": 103,
+    "hod2_count": 15,
+    "tod_count": 15
+   },
+   "komono_bar.bin": {
+    "hod2": 98,
+    "tod": 104,
+    "hod2_count": 28,
+    "tod_count": 28
+   },
+   "komono_barmae.bin": {
+    "hod2": 99,
+    "tod": 105,
+    "hod2_count": 10,
+    "tod_count": 10
+   },
+   "komono_boat.bin": {
+    "hod2": 100,
+    "tod": 106,
+    "hod2_count": 16,
+    "tod_count": 16
+   },
+   "komono_boss2.bin": {
+    "hod2": 101,
+    "tod": 107,
+    "hod2_count": 4,
+    "tod_count": 4
+   },
+   "komono_ido_oke.bin": {
+    "hod2": 102,
+    "tod": 108,
+    "hod2_count": 3,
+    "tod_count": 3
+   },
+   "komono_kanban.bin": {
+    "hod2": 103,
+    "tod": 109,
+    "hod2_count": 10,
+    "tod_count": 10
+   },
+   "komono_room.bin": {
+    "hod2": 104,
+    "tod": 110,
+    "hod2_count": 26,
+    "tod_count": 26
+   },
+   "komono_st1.bin": {
+    "hod2": 105,
+    "tod": 111,
+    "hod2_count": 17,
+    "tod_count": 17
+   },
+   "komono_st1b.bin": {
+    "hod2": 106,
+    "tod": 112,
+    "hod2_count": 13,
+    "tod_count": 13
+   },
+   "komono_st2.bin": {
+    "hod2": 107,
+    "tod": 113,
+    "hod2_count": 0,
+    "tod_count": 0
+   },
+   "komono_st4.bin": {
+    "hod2": 108,
+    "tod": 114,
+    "hod2_count": 15,
+    "tod_count": 15
+   },
+   "komono_st6.bin": {
+    "hod2": 109,
+    "tod": 115,
+    "hod2_count": 24,
+    "tod_count": 24
+   },
+   "komono_shop.bin": {
+    "hod2": 110,
+    "tod": 116,
+    "hod2_count": 3,
+    "tod_count": 3
+   },
+   "komono_shop2.bin": {
+    "hod2": 111,
+    "tod": 117,
+    "hod2_count": 4,
+    "tod_count": 4
+   },
+   "komono_souko.bin": {
+    "hod2": 112,
+    "tod": 118,
+    "hod2_count": 10,
+    "tod_count": 10
+   },
+   "komono_suimon.bin": {
+    "hod2": 113,
+    "tod": 119,
+    "hod2_count": 13,
+    "tod_count": 13
+   },
+   "komono_suimonie.bin": {
+    "hod2": 114,
+    "tod": 120,
+    "hod2_count": 19,
+    "tod_count": 19
+   },
+   "komono_title.bin": {
+    "hod2": 115,
+    "tod": 121,
+    "hod2_count": 7,
+    "tod_count": 10
+   },
+   "komono_tokeidai.bin": {
+    "hod2": 116,
+    "tod": 122,
+    "hod2_count": 8,
+    "tod_count": 8
+   },
+   "komono_uemiti.bin": {
+    "hod2": 117,
+    "tod": 123,
+    "hod2_count": 10,
+    "tod_count": 10
+   },
+   "komono_unga.bin": {
+    "hod2": 118,
+    "tod": 124,
+    "hod2_count": 6,
+    "tod_count": 6
+   },
+   "komono_venis.bin": {
+    "hod2": 119,
+    "tod": 125,
+    "hod2_count": 4,
+    "tod_count": 4
+   },
+   "kyoukai_garasu.bin": {
+    "hod2": 120,
+    "tod": 126,
+    "hod2_count": 4,
+    "tod_count": 4
+   },
+   "nment.bin": {
+    "hod2": 121,
+    "tod": 127,
+    "hod2_count": 57,
+    "tod_count": 57
+   },
+   "ranking.bin": {
+    "hod2": 122,
+    "tod": 128,
+    "hod2_count": 23,
+    "tod_count": 23
+   },
+   "rating.bin": {
+    "hod2": 123,
+    "tod": 129,
+    "hod2_count": 7,
+    "tod_count": 7
+   },
+   "result.bin": {
+    "hod2": 124,
+    "tod": 130,
+    "hod2_count": 39,
+    "tod_count": 39
+   },
+   "sanbasi.bin": {
+    "hod2": 125,
+    "tod": 131,
+    "hod2_count": 5,
+    "tod_count": 5
+   },
+   "st3_tika_bos.bin": {
+    "hod2": 126,
+    "tod": 132,
+    "hod2_count": 6,
+    "tod_count": 6
+   },
+   "tokei_gear.bin": {
+    "hod2": 127,
+    "tod": 133,
+    "hod2_count": 7,
+    "tod_count": 7
+   },
+   "tutorial.bin": {
+    "hod2": 128,
+    "tod": 134,
+    "hod2_count": 51,
+    "tod_count": 41
+   },
+   "water.bin": {
+    "hod2": 129,
+    "tod": 135,
+    "hod2_count": 9,
+    "tod_count": 9
+   },
+   "water_boat.bin": {
+    "hod2": 130,
+    "tod": 136,
+    "hod2_count": 7,
+    "tod_count": 7
+   },
+   "water_hamon.bin": {
+    "hod2": 131,
+    "tod": 137,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "znkage_dam.bin": {
+    "hod2": 132,
+    "tod": 138,
+    "hod2_count": 24,
+    "tod_count": 24
+   },
+   "harold.bin": {
+    "hod2": 133,
+    "tod": 139,
+    "hod2_count": 22,
+    "tod_count": 22
+   },
+   "znassb.bin": {
+    "hod2": 134,
+    "tod": 140,
+    "hod2_count": 27,
+    "tod_count": 29
+   },
+   "znchain.bin": {
+    "hod2": 135,
+    "tod": 141,
+    "hod2_count": 29,
+    "tod_count": 29
+   },
+   "zndina.bin": {
+    "hod2": 136,
+    "tod": 142,
+    "hod2_count": 15,
+    "tod_count": 15
+   },
+   "zngold.bin": {
+    "hod2": 137,
+    "tod": 143,
+    "hod2_count": 27,
+    "tod_count": 27
+   },
+   "znnick.bin": {
+    "hod2": 138,
+    "tod": 144,
+    "hod2_count": 24,
+    "tod_count": 24
+   },
+   "znnickb.bin": {
+    "hod2": 139,
+    "tod": 145,
+    "hod2_count": 22,
+    "tod_count": 22
+   },
+   "znsam2.bin": {
+    "hod2": 140,
+    "tod": 146,
+    "hod2_count": 28,
+    "tod_count": 28
+   },
+   "znsam2b.bin": {
+    "hod2": 141,
+    "tod": 147,
+    "hod2_count": 27,
+    "tod_count": 27
+   },
+   "znjikken1.bin": {
+    "hod2": 142,
+    "tod": 148,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "znjoe.bin": {
+    "hod2": 143,
+    "tod": 149,
+    "hod2_count": 32,
+    "tod_count": 32
+   },
+   "znkage.bin": {
+    "hod2": 144,
+    "tod": 150,
+    "hod2_count": 16,
+    "tod_count": 16
+   },
+   "znkager.bin": {
+    "hod2": 145,
+    "tod": 151,
+    "hod2_count": 18,
+    "tod_count": 18
+   },
+   "znkagex.bin": {
+    "hod2": 146,
+    "tod": 152,
+    "hod2_count": 19,
+    "tod_count": 19
+   },
+   "znken.bin": {
+    "hod2": 147,
+    "tod": 153,
+    "hod2_count": 29,
+    "tod_count": 29
+   },
+   "znebi2.bin": {
+    "hod2": 148,
+    "tod": 154,
+    "hod2_count": 14,
+    "tod_count": 14
+   },
+   "znebi3.bin": {
+    "hod2": 149,
+    "tod": 155,
+    "hod2_count": 14,
+    "tod_count": 14
+   },
+   "znebi4.bin": {
+    "hod2": 150,
+    "tod": 156,
+    "hod2_count": 14,
+    "tod_count": 14
+   },
+   "znele.bin": {
+    "hod2": 151,
+    "tod": 157,
+    "hod2_count": 15,
+    "tod_count": 15
+   },
+   "znonoo.bin": {
+    "hod2": 152,
+    "tod": 158,
+    "hod2_count": 28,
+    "tod_count": 33
+   },
+   "znonoopa.bin": {
+    "hod2": 153,
+    "tod": 159,
+    "hod2_count": 32,
+    "tod_count": 36
+   },
+   "samson.bin": {
+    "hod2": 154,
+    "tod": 160,
+    "hod2_count": 44,
+    "tod_count": 44
+   },
+   "zsass.bin": {
+    "hod2": 155,
+    "tod": 161,
+    "hod2_count": 23,
+    "tod_count": 27
+   },
+   "zskamere.bin": {
+    "hod2": 156,
+    "tod": 162,
+    "hod2_count": 22,
+    "tod_count": 22
+   },
+   "zslman.bin": {
+    "hod2": 157,
+    "tod": 163,
+    "hod2_count": 16,
+    "tod_count": 16
+   },
+   "zstin.bin": {
+    "hod2": 158,
+    "tod": 164,
+    "hod2_count": 24,
+    "tod_count": 22
+   },
+   "cat.bin": {
+    "hod2": 159,
+    "tod": 165,
+    "hod2_count": 5,
+    "tod_count": 5
+   },
+   "frog.bin": {
+    "hod2": 160,
+    "tod": 166,
+    "hod2_count": 10,
+    "tod_count": 10
+   },
+   "frog_gold.bin": {
+    "hod2": 161,
+    "tod": 167,
+    "hod2_count": 2,
+    "tod_count": 2
+   },
+   "mol.bin": {
+    "hod2": 162,
+    "tod": 168,
+    "hod2_count": 7,
+    "tod_count": 7
+   },
+   "zabat.bin": {
+    "hod2": 163,
+    "tod": 169,
+    "hod2_count": 2,
+    "tod_count": 2
+   },
+   "zabat_wing.bin": {
+    "hod2": 164,
+    "tod": 170,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "hitoc.bin": {
+    "hod2": 165,
+    "tod": 171,
+    "hod2_count": 20,
+    "tod_count": 20
+   },
+   "hito_baba.bin": {
+    "hod2": 166,
+    "tod": 172,
+    "hod2_count": 27,
+    "tod_count": 27
+   },
+   "hito_babann.bin": {
+    "hod2": 167,
+    "tod": 173,
+    "hod2_count": 16,
+    "tod_count": 16
+   },
+   "hito_boyaa.bin": {
+    "hod2": 168,
+    "tod": 174,
+    "hod2_count": 18,
+    "tod_count": 18
+   },
+   "hito_buru.bin": {
+    "hod2": 169,
+    "tod": 175,
+    "hod2_count": 21,
+    "tod_count": 21
+   },
+   "hito_fem.bin": {
+    "hod2": 170,
+    "tod": 176,
+    "hod2_count": 24,
+    "tod_count": 24
+   },
+   "hito_gal.bin": {
+    "hod2": 171,
+    "tod": 177,
+    "hod2_count": 15,
+    "tod_count": 15
+   },
+   "hito_gal2.bin": {
+    "hod2": 172,
+    "tod": 178,
+    "hod2_count": 15,
+    "tod_count": 15
+   },
+   "hito_gal3.bin": {
+    "hod2": 173,
+    "tod": 179,
+    "hod2_count": 17,
+    "tod_count": 17
+   },
+   "hito_galaa.bin": {
+    "hod2": 174,
+    "tod": 180,
+    "hod2_count": 15,
+    "tod_count": 15
+   },
+   "hito_galjk.bin": {
+    "hod2": 175,
+    "tod": 181,
+    "hod2_count": 20,
+    "tod_count": 20
+   },
+   "hito_galjkaa.bin": {
+    "hod2": 176,
+    "tod": 182,
+    "hod2_count": 19,
+    "tod_count": 19
+   },
+   "hito_garl.bin": {
+    "hod2": 177,
+    "tod": 183,
+    "hod2_count": 15,
+    "tod_count": 15
+   },
+   "hito_garl2.bin": {
+    "hod2": 178,
+    "tod": 184,
+    "hod2_count": 17,
+    "tod_count": 17
+   },
+   "hito_man.bin": {
+    "hod2": 179,
+    "tod": 185,
+    "hod2_count": 17,
+    "tod_count": 17
+   },
+   "hito_man2.bin": {
+    "hod2": 180,
+    "tod": 186,
+    "hod2_count": 18,
+    "tod_count": 18
+   },
+   "hito_manbest.bin": {
+    "hod2": 181,
+    "tod": 187,
+    "hod2_count": 19,
+    "tod_count": 19
+   },
+   "hito_mario.bin": {
+    "hod2": 182,
+    "tod": 188,
+    "hod2_count": 23,
+    "tod_count": 23
+   },
+   "hito_mario2.bin": {
+    "hod2": 183,
+    "tod": 189,
+    "hod2_count": 17,
+    "tod_count": 17
+   },
+   "hito_marioaa.bin": {
+    "hod2": 184,
+    "tod": 190,
+    "hod2_count": 20,
+    "tod_count": 20
+   },
+   "hito_oyaji.bin": {
+    "hod2": 185,
+    "tod": 191,
+    "hod2_count": 21,
+    "tod_count": 21
+   },
+   "hito_oyaji2.bin": {
+    "hod2": 186,
+    "tod": 192,
+    "hod2_count": 19,
+    "tod_count": 19
+   },
+   "hito_oyajiaa.bin": {
+    "hod2": 187,
+    "tod": 193,
+    "hod2_count": 17,
+    "tod_count": 17
+   },
+   "hito_oyajisagyo.bin": {
+    "hod2": 188,
+    "tod": 194,
+    "hod2_count": 16,
+    "tod_count": 16
+   },
+   "deka_musume.bin": {
+    "hod2": 189,
+    "tod": 195,
+    "hod2_count": 18,
+    "tod_count": 18
+   },
+   "player1.bin": {
+    "hod2": 190,
+    "tod": 196,
+    "hod2_count": 29,
+    "tod_count": 42
+   },
+   "player2.bin": {
+    "hod2": 191,
+    "tod": 197,
+    "hod2_count": 27,
+    "tod_count": 40
+   },
+   "player3.bin": {
+    "hod2": 192,
+    "tod": 198,
+    "hod2_count": 28,
+    "tod_count": 41
+   },
+   "player4.bin": {
+    "hod2": 193,
+    "tod": 199,
+    "hod2_count": 27,
+    "tod_count": 40
+   },
+   "player_gold.bin": {
+    "hod2": 194,
+    "tod": 200,
+    "hod2_count": 27,
+    "tod_count": 27
+   },
+   "hou.bin": {
+    "hod2": 195,
+    "tod": 201,
+    "hod2_count": 25,
+    "tod_count": 25
+   },
+   "logan.bin": {
+    "hod2": 196,
+    "tod": 202,
+    "hod2_count": 29,
+    "tod_count": 42
+   },
+   "deka_otoko.bin": {
+    "hod2": 197,
+    "tod": 203,
+    "hod2_count": 35,
+    "tod_count": 35
+   },
+   "curien.bin": {
+    "hod2": 198,
+    "tod": 204,
+    "hod2_count": 25,
+    "tod_count": 25
+   },
+   "hou_hod1.bin": {
+    "hod2": 199,
+    "tod": 205,
+    "hod2_count": 24,
+    "tod_count": 24
+   },
+   "logan_hod1.bin": {
+    "hod2": 200,
+    "tod": 206,
+    "hod2_count": 25,
+    "tod_count": 25
+   },
+   "boss1q.bin": {
+    "hod2": 201,
+    "tod": 207,
+    "hod2_count": 18,
+    "tod_count": 18
+   },
+   "boss1z.bin": {
+    "hod2": 202,
+    "tod": 208,
+    "hod2_count": 15,
+    "tod_count": 15
+   },
+   "boss1z_wing.bin": {
+    "hod2": 203,
+    "tod": 209,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "boss2.bin": {
+    "hod2": 204,
+    "tod": 210,
+    "hod2_count": 19,
+    "tod_count": 19
+   },
+   "boss3l.bin": {
+    "hod2": 205,
+    "tod": 211,
+    "hod2_count": 4,
+    "tod_count": 4
+   },
+   "boss3.bin": {
+    "hod2": 206,
+    "tod": 212,
+    "hod2_count": 7,
+    "tod_count": 7
+   },
+   "boss4.bin": {
+    "hod2": 207,
+    "tod": 213,
+    "hod2_count": 32,
+    "tod_count": 32
+   },
+   "boss5.bin": {
+    "hod2": 208,
+    "tod": 214,
+    "hod2_count": 23,
+    "tod_count": 18
+   },
+   "boss6.bin": {
+    "hod2": 209,
+    "tod": 215,
+    "hod2_count": 6,
+    "tod_count": 6
+   },
+   "b6boss1z.bin": {
+    "hod2": 210,
+    "tod": 216,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "b6boss1z_wing.bin": {
+    "hod2": 211,
+    "tod": 217,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "b6boss2.bin": {
+    "hod2": 212,
+    "tod": 218,
+    "hod2_count": 2,
+    "tod_count": 2
+   },
+   "b6boss3.bin": {
+    "hod2": 213,
+    "tod": 219,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "b6boss4.bin": {
+    "hod2": 214,
+    "tod": 220,
+    "hod2_count": 3,
+    "tod_count": 3
+   },
+   "b6boss5.bin": {
+    "hod2": 215,
+    "tod": 221,
+    "hod2_count": 2,
+    "tod_count": 2
+   },
+   "boss2_hod1.bin": {
+    "hod2": 216,
+    "tod": 222,
+    "hod2_count": 51,
+    "tod_count": 51
+   },
+   "boss3_hod1.bin": {
+    "hod2": 217,
+    "tod": 223,
+    "hod2_count": 23,
+    "tod_count": 23
+   },
+   "boss4_hod1.bin": {
+    "hod2": 218,
+    "tod": 224,
+    "hod2_count": 27,
+    "tod_count": 27
+   },
+   "buyo.bin": {
+    "hod2": 219,
+    "tod": 225,
+    "hod2_count": 4,
+    "tod_count": 4
+   },
+   "fish.bin": {
+    "hod2": 220,
+    "tod": 226,
+    "hod2_count": 16,
+    "tod_count": 16
+   },
+   "mouse.bin": {
+    "hod2": 221,
+    "tod": 227,
+    "hod2_count": 4,
+    "tod_count": 4
+   },
+   "owl.bin": {
+    "hod2": 222,
+    "tod": 228,
+    "hod2_count": 12,
+    "tod_count": 12
+   },
+   "zabat_hod1.bin": {
+    "hod2": 223,
+    "tod": 229,
+    "hod2_count": 3,
+    "tod_count": 3
+   },
+   "boss2_hane_hod1.bin": {
+    "hod2": 224,
+    "tod": 230,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "boss4_hrs_hod1.bin": {
+    "hod2": 225,
+    "tod": 231,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "boss4_kls_hod1.bin": {
+    "hod2": 226,
+    "tod": 232,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "boss4_mls_hod1.bin": {
+    "hod2": 227,
+    "tod": 233,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "test_1.bin": {
+    "hod2": 228,
+    "tod": 255,
+    "hod2_count": 155,
+    "tod_count": 155
+   },
+   "test_2.bin": {
+    "hod2": 229,
+    "tod": 256,
+    "hod2_count": 0,
+    "tod_count": 0
+   },
+   "test_3.bin": {
+    "hod2": 230,
+    "tod": 257,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "st1_1.bin": {
+    "hod2": 231,
+    "tod": 258,
+    "hod2_count": 85,
+    "tod_count": 85
+   },
+   "st1_1b.bin": {
+    "hod2": 232,
+    "tod": 259,
+    "hod2_count": 35,
+    "tod_count": 35
+   },
+   "st1_01.bin": {
+    "hod2": 233,
+    "tod": 260,
+    "hod2_count": 99,
+    "tod_count": 99
+   },
+   "st1_01b.bin": {
+    "hod2": 234,
+    "tod": 261,
+    "hod2_count": 42,
+    "tod_count": 42
+   },
+   "st1_01c.bin": {
+    "hod2": 235,
+    "tod": 262,
+    "hod2_count": 82,
+    "tod_count": 82
+   },
+   "st1_02.bin": {
+    "hod2": 236,
+    "tod": 263,
+    "hod2_count": 47,
+    "tod_count": 47
+   },
+   "st1_03.bin": {
+    "hod2": 237,
+    "tod": 264,
+    "hod2_count": 36,
+    "tod_count": 36
+   },
+   "st1_03b.bin": {
+    "hod2": 238,
+    "tod": 265,
+    "hod2_count": 84,
+    "tod_count": 84
+   },
+   "st1_03c.bin": {
+    "hod2": 239,
+    "tod": 266,
+    "hod2_count": 71,
+    "tod_count": 71
+   },
+   "st1_04.bin": {
+    "hod2": 240,
+    "tod": 267,
+    "hod2_count": 24,
+    "tod_count": 24
+   },
+   "st1_04b.bin": {
+    "hod2": 241,
+    "tod": 268,
+    "hod2_count": 56,
+    "tod_count": 56
+   },
+   "st1_04c.bin": {
+    "hod2": 242,
+    "tod": 269,
+    "hod2_count": 72,
+    "tod_count": 72
+   },
+   "st1_05.bin": {
+    "hod2": 243,
+    "tod": 270,
+    "hod2_count": 51,
+    "tod_count": 51
+   },
+   "st2_01.bin": {
+    "hod2": 244,
+    "tod": 271,
+    "hod2_count": 28,
+    "tod_count": 28
+   },
+   "st2_02.bin": {
+    "hod2": 245,
+    "tod": 272,
+    "hod2_count": 61,
+    "tod_count": 61
+   },
+   "st2_02b.bin": {
+    "hod2": 246,
+    "tod": 273,
+    "hod2_count": 31,
+    "tod_count": 31
+   },
+   "st2_03.bin": {
+    "hod2": 247,
+    "tod": 274,
+    "hod2_count": 76,
+    "tod_count": 76
+   },
+   "st2_04.bin": {
+    "hod2": 248,
+    "tod": 275,
+    "hod2_count": 62,
+    "tod_count": 62
+   },
+   "st2_05.bin": {
+    "hod2": 249,
+    "tod": 276,
+    "hod2_count": 42,
+    "tod_count": 42
+   },
+   "st2_06.bin": {
+    "hod2": 250,
+    "tod": 277,
+    "hod2_count": 82,
+    "tod_count": 82
+   },
+   "st2_06b.bin": {
+    "hod2": 251,
+    "tod": 278,
+    "hod2_count": 33,
+    "tod_count": 33
+   },
+   "st2_06c.bin": {
+    "hod2": 252,
+    "tod": 279,
+    "hod2_count": 46,
+    "tod_count": 46
+   },
+   "st2_07.bin": {
+    "hod2": 253,
+    "tod": 280,
+    "hod2_count": 107,
+    "tod_count": 107
+   },
+   "st2_08.bin": {
+    "hod2": 254,
+    "tod": 281,
+    "hod2_count": 79,
+    "tod_count": 79
+   },
+   "st2_09.bin": {
+    "hod2": 255,
+    "tod": 282,
+    "hod2_count": 13,
+    "tod_count": 13
+   },
+   "st2_10.bin": {
+    "hod2": 256,
+    "tod": 283,
+    "hod2_count": 67,
+    "tod_count": 67
+   },
+   "st2_11.bin": {
+    "hod2": 257,
+    "tod": 284,
+    "hod2_count": 55,
+    "tod_count": 55
+   },
+   "st2_11b.bin": {
+    "hod2": 258,
+    "tod": 285,
+    "hod2_count": 60,
+    "tod_count": 60
+   },
+   "st2_12.bin": {
+    "hod2": 259,
+    "tod": 286,
+    "hod2_count": 39,
+    "tod_count": 39
+   },
+   "st2_13.bin": {
+    "hod2": 260,
+    "tod": 287,
+    "hod2_count": 33,
+    "tod_count": 33
+   },
+   "st2_14.bin": {
+    "hod2": 261,
+    "tod": 288,
+    "hod2_count": 33,
+    "tod_count": 33
+   },
+   "st3.bin": {
+    "hod2": 262,
+    "tod": 289,
+    "hod2_count": 8,
+    "tod_count": 8
+   },
+   "st3_01.bin": {
+    "hod2": 263,
+    "tod": 290,
+    "hod2_count": 82,
+    "tod_count": 82
+   },
+   "st3_02.bin": {
+    "hod2": 264,
+    "tod": 291,
+    "hod2_count": 34,
+    "tod_count": 34
+   },
+   "st3_03.bin": {
+    "hod2": 265,
+    "tod": 292,
+    "hod2_count": 23,
+    "tod_count": 23
+   },
+   "st3_04.bin": {
+    "hod2": 266,
+    "tod": 293,
+    "hod2_count": 35,
+    "tod_count": 35
+   },
+   "st3_05.bin": {
+    "hod2": 267,
+    "tod": 294,
+    "hod2_count": 8,
+    "tod_count": 8
+   },
+   "st3_06.bin": {
+    "hod2": 268,
+    "tod": 295,
+    "hod2_count": 12,
+    "tod_count": 12
+   },
+   "st3_07.bin": {
+    "hod2": 269,
+    "tod": 296,
+    "hod2_count": 7,
+    "tod_count": 7
+   },
+   "st3_08.bin": {
+    "hod2": 270,
+    "tod": 297,
+    "hod2_count": 82,
+    "tod_count": 82
+   },
+   "st4.bin": {
+    "hod2": 271,
+    "tod": 298,
+    "hod2_count": 0,
+    "tod_count": 0
+   },
+   "st4_01.bin": {
+    "hod2": 272,
+    "tod": 299,
+    "hod2_count": 55,
+    "tod_count": 55
+   },
+   "st4_02.bin": {
+    "hod2": 273,
+    "tod": 300,
+    "hod2_count": 34,
+    "tod_count": 34
+   },
+   "st4_03.bin": {
+    "hod2": 274,
+    "tod": 301,
+    "hod2_count": 50,
+    "tod_count": 50
+   },
+   "st4_04.bin": {
+    "hod2": 275,
+    "tod": 302,
+    "hod2_count": 11,
+    "tod_count": 11
+   },
+   "st4_05.bin": {
+    "hod2": 276,
+    "tod": 303,
+    "hod2_count": 22,
+    "tod_count": 22
+   },
+   "st4_06.bin": {
+    "hod2": 277,
+    "tod": 304,
+    "hod2_count": 57,
+    "tod_count": 57
+   },
+   "st4_07.bin": {
+    "hod2": 278,
+    "tod": 305,
+    "hod2_count": 27,
+    "tod_count": 27
+   },
+   "st4_08.bin": {
+    "hod2": 279,
+    "tod": 306,
+    "hod2_count": 49,
+    "tod_count": 49
+   },
+   "st4_09.bin": {
+    "hod2": 280,
+    "tod": 307,
+    "hod2_count": 21,
+    "tod_count": 21
+   },
+   "st5.bin": {
+    "hod2": 281,
+    "tod": 308,
+    "hod2_count": 58,
+    "tod_count": 58
+   },
+   "st5_01.bin": {
+    "hod2": 282,
+    "tod": 309,
+    "hod2_count": 11,
+    "tod_count": 11
+   },
+   "st5_01b.bin": {
+    "hod2": 283,
+    "tod": 310,
+    "hod2_count": 8,
+    "tod_count": 8
+   },
+   "st5_02.bin": {
+    "hod2": 284,
+    "tod": 311,
+    "hod2_count": 9,
+    "tod_count": 9
+   },
+   "st5_02b.bin": {
+    "hod2": 285,
+    "tod": 312,
+    "hod2_count": 32,
+    "tod_count": 32
+   },
+   "st6_01.bin": {
+    "hod2": 286,
+    "tod": 313,
+    "hod2_count": 49,
+    "tod_count": 49
+   },
+   "st6_01b.bin": {
+    "hod2": 287,
+    "tod": 314,
+    "hod2_count": 28,
+    "tod_count": 28
+   },
+   "st_adver.bin": {
+    "hod2": 288,
+    "tod": 315,
+    "hod2_count": 0,
+    "tod_count": 0
+   },
+   "st_adver00.bin": {
+    "hod2": 289,
+    "tod": 316,
+    "hod2_count": 0,
+    "tod_count": 0
+   },
+   "st_adver01.bin": {
+    "hod2": 290,
+    "tod": 317,
+    "hod2_count": 69,
+    "tod_count": 69
+   },
+   "st_adver02.bin": {
+    "hod2": 291,
+    "tod": 318,
+    "hod2_count": 39,
+    "tod_count": 39
+   },
+   "st_adver03.bin": {
+    "hod2": 292,
+    "tod": 319,
+    "hod2_count": 52,
+    "tod_count": 52
+   },
+   "st_adver04.bin": {
+    "hod2": 293,
+    "tod": 320,
+    "hod2_count": 73,
+    "tod_count": 73
+   },
+   "st_adver05.bin": {
+    "hod2": 294,
+    "tod": 321,
+    "hod2_count": 0,
+    "tod_count": 0
+   },
+   "st_adver06.bin": {
+    "hod2": 295,
+    "tod": 322,
+    "hod2_count": 0,
+    "tod_count": 0
+   },
+   "st_adver07.bin": {
+    "hod2": 296,
+    "tod": 323,
+    "hod2_count": 0,
+    "tod_count": 0
+   },
+   "st_adver08.bin": {
+    "hod2": 297,
+    "tod": 324,
+    "hod2_count": 0,
+    "tod_count": 0
+   },
+   "st_org00.bin": {
+    "hod2": 298,
+    "tod": 325,
+    "hod2_count": 68,
+    "tod_count": 68
+   },
+   "st_org01.bin": {
+    "hod2": 299,
+    "tod": 326,
+    "hod2_count": 55,
+    "tod_count": 55
+   },
+   "st_org02.bin": {
+    "hod2": 300,
+    "tod": 327,
+    "hod2_count": 44,
+    "tod_count": 44
+   },
+   "st_org03.bin": {
+    "hod2": 301,
+    "tod": 328,
+    "hod2_count": 27,
+    "tod_count": 27
+   },
+   "etc_1.bin": {
+    "hod2": 302,
+    "tod": 329,
+    "hod2_count": 60,
+    "tod_count": 60
+   },
+   "etc_1_01.bin": {
+    "hod2": 303,
+    "tod": 330,
+    "hod2_count": 5,
+    "tod_count": 5
+   },
+   "etc_1_02.bin": {
+    "hod2": 304,
+    "tod": 331,
+    "hod2_count": 3,
+    "tod_count": 3
+   },
+   "etc_1_03.bin": {
+    "hod2": 305,
+    "tod": 332,
+    "hod2_count": 6,
+    "tod_count": 6
+   },
+   "etc_1_04.bin": {
+    "hod2": 306,
+    "tod": 333,
+    "hod2_count": 6,
+    "tod_count": 6
+   },
+   "etc_1_05.bin": {
+    "hod2": 307,
+    "tod": 334,
+    "hod2_count": 13,
+    "tod_count": 13
+   },
+   "etc_1_06.bin": {
+    "hod2": 308,
+    "tod": 335,
+    "hod2_count": 0,
+    "tod_count": 0
+   },
+   "etc_1_07.bin": {
+    "hod2": 309,
+    "tod": 336,
+    "hod2_count": 0,
+    "tod_count": 0
+   },
+   "etc_1_08.bin": {
+    "hod2": 310,
+    "tod": 337,
+    "hod2_count": 0,
+    "tod_count": 0
+   },
+   "etc_1_09.bin": {
+    "hod2": 311,
+    "tod": 338,
+    "hod2_count": 0,
+    "tod_count": 0
+   },
+   "etc_2.bin": {
+    "hod2": 312,
+    "tod": 339,
+    "hod2_count": 28,
+    "tod_count": 28
+   },
+   "etc_door.bin": {
+    "hod2": 313,
+    "tod": 342,
+    "hod2_count": 8,
+    "tod_count": 8
+   },
+   "etc_boy_kao.bin": {
+    "hod2": 314,
+    "tod": 343,
+    "hod2_count": 4,
+    "tod_count": 4
+   },
+   "etc_gal_kao.bin": {
+    "hod2": 315,
+    "tod": 344,
+    "hod2_count": 5,
+    "tod_count": 5
+   },
+   "etc_man_kao.bin": {
+    "hod2": 316,
+    "tod": 345,
+    "hod2_count": 8,
+    "tod_count": 8
+   },
+   "etc_oyaji_kao.bin": {
+    "hod2": 317,
+    "tod": 346,
+    "hod2_count": 9,
+    "tod_count": 9
+   },
+   "etc_komono_baba.bin": {
+    "hod2": 318,
+    "tod": 347,
+    "hod2_count": 3,
+    "tod_count": 3
+   },
+   "etc_komono_boy.bin": {
+    "hod2": 319,
+    "tod": 348,
+    "hod2_count": 5,
+    "tod_count": 5
+   },
+   "etc_komono_buru.bin": {
+    "hod2": 320,
+    "tod": 349,
+    "hod2_count": 3,
+    "tod_count": 3
+   },
+   "etc_komono_fem.bin": {
+    "hod2": 321,
+    "tod": 350,
+    "hod2_count": 3,
+    "tod_count": 3
+   },
+   "etc_komono_gal.bin": {
+    "hod2": 322,
+    "tod": 351,
+    "hod2_count": 12,
+    "tod_count": 12
+   },
+   "etc_komono_garl.bin": {
+    "hod2": 323,
+    "tod": 352,
+    "hod2_count": 6,
+    "tod_count": 6
+   },
+   "etc_komono_man.bin": {
+    "hod2": 324,
+    "tod": 353,
+    "hod2_count": 9,
+    "tod_count": 9
+   },
+   "etc_komono_mario.bin": {
+    "hod2": 325,
+    "tod": 354,
+    "hod2_count": 8,
+    "tod_count": 8
+   },
+   "etc_komono_oyaji.bin": {
+    "hod2": 326,
+    "tod": 355,
+    "hod2_count": 11,
+    "tod_count": 11
+   },
+   "scr_common.bin": {
+    "hod2": 327,
+    "tod": 356,
+    "hod2_count": 76,
+    "tod_count": 67
+   },
+   "scr_adx.bin": {
+    "hod2": 328,
+    "tod": 357,
+    "hod2_count": 31,
+    "tod_count": 31
+   },
+   "scr_back.bin": {
+    "hod2": 329,
+    "tod": 358,
+    "hod2_count": 20,
+    "tod_count": 20
+   },
+   "scr_back2.bin": {
+    "hod2": 330,
+    "tod": 359,
+    "hod2_count": 20,
+    "tod_count": 20
+   },
+   "scr_back3.bin": {
+    "hod2": 331,
+    "tod": 360,
+    "hod2_count": 20,
+    "tod_count": 20
+   },
+   "scr_back4.bin": {
+    "hod2": 332,
+    "tod": 361,
+    "hod2_count": 20,
+    "tod_count": 20
+   },
+   "scr_back5.bin": {
+    "hod2": 333,
+    "tod": 362,
+    "hod2_count": 20,
+    "tod_count": 20
+   },
+   "scr_boss.bin": {
+    "hod2": 334,
+    "tod": 363,
+    "hod2_count": 22,
+    "tod_count": 26
+   },
+   "scr_bunki.bin": {
+    "hod2": 335,
+    "tod": 365,
+    "hod2_count": 300,
+    "tod_count": 300
+   },
+   "scr_dokan.bin": {
+    "hod2": 338,
+    "tod": 366,
+    "hod2_count": 24,
+    "tod_count": 24
+   },
+   "scr_end.bin": {
+    "hod2": 339,
+    "tod": 367,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_etc_1.bin": {
+    "hod2": 340,
+    "tod": 369,
+    "hod2_count": 20,
+    "tod_count": 20
+   },
+   "scr_gameover.bin": {
+    "hod2": 341,
+    "tod": 370,
+    "hod2_count": 4,
+    "tod_count": 4
+   },
+   "scr_item.bin": {
+    "hod2": 342,
+    "tod": 371,
+    "hod2_count": 15,
+    "tod_count": 15
+   },
+   "scr_lisence.bin": {
+    "hod2": 343,
+    "tod": 408,
+    "hod2_count": 16,
+    "tod_count": 16
+   },
+   "scr_load.bin": {
+    "hod2": 344,
+    "tod": 409,
+    "hod2_count": 20,
+    "tod_count": 20
+   },
+   "scr_load2.bin": {
+    "hod2": 345,
+    "tod": 410,
+    "hod2_count": 20,
+    "tod_count": 20
+   },
+   "scr_opt_moji01.bin": {
+    "hod2": 346,
+    "tod": 411,
+    "hod2_count": 73,
+    "tod_count": 73
+   },
+   "scr_opt_moji02.bin": {
+    "hod2": 347,
+    "tod": 412,
+    "hod2_count": 73,
+    "tod_count": 73
+   },
+   "scr_opt_moji03.bin": {
+    "hod2": 348,
+    "tod": 413,
+    "hod2_count": 73,
+    "tod_count": 73
+   },
+   "scr_opt_moji04.bin": {
+    "hod2": 349,
+    "tod": 414,
+    "hod2_count": 73,
+    "tod_count": 73
+   },
+   "scr_opt_moji05.bin": {
+    "hod2": 350,
+    "tod": 415,
+    "hod2_count": 62,
+    "tod_count": 62
+   },
+   "scr_org.bin": {
+    "hod2": 351,
+    "tod": 416,
+    "hod2_count": 11,
+    "tod_count": 11
+   },
+   "scr_rank_bos01.bin": {
+    "hod2": 352,
+    "tod": 417,
+    "hod2_count": 20,
+    "tod_count": 20
+   },
+   "scr_rank_bos02.bin": {
+    "hod2": 353,
+    "tod": 418,
+    "hod2_count": 20,
+    "tod_count": 20
+   },
+   "scr_rank_bos03.bin": {
+    "hod2": 354,
+    "tod": 419,
+    "hod2_count": 20,
+    "tod_count": 20
+   },
+   "scr_rank_bos04.bin": {
+    "hod2": 355,
+    "tod": 420,
+    "hod2_count": 20,
+    "tod_count": 20
+   },
+   "scr_rank_bos05.bin": {
+    "hod2": 356,
+    "tod": 421,
+    "hod2_count": 20,
+    "tod_count": 20
+   },
+   "scr_rank_bos06.bin": {
+    "hod2": 357,
+    "tod": 422,
+    "hod2_count": 20,
+    "tod_count": 20
+   },
+   "scr_rank_bos07.bin": {
+    "hod2": 358,
+    "tod": 423,
+    "hod2_count": 20,
+    "tod_count": 20
+   },
+   "scr_rank_bos_all.bin": {
+    "hod2": 359,
+    "tod": 424,
+    "hod2_count": 140,
+    "tod_count": 140
+   },
+   "scr_ranking.bin": {
+    "hod2": 360,
+    "tod": 425,
+    "hod2_count": 128,
+    "tod_count": 128
+   },
+   "scr_ranking2.bin": {
+    "hod2": 361,
+    "tod": 426,
+    "hod2_count": 19,
+    "tod_count": 19
+   },
+   "scr_result.bin": {
+    "hod2": 362,
+    "tod": 427,
+    "hod2_count": 17,
+    "tod_count": 17
+   },
+   "scr_title.bin": {
+    "hod2": 365,
+    "tod": 428,
+    "hod2_count": 89,
+    "tod_count": 92
+   },
+   "scr_training.bin": {
+    "hod2": 366,
+    "tod": 429,
+    "hod2_count": 22,
+    "tod_count": 28
+   },
+   "scr_training2.bin": {
+    "hod2": 367,
+    "tod": 430,
+    "hod2_count": 20,
+    "tod_count": 20
+   },
+   "scr_training_game.bin": {
+    "hod2": 368,
+    "tod": 431,
+    "hod2_count": 29,
+    "tod_count": 62
+   },
+   "scr_training_sele.bin": {
+    "hod2": 369,
+    "tod": 432,
+    "hod2_count": 13,
+    "tod_count": 8
+   },
+   "scr_trn_byo.bin": {
+    "hod2": 370,
+    "tod": 433,
+    "hod2_count": 24,
+    "tod_count": 41
+   },
+   "scr_trn_com.bin": {
+    "hod2": 371,
+    "tod": 434,
+    "hod2_count": 7,
+    "tod_count": 6
+   },
+   "scr_trn_icon.bin": {
+    "hod2": 372,
+    "tod": 435,
+    "hod2_count": 6,
+    "tod_count": 6
+   },
+   "scr_tv.bin": {
+    "hod2": 373,
+    "tod": 436,
+    "hod2_count": 5,
+    "tod_count": 5
+   },
+   "scr_vmc.bin": {
+    "hod2": 374,
+    "tod": 437,
+    "hod2_count": 24,
+    "tod_count": 25
+   },
+   "scr_bosmater.bin": {
+    "hod2": 375,
+    "tod": 496,
+    "hod2_count": 4,
+    "tod_count": 4
+   },
+   "scr_water.bin": {
+    "hod2": 376,
+    "tod": 484,
+    "hod2_count": 10,
+    "tod_count": 10
+   },
+   "scr_jimaku.bin": {
+    "hod2": 377,
+    "tod": 485,
+    "hod2_count": 40,
+    "tod_count": 40
+   },
+   "scr_jimaku_adv.bin": {
+    "hod2": 378,
+    "tod": 486,
+    "hod2_count": 9,
+    "tod_count": 9
+   },
+   "scr_jimaku_e.bin": {
+    "hod2": 379,
+    "tod": 487,
+    "hod2_count": 73,
+    "tod_count": 73
+   },
+   "scr_jimaku_e2.bin": {
+    "hod2": 380,
+    "tod": 488,
+    "hod2_count": 73,
+    "tod_count": 73
+   },
+   "scr_jimaku_ending.bin": {
+    "hod2": 381,
+    "tod": 489,
+    "hod2_count": 20,
+    "tod_count": 20
+   },
+   "scr_jimaku_st2.bin": {
+    "hod2": 382,
+    "tod": 490,
+    "hod2_count": 48,
+    "tod_count": 48
+   },
+   "scr_jimaku_st3.bin": {
+    "hod2": 383,
+    "tod": 491,
+    "hod2_count": 44,
+    "tod_count": 44
+   },
+   "scr_jimaku_st4.bin": {
+    "hod2": 384,
+    "tod": 492,
+    "hod2_count": 27,
+    "tod_count": 27
+   },
+   "scr_jimaku_st5.bin": {
+    "hod2": 385,
+    "tod": 493,
+    "hod2_count": 29,
+    "tod_count": 29
+   },
+   "scr_jimaku_st6.bin": {
+    "hod2": 386,
+    "tod": 494,
+    "hod2_count": 21,
+    "tod_count": 22
+   },
+   "scr_jimaku_new.bin": {
+    "hod2": 387,
+    "tod": 495,
+    "hod2_count": 19,
+    "tod_count": 19
+   },
+   "scr_adver.bin": {
+    "hod2": 388,
+    "tod": 364,
+    "hod2_count": 21,
+    "tod_count": 21
+   },
+   "scr_endstaff.bin": {
+    "hod2": 389,
+    "tod": 368,
+    "hod2_count": 225,
+    "tod_count": 225
+   },
+   "scr_bosmater_st1.bin": {
+    "hod2": 390,
+    "tod": 497,
+    "hod2_count": 2,
+    "tod_count": 2
+   },
+   "scr_bosmater_st2.bin": {
+    "hod2": 391,
+    "tod": 498,
+    "hod2_count": 2,
+    "tod_count": 2
+   },
+   "scr_bosmater_st3.bin": {
+    "hod2": 392,
+    "tod": 499,
+    "hod2_count": 2,
+    "tod_count": 2
+   },
+   "scr_bosmater_st4.bin": {
+    "hod2": 393,
+    "tod": 500,
+    "hod2_count": 2,
+    "tod_count": 2
+   },
+   "scr_bosmater_st5.bin": {
+    "hod2": 394,
+    "tod": 501,
+    "hod2_count": 2,
+    "tod_count": 2
+   },
+   "scr_bosmater_st6.bin": {
+    "hod2": 395,
+    "tod": 502,
+    "hod2_count": 2,
+    "tod_count": 2
+   },
+   "scr_chapter_st1.bin": {
+    "hod2": 396,
+    "tod": 503,
+    "hod2_count": 9,
+    "tod_count": 9
+   },
+   "scr_chapter_st2.bin": {
+    "hod2": 397,
+    "tod": 504,
+    "hod2_count": 9,
+    "tod_count": 9
+   },
+   "scr_chapter_st3.bin": {
+    "hod2": 398,
+    "tod": 505,
+    "hod2_count": 9,
+    "tod_count": 9
+   },
+   "scr_chapter_st4.bin": {
+    "hod2": 399,
+    "tod": 506,
+    "hod2_count": 9,
+    "tod_count": 9
+   },
+   "scr_chapter_st5.bin": {
+    "hod2": 400,
+    "tod": 507,
+    "hod2_count": 9,
+    "tod_count": 9
+   },
+   "scr_chapter_st6.bin": {
+    "hod2": 401,
+    "tod": 508,
+    "hod2_count": 9,
+    "tod_count": 9
+   },
+   "scr_hinichi.bin": {
+    "hod2": 402,
+    "tod": 509,
+    "hod2_count": 375,
+    "tod_count": 375
+   },
+   "scr_item_00.bin": {
+    "hod2": 403,
+    "tod": 372,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_01.bin": {
+    "hod2": 404,
+    "tod": 373,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_02.bin": {
+    "hod2": 405,
+    "tod": 374,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_03.bin": {
+    "hod2": 406,
+    "tod": 375,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_04.bin": {
+    "hod2": 407,
+    "tod": 376,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_05.bin": {
+    "hod2": 408,
+    "tod": 377,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_06.bin": {
+    "hod2": 409,
+    "tod": 378,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_07.bin": {
+    "hod2": 410,
+    "tod": 379,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_08.bin": {
+    "hod2": 411,
+    "tod": 380,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_09.bin": {
+    "hod2": 412,
+    "tod": 381,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_10.bin": {
+    "hod2": 413,
+    "tod": 382,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_11.bin": {
+    "hod2": 414,
+    "tod": 383,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_12.bin": {
+    "hod2": 415,
+    "tod": 384,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_13.bin": {
+    "hod2": 416,
+    "tod": 385,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_14.bin": {
+    "hod2": 417,
+    "tod": 386,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_15.bin": {
+    "hod2": 418,
+    "tod": 387,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_16.bin": {
+    "hod2": 419,
+    "tod": 388,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_17.bin": {
+    "hod2": 420,
+    "tod": 389,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_18.bin": {
+    "hod2": 421,
+    "tod": 390,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_19.bin": {
+    "hod2": 422,
+    "tod": 391,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_20.bin": {
+    "hod2": 423,
+    "tod": 392,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_21.bin": {
+    "hod2": 424,
+    "tod": 393,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_22.bin": {
+    "hod2": 425,
+    "tod": 394,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_23.bin": {
+    "hod2": 426,
+    "tod": 395,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_24.bin": {
+    "hod2": 427,
+    "tod": 396,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_25.bin": {
+    "hod2": 428,
+    "tod": 397,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_26.bin": {
+    "hod2": 429,
+    "tod": 398,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_27.bin": {
+    "hod2": 430,
+    "tod": 399,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_28.bin": {
+    "hod2": 431,
+    "tod": 400,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_29.bin": {
+    "hod2": 432,
+    "tod": 401,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_30.bin": {
+    "hod2": 433,
+    "tod": 402,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_31.bin": {
+    "hod2": 434,
+    "tod": 403,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_32.bin": {
+    "hod2": 435,
+    "tod": 404,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_33.bin": {
+    "hod2": 436,
+    "tod": 405,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_item_all.bin": {
+    "hod2": 437,
+    "tod": 406,
+    "hod2_count": 34,
+    "tod_count": 34
+   },
+   "scr_itemc_all.bin": {
+    "hod2": 438,
+    "tod": 407,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_vmc_ctrl.bin": {
+    "hod2": 440,
+    "tod": 546,
+    "hod2_count": 1,
+    "tod_count": 1
+   },
+   "scr_vmc_cant.bin": {
+    "hod2": 441,
+    "tod": 545,
+    "hod2_count": 2,
+    "tod_count": 2
+   },
+   "scr_blood_red.bin": {
+    "hod2": 442,
+    "tod": 547,
+    "hod2_count": 39,
+    "tod_count": 39
+   },
+   "scr_blood_green.bin": {
+    "hod2": 443,
+    "tod": 548,
+    "hod2_count": 39,
+    "tod_count": 39
+   }
+  },
+  "hod2_only": [
+   "scr_dc_common.bin",
+   "scr_dc_taiken.bin",
+   "scr_setumei.bin",
+   "scr_setumei_e.bin",
+   "scr_dc_option.bin"
+  ],
+  "tod_only": [
+   [
+    26,
+    "boss5c.bin"
+   ],
+   [
+    27,
+    "boss5d.bin"
+   ],
+   [
+    28,
+    "boss5e.bin"
+   ],
+   [
+    29,
+    "boss5f.bin"
+   ],
+   [
+    30,
+    "boss5g.bin"
+   ],
+   [
+    31,
+    "boss5h.bin"
+   ],
+   [
+    234,
+    "tod_boxetc.bin"
+   ],
+   [
+    235,
+    "tod_wordpoly.bin"
+   ],
+   [
+    236,
+    "tod_item.bin"
+   ],
+   [
+    237,
+    "tod_item2.bin"
+   ],
+   [
+    238,
+    "tod_book.bin"
+   ],
+   [
+    239,
+    "tod_rank_ac.bin"
+   ],
+   [
+    240,
+    "tod_rank_drill.bin"
+   ],
+   [
+    241,
+    "tod_rank_pres.bin"
+   ],
+   [
+    242,
+    "tod_res_ac.bin"
+   ],
+   [
+    243,
+    "tod_res_ac2.bin"
+   ],
+   [
+    244,
+    "tod_res_drill.bin"
+   ],
+   [
+    245,
+    "tod_ext01.bin"
+   ],
+   [
+    246,
+    "tod_ext02.bin"
+   ],
+   [
+    247,
+    "tod_ext03.bin"
+   ],
+   [
+    248,
+    "tod_ext04.bin"
+   ],
+   [
+    249,
+    "tod_ext05.bin"
+   ],
+   [
+    250,
+    "tod_les_notepc.bin"
+   ],
+   [
+    251,
+    "tod_les_etc.bin"
+   ],
+   [
+    252,
+    "tod_les_stage2.bin"
+   ],
+   [
+    253,
+    "tod_les_stage4.bin"
+   ],
+   [
+    254,
+    "tod_les_blaster.bin"
+   ],
+   [
+    340,
+    "tod_etc.bin"
+   ],
+   [
+    341,
+    "tod_etc2.bin"
+   ],
+   [
+    438,
+    "scr_tod_game.bin"
+   ],
+   [
+    439,
+    "scr_tod_time.bin"
+   ],
+   [
+    440,
+    "scr_tod_tutr.bin"
+   ],
+   [
+    441,
+    "scr_tod_ssel.bin"
+   ],
+   [
+    442,
+    "scr_tod_msel.bin"
+   ],
+   [
+    443,
+    "scr_tod_boss.bin"
+   ],
+   [
+    444,
+    "scr_tod_cres.bin"
+   ],
+   [
+    445,
+    "scr_tod_etc1.bin"
+   ],
+   [
+    446,
+    "scr_tod_etc2.bin"
+   ],
+   [
+    447,
+    "scr_tod_etc3.bin"
+   ],
+   [
+    448,
+    "scr_tod_boss1.bin"
+   ],
+   [
+    449,
+    "scr_tod_boss2.bin"
+   ],
+   [
+    450,
+    "scr_tod_boss3.bin"
+   ],
+   [
+    451,
+    "scr_tod_boss4.bin"
+   ],
+   [
+    452,
+    "scr_tod_boss5.bin"
+   ],
+   [
+    453,
+    "scr_tod_boss6.bin"
+   ],
+   [
+    454,
+    "scr_tod_sirei00.bin"
+   ],
+   [
+    455,
+    "scr_tod_sirei01.bin"
+   ],
+   [
+    456,
+    "scr_tod_sirei02.bin"
+   ],
+   [
+    457,
+    "scr_tod_sirei03.bin"
+   ],
+   [
+    458,
+    "scr_tod_sirei04.bin"
+   ],
+   [
+    459,
+    "scr_tod_sirei05.bin"
+   ],
+   [
+    460,
+    "scr_tod_sirei06.bin"
+   ],
+   [
+    461,
+    "scr_tod_sirei07.bin"
+   ],
+   [
+    462,
+    "scr_tod_sirei08.bin"
+   ],
+   [
+    463,
+    "scr_tod_sirei09.bin"
+   ],
+   [
+    464,
+    "scr_tod_sirei10.bin"
+   ],
+   [
+    465,
+    "scr_tod_profile.bin"
+   ],
+   [
+    466,
+    "scr_tod_ext01.bin"
+   ],
+   [
+    467,
+    "scr_tod_ext02.bin"
+   ],
+   [
+    468,
+    "scr_tod_ext03.bin"
+   ],
+   [
+    469,
+    "scr_tod_ext04.bin"
+   ],
+   [
+    470,
+    "scr_tod_ext05.bin"
+   ],
+   [
+    471,
+    "scr_tod_book.bin"
+   ],
+   [
+    472,
+    "scr_tod_rank_pres.bin"
+   ],
+   [
+    473,
+    "scr_tod_res_ac.bin"
+   ],
+   [
+    474,
+    "scr_tod_res_boss.bin"
+   ],
+   [
+    475,
+    "scr_tod_res_drill.bin"
+   ],
+   [
+    476,
+    "scr_tod_option.bin"
+   ],
+   [
+    477,
+    "scr_tod_dialog.bin"
+   ],
+   [
+    478,
+    "scr_tod_les_no_pallet.bin"
+   ],
+   [
+    479,
+    "scr_tod_les_icon.bin"
+   ],
+   [
+    480,
+    "scr_tod_org.bin"
+   ],
+   [
+    481,
+    "scr_tod_password.bin"
+   ],
+   [
+    482,
+    "scr_tod_vscpu.bin"
+   ],
+   [
+    483,
+    "scr_tod_vscpu2.bin"
+   ],
+   [
+    510,
+    "scr_tod_itm_niku.bin"
+   ],
+   [
+    511,
+    "scr_tod_itm_life.bin"
+   ],
+   [
+    512,
+    "scr_tod_itm_coin.bin"
+   ],
+   [
+    513,
+    "scr_tod_itm_diamond.bin"
+   ],
+   [
+    514,
+    "scr_tod_itm_frog.bin"
+   ],
+   [
+    515,
+    "scr_tod_itm_burger.bin"
+   ],
+   [
+    516,
+    "scr_tod_itm_zombi.bin"
+   ],
+   [
+    517,
+    "scr_tod_itm_jyuunin.bin"
+   ],
+   [
+    518,
+    "scr_tod_itm_resort.bin"
+   ],
+   [
+    519,
+    "scr_tod_itm_tinseizai.bin"
+   ],
+   [
+    520,
+    "scr_tod_itm_hustledrink.bin"
+   ],
+   [
+    521,
+    "scr_tod_itm_doseigo.bin"
+   ],
+   [
+    522,
+    "scr_tod_itm_gold.bin"
+   ],
+   [
+    523,
+    "scr_tod_itm_category.bin"
+   ],
+   [
+    524,
+    "scr_tod_itm_memo.bin"
+   ],
+   [
+    525,
+    "scr_tod_itm_godhand.bin"
+   ],
+   [
+    526,
+    "scr_tod_itm_kaenbin.bin"
+   ],
+   [
+    527,
+    "scr_tod_itm_ryusansui.bin"
+   ],
+   [
+    528,
+    "scr_tod_itm_slowgus.bin"
+   ],
+   [
+    529,
+    "scr_tod_itm_stungus.bin"
+   ],
+   [
+    530,
+    "scr_tod_itm_itamidome.bin"
+   ],
+   [
+    531,
+    "scr_tod_itm_pendant.bin"
+   ],
+   [
+    532,
+    "scr_tod_itm_save.bin"
+   ],
+   [
+    533,
+    "scr_tod_les_01.bin"
+   ],
+   [
+    534,
+    "scr_tod_les_02.bin"
+   ],
+   [
+    535,
+    "scr_tod_les_03.bin"
+   ],
+   [
+    536,
+    "scr_tod_les_04.bin"
+   ],
+   [
+    537,
+    "scr_tod_les_alph.bin"
+   ],
+   [
+    538,
+    "scr_tod_les_com.bin"
+   ],
+   [
+    539,
+    "scr_tod_les_fukidasi.bin"
+   ],
+   [
+    540,
+    "scr_tod_les_hand.bin"
+   ],
+   [
+    541,
+    "scr_tod_les_kana.bin"
+   ],
+   [
+    542,
+    "scr_tod_les_title.bin"
+   ],
+   [
+    543,
+    "scr_tod_org_p1.bin"
+   ],
+   [
+    544,
+    "scr_tod_org_p2.bin"
+   ]
+  ]
+ },
+ "evt": {
+  "hod2": [
+   "STAGE_COM.bin",
+   "STAGE_COM2.bin",
+   "START_COIN.bin",
+   "STAGE1_SE.bin",
+   "STAGE2_SE.bin",
+   "STAGE3_SE.bin",
+   "STAGE4_SE.bin",
+   "STAGE5_SE.bin",
+   "STAGE6_SE.bin",
+   "adv2evtbl.bin",
+   "advevtbl.bin",
+   "comevtbl.bin",
+   "endevtbl.bin",
+   "st1evtbl.bin",
+   "st2evtbl.bin",
+   "st3evtbl.bin",
+   "st4evtbl.bin",
+   "st5evtbl.bin",
+   "st6evtbl.bin",
+   "trnevtbl.bin"
+  ],
+  "tod": [
+   "adv2evtbl.bin",
+   "advevtbl.bin",
+   "comevtbl.bin",
+   "endevtbl.bin",
+   "st1evtbl.bin",
+   "st2evtbl.bin",
+   "st3evtbl.bin",
+   "st4evtbl.bin",
+   "st5evtbl.bin",
+   "st6evtbl.bin",
+   "traevtbl.bin",
+   "trnevtbl.bin",
+   "lesevtbl.bin"
+  ]
+ },
+ "coli": {
+  "hod2": [
+   "bs1.bin",
+   "bs2.bin",
+   "bs3.bin",
+   "bs4.bin",
+   "bs5.bin",
+   "bs6.bin",
+   "coli0.bin",
+   "coli1.bin",
+   "coli2.bin",
+   "coli3.bin",
+   "coli4.bin",
+   "coli5.bin",
+   "coli6.bin",
+   "coliT.bin"
+  ],
+  "tod": [
+   "coli0.bin",
+   "coli1.bin",
+   "coli2.bin",
+   "coli3.bin",
+   "coli4.bin",
+   "coli5.bin",
+   "coli6.bin",
+   "coli2.bin",
+   "coliT.bin"
+  ]
+ }
+}

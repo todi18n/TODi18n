@@ -1,14 +1,14 @@
 #pragma once
 
-// HOTD2 sound ids -> files, from the tables used by Snd_PlayGameSound 0x0041CFD0 (see notes/agents/sound.md).
+// Typing of the Dead sound ids -> files, from the Tod_e.exe tables used by FUN_00494A20 (Hod2: Snd_PlayGameSound 0x0041CFD0) (see the old sound note (removed)).
 //
 // A sound id is a 32-bit value; the top nibble selects the category:
-//   0x0xxxxxxx  SE     exact match in the SE table 0x005845F8 (0x34-byte records: u32 id, char file[0x30]),
+//   0x0xxxxxxx  SE     exact match in the SE table 0x005CA658 (0x34-byte records: u32 id, char file[0x30]),
 //                      file under Sound\SE\. Ids look like (sample << 16) | (bank << 8) | 0xA9 (Dreamcast
 //                      sound-driver packing; the PC code only compares whole ids).
-//   0x1xxxxxxx  BGM    index = id & 0xFFF into one of two char* tables (0x00580354 "AR" set, 0x005803F8
+//   0x1xxxxxxx  BGM    index = id & 0xFFF into one of two char* tables (0x005C3CC0 "AR" set, 0x005C3D68
 //                      alternate set), file under Sound\BGM\.
-//   0x2xxxxxxx  Voice  index = id & 0xFFF into 0x00580448 (0x24-byte records: u16 group, s16 number, char file[0x20]),
+//   0x2xxxxxxx  Voice  index = id & 0xFFF into 0x005C3DB8 (0x24-byte records: u16 group, s16 number, char file[0x20]),
 //                      file under Sound\Voice\. number == -1 marks an empty slot.
 //   0x8xxxxxxx  stop commands (0x80000000 stop BGM, 0x80000001 stop all SE, 0x80000002 stop voice).
 //   0x000100A0  "SS_SND_ALL_SOUND_OFF" (a no-op on PC), 0 = nothing.
@@ -17,17 +17,14 @@
 #include <string>
 #include <vector>
 
+#include "game/tod_tables.h"
+
 namespace game {
 
 class ExeImage;
 class TypingReference;
 struct TypingReferenceSound;
 struct SoundLoopRegion { uint32_t startFrame = 0, endFrame = 0, sampleRate = 0; };
-struct NaomiSound {
-    uint32_t index = 0; // 0..19: standard BGM table index; larger: verified PC effect ID
-    std::string path;
-    SoundLoopRegion region;
-};
 constexpr uint32_t kTypingSoundFlag = 0x40000000u;
 
 struct SeEntry {
@@ -43,21 +40,21 @@ struct VoiceEntry {
 
 class SoundTable {
 public:
-    static constexpr uint32_t kSeTable = 0x005845F8;
-    static constexpr uint32_t kVoiceTable = 0x00580448;
-    static constexpr uint32_t kBgmTableA = 0x00580354;   // "_AR" tracks (default)
-    static constexpr uint32_t kBgmTableB = 0x005803F8;   // alternate tracks (game state 6 and 0x009CA08C == 0)
-    static constexpr uint32_t kLoopSeList = 0x005887FC;  // SE ids played looped, -1 terminated
-    static constexpr uint32_t kLoopOffList = 0x005888B0; // parallel list: "_OFF" ids that stop all looped SE
-    static constexpr int kVoiceCount = 467;              // records up to the SE table
+    // Tod_e.exe tables (audio-ui.md section 1; FUN_00494A20 is the original's reader)
+    static constexpr uint32_t kSeTable = tod::kSeTable;            // 0x5CA658, 0x34-byte records {u32 id, char file[0x30]}
+    static constexpr uint32_t kVoiceTable = tod::kVoiceTable;      // 0x5C3DB8, 0x24-byte records
+    static constexpr uint32_t kBgmTableA = tod::kBgmTableA;        // 0x5C3CC0 "_AR" tracks (default)
+    static constexpr uint32_t kBgmTableB = tod::kBgmTableB;        // 0x5C3D68 alternate tracks (game state 6 and altFlag == 0)
+    static constexpr uint32_t kLoopSeList = tod::kSeLoopIds;       // 0x5CE9C8 SE ids played looped, -1 terminated
+    static constexpr uint32_t kLoopOffList = tod::kSeLoopOffIds;   // 0x5CEA80 parallel list: "_OFF" ids that stop all looped SE
+    static constexpr int kSeCount = 332;                 // no terminator record in Tod_e: the table ends where the loop list starts
+    static constexpr int kVoiceCount = 744;              // records up to the SE table
     static constexpr int kBgmCountA = 41;                // table A runs into table B
     static constexpr int kBgmCountB = 20;                // table B runs into the voice table
 
     bool Load(const ExeImage& exe);
     void SetTypingReference(const TypingReference* reference) { typing_ = reference; }
     const TypingReferenceSound* TypingSound(uint32_t id) const;
-    void SetNaomiSound(const std::vector<NaomiSound>* sounds) { naomi_ = sounds; }
-    const NaomiSound* FindNaomiSound(int index) const;
 
     const std::vector<SeEntry>& Se() const { return se_; }
     const std::vector<VoiceEntry>& Voices() const { return voices_; }
@@ -74,7 +71,6 @@ private:
     std::vector<std::string> bgmA_, bgmB_;
     std::vector<uint32_t> loopIds_, loopOffIds_;
     const TypingReference* typing_ = nullptr;
-    const std::vector<NaomiSound>* naomi_ = nullptr;
 };
 
 // Game state that Snd_PlayGameSound reads.

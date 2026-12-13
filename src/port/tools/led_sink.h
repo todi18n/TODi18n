@@ -1,21 +1,25 @@
 #pragma once
-// Key light stream: the tutorial laptop's glowing keys on a Unix-domain socket (HOTD2_LEDS=/path/to/socket; on Windows HOTD2_LEDS=PORT or
+// Key light stream: the tutorial laptop's glowing keys on a Unix-domain socket (TOD_LEDS=/path/to/socket; on Windows TOD_LEDS=PORT or
 // 127.0.0.1:PORT, a TCP socket that only listens on the loopback interface), so a script can
 // light the same keys on a real keyboard (tools/keychron_leds.py). The game listens, any number of clients connect, and every client gets one
 // text line whenever the state changes: "K <index>:<level> <index>:<level> ...\n" while the tutorial keyboard runs (indices of the game's key
 // table, see World::TutorialLitKeys; level in percent; a bare "K\n" when no key glows), "-\n" when it does not run. A new client first
-// receives the current state. Nothing listens unless HOTD2_LEDS is set.
+// receives the current state. Nothing listens unless TOD_LEDS is set.
 #ifdef _WIN32
 #include <winsock2.h>
 #include <ws2tcpip.h>
 
 #include <algorithm>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
 
+#include "keychron_hid.h"
+
 namespace port {
 
+// The stream can also go straight to a Keychron C3 Pro 8K plugged into this machine (OpenKeyboard, keychron_hid.h).
 class LedSink {
 public:
     ~LedSink() {
@@ -46,9 +50,23 @@ public:
         }
         return true;
     }
-    bool Active() const { return fd_ != INVALID_SOCKET; }
-    bool HasClients() const { return !clients_.empty(); }
+    // The keyboard itself, no TOD_LEDS and no helper process; false when there is no such keyboard.
+    bool OpenKeyboard() {
+        auto kb = std::make_unique<KeychronHid>();
+        if (!kb->Open()) return false;
+        kb_ = std::move(kb);
+        return true;
+    }
+    bool Active() const { return fd_ != INVALID_SOCKET || kb_; }
+    bool HasClients() const { return !clients_.empty() || kb_; }
     void Update(bool active, const std::vector<std::pair<int, float>>& lit) {
+        std::string line = active ? "K" : "-";
+        if (active) for (const auto& [index, level] : lit) line += " " + std::to_string(index) + ":" + std::to_string(int(level * 100.f + .5f));
+        line += "\n";
+        if (kb_ && line != kbLast_) {
+            kbLast_ = line;
+            kb_->Set(line);
+        }
         if (fd_ == INVALID_SOCKET) return;
         std::vector<SOCKET> fresh;
         for (;;) {
@@ -60,9 +78,6 @@ public:
             fresh.push_back(c);
         }
         if (clients_.empty()) return;
-        std::string line = active ? "K" : "-";
-        if (active) for (const auto& [index, level] : lit) line += " " + std::to_string(index) + ":" + std::to_string(int(level * 100.f + .5f));
-        line += "\n";
         for (SOCKET c : fresh) Send(c, line);
         if (line == last_ && fresh.empty()) return;
         last_ = line;
@@ -81,11 +96,14 @@ private:
     bool started_ = false;
     std::string last_ = "-\n";
     std::vector<SOCKET> clients_;
+    std::unique_ptr<KeychronHid> kb_;
+    std::string kbLast_;
 };
 
 }  // namespace port
 #else
 #include <algorithm>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -94,6 +112,8 @@ private:
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <unistd.h>
+
+#include "keychron_hid.h"
 
 namespace port {
 
@@ -123,10 +143,26 @@ public:
         fcntl(fd_, F_SETFL, fcntl(fd_, F_GETFL) | O_NONBLOCK);
         return true;
     }
-    bool Active() const { return fd_ >= 0; }
-    bool HasClients() const { return !clients_.empty(); }  // (a client that connected since the last Update is not counted yet)
+    // The keyboard itself, no TOD_LEDS and no helper process; false when there is no such keyboard or no permission for it (udev rule).
+    bool OpenKeyboard() {
+        auto kb = std::make_unique<KeychronHid>();
+        if (!kb->Open()) return false;
+        kb_ = std::move(kb);
+        return true;
+    }
+    bool Active() const { return fd_ >= 0 || kb_; }
+    bool HasClients() const { return !clients_.empty() || kb_; }  // (a client that connected since the last Update is not counted yet)
     // Call once per frame with the glowing keys (index, level): accepts new clients and sends the line when the set changed.
     void Update(bool active, const std::vector<std::pair<int, float>>& lit) {
+        if (kb_) {
+            std::string line = active ? "K" : "-";
+            if (active) for (const auto& [index, level] : lit) line += " " + std::to_string(index) + ":" + std::to_string(int(level * 100.f + .5f));
+            line += "\n";
+            if (line != kbLast_) {
+                kbLast_ = line;
+                kb_->Set(line);
+            }
+        }
         if (fd_ < 0) return;
         std::vector<int> fresh;
         for (;;) {
@@ -155,8 +191,9 @@ public:
 private:
     static bool Send(int fd, const std::string& s) { return send(fd, s.data(), s.size(), MSG_NOSIGNAL | MSG_DONTWAIT) == ssize_t(s.size()); }
     int fd_ = -1;
-    std::string path_, last_ = "-\n";
+    std::string path_, last_ = "-\n", kbLast_;
     std::vector<int> clients_;
+    std::unique_ptr<KeychronHid> kb_;
 };
 
 }  // namespace port

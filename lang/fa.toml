@@ -1,0 +1,57 @@
+# Persian (Iran) profile, the Arabic-script profile of lang/ar.toml with the
+# Persian letter set; see lang/ar.toml for how joined letters, the connector
+# and right to left work, and lang/de.toml for the field descriptions.
+# Persian has 26 letters that join the next one (the 24 of the alphabet plus
+# ئ and the Persian ک گ ی), which are exactly the 26 letter pairs. The ten
+# that never join (ا آ د ذ ر ز ژ و ؤ ء) are on the digits.
+# Not in the profile: the vowel marks, the zero-width non-joiner and the
+# Persian digits.
+# Typed on the Persian layout (X `ir`). Without it the words cannot be typed
+# (no ASCII spellings: the Latin letters are all cells).
+
+name = "فارسی"
+menu = "Persian"
+weight = 5
+rtl = true
+# DejaVu Sans has پ چ ژ ک گ ی ه and the regular weight keeps the loops open
+font = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+advance = 1.0
+connector = ":"
+
+[letters]
+"ب" = { cell = "A", render = "ب", joins = true }
+"پ" = { cell = "B", render = "پ", joins = true }
+"ت" = { cell = "C", render = "ت", joins = true }
+"ث" = { cell = "D", render = "ث", joins = true }
+"ج" = { cell = "E", render = "ج", joins = true }
+"چ" = { cell = "F", render = "چ", joins = true }
+"ح" = { cell = "G", render = "ح", joins = true }
+"خ" = { cell = "H", render = "خ", joins = true }
+"س" = { cell = "I", render = "س", joins = true }
+"ش" = { cell = "J", render = "ش", joins = true }
+"ص" = { cell = "K", render = "ص", joins = true }
+"ض" = { cell = "L", render = "ض", joins = true }
+"ط" = { cell = "M", render = "ط", joins = true }
+"ظ" = { cell = "N", render = "ظ", joins = true }
+"ع" = { cell = "O", render = "ع", joins = true }
+"غ" = { cell = "P", render = "غ", joins = true }
+"ف" = { cell = "Q", render = "ف", joins = true }
+"ق" = { cell = "R", render = "ق", joins = true }
+"ک" = { cell = "S", render = "ک", joins = true }
+"گ" = { cell = "T", render = "گ", joins = true }
+"ل" = { cell = "U", render = "ل", joins = true }
+"م" = { cell = "V", render = "م", joins = true }
+"ن" = { cell = "W", render = "ن", joins = true }
+"ه" = { cell = "X", render = "ه", joins = true }
+"ی" = { cell = "Y", render = "ی", joins = true }
+"ئ" = { cell = "Z", render = "ئ", joins = true }
+"ا" = { cell = "1", render = "ا" }
+"آ" = { cell = "2", render = "آ" }
+"د" = { cell = "3", render = "د" }
+"ذ" = { cell = "4", render = "ذ" }
+"ر" = { cell = "5", render = "ر" }
+"ز" = { cell = "6", render = "ز" }
+"ژ" = { cell = "7", render = "ژ" }
+"و" = { cell = "8", render = "و" }
+"ؤ" = { cell = "9", render = "ؤ" }
+"ء" = { cell = "0", render = "ء" }

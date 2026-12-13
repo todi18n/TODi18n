@@ -17,7 +17,7 @@ Outside a round (menus, pause) the keyboard shows its own colours. Code: `Gamepl
 
 ## How it works
 
-1. The port streams the glowing keys on a Unix socket when it is started with `HOTD2_LEDS=/path/to/socket`
+1. The port streams the glowing keys on a Unix socket when it is started with `TOD_LEDS=/path/to/socket`
    (`src/port/tools/led_sink.h`, `World::TutorialLitKeys`). One text line per change: `K <index>:<level> ...` while the tutorial
    keyboard runs, `-` when it does not. Indices are positions of the game's key table (US positions), so every language layout works.
 2. `tools/keychron_leds.py` reads the stream and writes the colours of the keys to the keyboard over its Raw HID interface with
@@ -28,8 +28,10 @@ Outside a round (menus, pause) the keyboard shows its own colours. Code: `Gamepl
 ## Requirements
 
 - Keychron C3 Pro 8K, ISO layout (USB `3434:0531`), wired, running Keychron's firmware with per-key RGB (the factory firmware does).
-  Its keyboard must be in the per-key (solid) effect, e.g. set up once in https://launcher.keychron.com. Other boards need their own
-  LED table in the script (`LED`).
+  The colours only show in the per-key effect (effect id 23 on this firmware; 24 is the mixed effect and ignores them). The script
+  switches to it while keys glow and back to the keyboard's own effect when they stop (RAM only, via VIA `0x07 3 2 <id>`; the lightbulb
+  key does the same by hand). Found on pi3 2026-12-05: after a replug the keyboard sat in effect 24 and nothing glowed. Other boards
+  need their own LED table (`LED`) and effect id (`PER_KEY_EFFECT`).
 - Python 3, no extra packages.
 - Access to the keyboard's Raw HID node without root (below).
 
@@ -45,30 +47,35 @@ logged in at the desktop (`uaccess`); the keyboard interface itself stays root-o
 then unplug and replug the keyboard. Check: `ls -l /dev/hidraw*` shows `crw-rw----+` for one node of the Keychron.
 The rule needs two lines because the vendor/product and the interface number belong to different udev parents.
 
-## Windows (no udev)
+## Linux: the game lights the keys itself (since 2026-12-11)
 
-Windows needs no rule and no admin rights: the Raw HID interface (usage page 0xFF60) of a keyboard can be opened by any user (only the
-keyboard collection itself is protected). Two things differ from Linux because there is no udev and Python's `hidraw` files do not exist:
+`todi18n` / `tod` find the keyboard's Raw HID node in `/dev/hidraw*` (USB 3434:0531, interface 1) and talk to it with the same code as on
+Windows (`src/port/tools/keychron_hid.h`), unless `TOD_LEDS` is set. No Python and no second process. The only requirement is access to that
+node, which the udev rule gives: the .deb installs `/usr/lib/udev/rules.d/70-todi18n-keychron.rules` (uaccess for a logged-in desktop user, group
+`plugdev` for a console session) and applies it to a plugged-in keyboard when the package is installed. Without access, or without the keyboard, nothing
+happens. `tools/keychron_leds.py` and the rules in `tools/udev/` stay for development and for running the helper by hand.
 
-- The game streams on a loopback TCP port instead of a Unix socket (`HOTD2_LEDS=25995` or `127.0.0.1:25995`; it never listens on another interface).
-- `tools/keychron_leds.py` reaches the keyboard through the `hidapi` package: `pip install hidapi`.
+## Windows (nothing to install)
 
-      python keychron_leds.py 25995              (leave it running)
-      set HOTD2_LEDS=25995 && tod.exe <gamedir> --typing --tod-front --typing-reference tut.bank --tutorial 1
+The game lights the keys itself: `todi18n.exe` talks to the keyboard's Raw HID interface (usage page 0xFF60, openable by any user, no admin
+rights, no driver, no udev) with `src/port/tools/keychron_hid_win.h` (SetupAPI + hid.dll, same protocol as the script, on a worker thread).
+It looks for a Keychron C3 Pro 8K at start-up unless `TOD_LEDS` is set; with none plugged in it does nothing. The MSI needs nothing for it.
+Colours go back when the keys stop glowing and when the game exits.
 
-On Linux and the Pi nothing changed: Unix socket, `hidraw`, the udev rules.
+The Python script still works on Windows for debugging: `TOD_LEDS=25995` makes the game stream on a loopback TCP port instead
+(`python keychron_leds.py 25995`, needs `pip install hidapi`; the game then does not drive the keyboard itself).
 
 ## Raspberry Pi without a desktop (pi3)
 
 `uaccess` needs a logged-in desktop seat, which a console-only Pi does not have. Use `tools/udev/70-keychron-c3-pro-8k-rawhid-pi.rules`
 instead (same two lines, but the Raw HID interface goes to group `plugdev` with mode 0660; the keyboard interface stays root-only). Install it
 like the rule above, no replug needed after `udevadm trigger`. Copy `tools/keychron_leds.py` next to the game; the `~/bin/todi18n` launcher starts it,
-sets `HOTD2_LEDS=<game dir>/leds.sock` and stops it again with `todi18n stop`. Confirmed working on pi3 (2026-12-01).
+sets `TOD_LEDS=<game dir>/leds.sock` and stops it again with `todi18n stop`. Confirmed working on pi3 (2026-12-01).
 
 ## Running
 
-    tools/keychron_leds.py /tmp/hotd2-leds.sock          # leave it running; it waits for the game and reconnects
-    HOTD2_LEDS=/tmp/hotd2-leds.sock ./tod --tutorial 1   # the game (any way of starting it, the variable is all it needs)
+    tools/keychron_leds.py /tmp/todi18n-leds.sock          # leave it running; it waits for the game and reconnects
+    TOD_LEDS=/tmp/todi18n-leds.sock ./tod --tutorial 1   # the game (any way of starting it, the variable is all it needs)
 
 Without the udev rule the script says so and stops; the game is not affected.
 
@@ -78,15 +85,15 @@ Without the udev rule the script says so and stops; the game is not affected.
   with the data folder, `scenes` and `lang` of the same checkout as the build. Mixing a newer build with an older downloaded data folder
   gave empty menu entries.
 - **German keycaps on the on-screen laptop:** the laptop follows the keyboard layout of the X server, and a nested Xephyr display is US. Set
-  `HOTD2_KEY_LAYOUT=de` (or `language=de` in the settings file together with `HOTD2_KEY_LAYOUT=language`). The key lights do not depend on this: the
+  `TOD_KEY_LAYOUT=de` (or `language=de` in the settings file together with `TOD_KEY_LAYOUT=language`). The key lights do not depend on this: the
   stream carries key positions, so every layout lights the right physical key.
 - **Sound:** SDL3 built with its PipeWire and PulseAudio backends (the default when their development packages are installed) opened a stream
   but played nothing on a PipeWire desktop. Either start the game with `SDL_AUDIODRIVER=alsa` (PipeWire's ALSA plugin plays it), or configure
   the build with `-DSDL_PIPEWIRE=OFF -DSDL_PULSEAUDIO=OFF`. Without `--audio` the game is silent anyway.
 - **Environment of a typical run:**
 
-      tools/keychron_leds.py /tmp/hotd2-leds.sock &
-      HOTD2_LEDS=/tmp/hotd2-leds.sock HOTD2_KEY_LAYOUT=de SDL_AUDIODRIVER=alsa tools/pi/local/session/start_port_tod.sh --tutorial 1 --audio
+      tools/keychron_leds.py /tmp/todi18n-leds.sock &
+      TOD_LEDS=/tmp/todi18n-leds.sock TOD_KEY_LAYOUT=de SDL_AUDIODRIVER=alsa tools/pi/local/session/start_port_tod.sh --tutorial 1 --audio
 
 - **Key assignments of the keyboard:** this feature never writes them. If a key types the wrong character, check the keymap layer your
   system uses (Keychron's layer 2 is the Windows/Linux base layer) in the Keychron Launcher's keymap tab.

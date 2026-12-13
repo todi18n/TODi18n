@@ -1,6 +1,6 @@
 #pragma once
 
-// HOTD2 stage ambient effects and billboard effect tasks (see notes/agents/effects.md):
+// HOTD2 stage ambient effects and billboard effect tasks (see the old effects note (removed)):
 //   rain            Rain_Init 0x004138A0, Rain_Task 0x004136A0 (stage1.bin model 83)
 //   sky             Sky_Task 0x004132D0 (table 0x00579968)
 //   billboard       Eff_Spawn 0x004073B0 (+ wrappers 0x00407340 / 0x004073A0), Eff_SpawnScaled 0x00407BC0,
@@ -95,7 +95,7 @@ private:
 // ---------------------------------------------------------------------------------------------------------------
 // Billboard effect: task 0x00407A70 (0x68 bytes) drawing models first..last, one per frame, then dying.
 struct EffectDef {
-    int first = 0x904, last = 0x904;  // task +0x60 / +0x64
+    int first = 0x935, last = 0x935;  // task +0x60 / +0x64
     float scale = 0.1f;               // task +0x50 before the distance rule
     int roll = 0;                     // task +0x4C
     bool randomRoll = false;          // type 0x53: roll = rand() % 0xFFFF

@@ -1,0 +1,11 @@
+# Japanese language profile; see lang/de.toml for the field descriptions.
+# The words are shown as Japanese (kana and kanji, drawn from the kanji records
+# of the game's own 24x24 font, which are left as they are) in the yellow line of
+# the two-line word box, and typed as romaji (tools/todkana.py), which is shown
+# in the white line. Romaji needs no extra letters.
+
+name = "日本語"
+menu = "Japanese"
+weight = 5
+hanzi = true
+japanese = true

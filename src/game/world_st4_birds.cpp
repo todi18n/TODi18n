@@ -1,7 +1,7 @@
 // game::World - actor type 0x46 variant 0 (0x0042D9C0 -> task 0x0042E230): a single flying creature per record that
 // follows a two-segment quadratic B-spline (control points 0x00589944) and then dives at the players (stage 4). The
 // other variants are in world_st3_birds.cpp, whose slot table (0x007DC918), companion body (0x0042E060 / 0x0042F660)
-// and shot effects this reuses. Verification: notes/agents/stage4.md.
+// and shot effects this reuses. Verification: the old stage4 note (removed).
 
 #include <cmath>
 #include <cstdio>
@@ -62,8 +62,8 @@ Bird0Task*& Slot(World::Impl& w, int group, int idx) {
 
 // 0x0042DFD0(seg, u): quadratic B-spline weights
 void Weights(const ExeImage& exe, float u, float* a, float* b, float* c) {
-    const float half = F32(exe, 0x004C43AC);
-    const float m = F32(exe, 0x004C4380) - u;
+    const float half = F32(exe, 0x004DA508);
+    const float m = F32(exe, 0x004DA4F0) - u;
     *a = m * m * half;
     *b = m * u + half;
     *c = u * u * half;
@@ -72,7 +72,7 @@ void Weights(const ExeImage& exe, float u, float* a, float* b, float* c) {
 // control point k of the member's path (3 shorts)
 int16_t Ctl(const World::Impl& w, const Bird0Task& b, int k, int axis) {
     const int row = b.row * 3 + b.idx % 3;
-    return w.exe.S16(0x00589944 + static_cast<uint32_t>((row * 4 + k) * 6 + axis * 2));
+    return w.exe.S16(0x00593A60 + static_cast<uint32_t>((row * 4 + k) * 6 + axis * 2));
 }
 
 void Turn(Bird0Task& b, int a) {  // rot y += (-rot y - a, wrapped) / 8
@@ -106,8 +106,8 @@ void TaskBird0(Task& t) {  // 0x0042E230
         b.flags34 |= 0x10000;
         if (b.slot120 != -1) w.lockOn.Release(b.slot120);
         const int a = b.rot[1] + 0x8000;
-        b.v[0] = static_cast<float>(SinA(a) * F64(exe, 0x004C4C98));
-        b.v[2] = static_cast<float>(CosA(a) * F64(exe, 0x004C4C98));
+        b.v[0] = static_cast<float>(SinA(a) * F64(exe, 0x004DB130));
+        b.v[2] = static_cast<float>(CosA(a) * F64(exe, 0x004DB130));
     }
     if (b.state == 0) {
         if (b.timer-- < 1) b.state = 1;
@@ -118,16 +118,16 @@ void TaskBird0(Task& t) {  // 0x0042E230
             const int k = b.seg;
             auto C = [&](int i, int axis) { return static_cast<float>(Ctl(w, b, k + i, axis)); };
             b.pos[0] = C(2, 0) * fc + C(1, 0) * fb + C(0, 0) * fa;
-            const float lift = b.anim.root[1] * F32(exe, 0x0055D2B4);  // +0x204
+            const float lift = b.anim.root[1] * F32(exe, 0x004DA6BC);  // +0x204
             b.pos[1] = C(2, 1) * fc + C(1, 1) * fb + C(0, 1) * fa + lift;
             b.pos[2] = C(2, 2) * fc + C(1, 2) * fb + C(0, 2) * fa;
             const float y2 = lift + b.pos[1];
             b.pos[1] = y2;
             const int a = AngleOf(b.prev[0] - b.pos[0], b.prev[1] - b.pos[2]);
-            const float u = b.u + F32(exe, 0x004C4C88);
+            const float u = b.u + F32(exe, 0x004DA4E0);
             b.u = u;
             Turn(b, a);
-            if (F32(exe, 0x004C4380) < u) {
+            if (F32(exe, 0x004DA4F0) < u) {
                 b.u = 0;
                 b.seg = k + 1;
                 if (1 < b.seg) {
@@ -138,12 +138,12 @@ void TaskBird0(Task& t) {  // 0x0042E230
                 }
             }
         } else {
-            if (F32(exe, 0x004C43A8) < b.t) b.sway = (F32(exe, 0x004C4380) - b.t) * F32(exe, 0x0055D2B4);
+            if (F32(exe, 0x004DA894) < b.t) b.sway = (F32(exe, 0x004DA4F0) - b.t) * F32(exe, 0x004DA6BC);
             const float* cp = w.cam.pos;  // 0x009A60C0[ctx]
             b.pos[0] = (cp[0] - b.start[0]) * b.t + b.start[0];
-            b.pos[1] = (cp[1] - b.start[1]) * b.t + b.anim.root[1] * F32(exe, 0x0055D2B4) * b.sway + b.start[1];
+            b.pos[1] = (cp[1] - b.start[1]) * b.t + b.anim.root[1] * F32(exe, 0x004DA6BC) * b.sway + b.start[1];
             b.pos[2] = (cp[2] - b.start[2]) * b.t + b.start[2];
-            b.t = b.t + F32(exe, 0x004C4CC4);
+            b.t = b.t + F32(exe, 0x004DB154);
             Turn(b, AngleOf(b.prev[0] - b.pos[0], b.prev[1] - b.pos[2]));
         }
         b.prev[0] = b.pos[0];
@@ -154,9 +154,9 @@ void TaskBird0(Task& t) {  // 0x0042E230
         const float in[3] = { static_cast<float>(SinA(b.wobble)), 0.0f, 0.0f };
         float o[3];
         mx::Transform(m, in, o);
-        b.pos[0] = o[0] * b.sway * F32(exe, 0x004C49C0) + b.pos[0];
-        b.pos[2] = o[2] * b.sway * F32(exe, 0x004C49C0) + b.pos[2];
-        if (F32(exe, 0x004C4380) < b.t) {
+        b.pos[0] = o[0] * b.sway * F32(exe, 0x004DA4C4) + b.pos[0];
+        b.pos[2] = o[2] * b.sway * F32(exe, 0x004DA4C4) + b.pos[2];
+        if (F32(exe, 0x004DA4F0) < b.t) {
             if (w.player[0].state == 5 || w.player[1].state == 5) {
                 if (w.players == 2) b.target = static_cast<int8_t>(w.Rand(0x0042E8CE) & 1);
                 else if (w.playersInGame == 0) b.target = 0;
@@ -169,7 +169,7 @@ void TaskBird0(Task& t) {  // 0x0042E230
             return;
         }
     } else if (b.state == 2) {
-        b.v[1] = b.v[1] - F32(exe, 0x0055CB10);
+        b.v[1] = b.v[1] - F32(exe, 0x004DA4E4);
         b.pos[0] = b.v[0] + b.pos[0];
         b.pos[2] = b.v[2] + b.pos[2];
         b.pos[1] = b.v[1] + b.pos[1];
@@ -183,7 +183,7 @@ void TaskBird0(Task& t) {  // 0x0042E230
     memcpy(b.body, b.pos, 12);  // +0x100
     w.SyncLock(b);
     w.lockOn.Register(b.lock, w.playerPos);  // 0x00408EC0
-    const float p[3] = { b.pos[0], static_cast<float>(b.pos[1] + F64(exe, 0x004ECB70)), b.pos[2] };
+    const float p[3] = { b.pos[0], static_cast<float>(b.pos[1] + F64(exe, 0x004DA680)), b.pos[2] };
     mx::Transform(w.cam.view, p, b.viewPos);
     w.RegisterTarget(&b);  // 0x00405160
 }
@@ -197,7 +197,7 @@ void World::Impl::SpawnBird0(const SpawnRecord& r) {
     const ExeImage& x = exe;
     Bird0Task* b = NewTask<Bird0Task>(TaskBird0, 0x0042E230);
     b->anim.kind = 0x1E;
-    b->anim.motion[0] = 0x407;
+    b->anim.motion[0] = 0x440;
     b->flags34 = 1;
     b->actorSlot = -1;
     b->target = 0;  // +0x121 never set (cleared task memory)

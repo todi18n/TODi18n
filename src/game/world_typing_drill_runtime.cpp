@@ -62,7 +62,7 @@ void World::ReturnToTypingDrillMenu() {
 }
 
 void World::Impl::PresentTypingDrillGame() {
-    if(gameMode!=4||front.nightShiftPage!=12||typingDrill.view!=1||!typingDrill.game)return;
+    if(gameMode!=4||front.menuPage!=12||typingDrill.view!=1||!typingDrill.game)return;
     const auto& game=*typingDrill.game->impl_;
     draws=game.paused?typingDrill.heldDraws:game.draws;
     hudSprites=game.paused?std::vector<SpriteDef>{}:game.hudSprites;   // the pause screen covers the drill's HUD

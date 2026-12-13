@@ -1,0 +1,151 @@
+{
+  "format": "todi18n-pack-keys",
+  "version": 1,
+  "language": "apc",
+  "banks": {
+    "KEYS": {
+      "kind": "pool",
+      "next": 27,
+      "keys": [
+        ["apc.KEYS.0001", "A"],
+        ["apc.KEYS.0002", "B"],
+        ["apc.KEYS.0003", "C"],
+        ["apc.KEYS.0004", "D"],
+        ["apc.KEYS.0005", "E"],
+        ["apc.KEYS.0006", "F"],
+        ["apc.KEYS.0007", "G"],
+        ["apc.KEYS.0008", "H"],
+        ["apc.KEYS.0009", "I"],
+        ["apc.KEYS.0010", "J"],
+        ["apc.KEYS.0011", "K"],
+        ["apc.KEYS.0012", "L"],
+        ["apc.KEYS.0013", "M"],
+        ["apc.KEYS.0014", "N"],
+        ["apc.KEYS.0015", "O"],
+        ["apc.KEYS.0016", "P"],
+        ["apc.KEYS.0017", "Q"],
+        ["apc.KEYS.0018", "R"],
+        ["apc.KEYS.0019", "S"],
+        ["apc.KEYS.0020", "T"],
+        ["apc.KEYS.0021", "U"],
+        ["apc.KEYS.0022", "V"],
+        ["apc.KEYS.0023", "W"],
+        ["apc.KEYS.0024", "1"],
+        ["apc.KEYS.0025", "2"],
+        ["apc.KEYS.0026", "3"]
+      ],
+      "retired": []
+    },
+    "SHORT": {
+      "kind": "pool",
+      "next": 19,
+      "keys": [
+        ["apc.SHORT.0001", "h9"],
+        ["apc.SHORT.0002", "2t1"],
+        ["apc.SHORT.0003", "3tB"],
+        ["apc.SHORT.0004", "4gO"],
+        ["apc.SHORT.0005", "9vT"],
+        ["apc.SHORT.0006", "a5Q"],
+        ["apc.SHORT.0007", "a5V"],
+        ["apc.SHORT.0008", "avB"],
+        ["apc.SHORT.0009", "crD"],
+        ["apc.SHORT.0010", "d8%"],
+        ["apc.SHORT.0011", "kvA"],
+        ["apc.SHORT.0012", "rg1"],
+        ["apc.SHORT.0013", "rvH"],
+        ["apc.SHORT.0014", "svT"],
+        ["apc.SHORT.0015", "u15"],
+        ["apc.SHORT.0016", "u1V"],
+        ["apc.SHORT.0017", "urP"],
+        ["apc.SHORT.0018", "uvQ"]
+      ],
+      "retired": []
+    },
+    "Z000L010": {
+      "kind": "pool",
+      "next": 19,
+      "keys": [
+        ["apc.Z000L010.0001", "h9"],
+        ["apc.Z000L010.0002", "urP"],
+        ["apc.Z000L010.0003", "rvH"],
+        ["apc.Z000L010.0004", "9vT"],
+        ["apc.Z000L010.0005", "svT"],
+        ["apc.Z000L010.0006", "uvQ"],
+        ["apc.Z000L010.0007", "u15"],
+        ["apc.Z000L010.0008", "u1V"],
+        ["apc.Z000L010.0009", "a5V"],
+        ["apc.Z000L010.0010", "a5Q"],
+        ["apc.Z000L010.0011", "avB"],
+        ["apc.Z000L010.0012", "rg1"],
+        ["apc.Z000L010.0013", "crD"],
+        ["apc.Z000L010.0014", "kvA"],
+        ["apc.Z000L010.0015", "d8%"],
+        ["apc.Z000L010.0016", "4gO"],
+        ["apc.Z000L010.0017", "2t1"],
+        ["apc.Z000L010.0018", "3tB"]
+      ],
+      "retired": []
+    },
+    "Z000L020": {
+      "kind": "pool",
+      "next": 28,
+      "keys": [
+        ["apc.Z000L020.0001", "qvoQ"],
+        ["apc.Z000L020.0002", "qbv7"],
+        ["apc.Z000L020.0003", "stvE"],
+        ["apc.Z000L020.0004", "bq7S"],
+        ["apc.Z000L020.0005", "bojR"],
+        ["apc.Z000L020.0006", "8rs#"],
+        ["apc.Z000L020.0007", "iav#"],
+        ["apc.Z000L020.0008", "mvr#"],
+        ["apc.Z000L020.0009", "ha1A"],
+        ["apc.Z000L020.0010", "5shP"],
+        ["apc.Z000L020.0011", "s7bA"],
+        ["apc.Z000L020.0012", "61q7"],
+        ["apc.Z000L020.0013", "l7vO"],
+        ["apc.Z000L020.0014", "jvm#"],
+        ["apc.Z000L020.0015", "n7o#"],
+        ["apc.Z000L020.0016", "pu9#"],
+        ["apc.Z000L020.0017", "7wvG"],
+        ["apc.Z000L020.0018", "g01R"],
+        ["apc.Z000L020.0019", "1vsb@"],
+        ["apc.Z000L020.0020", "eavaV"],
+        ["apc.Z000L020.0021", "s7ea1"],
+        ["apc.Z000L020.0022", "av79B"],
+        ["apc.Z000L020.0023", "d9m1T"],
+        ["apc.Z000L020.0024", "mkh1T"],
+        ["apc.Z000L020.0025", "bma1T"],
+        ["apc.Z000L020.0026", "am5vT"],
+        ["apc.Z000L020.0027", "gv17#"]
+      ],
+      "retired": []
+    },
+    "Z000L030": {
+      "kind": "pool",
+      "next": 2,
+      "keys": [
+        ["apc.Z000L030.0001", "qvO e1rQ"]
+      ],
+      "retired": []
+    },
+    "Z000L040": {
+      "kind": "pool",
+      "next": 5,
+      "keys": [
+        ["apc.Z000L040.0001", "sg1 1rfv7"],
+        ["apc.Z000L040.0002", "h9 1fa17Q"],
+        ["apc.Z000L040.0003", "ia1E 1rfv7"],
+        ["apc.Z000L040.0004", "s1 oV shqr#"]
+      ],
+      "retired": []
+    },
+    "Z000L060": {
+      "kind": "pool",
+      "next": 2,
+      "keys": [
+        ["apc.Z000L060.0001", "91rrU qbv7 stvE"]
+      ],
+      "retired": []
+    }
+  }
+}

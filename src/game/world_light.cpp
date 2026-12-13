@@ -1,5 +1,5 @@
 // game::World - environment interpolator, light globals and the light table (renderer state only: nothing here feeds
-// back into the game logic). Report: notes/agents/lighting.md.
+// back into the game logic). Report: the old lighting note (removed).
 //
 // The engine keeps one set of "light globals" (0x007E7998 colour, 0x007E79A4 intensity, 0x007E79A8 direction) that every
 // model submission snapshots (Mdl_Submit 0x004A7E50 -> 0x004AA120, the pass-1 list keeps the copy). They are set
@@ -62,14 +62,13 @@ void World::Impl::TaskEnv(Task&) {
 void World::Impl::TaskLightTable(Task&) {
     lights.table.clear();
     if (altModels == 0) return;
-    // 0x00480AC0: the players' flashlights (slots 1 / 2): spot lights from the camera through the aim point
+    // 0x00480AC0: the players' flashlights (slots 1 / 2): spot lights from the camera through the screen centre
     for (int p = 0; p < 2; ++p) {
         LightSlot& s = lightSlots[1 + p];
         const Player& P = player[p];
-        if (flashlightOn == 1 && (P.state == 5 || gameMode == 5) && P.gun.valid != 0) {
-            const float k = 1.0f / focal;  // 0x004C4380 / 0x009A2D70
+        if (flashlightOn == 1 && (P.state == 5 || gameMode == 5)) {
             Mat4 m = cam.inverse;          // camera matrix of the active context (0x009A6040 + ctx * 0x1A4)
-            mx::Translate(m, k * P.aim[0], k * P.aim[1], -1.0f);
+            mx::Translate(m, 0.0f, 0.0f, -1.0f);  // (through the screen centre: there is no aim)
             const float pt[3] = { m.m[12], m.m[13], m.m[14] };
             int pitch = 0, yaw = 0;
             DirToAngles(pt[0] - cam.pos[0], pt[1] - cam.pos[1], pt[2] - cam.pos[2], &pitch, &yaw);

@@ -4,7 +4,7 @@
 // 0x00419520, Skin_BuildVertexRefs 0x0041A320, Skin_Deform 0x00419980 (+ vertex writers 0x0041A480 / 0x0041A4D0),
 // draw sequence 0x004198B0 (records 0, 1 then 2, 3) and Skin_DrawModel 0x00419B40.
 //
-// Definition (exe data, 0x0052ED08[enemy kind] = {count, defs*}; def = 14 words):
+// Definition (exe data, tod::kSkinDefTable[enemy kind] = {count, defs*}; def = 14 words):
 //   [0] model id, [1] vertex table, [2..4] record 0, [5..7] record 1, [8..10] record 2, [11..13] record 3;
 //   record = {source count, source vectors (count x {pos[3], normal[3]} floats), groups (s8 per logical vertex)}.
 // Vertex table: {?, off1, size1, off2, size2, s16 a, s16 b} at the table address; entries at +off2, stride a*2 + b*4:
@@ -37,7 +37,7 @@ struct SkinDef {
 
 bool LoadSkinDef(const ExeImage& exe, uint32_t defVa, SkinDef& out);
 
-// Every attachment definition reachable from 0x0052ED08 (enemy kinds 0..0x5F), by model id.
+// Every attachment definition reachable from tod::kSkinDefTable (enemy kinds 0..85), by model id.
 std::map<int, uint32_t> SkinDefsByModel(const ExeImage& exe);
 
 // The model base the occurrence offsets are relative to (the loaded model pointer 0x009A66A4[id]).

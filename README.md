@@ -1,22 +1,33 @@
-![HOTD2RE Night Shift main menu with example online rooms](docs/images/hotd2re-night-shift-main-menu.png)
+# todi18n
 
-# HOTD2RE
-
-A native Windows port of **The House of the Dead 2** and **The Typing of the Dead**, with online co-op and modern controls.
-
-**[Download 2.3 for Windows x64](https://github.com/GitFist/hotd2-re/releases/download/v2026.11.10-a/HOTD2RE-2.3-Windows-x64.zip)** · [Release notes](https://github.com/GitFist/hotd2-re/releases/tag/v2026.11.10-a)
+**todi18n** is a native port of **The Typing of the Dead** for Windows, Linux and ARM. It plays the original game from its own data files and adds 33 typing languages and variants, from Arabic to Yorùbá, each with its own word lists and keyboard rules. The game is keyboard-only.
 
 ## Features
 
-- **The Typing of the Dead:** separate Arcade and Original campaigns, plus all 13 Drill courses.
-- **Configuration Mode:** edit the typing word lists of every language in the game, see how much of each language is translated, and share lists as files (see [docs](docs/tod-parity/config-mode/README.md)).
-- **HOTD2 modes:** Arcade, Original, Boss Mode, Horde and Randomizer.
-- **Online play:** two-player co-op, shared lobbies and leaderboards.
-- **Controls:** keyboard, mouse, touch, Xbox/PlayStation controllers, light guns and Wii Remotes.
-- **Native feedback:** controller rumble and light-gun recoil with per-player settings.
-- **Graphics:** Naomi artwork, models, lighting and effects, with PC graphics also available.
-- **Audio:** original Naomi Arcade music with correct loops and restored looping sound effects.
-- **Extras:** music library and model viewer.
+- **Original game modes:** Arcade, Original, Boss Mode, Drill (all 13 courses), Tutorial, VS CPU, Password Entry, Rankings and two-player keyboards.
+- **Typing languages:** 33 languages and variants, each with its own word lists, keyboard rules and glyph atlases, including right-to-left and joined scripts, Indic scripts, Chinese, Japanese and Korean (see [docs/TOD-LANGUAGES.md](docs/TOD-LANGUAGES.md)). Switch in Options > Language settings.
+- **Configuration Mode:** edit the typing word lists of every language, see how much of each language is translated, and share lists as files (see [docs](docs/tod-parity/config-mode/README.md)).
+- **Two players:** two physical keyboards, one per player; Options > Keyboard setup assigns them and shows each keyboard's layout (detected, or chosen from a filterable list).
+- **Keyboard layouts:** the on-screen keyboard shows your layout (US, German, French, Italian, Spanish, Latin American, Georgian, Romanian, Turkish, Persian, Bengali, Arabic).
+- **Controls:** keyboard only; per-key lighting on Keychron keyboards ([docs/KEYCHRON-LEDS.md](docs/KEYCHRON-LEDS.md)).
+- **Platforms:** Windows (x86 / x64), Linux x86-64, ARM (aarch64, Raspberry Pi); WASM is planned ([docs/WASM-PORT.md](docs/WASM-PORT.md)).
+
+## Translate
+
+Help with a language, no programming needed: open **Configuration mode** in the game, translate the word lists, press **Export** and send
+the file to [todi18n/TODi18n-translations](https://github.com/todi18n/TODi18n-translations). How: [docs/TRANSLATING.md](docs/TRANSLATING.md); thanks to
+everyone in [TRANSLATORS.md](TRANSLATORS.md).
+
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Configuration Mode: pick a language on the film strip](docs/screenshots/config-mode-languages.png) | ![Configuration Mode: the dictionary editor](docs/screenshots/config-mode-editor.png) |
+| **Configuration Mode.** Choose a language, then edit, import or export its word lists. | **Dictionary editor.** Word pools, genre dictionaries, quizzes and story banks, with how much of each is translated. |
+| ![Options > Language settings](docs/screenshots/language-menu.png) | ![Tutorial in German with the German keyboard](docs/screenshots/tutorial-german.png) |
+| **Language settings.** All languages in one filterable list (Options > Language settings). | **Tutorial in German.** The lesson text is translated and the on-screen keyboard follows your layout (here QWERTZ). |
+| ![Keyboard setup](docs/screenshots/keyboard-setup.png) | |
+| **Keyboard setup.** Each player's keyboard and layout (detected or chosen); the choice is remembered. | |
 
 ## Typing languages and the generated `lang/` atlases
 
@@ -24,81 +35,52 @@ A native Windows port of **The House of the Dead 2** and **The Typing of the Dea
 > profile, a font or the characters allowed in record names, rebuild them with `tools/import_typing_language.py` and
 > `tools/build_name_atlas.py`. **How: [`lang/README.md`](lang/README.md)** (requirements, fonts, commands, checks).
 
-## Screenshots
+## Game data
 
-| Play menu | Settings |
-| --- | --- |
-| ![Night Shift Play menu](docs/images/hotd2re-play.png) | ![Night Shift settings](docs/images/hotd2re-settings.png) |
+todi18n contains no game data. It needs an unmodified installation of **The Typing of the Dead** (US release, `Tod_e.exe`, with the folders
+`cam coli evt mot pol sound tex word`). Pass that folder as the game directory (`todi18n <game dir>`); the executable is read for its tables
+and is not run. The game's data stays untouched.
 
-**Online Arcade leaderboard**
+**Windows installer:** `todi18n.msi` installs the port next to an existing game folder, verifies the original files, builds the bank and keeps the
+user's data in `%APPDATA%\todi18n`; it also installs silently (`msiexec /i todi18n.msi /qn GAMEDIR=...`). Details: [docs/PACKAGING.md](docs/PACKAGING.md).
 
-![Online Arcade leaderboard](docs/images/hotd2re-arcade-leaderboard.png)
+**Linux package:** `sudo apt install ./todi18n_0.1.0_amd64.deb`, then `todi18n`: the first start asks for the game folder, verifies it and prepares your data
+in `~/.local/share/todi18n`. Details: [docs/PACKAGING.md](docs/PACKAGING.md#linux-the-deb-package).
 
-The main-menu preview uses example online rooms.
-
-## Getting started
-
-**Requirements:** Windows 10 or 11 (64-bit) and a Direct3D 11-compatible graphics device. Optional Direct3D 12/vendor features require compatible hardware.
-
-1. Download **[HOTD2RE-2.3-Windows-x64.zip](https://github.com/GitFist/hotd2-re/releases/download/v2026.11.10-a/HOTD2RE-2.3-Windows-x64.zip)**.
-2. Extract the ZIP to a writable folder.
-3. Open the `hotd2re` folder and run **hotd2.exe**.
-
-The complete download includes both games. Keep the `game` and `scenes` folders beside `hotd2.exe`.
-
-The in-game updater keeps your saves and downloads any missing Naomi graphics and Typing data on first launch.
-
-## Online play
-
-Open **Home > Online**, then choose **Create Room**, **Browse Lobby** or **Peer to Peer** to play with someone on the same game version. The host can choose gun modes or **Typing Arcade / Original** in the shared lobby. Drill is local play.
-
-Choose a username on first launch; eligible scores submit automatically to the online leaderboards, including the Typing table, with offline scores queued until you reconnect. Typing Drill keeps its own course records.
+Everything the port reads lives in one gitignored folder, `game/` in the repository, and nowhere else: the original files (copied, never
+modified), `typing_reference.bank` (generated from them by `tools/import_typing_reference.py`, byte-identical on every run) and the generated
+translated voice lines in `game/voice/<language>/`. `tools/setup_game_data.sh PRISTINE_TOD_DIR [VOICE_DIR_DE]` fills it; run from the repository
+the port finds `game/Tod_e.exe` by itself.
 
 ## Controls
 
-Typing gameplay uses the keyboard to enter the displayed words. The controls below cover gunplay and shared menus. At the title or main menu, **Left, Left, Right, Right, Right, Left, Right, Enter** toggles each active player's gameplay score display.
+Typing gameplay uses the keyboard to enter the displayed words. The controls below cover shared menus.
 
 | Action | Default control |
 | --- | --- |
-| Aim | Mouse or light gun |
-| Fire / select | Left click or gun trigger |
-| Reload | Right click or gun reload button |
 | Confirm / start | Enter |
-| Skip ending credits | Left click, gun trigger, or Enter |
+| Skip ending credits | Enter |
 | Pause / resume | Esc |
-| Navigate menus | Arrow keys, mouse, or gun aim |
+| Navigate menus | Arrow keys |
 | Back | Esc or Backspace |
+| Fullscreen on / off | F11 or Alt+Enter |
 | Quit | Main menu **Exit** or close the window |
 
-### Xbox and PlayStation controllers
+## Display
 
-Up to two controllers connect automatically. Adjust each player's sensitivity, deadzone and gameplay bindings in **Options > Devices > Controllers**. By default, either stick aims; RT/R2 or A/Cross fires, X/Square or LT/L2 reloads, and Menu/Options pauses. Navigate menus with the D-pad or left stick, A/Cross to select, and B/Circle to go back. **LB/L1 and RB/R1 switch settings categories.** Typing words still requires a keyboard.
-
-Configure rumble and light-gun recoil in **Options > Devices > Feedback**. See the [feedback setup guide](docs/NATIVE-FEEDBACK.md) for supported devices.
-
-## Graphics and display
-
-- Increase **Render Scale** for a sharper picture, or lower it to improve performance; select **Fixed Scale** under **Resolution Mode** if the setting is unavailable.
-- While adjusting graphics in a paused game, press **H** to hide the menu and preview the scene, then **H** again to restore it.
-- Use **Reset All Graphics** to restore graphics defaults while keeping your controls and gameplay settings.
-
-## Wii Remotes
-
-Open **Options > Game Options > Wii Remotes** or **Pause > Wii Remotes** to connect and configure up to two remotes. Classic menus retain **Options > Wii Remotes**. Use a powered sensor bar with a compatible Bluetooth adapter, or a DolphinBar in Mode 4. See the [setup and calibration guide](docs/WII-REMOTES.md). Native support has automated tests; physical Wii Remote pairing/aiming remains unverified.
+There is no graphics settings page. The window opens at 2x (1280x960); press **F11** or **Alt+Enter** to switch between the window and fullscreen. The renderer is chosen automatically: Direct3D 11 on Windows; elsewhere SDL GPU (Vulkan) when this machine can present through it, otherwise OpenGL ES 2.0 (Raspberry Pi). The startup log names the choice. `--fullscreen`, `--width`, `--height` and `--renderer d3d11|sdlgpu|gles2` on the command line override the defaults. Volumes are set under **Options > Sound settings**.
 
 ## Development
 
-HOTD2RE uses C++20 and SDL3, with Direct3D 11, SDL GPU and optional native Direct3D 12 rendering. Windows x86 and x64 builds are supported; advanced vendor reconstruction/frame generation requires the x64 build and compatible hardware.
+todi18n uses C++20 and SDL3. It renders with Direct3D 11 on Windows and picks SDL GPU or OpenGL ES 2.0 elsewhere (`--renderer d3d11|sdlgpu|gles2` forces one).
 
 - [Build and test guide](docs/DEVELOPMENT.md)
-- [Lobby server setup](server/lobby/README.md)
-- [Report a bug](https://github.com/GitFist/hotd2-re/issues)
 
 ## License and credits
 
-HOTD2RE is an independent fan project. **The House of the Dead 2** and its original game assets belong to Sega.
+todi18n is an independent fan project. **The Typing of the Dead** and its original game assets belong to Sega.
 
-Original project code is available under the [MIT license](LICENSE). Game assets and other third-party material retain their respective licenses and copyright notices.
+Original project code is available under the [MIT license](LICENSE). Game assets and other third-party material retain their respective licenses and copyright notices
+(see [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt)).
 
-Built with [SDL](https://github.com/libsdl-org/SDL) (zlib license). The comparison tools use [Microsoft Detours](https://github.com/microsoft/Detours) (MIT license).
-
+Built with [SDL](https://github.com/libsdl-org/SDL) (zlib license).

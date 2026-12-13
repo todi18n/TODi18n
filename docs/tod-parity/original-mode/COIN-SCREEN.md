@@ -54,3 +54,5 @@ achievements by player 1 (0x4A0EF0 uses 0xA37C40 & 1 = the player index; 2 = bot
 player 2 player 1's unlock prefill and no coins of its own (`setOriginalMode(.., sharedUnlocks)`), the screen shows both players' life marks.
 Open: a lone player 2 (original: 0xA37C40 == 1, judged by player 2's stats) is not modelled; no headless 2-player start exists to look at the
 two-player screen; the two sounds (0x2000013C / 0x20000144) were not listened to.
+
+**No new coins -> no screen (2026-12-07, Ghidra, Tod_e):** `0x0049F800` stores the count of newly earned coins (`0x0049FD40`) in `0x0083412C`, which is also the digit of the "You have _ coin(s)!" bubble (`0x004A01A0`, `% 10 + 0xDFE`). With 0 it never opens the screen (`0x0049FD10` sets the next state). The port used to show "You have 0 coin(s)!"; `StartTypingCoinScreen` now returns false when `gained == 0`. (Todus.exe addresses 0x4A1350 etc. = Tod_e 0x4A01A0: shift -0x11B0 here.)

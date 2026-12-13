@@ -1,6 +1,6 @@
-// game::World - boss mode (game type 3): the boss select (actor type 0x6C, task 0x00425010, spawned by st1evtbl
-// scene 0x10 variant 0), the game setup after the choice (0x00425E90), the boss records (0x00425F40) and the boss-mode
-// stage end (0x004603B0). notes/agents/modes.md section 6; verified against build\scene_capture_modes_boss0.txt.
+// game::World - boss mode (game type 3): the boss select (actor type 0x6C, Tod_e 0x00408DD0, spawned by st1evtbl
+// scene 0x10 variant 0), the game setup after the choice (Tod_e 0x00409DA0), the boss records and the boss-mode
+// stage end. Phase 3: reads Tod_e.exe tables and uses Tod sprite / model / texture ids directly.
 
 #include <algorithm>
 #include <cmath>
@@ -9,12 +9,35 @@
 #include "game/mstack.h"
 #include "game/world_modes.h"
 #include "game/credits_roll.h"
-#include "game/world_menu_pointer.h"
-#include "game/world_nightshift.h"
+#include "game/world_tod_menu.h"
 
 namespace game {
 
 namespace {
+
+// Tod_e.exe data (image base 0x400000)
+constexpr uint32_t kBossTable = 0x004DA5E0;      // {s16 stage, s16 scene} x 12
+constexpr uint32_t kPortraitIds = 0x004DA610;    // u32 sprite id x 12 (portraits; 10 / 11 = the staff rolls)
+constexpr uint32_t kNameIds = 0x004DA640;        // u32 sprite id x 12 (boss names)
+constexpr uint32_t kRingLen = 0x004DA670;        // f32 2520 = 12 x 210
+constexpr uint32_t kRingMax = 0x004DA674;        // f32 2100
+constexpr uint32_t kRingMin = 0x004DA688;        // f32 -420
+constexpr uint32_t kSlideDx = 0x004DA68C;        // f32 21
+constexpr uint32_t kBrightStep = 0x004DA690;     // f32 0.07
+constexpr uint32_t kMirrorDx = 0x004DA694;       // f32 56
+constexpr uint32_t kPortraitDx = 0x004DA698;     // f32 221
+constexpr uint32_t kFrameDx = 0x004DA6A0;        // f32 216
+constexpr uint32_t kMarkX0 = 0x004DA6A4;         // f32 83
+constexpr uint32_t kMarkScale = 0x004DA6A8;      // f32 36
+constexpr uint32_t kBlinkScale = 0x004DA678;     // f32 1/45
+constexpr uint32_t kBlinkBase = 0x004DA67C;      // f32 45
+constexpr uint32_t kStarFreq = 0x004DA510;       // f64
+constexpr uint32_t kStarAmp = 0x004DA4E0;        // f32 0.05
+constexpr uint32_t kStarBase = 0x004DA680;       // f64 1.0
+constexpr uint32_t kRankByDiff = 0x004F137C;     // s8 x 5: the initial rank per difficulty
+constexpr uint32_t kTitleBase = 0x004DBCE8;      // s16 first sprite of the stage's boss picture, per stage
+constexpr uint32_t kTitleFlag = 0x004DBCF4;      // u8 event flag that ends the picture, per stage
+constexpr uint32_t kPadBase = 0x005926A0;        // pad masks per player: up 0xA0, down 0xA8, left 0xB0, right 0xB8, ok 0xC0 / 0xC8, back 0xD0
 
 float F32(const ExeImage& exe, uint32_t va) {
     float f = 0;
@@ -32,22 +55,17 @@ float Bits(uint32_t u) {
     return f;
 }
 
-// Typing of the Dead: the carousel has 12 slots (Tod_e 0x408DD0 idiv 0xC; 10 and 11 are the staff rolls, locked here)
-int StripN(const World::Impl& w) { return w.cfg.portTyping && w.typingReferenceActive ? 12 : 10; }
+// The carousel has 12 slots (Tod_e 0x408DD0 idiv 0xC; 10 and 11 are the staff rolls)
+constexpr int kStripN = 12;
 
-bool TodStrip(const World::Impl& w) { return w.cfg.portTyping && w.typingReferenceActive; }
-
-SpriteDef Simple(int id, float x, float y, float depth, float sx, float sy, int rot, uint32_t flags) {
-    SpriteDef d;
-    d.id = id;
-    d.x = x;
-    d.y = y;
-    d.depth = depth;
-    d.sx = sx;
-    d.sy = sy;
-    d.rot = rot;
-    d.flags = flags;
-    return d;
+// A prepared Tod sprite with scale (World::TodSprite has none); the sprite lands last in hudSprites
+void TodSpriteScaled(World::Impl& w, int raw, float x, float y, float depth, float sx, float sy, uint32_t flags, uint32_t source = 0) {
+    const size_t n = w.hudSprites.size();
+    w.TodSprite(raw, x, y, depth, flags);
+    if (w.hudSprites.size() == n) return;
+    w.hudSprites.back().sx = sx;
+    w.hudSprites.back().sy = sy;
+    if (source) w.hudSprites.back().source = source;
 }
 
 }  // namespace
@@ -91,16 +109,16 @@ struct BossSelect : EnemyTask {  // 0x00425010 object (0x13F4)
     int open = 7;                // +0x1330 last selectable entry (9 once all eight grades are set)
 };
 
-// 0x00425DF0: a grade mark (model 0x1A4C, view space, translucent alpha), turning on the current entry
+// Tod_e 0x00409CF0: a grade mark (model 0x1D10, view space, translucent alpha), turning on the current entry
 void GradeMark(World::Impl& w, int entry, int i, float x, int spin, float alpha) {
     ModesState& m = *w.modes;
     const ExeImage& exe = w.exe;
-    const float k = F32(exe, 0x0055CC58);
+    const float k = F32(exe, kMarkScale);
     Mat4 t = Mat4::Identity();
-    mx::Translate(t, ((x - F32(exe, 0x0055CC54)) / w.focal) * k, (static_cast<float>(i * 0x20 - 2) / w.focal) * k, -36.0f);
+    mx::Translate(t, ((x - F32(exe, kMarkX0)) / w.focal) * k, (static_cast<float>(i * 0x20 - 2) / w.focal) * k, -36.0f);
     if (entry != m.bossCur) spin = 0;
     mx::RotY(t, static_cast<int16_t>(spin));
-    w.Draw(0x1A4C, t, 8, alpha, false, -1, true);  // 0x004185A0
+    w.Draw(0x1D10, t, 8, alpha, false, -1, true);  // 0x004185A0
 }
 
 // the grade-5 marks' light 0x0041DC10(0x009A378C, 0x009A3558, 0x009A355C, 1.0, 0, 0)
@@ -109,32 +127,28 @@ void RedLight(World::Impl& w) {
     w.LightCustom(w.env.lightIntensity, w.env.lightPitch, w.env.lightYaw, red);
 }
 
-// 0x00425BD0: one carousel entry (frame 0xAF1, portrait 0x0055CBE4[k] tinted by its brightness, grade marks)
+// Tod_e 0x00409AB0: one carousel entry (frame 0xEA9, portrait kPortraitIds[k] tinted by its brightness, grade marks)
 void BossEntry(World::Impl& w, BossSelect& b, int k, float x, float bright) {
     ModesState& m = *w.modes;
     const ExeImage& exe = w.exe;
     w.LightColor(bright, bright, bright);  // 0x004AA0A0: the portrait tint and the grade marks' light colour
-    w.hudSprites.push_back(Simple(0xAF1, x + F32(exe, 0x0055CC50), 90.0f, 100.0f, 1, 1, 0, 0));
-    if (b.open < k) return;
-    if (TodStrip(w) && k >= 10) {  // Typing of the Dead: the staff rolls AC / DC (Todus.exe 0x4DC624: portraits 0xB9 / 0xBA)
+    if (740.0f < x + F32(exe, kFrameDx)) return;  // 0x004DA69C: off the right edge
+    w.TodSprite(0xEA9, x + F32(exe, kFrameDx), 90.0f, 100.0f, 0);
+    if (b.open >= k) {
+        uint32_t flags = 0x2000;
+        float px = x + F32(exe, kPortraitDx);
+        if (k == 2 || k == 4 || k == 6) {  // the second boss of a stage: the first one's portrait, mirrored
+            flags = 0x2010;
+            px = px - F32(exe, kMirrorDx);
+        }
         const size_t first = w.hudSprites.size();
-        w.TodSprite(0xB9 + (k - 10), x + F32(exe, 0x0055CC4C), 130.0f, 90.0f, 0x2000);
+        w.TodSprite(static_cast<int>(exe.U32(kPortraitIds + static_cast<uint32_t>(k) * 4)), px, 130.0f, 90.0f, flags);
         for (size_t i = first; i < w.hudSprites.size(); ++i) {
             w.hudSprites[i].tinted = true;
             w.hudSprites[i].tint[0] = w.hudSprites[i].tint[1] = w.hudSprites[i].tint[2] = bright;
         }
-        return;
     }
-    uint32_t flags = 0x2000;
-    float px = x + F32(exe, 0x0055CC4C);
-    if (k == 2 || k == 4 || k == 6) {  // the second boss of a stage: the first one's portrait, mirrored
-        flags = 0x2010;
-        px = px - F32(exe, 0x0055CC48);
-    }
-    SpriteDef d = Simple(static_cast<int>(exe.U32(0x0055CBE4 + static_cast<uint32_t>(k) * 4)), px, 130.0f, 90.0f, 1, 1, 0, flags);
-    d.tinted = true;
-    d.tint[0] = d.tint[1] = d.tint[2] = bright;
-    w.hudSprites.push_back(d);
+    if (b.open < k) return;
     const int grade = k < 10 ? m.bossGrades[k] : -1;
     if (grade < 0) return;
     if (k == m.bossCur) {
@@ -154,27 +168,26 @@ void BossEntry(World::Impl& w, BossSelect& b, int k, float x, float bright) {
     }
 }
 
-// 0x00425780: background, title, carousel (slides 10 frames on a change), cursor star, boss name, arrows, captions
+// Tod_e 0x00409670: background, title, carousel (slides 10 frames on a change), cursor star, boss name, arrows, captions
 void BossSelectDraw(World::Impl& w, BossSelect& b) {
     ModesState& m = *w.modes;
     const ExeImage& exe = w.exe;
-    int id = 0xADB;
-    for (int y = 0; id < 0xAEF; y += 0x80)
-        for (int x = 0; x < 0x280; x += 0x80) w.hudSprites.push_back(Simple(id++, static_cast<float>(x), static_cast<float>(y), 200.0f, 1, 1, 0, 0));
-    w.hudSprites.push_back(Simple(0xB30, 320.0f, 54.0f, 1.0f, 1, 1, 0, 10));
+    int id = 0xE83;
+    for (int y = 0; id < 0xE97; y += 0x80)
+        for (int x = 0; x < 0x280; x += 0x80) w.TodSprite(id++, static_cast<float>(x), static_cast<float>(y), 200.0f, 0);
+    w.TodSprite(0xEC1, 320.0f, 54.0f, 1.0f, 10);
     if (m.bossAnim == 1 || m.bossAnim == 2) {
         ++m.bossAnimCount;
-        const float da = F32(exe, 0x0055CC44), dx = F32(exe, 0x0055CC40);
-        const int N = StripN(w);
-        const float ring = F32(exe, 0x0055CC34) * static_cast<float>(N) / 10.0f;
-        const float maxX = F32(exe, 0x0055CC38) + (ring - F32(exe, 0x0055CC34));
-        for (int k = 0; k < N; ++k) {
+        const float da = F32(exe, kBrightStep), dx = F32(exe, kSlideDx);
+        const float ring = F32(exe, kRingLen);
+        const float maxX = F32(exe, kRingMax);
+        for (int k = 0; k < kStripN; ++k) {
             ModesState::Slot& s = m.bossSlots[k];
             if (k == m.bossCur) s.a = s.a + da;
             if (k == m.bossPrev) s.a = s.a - da;
             if (m.bossAnim == 1) {
                 s.x = s.x - dx;
-                if (s.x < F32(exe, 0x0055CC3C)) s.x = s.x + ring;
+                if (s.x < F32(exe, kRingMin)) s.x = s.x + ring;
             } else {
                 s.x = s.x + dx;
                 if (maxX < s.x) s.x = s.x - ring;
@@ -182,48 +195,37 @@ void BossSelectDraw(World::Impl& w, BossSelect& b) {
         }
         if (m.bossAnimCount == 10) m.bossAnim = m.bossAnimCount = 0;
     }
-    for (int k = 0; k < StripN(w); ++k) BossEntry(w, b, m.bossSlots[k].id, m.bossSlots[k].x, m.bossSlots[k].a);
-    // 0x004AA0A0(1, 1, 0.2) for the star, then back to 0x009A3780.. (the env light colour)
+    for (int k = 0; k < kStripN; ++k) BossEntry(w, b, m.bossSlots[k].id, m.bossSlots[k].x, m.bossSlots[k].a);
+    // 0x004AA0A0(1, 1, 0.2) for the star, then back to the env light colour
     for (int c = 0; c < 3; ++c) w.light.color[c] = w.env.lightColor[c];
-    {  // 0x004AA0A0(1, 1, 0.2): the cursor star pulses (x87 sin of 0x009A32A0 % 60)
+    {  // the cursor star pulses (x87 sin of 0x00A0D228 % 60)
         // the FPU runs at 24-bit precision (Direct3D): every x87 step rounds to a float
-        const float arg = static_cast<float>(static_cast<double>(static_cast<int>(w.seedCounter % 0x3C) * 0x444) * F64(exe, 0x004C4370));
+        const float arg = static_cast<float>(static_cast<double>(static_cast<int>(w.seedCounter % 0x3C) * 0x444) * F64(exe, kStarFreq));
         const float s = static_cast<float>(std::sin(static_cast<double>(arg)));
-        const float sc = static_cast<float>(s * F32(exe, 0x004C4C88)) + static_cast<float>(F64(exe, 0x004ECB70));
-        SpriteDef d = Simple(0xAEF, 322.0f, 194.0f, Bits(0x42006666), sc, sc, 0, 0x200A);
-        d.tinted = true;
-        d.tint[2] = Bits(0x3E4CCCCD);
-        w.hudSprites.push_back(d);
+        const float sc = static_cast<float>(s * F32(exe, kStarAmp)) + static_cast<float>(F64(exe, kStarBase));
+        const size_t n = w.hudSprites.size();
+        TodSpriteScaled(w, 0xEA8, 322.0f, 194.0f, Bits(0x42006666), sc, sc, 0x200A);
+        if (w.hudSprites.size() > n) {
+            SpriteDef& d = w.hudSprites.back();
+            d.tinted = true;
+            d.tint[0] = d.tint[1] = 1.0f;
+            d.tint[2] = Bits(0x3E4CCCCD);
+        }
     }
-    if (b.sel <= b.open) {
-        if (TodStrip(w) && b.sel >= 10) w.TodSprite(0xC5 + (b.sel - 10), 321.0f, 100.0f, 65.0f, 10);  // 0x4DC654 names
-        else w.hudSprites.push_back(Simple(static_cast<int>(exe.U32(0x0055CC0C + static_cast<uint32_t>(b.sel) * 4)), 321.0f, 100.0f, 65.0f, 1, 1, 0, 10));
-    }
+    if (b.sel <= b.open) w.TodSprite(static_cast<int>(exe.U32(kNameIds + static_cast<uint32_t>(b.sel) * 4)), 321.0f, 100.0f, 65.0f, 10);
     const uint32_t u = w.seedCounter % 0x3C;
     if (u < 0x2D) {
-        const float alpha = u < 8 ? 1.0f : (F32(exe, 0x005308DC) - static_cast<float>(u)) * F32(exe, 0x005308D8);
-        SpriteDef l = Simple(0xAFF, 100.0f, 136.0f, 2.0f, 1, 1, 0, 0);
-        l.alpha = alpha;
-        w.hudSprites.push_back(l);
-        SpriteDef r = Simple(0xAFF, 542.0f, 136.0f, 2.0f, 1, 1, 0, 0x17);
-        r.alpha = alpha;
-        w.hudSprites.push_back(r);
+        const float alpha = u < 8 ? 1.0f : (F32(exe, kBlinkBase) - static_cast<float>(u)) * F32(exe, kBlinkScale);
+        w.TodSprite(0xEBA, 100.0f, 136.0f, 2.0f, 0, alpha);
+        w.TodSprite(0xEBA, 542.0f, 136.0f, 2.0f, 0x17, alpha);
     }
-    if (w.cfg.portTyping && w.typingReferenceActive) {
-        // Typing of the Dead: its own green bubble (trn_com 0xEBE) with the italic text "You can fight any boss in this mode..."
-        // (0xEBC) or, at a locked entry, "You can't select this yet!" (0xEBD); positions fitted to the original's screenshot
-        w.TodSprite(0xEBE, 144.0f, 300.0f, 31.0f, 0);
-        w.TodSprite(b.open < b.sel ? 0xEBD : 0xEBC, 219.0f, 330.0f, 30.0f, 0);
-        return;
-    }
-    w.hudSprites.push_back(Simple(0xB28, 144.0f, 365.0f, 31.0f, 1, 1, 0, 9));
-    if (b.open < b.sel) w.hudSprites.push_back(Simple(0xB1C, 222.0f, 360.0f, Bits(0x41F7D70A), 1, 1, 0, 9));
-    else w.hudSprites.push_back(Simple(0xB1B, 195.0f, 380.0f, Bits(0x41F7D70A), 1, 1, 0, 9));
+    w.TodSprite(0xEBE, 144.0f, 365.0f, 31.0f, 9);
+    w.TodSprite(b.open < b.sel ? 0xEBD : 0xEBC, 219.0f, 361.0f, Bits(0x41F7D70A), 9);  // "You can't select this yet!" / "You can fight any boss ..."
 }
 
-// pad masks per player 0x009C7000 (tables 0x00589140..)
+// pad masks per player (Tod_e 0x005926A0.., one table per button, 8 bytes apart: 4 bytes per player, 2 players)
 uint32_t Mask(World::Impl& w, uint32_t table) {
-    return w.exe.U32(table + static_cast<uint32_t>(w.cfg.portNetworkRoom ? 0 : w.playersInGame) * 4);
+    return w.exe.U32(table + static_cast<uint32_t>(w.playersInGame) * 4);
 }
 
 void TaskBossSelect(Task& tk) {
@@ -231,6 +233,7 @@ void TaskBossSelect(Task& tk) {
     BossSelect& b = tk.As<BossSelect>();
     ModesState& m = *w.modes;
     const ExeImage& exe = w.exe;
+    m.bossSelectFrame = w.frame;
     if (b.step == 0) {
         // Returning to the chooser begins a fresh attempt. Players retained
         // by the retry/result flow already own their slots; the other player
@@ -239,63 +242,43 @@ void TaskBossSelect(Task& tk) {
         for (int p = 0; p < 2; ++p)
             if (w.player[p].state != 9 && w.player[p].state != 6)
                 m.bossJoinedPlayers |= static_cast<uint8_t>(1u << p);
-        // textures 0x14E / 0x16F / 0x173, pol 0xBF, model 0x1A4C, motion file 0x30, flush, 0x00413DA0, BGM BOSS_MOD
-        for (const World::Impl::Request& r : { World::Impl::Request{ 0x54, 0x14E }, World::Impl::Request{ 0x54, 0x16F },
-                                               World::Impl::Request{ 0x54, 0x173 }, World::Impl::Request{ 0x52, 0xBF },
-                                               World::Impl::Request{ 0x50, 0x1A4C }, World::Impl::Request{ 0x56, 0x30 } })
+        // textures 0x16B / 0x1AE / 0x1B2, pol 0xC5, model 0x1D10, motion file 0x30, flush, BGM BOSS_MOD (Tod_e 0x00408DD0)
+        for (const World::Impl::Request& r : { World::Impl::Request{ 0x54, 0x16B }, World::Impl::Request{ 0x54, 0x1AE },
+                                               World::Impl::Request{ 0x54, 0x1B2 }, World::Impl::Request{ 0x52, 0xC5 },
+                                               World::Impl::Request{ 0x50, 0x1D10 }, World::Impl::Request{ 0x56, 0x30 } })
             w.ProcessRequest(r);  // queued and flushed at once (0x0041D970)
         w.front.dimCounter = 0;
         w.Sound(0x10000024);
         b.actorSlot = -1;
         b.slot120 = -1;
         b.anim.kind = 0x3A;
-        b.anim.motion[0] = 0x31A;
+        b.anim.motion[0] = 0x343;
         w.EnemyInitPose(b);  // 0x00410440
         b.nodeCb = 0x00411050;
         b.postRootFn = [](World::Impl&, EnemyTask&) {};
         b.anim.rotOrder = 1;
-        b.anim.nodes[5].model = 0x15A3;  // +0x4DC
-        if (w.cfg.portTyping && w.typingReferenceActive) {
-            // Typing of the Dead (Tod_e 0x408DD0, node model 0x162D): the keyboard-holding agent with the Dreamcast pack
-            const int model = w.typingReference.SourceModel(0x162D);
-            if (model > 0) {
-                const int file = w.typingReference.ModelFile(model);
-                if (file >= 0) w.ProcessRequest({ 0x52, static_cast<uint32_t>(file) });
-                b.anim.nodes[5].model = static_cast<int16_t>(model);
-            }
-        }
+        b.anim.nodes[5].model = 0x162D;  // +0x4E0: the keyboard-holding agent
         b.anim.drawFlags &= ~2u;
         w.attackers = 1;  // 0x009C7006: the scene script waits (op 0x43)
-        if (m.a2bbc == 1) {
-            b.sel = b.prevSel = 9;
-            m.bossIndex = 9;
-        } else {
-            b.sel = b.prevSel = m.bossIndex;
-        }
+        b.sel = b.prevSel = m.bossIndex;  // after the rush's last boss bossIndex is 9
         m.a2bbc = 0;
         w.flags5900 |= 0x18;
         m.bossRecord = 0;  // 0x009A34C0
         b.diff = b.sel < 10 ? m.bossGrades[b.sel] : 0;
         if (b.diff == 5) b.diff = 4;
-        int graded = 0;
-        if (TodStrip(w)) {  // Todus.exe 0x4091BB: all ten grade bytes are counted: 10 -> 11 (the staff rolls), >= 8 -> 9, else 7
-            for (int i = 0; i < 10; ++i)
-                if (m.bossGrades[i] != 0) ++graded;
-            b.open = graded > 9 ? 11 : (graded >= 8 ? 9 : 7);
-        } else {
-            for (int i = 0; i < 8; ++i)
-                if (m.bossGrades[i] != 0) ++graded;
-            b.open = graded < 8 ? 7 : 9;
-        }
+        int graded = 0;  // all ten grade bytes are counted: 10 -> 11 (the staff rolls), >= 8 -> 9, else 7
+        for (int i = 0; i < 10; ++i)
+            if (m.bossGrades[i] != 0) ++graded;
+        b.open = graded > 9 ? 11 : (graded >= 8 ? 9 : 7);
         m.bossCur = static_cast<int16_t>(m.bossIndex);
         m.bossRepeat = 0;
         m.bossRepeatDir = 0;
         m.bossAnim = m.bossAnimCount = 0;
         m.bossPrev = 0;
         m.bossSpin = 0;
-        const int N = StripN(w);
-        const float ring = F32(exe, 0x0055CC34) * static_cast<float>(N) / 10.0f;
-        const float maxX = F32(exe, 0x0055CC38) + (ring - F32(exe, 0x0055CC34));
+        const int N = kStripN;
+        const float ring = F32(exe, kRingLen);
+        const float maxX = F32(exe, kRingMax);
         for (int i = 0; i < N; ++i) {
             const int k = (m.bossIndex + i) % N;
             ModesState::Slot& s = m.bossSlots[k];
@@ -308,9 +291,8 @@ void TaskBossSelect(Task& tk) {
     } else if (b.step > 0 && b.step < 5) {
         ++b.step;
     }
-    SelectPointer(w, Mask(w, 0x00589160), true, b.step > 4 && m.bossAnim == 0);
     // L / R held 60 frames: auto repeat (0x009C9020 held)
-    const uint32_t mR = Mask(w, 0x00589158), mL = Mask(w, 0x00589150);
+    const uint32_t mR = Mask(w, kPadBase + 0x18), mL = Mask(w, kPadBase + 0x10);
     if ((w.held & mR) == 0 && (w.held & mL) == 0) {
         m.bossRepeat = 0;
         m.bossRepeatDir = 0;
@@ -319,10 +301,10 @@ void TaskBossSelect(Task& tk) {
         if (w.held & mR) m.bossRepeatDir = 1;
         else if (w.held & mL) m.bossRepeatDir = 2;
     }
-    if (static const bool dbg = getenv("HOTD2_RUNLOG") != nullptr; dbg && (w.pressed || w.held || w.frame % 120 == 0))  // debug
+    if (static const bool dbg = getenv("TOD_RUNLOG") != nullptr; dbg && (w.pressed || w.held || w.frame % 120 == 0))  // debug
         fprintf(stderr, "BOSSSEL pig %d players %d st0 %d st1 %d frame %d step %d anim %d sel %d cur %d pressed %X held %X maskR %X maskL %X repeat %d dir %d\n", w.playersInGame, w.players, w.player[0].state, w.player[1].state, w.frame, b.step, m.bossAnim, b.sel, m.bossCur,
-                w.pressed, w.held, Mask(w, 0x00589158), Mask(w, 0x00589150), m.bossRepeat, m.bossRepeatDir);
-    const int N = StripN(w);
+                w.pressed, w.held, Mask(w, kPadBase + 0x18), Mask(w, kPadBase + 0x10), m.bossRepeat, m.bossRepeatDir);
+    const int N = kStripN;
     auto setDiff = [&] {
         b.diff = b.sel < 10 ? m.bossGrades[b.sel] : 0;
         if (b.diff == 5) b.diff = 4;
@@ -349,42 +331,40 @@ void TaskBossSelect(Task& tk) {
         }
     }
     if (b.sel <= b.open) {  // difficulty up / down within the boss's grade
-        if (w.pressed & Mask(w, 0x00589140)) {
+        if (w.pressed & Mask(w, kPadBase)) {
             if (b.diff < m.bossGrades[b.sel] && b.diff < 4) {
-                w.Sound(0x1000A9);
+                w.Sound(0x700A9);
                 ++b.diff;
             }
-        } else if ((w.pressed & Mask(w, 0x00589148)) && 0 < b.diff) {
-            w.Sound(0xF00A9);
+        } else if ((w.pressed & Mask(w, kPadBase + 8)) && 0 < b.diff) {
+            w.Sound(0x600A9);
             --b.diff;
         }
     }
-    // the agent's motion: 0x31A (walk in) -> 0x31C, 0x320 (shake head at a locked entry) -> 0x321
+    // the agent's motion: 0x343 (walk in) -> 0x345, 0x349 (shake head at a locked entry) -> 0x34A
     if (b.sel == b.prevSel) {
-        if (b.anim.motion[0] == 0x31A && b.anim.tick[0] == w.MotionTicks(0x31A) - 1) w.AnimBlendTo(b, 0x31C, 0, 2);
-        else if (b.anim.motion[0] == 0x320 && b.anim.tick[0] == w.MotionTicks(0x320) - 1) w.AnimBlendTo(b, 0x321, 0, 2);
+        if (b.anim.motion[0] == 0x343 && b.anim.tick[0] == w.MotionTicks(0x343) - 1) w.AnimBlendTo(b, 0x345, 0, 2);
+        else if (b.anim.motion[0] == 0x349 && b.anim.tick[0] == w.MotionTicks(0x349) - 1) w.AnimBlendTo(b, 0x34A, 0, 2);
     } else if (b.open < b.prevSel) {
-        w.AnimSetMotion(b, b.sel <= b.open ? 0x31A : 0x320);
+        w.AnimSetMotion(b, b.sel <= b.open ? 0x343 : 0x349);
     } else if (b.open < b.sel) {
-        w.AnimSetMotion(b, 0x320);
+        w.AnimSetMotion(b, 0x349);
     }
     {
         const size_t first = w.hudSprites.size();
         BossSelectDraw(w, b);
         for (size_t i = first; i < w.hudSprites.size(); ++i) w.hudSprites[i].source = 0x00425780;
     }
-    if (!(w.cfg.portTyping && w.typingReferenceActive))  // the original has no BACK / LEVEL / START row
-        SelectPointerDraw(w, Mask(w, 0x00589160), b.diff);
     const bool forcedEntry = w.cfg.portBossEntry >= 0 && 4 < b.step;  // --boss N: confirm that entry once, locked or not
     if (forcedEntry) {
         b.sel = std::min(w.cfg.portBossEntry, 9);
         b.diff = 0;
         w.cfg.portBossEntry = -1;
     }
-    if ((forcedEntry || (w.pressed & (Mask(w, 0x00589160) | Mask(w, 0x00589168)))) && 4 < b.step) {
+    if ((forcedEntry || (w.pressed & (Mask(w, kPadBase + 0x20) | Mask(w, kPadBase + 0x28)))) && 4 < b.step) {
         if (forcedEntry || b.sel <= b.open) {
-            if (TodStrip(w) && b.sel >= 10) {
-                // Staff roll AC / DC (Todus.exe 0x409707: game mode 7 = the end program, then 0x41EBA0 scrolls the credits from the exe's name
+            if (b.sel >= 10) {
+                // Staff roll AC / DC (Tod_e 0x409707: game mode 7 = the end program, then 0x41EBA0 scrolls the credits from the exe's name
                 // lists over the capsule hall; nobody types; afterwards the boss select again): credits_roll.cpp
                 w.Sound(0x80000000);
                 w.Sound(0x121A9);
@@ -394,7 +374,7 @@ void TaskBossSelect(Task& tk) {
             }
             w.Sound(0x80000000);
             w.Sound(0x121A9);
-            const int stage = exe.S16(0x0055CBBC + static_cast<uint32_t>(b.sel) * 4);
+            const int stage = exe.S16(kBossTable + static_cast<uint32_t>(b.sel) * 4);
             const int scene = BossTableScene(w, b.sel);
             m.bossIndex = b.sel;
             m.bossDiff = b.diff;  // 0x009C8FB0
@@ -411,7 +391,7 @@ void TaskBossSelect(Task& tk) {
         }
         w.Sound(0x200A9);
     }
-    if ((w.pressed & (Mask(w, 0x00589170) | (TodStrip(w) ? 0x20002u : 0u))) && 4 < b.step) {  // back to the mode select (Typing of the Dead: Escape / Backspace)
+    if ((w.pressed & (Mask(w, kPadBase + 0x30) | 0x20002u)) && 4 < b.step) {  // back to the mode select (Typing of the Dead: Escape / Backspace)
         w.Sound(0x500A9);
         w.FrontAfterStart();  // 0x00406FD0 credits, 0x0049DFD0, 0x0040AC10
         w.front.modeRequest = 4;
@@ -427,14 +407,13 @@ void TaskBossSelect(Task& tk) {
 
 // 0x00425E90: the game after a boss choice (pause allowed again, records cleared, rank from the chosen difficulty)
 void BossGameSetup(World::Impl& w) {
-    PortLeaderboardBegin(w);
     ModesState& m = *w.modes;
     w.flags5900 = (w.flags5900 & ~0x38u) | 2;
     w.bossActive = 0;  // 0x009CA0EA
     m.bossTime = 0;    // 0x009C7060
     w.attackers = 0;
     w.rankTimerOn = true;
-    w.rank = static_cast<int8_t>(w.exe.S16(0x005679F4 + static_cast<uint32_t>(m.bossDiff)) & 0xFF) + w.players * 4;
+    w.rank = static_cast<int8_t>(w.exe.S16(kRankByDiff + static_cast<uint32_t>(m.bossDiff)) & 0xFF) + w.players * 4;  // Tod_e 0x00409DA0
     w.rankAdj = 0;
     w.rankTimer = 1;
     for (auto& P : w.player) {
@@ -444,12 +423,7 @@ void BossGameSetup(World::Impl& w) {
     }
     // 0x0041D440, 0x004040A0, 0x00412FD0, flush 0x0041D970
     memset(w.komono40Intact, 1, sizeof(w.komono40Intact));  // 0x00463680
-    w.padClear = 1;
     w.canShoot = 0;
-    for (auto& P : w.player) {  // 0x0040D220
-        P.gun.x = P.gun.y = 0;
-        P.gun.fx = P.gun.fy = 0;
-    }
 }
 
 void BossRecords(World::Impl& w) {  // 0x00425F40
@@ -500,30 +474,14 @@ int BossRankCheck(World::Impl& w, int p) {
     return w.player[p].state != 9 ? 1 : -1;
 }
 
-// 0x00480F70: the name entry's table (0x007DCF44) as an index of 0x0057A354 (game type 0: 0, 1: 1, 3: 2 + boss, the
-// rush 11; note: unlike 0x004157F0 boss 8 is table 10 here even in the rush, where the stage end has already moved
-// 0x009A2268 on to 9)
-int ModesTableIndex(World::Impl& w) {
-    const int gt = w.runner ? w.runner->cfg.gameType : 0;
-    if (gt == 1) return 1;
-    if (gt == 3 && w.modes) {
-        const int b = w.modes->bossIndex;
-        return b >= 0 && b <= 9 ? b + 2 : 2;
-    }
-    return 0;
-}
-
-// {stage, scene} of the boss table is the HOTD2 exe's (0x0055CBBC); The Typing of the Dead's own table (Todus.exe file
-// offset 0xDC5F4) differs only in Emperor: stage 5, scene 19 (HOTD2: 14, which in TOD's event table is the boss select's
-// scene and would respawn the select instead of the fight)
+// {stage, scene} of the boss table, Tod_e 0x004DA5E0 (entry 9, the rush, is {0, 0x10}, the select)
 int BossTableScene(World::Impl& w, int index) {
-    if (w.cfg.portTyping && w.typingReferenceActive && index == 8) return 19;
-    return w.exe.S16(0x0055CBBE + static_cast<uint32_t>(index) * 4);
+    return w.exe.S16(kBossTable + 2 + static_cast<uint32_t>(index) * 4);
 }
 
 // 0x00425010 for a boss outside stage 1 (original: the stage changes inside the running stage tasks). Here, like the end of a boss fight in game type 3 (ModesStageEnd) this hands the next event mode
 // and scene to the stage chain (World::Impl::Step -> ChainStage -> StartStage), which loads the stage table, the
-// stage's motion list (0x004E2224[stage] in boss mode), models and textures, and starts the stage afresh.
+// stage's motion list (Tod_e 0x00500184[stage] in boss mode), models and textures, and starts the stage afresh.
 void BossSwitchScene(World::Impl& w, int stage, int scene) {
     w.nextEventMode = stage;
     w.runner->scene = scene;
@@ -537,7 +495,7 @@ struct BossTitle : WTask {   // actor 0x60 in boss mode: 0x004342E0 -> 0x0043492
     int count = 0;
 };
 
-// 0x00434920: the boss picture until the stage's event flag (0x0055DD5C), then the fight timer (0x009C7060: the
+// Tod_e 0x00422DA0: the boss picture until the stage's event flag (kTitleFlag), then the fight timer (0x009C7060: the
 // original measures wall-clock time, GetTickCount 0x0049DF00 / 0x0049DF20 x 0.06; here game frames), blinking after the
 // boss is down
 void TaskBossTitle(Task& tk) {
@@ -548,22 +506,25 @@ void TaskBossTitle(Task& tk) {
     const int stage = w.runner->mode;
     switch (t.step) {
     case 0:
-        w.ProcessRequest({ 0x54, static_cast<uint32_t>(stage + 0x160) });  // + flush
+        w.ProcessRequest({ 0x54, static_cast<uint32_t>(stage + 0x1F7) });  // the picture's texture, released again in step 2 + flush
         w.rankAdj = 0;
         w.rankTimerOn = true;
         w.rankTimer = 1;
-        w.rank = static_cast<int8_t>(exe.S16(0x005679F4 + static_cast<uint32_t>(m.bossDiff)) & 0xFF) + w.players * 4;
+        {   // Tod_e 0x00422DA0 case 0: the rank of the fight by difficulty (a table built on the stack)
+            static const int kRank[5] = { 0, 4, 7, 10, 12 };
+            w.rank = kRank[std::clamp(m.bossDiff, 0, 4)];
+        }
         t.step = 1;
         [[fallthrough]];
     case 1: {
-        const int base = exe.S16(0x0055DD50 + static_cast<uint32_t>(stage) * 2);
+        const int base = exe.S16(kTitleBase + static_cast<uint32_t>(stage) * 2);
         for (int r = 0, k = 0; r < 4; ++r)
             for (int c = 0; c < 5; ++c, ++k) {
-                SpriteDef d = Simple(base + k, static_cast<float>(c * 0x80), static_cast<float>(r * 0x80), 2.0f, 1, 1, 0, 0);
-                d.source = 0x00434920;
-                w.hudSprites.push_back(d);
+                const size_t n = w.hudSprites.size();
+                w.TodSprite(base + k, static_cast<float>(c * 0x80), static_cast<float>(r * 0x80), 2.0f, 0);
+                if (w.hudSprites.size() > n) w.hudSprites.back().source = 0x00434920;
             }
-        if (w.runner->flags[exe.U32(0x0055DD5C + static_cast<uint32_t>(stage)) & 0xFF] == 1) ++t.step;
+        if (w.runner->flags[exe.U32(kTitleFlag + static_cast<uint32_t>(stage)) & 0xFF] == 1) ++t.step;
         break;
     }
     case 2:  // texture 0x18C + stage released
@@ -597,19 +558,15 @@ void TaskBossTitle(Task& tk) {
         const int mins = f / 0xE10;
         f %= 0xE10;
         const int secs = f / 0x3C, cs = ((f % 0x3C) * 100) / 0x3C;
-        auto dig = [&](int id, float x, float y, float sy) {
-            SpriteDef d = Simple(id, x, y, Bits(0x3F4CCCCD), 1, sy, 0, 10);
-            d.source = 0x00434920;
-            w.hudSprites.push_back(d);
-        };
-        // the TOD build draws the digits from its own sprite bank (trn_byo 0xE72 + digit: black digits with a white outline, 32x32)
-        auto num = [&](int digit, float x) { w.TypingSprite(0xE72 + digit, x, 420.0f, 1.0f, 0.8f, 10, 0x00434920); };
+        // colon sprites 0x6AD / 0x6B5 (0.6 high), the digits trn_byo 0xE72 + digit (32x32)
+        auto dig = [&](int id, float x, float y, float sy) { TodSpriteScaled(w, id, x, y, Bits(0x3F4CCCCD), 1.0f, sy, 10, 0x00434920); };
+        auto num = [&](int digit, float x) { TodSpriteScaled(w, 0xE72 + digit, x, 420.0f, Bits(0x3F4CCCCD), 1.0f, 1.0f, 10, 0x00434920); };
         if (0 < mins / 10) num(mins / 10, 220.0f);
         num(mins % 10, 248.0f);
-        dig(0x63B, 270.0f, 438.0f, 0.6f);
+        dig(0x6AD, 270.0f, 438.0f, 0.6f);
         num(secs / 10, 292.0f);
         num(secs % 10, 320.0f);
-        dig(0x643, 342.0f, 438.0f, 0.6f);
+        dig(0x6B5, 342.0f, 438.0f, 0.6f);
         num(cs / 10, 364.0f);
         num(cs % 10, 392.0f);
     }
@@ -629,9 +586,6 @@ bool SpawnModes(World::Impl& w, Task& t, SpawnTask& s) {
         TaskBossTitle(t);
         return true;
     }
-    case 0x6E:  // original mode: the item select (world_modes_orig.cpp)
-        if (w.runner->cfg.gameType != 1) return false;
-        return SpawnItemSelect(w, t, s);
     case 0x23:  // training lesson 4: the mount alone (variant 2, world_st1b_boss.cpp)
         if (w.runner->cfg.gameType != 2) return false;
         return SpawnMount23(w, t, s.rec);
@@ -647,10 +601,7 @@ bool SpawnModes(World::Impl& w, Task& t, SpawnTask& s) {
     case 0x1A: case 0x1B:  // training: the lessons' spawners (world_modes_train.cpp)
         if (w.runner->cfg.gameType != 2) return false;
         return SpawnLessonActor(w, t, s);
-    case 0x6D:  // training: lesson select / lesson flow (world_modes_train.cpp)
-        return SpawnTrain(w, t, s);
     case 0x6C: {  // boss select: the spawn task becomes it (same block)
-        if (SpawnSceneSelect(w, t, s)) return true;  // port only: the Scene Select page in the select's room
         auto d = std::make_unique<BossSelect>();
         d->fn = 0x00425010;
         memcpy(d->pos, s.rec.pos, 12);

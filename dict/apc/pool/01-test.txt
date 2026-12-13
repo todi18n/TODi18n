@@ -1,0 +1,58 @@
+# Shami (Levantine) Arabic test words, colloquial Damascus/Beirut, written with
+# the letters of lang/apc.toml only and no lam-alef (ل before ا أ إ آ). Every
+# letter of the profile occurs at least once. Not a full dictionary: for Drill
+# mode, encode it as one list and copy that to every word/Z000L*.bin:
+#   grep -v -e "^#" -e "^$" dict/apc/pool/01-test.txt | sed "s/^/auto\t/" > apc.txt
+#   tools/todwords.py build --lang apc apc.txt Z.bin
+
+شو
+كيفك
+هلق
+كتير
+منيح
+ليش
+وين
+ايمتى
+مين
+هيك
+هاد
+هاي
+بدي
+بدك
+تكرم
+حبيبي
+تفضل
+زلمة
+صبية
+عيلة
+شباب
+بيت
+مرحبا
+دمشق
+بيروت
+جوعان
+عطشان
+تعبان
+لسا
+بعدين
+مرتب
+ثلج
+ذاكر
+ظريف
+ضيعة
+غرفة
+قهوة
+سيارة
+طيب
+رئيس
+سؤال
+جزء
+آسف
+أنا
+إنت
+صباح الخير
+مسا الخير
+شو اخبارك
+كيف حالك
+ما في مشكلة
+والله كتير منيح

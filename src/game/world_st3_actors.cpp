@@ -1,5 +1,5 @@
 // game::World - stage-3 actors (st3evtbl.bin). Each function names the original it ports; CONFIRMED / CODE status and
-// the verification are in notes/agents/stage3.md (world_test --stage-start 29736 on build\scene_capture_auto_st3.txt).
+// the verification are in the old stage3 note (removed) (world_test --stage-start 29736 on build\scene_capture_auto_st3.txt).
 
 #include <cmath>
 #include <cstdio>
@@ -81,19 +81,9 @@ void TaskBoat(Task& t) {
         RegisterSlot(w, a);
         ++a.sub;
     }
-    // Todus.exe 0x00485A80 is this task with every camera id 0x10 higher (0x7C -> 0x8C ... 0xF6 -> 0x106..0x112, jump table
-    // 0x00485E5C / byte table 0x00485E84) and every camera path 0x22 higher (0x156 -> 0x178, 0x199 -> 0x1BB). The importer keeps
-    // the identical TOD cameras under the HOTD2 ids and gives the changed ones its own ids (0x4000 + the TOD id), so the cutscene
-    // cameras of chapter 3 (the agents riding in the boat: camera 0x8C, path 0x178) arrive here as 0x408C and the boat stayed
-    // where it was last placed.
-    int camId = w.runner->camera.camId;
+    // Tod_e task 0x00485A80: camera ids and camera paths are Tod ids (boat cutscene cameras 0x8C.., paths 0x178..).
+    const int camId = w.runner->camera.camId;
     const int tick = w.runner->camera.tick;
-    int pathBase = 0;
-    if (camId >= 0x4000 + 0x8C && camId <= 0x4000 + 0x114) {
-        const int tod = camId - 0x4000;
-        camId = tod >= 0x112 ? tod - 0x1C : tod <= 0x97 ? tod - 0x10 : -1;  // 0x112..0x114 -> 0xF6..0xF8, 0x8C..0x97 -> 0x7C..0x87
-        pathBase = 0x4000 + 0x22;
-    }
     int path = -1;
     auto at = [&](std::initializer_list<int> on, std::initializer_list<int> off) {
         for (int v : on)
@@ -102,26 +92,25 @@ void TaskBoat(Task& t) {
             if (tick == v) a.faceCamera = 0;
     };
     switch (camId) {
-    case 0x7C: path = 0x156; at({ 0x3A2, 0x140 }, { 0x29E, 0x401 }); break;
-    case 0x7D: path = 0x157; at({ 0x3F7, 0x2EE }, { 0x33E, 0x45B }); break;
-    case 0x7E: path = 0x158; at({ 0x24E, 0 }, { 0x145, 0x339 }); break;
-    case 0x7F: path = 0x159; at({ 0x537 }, { 0x794 }); break;
-    case 0x82: path = 0x15A; at({ 0xE6, 0x3C5, 0x5C8 }, { 0x483, 0x15E, 0x6AE }); break;
-    case 0x85: path = 0x15B; at({ 0x1DB, 200, 0x33E, 0x3D9, 0x46F }, { 0x154, 0x24E, 0x375, 0x410, 0x4BA }); break;
-    case 0x86: path = 0x15C; at({ 0 }, { 0xBE }); break;
-    case 0x87: path = 0x15D; at({ 0x1D1, 0 }, { 0x149, 0x334 }); break;
-    case 0xF6: case 0xF7: case 0xF8: path = 0x199; break;
+    case 0x8C: path = 0x178; at({ 0x3A2, 0x140 }, { 0x29E, 0x401 }); break;
+    case 0x8D: path = 0x179; at({ 0x3F7, 0x2EE }, { 0x33E, 0x45B }); break;
+    case 0x8E: path = 0x17A; at({ 0x24E, 0 }, { 0x145, 0x339 }); break;
+    case 0x8F: path = 0x17B; at({ 0x537 }, { 0x794 }); break;
+    case 0x92: path = 0x17C; at({ 0xE6, 0x3C5, 0x5C8 }, { 0x483, 0x15E, 0x6AE }); break;
+    case 0x95: path = 0x17D; at({ 0x1DB, 200, 0x33E, 0x3D9, 0x46F }, { 0x154, 0x24E, 0x375, 0x410, 0x4BA }); break;
+    case 0x96: path = 0x17E; at({ 0 }, { 0xBE }); break;
+    case 0x97: path = 0x17F; at({ 0x1D1, 0 }, { 0x149, 0x334 }); break;
+    case 0x112: case 0x113: case 0x114: path = 0x1BB; break;
     default: break;
     }
     if (path >= 0) {
-        int lim = static_cast<int>(w.exe.U32(0x00576D38 + static_cast<uint32_t>(path) * 4));  // (the TOD paths have the same lengths)
-        path += pathBase;
+        int lim = static_cast<int>(w.exe.U32(0x005931A0 + static_cast<uint32_t>(path) * 4));
         if (tick <= lim) lim = tick;
         float p[3];
         int ang[3];
         if (EvalPath(w, path, static_cast<float>(lim), p, ang)) {
             a.pos[0] = p[0];
-            a.pos[1] = p[1] + F32(w.exe, 0x004E30F0);
+            a.pos[1] = p[1] + F32(w.exe, 0x004DA6C0);
             a.pos[2] = p[2];
             a.rot[0] = ang[0];
             a.rot[1] = a.faceCamera == 0 ? ang[1] : w.cam.yaw + 0x8000;  // 0x009A60D0[ctx]
@@ -136,7 +125,7 @@ void TaskBoat(Task& t) {
     };
     Mat4 m = Mat4::Identity();
     ops(m);
-    w.Draw(0x1A37, m);
+    w.Draw(0x1AEB, m);
     Mat4 mv = w.cam.view;  // +0x150 = model-view (0x004A8CA0)
     ops(mv);
     a.m150 = mv;
@@ -168,7 +157,7 @@ void TaskKomono1(Task& t) {
         if (k.life < ++k.areaCount) return DestroyActor(w, k);
         k.area = static_cast<int8_t>(w.runner->variant);
     }
-    if (w.GlobalInt(0x009CA08C, 0) != 3) {
+    if (w.GlobalInt(tod::g::kGameType, 0) != 3) {
         if (mode == 2) {
             if (w.runner->flags[k.flag] == 1) {
                 w.ts.KillCurrent();
@@ -178,7 +167,7 @@ void TaskKomono1(Task& t) {
             w.ts.KillCurrent();
             return;
         }
-        if (k.model == 0x13B5 && w.runner->variant == 0xF) {
+        if (k.model == 0x1404 && w.runner->variant == 0xF) {
             w.ts.KillCurrent();
             return;
         }
@@ -194,8 +183,8 @@ void TaskKomono1(Task& t) {
     const bool loaded = !w.residency || (id0 > 0 && id0 < static_cast<int>(w.modelLoaded.size()) && w.modelLoaded[static_cast<size_t>(id0)] != 0);
     const auto& fl = w.runner->flags;
     const int camId = w.runner->camera.camId, tick = w.runner->camera.tick;
-    if (loaded && (id0 != 0x13A7 || fl[8] != 0) && (id0 != 0x13A0 || camId == Cam(w.typingReferenceActive, 0x6E, 0x7E)) && fl[0x6A] == 0 &&
-        (camId != Cam(w.typingReferenceActive, 0x7E, 0x8E) || tick != 0x163) && (w.GlobalInt(0x009CA08C, 0) != 2 || (fl[0xF1] != 0 && fl[0xF2] == 0))) {
+    if (loaded && (id0 != 0x13F6 || fl[8] != 0) && (id0 != 0x13EF || camId == 0x7E) && fl[0x6A] == 0 &&
+        (camId != 0x8E || tick != 0x163) && (w.GlobalInt(tod::g::kGameType, 0) != 2 || (fl[0xF1] != 0 && fl[0xF2] == 0))) {
         const auto& rec = w.InlineRecords(id0);
         std::vector<std::array<float, 2>>& uv = w.waterUv[id0];
         if (uv.size() != rec.size()) {
@@ -204,8 +193,8 @@ void TaskKomono1(Task& t) {
         }
         const int e = w.frameCounter2BAC * 0x180;
         double amp = 0;
-        w.exe.Read(0x00569108, &amp, 8);
-        const float zmax = F32(w.exe, 0x00569110);
+        w.exe.Read(0x004F4550, &amp, 8);
+        const float zmax = F32(w.exe, 0x004F4558);
         for (size_t i = 0; i < rec.size(); ++i) {
             float x, z;
             memcpy(&x, &rec[i][0], 4);
@@ -235,13 +224,13 @@ void TaskKomono1(Task& t) {
     }
     const Mat4 id = Mat4::Identity();
     w.Draw(k.model, id);
-    if (k.model == 0x13A7) w.Draw(0x13A5, id);
-    if (k.model == 0x13A9) w.Draw(0x13AC, id);
+    if (k.model == 0x13F6) w.Draw(0x13F4, id);
+    if (k.model == 0x13F8) w.Draw(0x13FB, id);
     if (w.runner->flags[9] != 0) {
-        if (k.model == 0x13A7) k.model = 0x13A9;
-        else if (k.model == 0x13A0) k.model = 0x13A2;
+        if (k.model == 0x13F6) k.model = 0x13F8;
+        else if (k.model == 0x13EF) k.model = 0x13F1;
     }
-    if (k.model == 0x13A2 && w.runner->camera.camId == Cam(w.typingReferenceActive, 0x6E, 0x7E)) k.model = 0x13A0;
+    if (k.model == 0x13F1 && w.runner->camera.camId == 0x7E) k.model = 0x13EF;
 }
 
 // Komono lifetime (life +0x11C, area +0x196 / +0x197): false = Actor_Destroy'd
@@ -265,8 +254,8 @@ int PropShooter(World::Impl& w, uint32_t flags, bool score) {
     int p;
     if ((flags & 2) && (flags & 4)) p = w.Rand(0x00465106) & 1;
     else p = (flags & 2) ? 0 : 1;
-    if (score && w.GlobalInt(0x009CA08C, 0) != 2) w.AddScore(p, 10);
-    if (w.GlobalInt(0x009A5C48, 0) == 0) ++w.player[p].hits;
+    if (score && w.GlobalInt(tod::g::kGameType, 0) != 2) w.AddScore(p, 10);
+    if (w.GlobalInt(tod::g::kHitsNotCounted, 0) == 0) ++w.player[p].hits;
     return p;
 }
 
@@ -275,14 +264,14 @@ int PropShooter(World::Impl& w, uint32_t flags, bool score) {
 struct AimFxTask : WTask {
     float pos[3] = {};  // +0x34
     int roll = 0;       // +0x44
-    int model = 0x904;  // +0x48
+    int model = 0x935;  // +0x48
     float scale = 1.0f; // +0x4C
 };
 
 void TaskAimFx(Task& t) {
     World::Impl& w = *CurrentWorld();
     AimFxTask& s = t.As<AimFxTask>();
-    if (++s.model > 0x919) {
+    if (++s.model > 0x94A) {
         w.ts.KillCurrent();
         return;
     }
@@ -297,10 +286,10 @@ void TaskAimFx(Task& t) {
 }  // namespace
 
 // 0x00465860(obj, player): aim effect at the player's aim on the object's view depth (+0x78), z = the object's +0x1A4
-void World::Impl::SpawnAimFx(float viewZ, int p, float z) {
+void World::Impl::SpawnAimFx(float viewZ, float z) {
     World::Impl& w = *this;
     AimFxTask* s = w.NewTask<AimFxTask>(TaskAimFx, 0x00465950);
-    const float fx = (w.player[p].aim[0] * viewZ) / w.focal, fy = (w.player[p].aim[1] * viewZ) / w.focal;
+    const float fx = 0.0f, fy = 0.0f;  // (the aim of the gun is gone: sparks and smoke sit on the view axis)
     const float local[3] = { -fx, -fy, viewZ };
     mx::Transform(w.cam.inverse, local, s->pos);
     s->pos[2] = z;
@@ -310,9 +299,9 @@ namespace {
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Komono kind 43 (generic ctor 0x00461CF0 case 0x2B -> task 0x0046CEA0, block 0x378): a crate / barrel floating in the
-// water (bobbing on a sine, random tumbling), table 0x00593DB8[record rot z] = {prop skeleton, break motion, sound,
+// water (bobbing on a sine, random tumbling), table 0x005B07D0[record rot z] = {prop skeleton, break motion, sound,
 // radius, ...}; shot: sound, spark, +10 / hit, the break motion (prop skeleton), then the item P byte 0 (1: a life
-// 0x00415630, torch 0x10C3 + the life models 0x1256 / 0x1257). Entry 3 (skeleton 0, model 0x19E8) first only drops.
+// 0x00415630, torch 0x1100). Entry 3 (skeleton 0, model 0x1A9C) first only drops.
 // Game type 1 (0x009CA08C == 1): item 2 is an item by the stage table (0x004629C0), taken into the inventory.
 // ---------------------------------------------------------------------------------------------------------------------
 struct Komono43Task : ActorTask {
@@ -334,7 +323,6 @@ struct Komono43Task : ActorTask {
     int phase = 0;             // +0x1E8
     float amp = 0;             // +0x2C0
     int itemTimer = 0;         // +0x2A0
-    int itemModel = 0;         // +0x2A4
     PropAnim anim;             // +0x324 skeleton, +0x328 motion, +0x32C frame
 };
 
@@ -347,28 +335,22 @@ void TaskKomono43(Task& t) {
     if ((f & 8) && !(f & 0x40000000) && k.idx != -1) {
         k.flags34 = f & ~8u;
         if (k.anim.frame == 0) {
-            w.Sound(exe.U32(0x00593DBC + static_cast<uint32_t>(k.idx) * 12));
-            w.SpawnSpark(k.viewPos[2], (k.flags34 & 2) == 0 ? 1 : 0, 1.5f, k.pos[2]);  // 0x004666B0
-            if (k.anim.skeleton == 0 && k.model == 0x19E8) {
+            w.Sound(exe.U32(0x005B07D4 + static_cast<uint32_t>(k.idx) * 12));
+            w.SpawnSpark(k.viewPos[2], 1.5f, k.pos[2]);  // 0x004666B0
+            if (k.anim.skeleton == 0 && k.model == 0x1A9C) {
                 PropShooter(w, k.flags34, false);
-                k.model = 0x19E6;
+                k.model = 0x1A9A;
                 k.rot[1] = w.cam.yaw;  // 0x009A60D0[ctx]
-                w.SpawnAimFx(k.viewPos[2], (k.flags34 & 2) == 0 ? 1 : 0, k.pos[2]);  // 0x00465860
+                w.SpawnAimFx(k.viewPos[2], k.pos[2]);  // 0x00465860
             } else {
                 PropShooter(w, k.flags34, true);
                 k.anim.frame = 1;
-                if (k.model == 0x19E6) {
+                if (k.model == 0x1A9A) {
                     k.radius = 5.0f;
                     k.viewOff = 1.5f;
                     double d = 0;
-                    exe.Read(0x00569100, &d, 8);
+                    exe.Read(0x004F4548, &d, 8);
                     k.pos[1] = k.pos[1] - static_cast<float>(d);
-                }
-                if (k.item == 2 && w.GlobalInt(0x009CA08C, 0) == 1) {  // an item by 0x004629C0(obj, 0) (into +0x290 / +0x28C..)
-                    ItemPick(w, 0, &k.idx, &k.model, &k.model2, &k.scale);
-                    double d = 0;
-                    exe.Read(0x004C4CA8, &d, 8);
-                    k.pos[1] = k.pos[1] + static_cast<float>(d);
                 }
             }
         } else if (k.item > 0) {
@@ -381,15 +363,7 @@ void TaskKomono43(Task& t) {
                 if (g == 0 || !(k.flags34 & 4)) p = g == 0 ? 1 : 0;
                 else p = w.Rand(0x0046D0AA) & 1;
                 w.AddLife(p);  // 0x00415630
-                k.model = static_cast<int16_t>(p * 0x32 + 0x116A);
-                k.itemModel = p + 0x1256;
-            } else if (w.GlobalInt(0x009CA08C, 0) == 1) {  // the picked item: inventory, caption, the shooter's digits
-                w.Sound(0x3616A9);
-                k.itemTimer = 1;
-                ItemInventoryCaption(w, k.idx);  // 0x009C90C0[+0x290] + 1, 0x00475E40
-                const uint32_t g = k.flags34 & 2;
-                if (g == 0 || !(k.flags34 & 4)) k.model = static_cast<int16_t>(g == 0 ? 0x119C : 0x116A);
-                else k.model = static_cast<int16_t>((w.Rand(0x0046D19B) & 1) * 0x32 + 0x116A);
+                k.model = static_cast<int16_t>(p * 0x32 + 0x11B3);
             }
         }
     }
@@ -402,7 +376,7 @@ void TaskKomono43(Task& t) {
         const int old = k.phase;
         k.phase = old + k.phaseStep;
         double k2pi = 0;
-        exe.Read(0x004C4370, &k2pi, 8);
+        exe.Read(0x004DA510, &k2pi, 8);
         const float a = static_cast<float>(static_cast<double>(old) * k2pi);
         const float prod = static_cast<float>(std::sin(static_cast<double>(a)) * static_cast<double>(k.amp));
         k.pos[1] = prod + k.baseY;
@@ -414,7 +388,7 @@ void TaskKomono43(Task& t) {
             const int r2 = w.Rand(0x0046D2B8);
             k.spinZ = (s2 * -0x100 + 0x90) - r2 % 0x21;
             const int r3 = w.Rand(0x0046D2CD);
-            k.amp = static_cast<float>(r3 % 0x33) * F32(exe, 0x004D5464) + F32(exe, 0x004C4C58);
+            k.amp = static_cast<float>(r3 % 0x33) * F32(exe, 0x004DA500) + F32(exe, 0x004DA55C);
         }
     }
     k.spinX = k.spinX - (k.rot[0] + k.spinX) / 0x30;
@@ -430,11 +404,11 @@ void TaskKomono43(Task& t) {
     if (w.MotionResident(k.anim.motion) && k.anim.frame < w.MotionTicks(k.anim.motion) - 2) {
         Mat4 m = Mat4::Identity();
         place(m, k.pos[1]);
-        if (k.anim.skeleton == 0 && k.model == 0x19E8) {
+        if (k.anim.skeleton == 0 && k.model == 0x1A9C) {
             w.Draw(k.model, m);
         } else if (k.anim.frame == 0 && k.anim.skeleton == 7) {
             mx::Translate(m, 0.0f, Bits(0x3F4CCCCD), 0.0f);
-            w.Draw(0x17A9, m);
+            w.Draw(0x16A5, m);
         } else {
             for (const PropDraw& d : PropPose(w.PropSkel(k.anim.skeleton), *w.PropMotion(k.anim.motion), k.anim, m)) {  // 0x0040DD90
                 if (d.approx) w.Note("prop skeleton big-angle interpolation (0x00412750) approximated");
@@ -446,39 +420,13 @@ void TaskKomono43(Task& t) {
     if (k.item >= 1 && k.anim.frame >= 1) {
         if (k.item == 1) {
             Mat4 m = Mat4::Identity();
-            place(m, k.pos[1] + F32(exe, 0x004C49C0));
+            place(m, k.pos[1] + F32(exe, 0x004DA4C4));
             mx::Scale(m, 3.0f, 3.0f, 3.0f);
-            if (k.itemTimer < 0x19) w.Draw(0x10C3, m);
-            else w.Draw(0x10C3, m, 8, F32(exe, 0x004C4380) - static_cast<float>(k.itemTimer) * F32(exe, 0x004E3100));
-        } else if (w.GlobalInt(0x009CA08C, 0) == 1) {  // the item model (+0x28C) spinning (+0x1F4 += 0x400), the second one
-            k.yaw1F4 += 0x400;                         // facing the view at z + 1.5; fading after 0x18 frames taken
-            const float alpha = k.itemTimer < 0x19 ? -1.0f : F32(exe, 0x004C4380) - static_cast<float>(k.itemTimer) * F32(exe, 0x004E3100);
-            Mat4 m = Mat4::Identity();
-            mx::Translate(m, k.pos[0], k.pos[1], k.pos[2]);
-            mx::RotZ(m, k.rot[2]);
-            mx::RotY(m, k.yaw1F4);
-            mx::RotX(m, k.rot[0]);
-            mx::Scale(m, k.scale, k.scale, k.scale);
-            w.Draw(k.model, m, 8, alpha);
-            if (k.model2 != -1) {
-                Mat4 v = w.cam.view;
-                mx::Translate(v, k.pos[0], k.pos[1], k.pos[2]);
-                mx::ClearRotation(v);  // 0x004A9F70
-                mx::Translate(v, 0.0f, 0.0f, 1.5f);
-                mx::Scale(v, k.scale, k.scale, k.scale);
-                w.Draw(k.model2, v, 8, 0x18 < k.itemTimer ? alpha : -1.0f, false, -1, true);
-            }
+            if (k.itemTimer < 0x19) w.Draw(0x1100, m);
+            else w.Draw(0x1100, m, 8, F32(exe, 0x004DA4F0) - static_cast<float>(k.itemTimer) * F32(exe, 0x004DB484));
         }
         if (k.itemTimer > 0) {
-            if (k.item == 1) {
-                double d4 = 0;
-                exe.Read(0x004C4CA8, &d4, 8);
-                Mat4 m = w.cam.view;
-                mx::Translate(m, k.pos[0], static_cast<float>(k.pos[1] + d4), k.pos[2]);
-                mx::ClearRotation(m);  // 0x004A9F70
-                mx::Scale(m, 1.5f, 1.5f, 1.5f);
-                w.Draw(k.itemModel, m, 8, -1.0f, false, -1, true);
-            }
+            // Hod2-only: the life models 0x1256 / 0x1257 drawn over the pickup are not in Tod_e (common.bin lost them).
             Mat4 m = Mat4::Identity();
             mx::Translate(m, k.pos[0], k.pos[1], k.pos[2]);
             mx::RotY(m, k.rot[1]);
@@ -507,7 +455,7 @@ void SpawnKomono43(World::Impl& w, const SpawnRecord& r) {
     k->flags34 = 0x80000001u;
     k->idx = static_cast<int16_t>(r.rot[2]);
     k->item = r.ParamS8(0);
-    const uint32_t e = 0x00593DB8 + static_cast<uint32_t>(k->idx) * 12;
+    const uint32_t e = 0x005B07D0 + static_cast<uint32_t>(k->idx) * 12;
     k->radius = static_cast<float>(exe.S16(e + 8));
     k->anim.skeleton = exe.S16(e);
     k->anim.motion = exe.S16(e + 2);
@@ -520,16 +468,16 @@ void SpawnKomono43(World::Impl& w, const SpawnRecord& r) {
     const int r2 = w.Rand(0x00462308);
     k->amp = 1.5f;
     k->spinZ = (s2 * -0xA0 + 0x60) - r2 % 0x21;
-    k->model = static_cast<int16_t>(k->idx != 3 ? -1 : 0x19E8);
+    k->model = static_cast<int16_t>(k->idx != 3 ? -1 : 0x1A9C);
     k->rot[0] = 0;
     k->rot[2] = 0;
-    k->viewOff = static_cast<float>(exe.S16(0x00593DC2));  // indexed by the spawn object's +0x131B (0)
+    k->viewOff = static_cast<float>(exe.S16(0x005B07DA));  // indexed by the spawn object's +0x131B (0)
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Actor type 0x44 state 11 (0x00473410 -> task 0x004753F0, block 0x378): a model (P s16 2) placed at the record that
-// shakes (rand jitter scaled by +0x2C0, *0.95 per frame) while event flag P s8 0x20 is clear (model 0xA58 only) and
-// rises once it is set (model 0xA58 to y 20 accelerating by 0.1, others to y 35 by 0.01); removed by flag P s8 0x21.
+// shakes (rand jitter scaled by +0x2C0, *0.95 per frame) while event flag P s8 0x20 is clear (model 0xA89 only) and
+// rises once it is set (model 0xA89 to y 20 accelerating by 0.1, others to y 35 by 0.01); removed by flag P s8 0x21.
 // ---------------------------------------------------------------------------------------------------------------------
 struct Rising44Task : ActorTask {
     float pos[3] = {};    // +0x19C
@@ -551,26 +499,26 @@ void TaskRising44(Task& t) {
         return;
     }
     float dx = 0, dz = 0;
-    if (a.model == 0xA58 && w.runner->flags[a.flagUp & 0xFF] == 0) {
-        if (a.shake < F32(exe, 0x0055CB98)) a.shake = 1.0f;  // (0x00420810(2, 0x14): no-op)
+    if (a.model == 0xA89 && w.runner->flags[a.flagUp & 0xFF] == 0) {
+        if (a.shake < F32(exe, 0x004DA5B0)) a.shake = 1.0f;  // (0x00420810(2, 0x14): no-op)
         const int r1 = w.Rand(0x00475472) % 0x191;
-        dx = (static_cast<float>(r1) - F32(exe, 0x0055E1D0)) * a.shake * F32(exe, 0x004D5464);
+        dx = (static_cast<float>(r1) - F32(exe, 0x004DA6E0)) * a.shake * F32(exe, 0x004DA500);
         const int r2 = w.Rand(0x0047549D) % 0x65;
-        dz = (static_cast<float>(r2) - F32(exe, 0x0055D2AC)) * a.shake * F32(exe, 0x004D5464);
-        a.shake = a.shake * F32(exe, 0x0055CB40);
+        dz = (static_cast<float>(r2) - F32(exe, 0x004DB450)) * a.shake * F32(exe, 0x004DA500);
+        a.shake = a.shake * F32(exe, 0x004DA550);
     }
     if (w.runner->flags[a.flagUp & 0xFF] == 1) {
         if (a.rising == 0) {
             a.rising = 1;
             a.rise = 0.5f;
         }
-        if (a.model == 0xA58) {
-            if (a.pos[1] < F32(exe, 0x004C4C8C)) {
-                a.rise = a.rise + F32(exe, 0x004C4CC8);
+        if (a.model == 0xA89) {
+            if (a.pos[1] < F32(exe, 0x004DB124)) {
+                a.rise = a.rise + F32(exe, 0x004DB158);
                 a.pos[1] = a.rise + a.pos[1];
             }
-        } else if (a.pos[1] < F32(exe, 0x004E30E4)) {
-            a.rise = a.rise + F32(exe, 0x004C4CC0);
+        } else if (a.pos[1] < F32(exe, 0x004F45E8)) {
+            a.rise = a.rise + F32(exe, 0x004DA500);
             a.pos[1] = a.rise + a.pos[1];
         }
     }
@@ -584,7 +532,7 @@ void TaskRising44(Task& t) {
 
 // Player_AddLife 0x00415630: lives + 1 up to 0x009A2440 (5), else +300 points
 void World::Impl::AddLife(int p) {
-    if (player[p].lives >= (runner->cfg.gameType == 1 ? ItemLivesMax(*this, p) : 5)) {  // game type 1: items +5
+    if (player[p].lives >= 5) {
         AddScore(p, 300);
         return;
     }
@@ -652,7 +600,7 @@ bool World::Impl::SpawnStage3(Task& t, SpawnTask& s) {
             Komono1Task* k = NewTask<Komono1Task>(TaskKomono1, 0x0046E3A0);
             k->kind = r.ParamS8(0);
             k->life = static_cast<int8_t>(r.state);
-            k->model = exe.S16(0x00593DA4 + static_cast<uint32_t>(k->kind) * 2);
+            k->model = exe.S16(0x005B07BC + static_cast<uint32_t>(k->kind) * 2);
             k->area = static_cast<int8_t>(runner->variant);
             k->areaCount = 0;
             if (cfg.eventMode == 2) k->flag = static_cast<uint8_t>(k->kind + 11);

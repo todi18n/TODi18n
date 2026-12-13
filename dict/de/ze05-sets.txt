@@ -1,0 +1,911 @@
+# Vornamen auf -i
+Hanni
+Nanni
+Fanni
+Conni
+Jenni
+Henni
+Benni
+Lenni
+Danni
+Penni
+
+# Frauennamen auf -a
+Anna
+Hanna
+Lena
+Lina
+Mina
+Nina
+Tina
+Rita
+Greta
+Frieda
+
+# Männernamen auf -o
+Bruno
+Hugo
+Otto
+Udo
+Timo
+Nico
+Theo
+Leo
+Ingo
+Arno
+
+# Opa-Namen
+Horst
+Heinz
+Günter
+Dieter
+Manfred
+Klaus
+Werner
+Helmut
+Siegfried
+Gerhard
+
+# Oma-Namen
+Erna
+Hilde
+Gertrud
+Elfriede
+Irmgard
+Ursula
+Waltraud
+Brunhilde
+Edeltraud
+Hannelore
+
+# Bundesländer
+Bayern
+Hessen
+Sachsen
+Thüringen
+Brandenburg
+Saarland
+Niedersachsen
+Rheinland-Pfalz
+Nordrhein-Westfalen
+Baden-Württemberg
+
+# Wurstsorten
+Bratwurst
+Leberwurst
+Blutwurst
+Weißwurst
+Mettwurst
+Teewurst
+Bockwurst
+Currywurst
+Knackwurst
+Gelbwurst
+
+# Biersorten
+Pils
+Helles
+Weizen
+Kölsch
+Alt
+Bock
+Dunkel
+Export
+Märzen
+Radler
+
+# Brotsorten
+Vollkornbrot
+Roggenbrot
+Bauernbrot
+Graubrot
+Weißbrot
+Dinkelbrot
+Pumpernickel
+Schwarzbrot
+Zwiebelbrot
+Kastenbrot
+
+# Kuchen
+Käsekuchen
+Bienenstich
+Streuselkuchen
+Apfelstrudel
+Marmorkuchen
+Frankfurter Kranz
+Donauwelle
+Zwetschgendatschi
+Butterkuchen
+Eierschecke
+
+# Märchen der Brüder Grimm
+Rotkäppchen
+Rapunzel
+Schneewittchen
+Aschenputtel
+Dornröschen
+Frau Holle
+Rumpelstilzchen
+Hänsel und Gretel
+Der Froschkönig
+Stadtmusikanten
+
+# Werkzeuge
+Hammer
+Zange
+Säge
+Feile
+Meißel
+Schraubendreher
+Bohrmaschine
+Wasserwaage
+Rohrzange
+Schraubstock
+
+# Vögel
+Amsel
+Drossel
+Fink
+Star
+Meise
+Spatz
+Elster
+Krähe
+Rotkehlchen
+Zaunkönig
+
+# Flüsse
+Rhein
+Donau
+Elbe
+Weser
+Main
+Mosel
+Neckar
+Oder
+Spree
+Isar
+
+# Gruselgestalten
+Vampir
+Werwolf
+Zombie
+Mumie
+Gespenst
+Ghul
+Hexe
+Dämon
+Poltergeist
+Wiedergänger
+
+# Fußball-Begriffe
+Abseits
+Elfmeter
+Eckball
+Freistoß
+Einwurf
+Flanke
+Kopfball
+Fallrückzieher
+Nachspielzeit
+Rote Karte
+
+# Amtsdeutsch
+Antragsformular
+Bearbeitungsgebühr
+Meldebescheinigung
+Zuständigkeit
+Fristverlängerung
+Durchschrift
+Aktenzeichen
+Sachbearbeiter
+Wartenummer
+Dienstweg
+
+# Harmlose Schimpfwörter
+Dussel
+Trottel
+Depp
+Pappnase
+Hornochse
+Dumpfbacke
+Knalltüte
+Schussel
+Flitzpiepe
+Hirni
+
+# Mast, Mist, Most
+Mast
+Mist
+Most
+Rast
+Rost
+Rest
+Last
+List
+Lust
+Post
+
+# Hand, Hund, Hemd
+Hand
+Hund
+Hemd
+Held
+Hold
+Huld
+Halt
+Holz
+Hals
+Hast
+
+# Kanne, Tanne, Panne
+Kanne
+Tanne
+Panne
+Wanne
+Pfanne
+Spanne
+Hanne
+Sanne
+Manne
+Granne
+
+# Haus, Maus, Laus
+Haus
+Maus
+Laus
+Klaus
+Strauß
+Schmaus
+Graus
+Kraus
+Braus
+Applaus
+
+# Käsesorten
+Emmentaler
+Gouda
+Tilsiter
+Edamer
+Bergkäse
+Harzer
+Limburger
+Butterkäse
+Frischkäse
+Handkäse
+
+# Gemüse
+Möhre
+Erbse
+Bohne
+Lauch
+Kohl
+Wirsing
+Spinat
+Sellerie
+Kohlrabi
+Rote Bete
+
+# Obst
+Apfel
+Birne
+Kirsche
+Pflaume
+Pfirsich
+Aprikose
+Erdbeere
+Himbeere
+Stachelbeere
+Johannisbeere
+
+# Gewürze
+Pfeffer
+Salz
+Paprika
+Kümmel
+Zimt
+Nelke
+Muskat
+Majoran
+Thymian
+Oregano
+
+# Kartoffelgerichte
+Bratkartoffeln
+Kartoffelpuffer
+Kartoffelsalat
+Pellkartoffeln
+Salzkartoffeln
+Kartoffelbrei
+Pommes
+Klöße
+Rösti
+Kroketten
+
+# Süßigkeiten
+Gummibärchen
+Lakritz
+Schokokuss
+Marzipan
+Lebkuchen
+Brausepulver
+Kaugummi
+Lutscher
+Bonbon
+Nougat
+
+# Alkoholfreie Getränke
+Apfelschorle
+Limonade
+Spezi
+Malzbier
+Kakao
+Eistee
+Sprudel
+Holundersaft
+Buttermilch
+Kräutertee
+
+# Möbel
+Schrank
+Kommode
+Sofa
+Sessel
+Hocker
+Regal
+Vitrine
+Nachttisch
+Sekretär
+Ohrensessel
+
+# Küchengeräte
+Toaster
+Mixer
+Wasserkocher
+Kaffeemaschine
+Mikrowelle
+Eierkocher
+Waffeleisen
+Handrührgerät
+Fritteuse
+Pürierstab
+
+# Europäische Hauptstädte
+Berlin
+Wien
+Bern
+Paris
+Rom
+Madrid
+Lissabon
+Prag
+Warschau
+Kopenhagen
+
+# Deutsche Großstädte
+Hamburg
+München
+Köln
+Frankfurt
+Stuttgart
+Düsseldorf
+Leipzig
+Dortmund
+Essen
+Bremen
+
+# Nord- und Ostseeinseln
+Sylt
+Föhr
+Amrum
+Helgoland
+Borkum
+Juist
+Norderney
+Langeoog
+Rügen
+Fehmarn
+
+# Gebirge
+Alpen
+Harz
+Eifel
+Taunus
+Schwarzwald
+Erzgebirge
+Rhön
+Spessart
+Odenwald
+Fichtelgebirge
+
+# Himmelskörper
+Merkur
+Venus
+Erde
+Mars
+Jupiter
+Saturn
+Uranus
+Neptun
+Sonne
+Mond
+
+# Sternzeichen
+Widder
+Stier
+Zwillinge
+Krebs
+Löwe
+Jungfrau
+Waage
+Skorpion
+Schütze
+Steinbock
+
+# Farben
+Rot
+Blau
+Grün
+Gelb
+Orange
+Lila
+Türkis
+Ocker
+Beige
+Magenta
+
+# Musikinstrumente
+Geige
+Bratsche
+Cello
+Flöte
+Klarinette
+Trompete
+Posaune
+Tuba
+Harfe
+Akkordeon
+
+# Tanzarten
+Walzer
+Polka
+Tango
+Foxtrott
+Rumba
+Samba
+Cha-Cha-Cha
+Quickstep
+Schuhplattler
+Discofox
+
+# Sportarten
+Handball
+Turnen
+Rudern
+Schwimmen
+Ringen
+Fechten
+Kegeln
+Biathlon
+Bobfahren
+Skispringen
+
+# Berufe
+Lehrerin
+Arzt
+Polizist
+Bäckerin
+Pfarrer
+Anwältin
+Förster
+Briefträger
+Krankenpfleger
+Hausmeister
+
+# Handwerker
+Tischler
+Maurer
+Dachdecker
+Klempner
+Elektriker
+Fliesenleger
+Schornsteinfeger
+Zimmermann
+Glaser
+Schlosser
+
+# Wehwehchen
+Schnupfen
+Husten
+Heiserkeit
+Kopfweh
+Bauchweh
+Muskelkater
+Schluckauf
+Sonnenbrand
+Blase am Fuß
+Zerrung
+
+# Körperteile
+Kopf
+Hals
+Schulter
+Ellenbogen
+Handgelenk
+Knie
+Knöchel
+Ferse
+Wade
+Schienbein
+
+# Kleidung
+Hose
+Hemd
+Bluse
+Pullover
+Strickjacke
+Mantel
+Weste
+Rock
+Schal
+Mütze
+
+# Schuhe
+Stiefel
+Sandale
+Pantoffel
+Turnschuh
+Gummistiefel
+Holzschuh
+Badelatschen
+Halbschuh
+Wanderschuh
+Hausschuh
+
+# Haustiere
+Hund
+Katze
+Kaninchen
+Meerschweinchen
+Hamster
+Wellensittich
+Goldfisch
+Schildkröte
+Rennmaus
+Frettchen
+
+# Waldtiere
+Reh
+Hirsch
+Wildschwein
+Fuchs
+Dachs
+Eichhörnchen
+Igel
+Marder
+Luchs
+Waschbär
+
+# Insekten
+Ameise
+Biene
+Wespe
+Hummel
+Mücke
+Fliege
+Käfer
+Libelle
+Grashüpfer
+Marienkäfer
+
+# Fische
+Forelle
+Karpfen
+Hecht
+Zander
+Barsch
+Aal
+Hering
+Lachs
+Dorsch
+Scholle
+
+# Bäume
+Eiche
+Buche
+Birke
+Linde
+Ahorn
+Esche
+Kastanie
+Fichte
+Tanne
+Kiefer
+
+# Blumen
+Rose
+Tulpe
+Nelke
+Lilie
+Narzisse
+Veilchen
+Gänseblümchen
+Sonnenblume
+Vergissmeinnicht
+Löwenzahn
+
+# Wetter
+Regen
+Schnee
+Hagel
+Nebel
+Graupel
+Nieselregen
+Gewitter
+Glatteis
+Sturm
+Schauer
+
+# Improvisierte Waffen
+Bratpfanne
+Nudelholz
+Regenschirm
+Spaten
+Besen
+Kricketschläger
+Feuerlöscher
+Bügeleisen
+Gartenschere
+Kleiderbügel
+
+# Auf dem Friedhof
+Grabstein
+Gruft
+Sarg
+Kranz
+Grablicht
+Totengräber
+Leichenhalle
+Kapelle
+Gießkanne
+Trauerweide
+
+# Spukorte
+Gruselschloss
+Geisterhaus
+Moorleiche
+Kellergewölbe
+Dachboden
+Krypta
+Irrenanstalt
+Geisterbahn
+Verlassene Mühle
+Spukwald
+
+# Brettspiele
+Schach
+Mühle
+Dame
+Halma
+Monopoly
+Risiko
+Scrabble
+Cluedo
+Kniffel
+Siedler
+
+# Kartenspiele
+Skat
+Doppelkopf
+Schafkopf
+Rommee
+Mau-Mau
+Canasta
+Poker
+Quartett
+Schwarzer Peter
+Elfer raus
+
+# Kinderspiele
+Verstecken
+Fangen
+Topfschlagen
+Blinde Kuh
+Stille Post
+Sackhüpfen
+Eierlaufen
+Himmel und Hölle
+Plumpssack
+Reise nach Jerusalem
+
+# Deutsche Automarken
+Volkswagen
+Opel
+Audi
+BMW
+Porsche
+Mercedes
+Trabant
+Wartburg
+Borgward
+Maybach
+
+# Fahrzeuge
+Fahrrad
+Roller
+Moped
+Motorrad
+Straßenbahn
+Bus
+Lastwagen
+Traktor
+Wohnmobil
+Bagger
+
+# Bahnfahren
+Verspätung
+Zugausfall
+Gleiswechsel
+Weichenstörung
+Schienenersatz
+Anschlusszug
+Bahnsteig
+Fahrkarte
+Schaffner
+Speisewagen
+
+# Büro
+Locher
+Tacker
+Ordner
+Radiergummi
+Bleistift
+Textmarker
+Büroklammer
+Briefbeschwerer
+Stempelkissen
+Kaffeetasse
+
+# Schulfächer
+Mathe
+Deutsch
+Englisch
+Physik
+Chemie
+Biologie
+Erdkunde
+Geschichte
+Kunst
+Sport
+
+# Dialekte
+Bairisch
+Sächsisch
+Schwäbisch
+Hessisch
+Kölsch
+Berlinerisch
+Plattdeutsch
+Fränkisch
+Pfälzisch
+Badisch
+
+# Weihnachten
+Adventskranz
+Tannenbaum
+Lametta
+Christstollen
+Plätzchen
+Krippe
+Wunschzettel
+Weihnachtsmarkt
+Glühwein
+Nussknacker
+
+# Karneval
+Helau
+Alaaf
+Kamelle
+Rosenmontag
+Konfetti
+Büttenrede
+Funkenmariechen
+Prinzenpaar
+Narrenkappe
+Weiberfastnacht
+
+# Oktoberfest
+Maß
+Brezn
+Dirndl
+Lederhose
+Hendl
+Bierzelt
+Lebkuchenherz
+Blaskapelle
+Wiesn
+Steckerlfisch
+
+# Verkleinerungen auf -chen
+Häschen
+Mäuschen
+Kätzchen
+Bärchen
+Hündchen
+Vögelchen
+Schweinchen
+Entchen
+Fischchen
+Würmchen
+
+# Hexenküche
+Zauberstab
+Hexenbesen
+Kessel
+Zaubertrank
+Fluch
+Krötenschleim
+Fledermausflügel
+Kristallkugel
+Spinnenbein
+Zauberspruch
+
+# Deutsche Erfinder und Forscher
+Einstein
+Röntgen
+Diesel
+Benz
+Zuse
+Gutenberg
+Humboldt
+Kepler
+Planck
+Koch
+
+# Komponisten
+Bach
+Beethoven
+Brahms
+Wagner
+Händel
+Mozart
+Schubert
+Schumann
+Haydn
+Telemann
+
+# Dichter
+Goethe
+Schiller
+Heine
+Lessing
+Kleist
+Hölderlin
+Fontane
+Rilke
+Brecht
+Kafka
+
+# Comic-Geräusche
+Boing
+Peng
+Wumms
+Zack
+Krach
+Klirr
+Platsch
+Knall
+Rums
+Bumm
+
+# Tiergeräusche
+Muh
+Mäh
+Wau
+Miau
+Kikeriki
+Quak
+Grunz
+Piep
+Kuckuck
+Iah

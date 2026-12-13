@@ -71,7 +71,7 @@ int Rain::Update(CrtRand& rng, const CameraState& cam) {
 std::vector<SkyEntry> LoadSkyTable(const ExeImage& exe, int count) {
     std::vector<SkyEntry> t(count);
     for (int i = 0; i < count; ++i) {
-        const uint32_t a = 0x00579968 + i * 16;
+        const uint32_t a = 0x005B4220 + i * 16;
         t[i].model = exe.S16(a);
         t[i].model2 = exe.S16(a + 2);
         exe.Read(a + 4, &t[i].yOffset, 4);
@@ -115,7 +115,8 @@ bool Sky::Update(const std::vector<SkyEntry>& table, int type, int mode, const C
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// The type switch of 0x004073B0.
+// The type switch of 0x004073B0 (Tod_e: the model ranges of FUN_00411DE0; the Hod2 ids of types 1 / 5 / 6 / 0x33 / 0x37 / 0x38 / 0x50 / 0x61 / 0x62 / 0x63
+// and the default are shifted there: common.bin +0x31, type 0x50 0x262..0x270 in eff_2, 0x61 / 0x62 start 4 frames earlier).
 EffectDef EffectDefinition(int type) {
     EffectDef d;
     auto set = [&](int first, int last, float scale) {
@@ -124,25 +125,25 @@ EffectDef EffectDefinition(int type) {
         d.scale = scale;
     };
     switch (type & 0xFF) {
-    case 0x01: case 0x33: set(0x91A, 0x92F, 1.0f); break;
-    case 0x02: case 0x34: set(0xDC3, 0xDD1, 1.0f); break;
-    case 0x03: case 0x35: case 0x52: set(0xE25, 0xE33, 1.0f); break;
-    case 0x05: case 0x37: set(0x8F8, 0x903, 4.0f); break;
-    case 0x06: case 0x38: set(0x904, 0x919, 1.0f); break;
-    case 0x41: set(0xDD7, 0xE22, 1.0f); break;
-    case 0x44: set(0xFD4, 0x1031, 1.0f); break;
-    case 0x45: set(0x174A, 0x1785, 1.0f); break;
+    case 0x01: case 0x33: set(0x94B, 0x960, 1.0f); break;
+    case 0x02: case 0x34: set(0xE00, 0xE0E, 1.0f); break;
+    case 0x03: case 0x35: case 0x52: set(0xE62, 0xE70, 1.0f); break;
+    case 0x05: case 0x37: set(0x929, 0x934, 4.0f); break;
+    case 0x06: case 0x38: set(0x935, 0x94A, 1.0f); break;
+    case 0x41: set(0xE14, 0xE5F, 1.0f); break;
+    case 0x44: set(0x1011, 0x106E, 1.0f); break;
+    case 0x45: set(0x17FE, 0x1839, 1.0f); break;
     case 0x46: case 0x4B: set(0x94, 0xA2, 0.7f); break;
-    case 0x50: set(0x23A, 0x248, 1.0f); break;
+    case 0x50: set(0x262, 0x270, 1.0f); break;
     case 0x51: set(0x54, 0x62, 1.0f); break;
     case 0x53: set(0x125, 0x13D, 1.0f); d.randomRoll = true; break;
-    case 0x5A: case 0x5B: set(0xAA4, 0xAB6, 2.0f); d.roll = 0xC000; break;
-    case 0x5C: set(0xA87, 0xAA3, 2.0f); d.roll = 0xC000; break;
-    case 0x5D: set(0xAB7, 0xAD3, 1.0f); break;
-    case 0x61: set(0x1339, 0x1356, 1.0f); break;
-    case 0x62: set(0x1339, 0x1356, 1.5f); break;
-    case 0x63: set(0x91A, 0x92F, 5.0f); break;
-    default: set(0x904, 0x904, 0.1f); break;
+    case 0x5A: case 0x5B: set(0xAD5, 0xAE7, 2.0f); d.roll = 0xC000; break;
+    case 0x5C: set(0xAB8, 0xAD4, 2.0f); d.roll = 0xC000; break;
+    case 0x5D: set(0xAE8, 0xB04, 1.0f); break;
+    case 0x61: set(0x1384, 0x13A1, 1.0f); break;
+    case 0x62: set(0x1384, 0x13A1, 1.5f); break;
+    case 0x63: set(0x94B, 0x960, 5.0f); break;
+    default: set(0x935, 0x935, 0.1f); break;
     }
     return d;
 }
@@ -224,9 +225,9 @@ void BillboardEffect::SpawnScaled(const float pos[3], int type, const CameraStat
         e.model = e.last = 0;  // task memory is cleared (0x004A73D0): types without a range draw nothing and die
         e.scale[0] = 0;
         switch (e.type) {
-        case 0x5B: e.model = 0xAA4; e.last = 0xAB6; e.scale[0] = 4.0f; e.roll = 0xC000; break;
-        case 0x5C: e.model = 0xA87; e.last = 0xAA3; e.scale[0] = 2.0f; e.roll = 0xC000; break;
-        case 0x5D: e.model = 0xAB7; e.last = 0xAD3; e.scale[0] = 2.0f; break;
+        case 0x5B: e.model = 0xAD5; e.last = 0xAE7; e.scale[0] = 4.0f; e.roll = 0xC000; break;
+        case 0x5C: e.model = 0xAB8; e.last = 0xAD4; e.scale[0] = 2.0f; e.roll = 0xC000; break;
+        case 0x5D: e.model = 0xAE8; e.last = 0xB04; e.scale[0] = 2.0f; break;
         default: break;
         }
     }

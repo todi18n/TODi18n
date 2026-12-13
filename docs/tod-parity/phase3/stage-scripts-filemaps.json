@@ -1,0 +1,3222 @@
+{
+ "pol": {
+  "1": {
+   "name": "common.bin",
+   "tod": 1
+  },
+  "2": {
+   "name": "bg_adv00.bin",
+   "tod": 2
+  },
+  "3": {
+   "name": "bg_adv01.bin",
+   "tod": 3
+  },
+  "4": {
+   "name": "bg_adv02.bin",
+   "tod": 4
+  },
+  "5": {
+   "name": "bg_adv03.bin",
+   "tod": 5
+  },
+  "6": {
+   "name": "bg_adv04.bin",
+   "tod": 6
+  },
+  "7": {
+   "name": "bg_adv05.bin",
+   "tod": 7
+  },
+  "8": {
+   "name": "bg_adv06.bin",
+   "tod": 8
+  },
+  "9": {
+   "name": "bg_adv07.bin",
+   "tod": 9
+  },
+  "10": {
+   "name": "bg_adv08.bin",
+   "tod": 10
+  },
+  "11": {
+   "name": "bg_adv09.bin",
+   "tod": 11
+  },
+  "12": {
+   "name": "bg_adv10.bin",
+   "tod": 12
+  },
+  "13": {
+   "name": "bg_adv11.bin",
+   "tod": 13
+  },
+  "14": {
+   "name": "bg_adv12.bin",
+   "tod": 14
+  },
+  "15": {
+   "name": "bg_adv13.bin",
+   "tod": 15
+  },
+  "16": {
+   "name": "bg_adv14.bin",
+   "tod": 16
+  },
+  "17": {
+   "name": "bg_adv15.bin",
+   "tod": 17
+  },
+  "18": {
+   "name": "bg_adv16.bin",
+   "tod": 18
+  },
+  "19": {
+   "name": "bg_adv17.bin",
+   "tod": 19
+  },
+  "20": {
+   "name": "bg_adv18.bin",
+   "tod": 20
+  },
+  "21": {
+   "name": "bg_result01.bin",
+   "tod": 21
+  },
+  "22": {
+   "name": "bg_result02.bin",
+   "tod": 22
+  },
+  "23": {
+   "name": "bg_result03.bin",
+   "tod": 23
+  },
+  "24": {
+   "name": "bg_result04.bin",
+   "tod": 24
+  },
+  "25": {
+   "name": "boss5b.bin",
+   "tod": 25
+  },
+  "26": {
+   "name": "bridge.bin",
+   "tod": 32
+  },
+  "27": {
+   "name": "bridge_st5.bin",
+   "tod": 33
+  },
+  "28": {
+   "name": "char_adv00.bin",
+   "tod": 34
+  },
+  "29": {
+   "name": "char_adv01.bin",
+   "tod": 35
+  },
+  "30": {
+   "name": "char_adv02.bin",
+   "tod": 36
+  },
+  "31": {
+   "name": "char_adv03.bin",
+   "tod": 37
+  },
+  "32": {
+   "name": "char_adv04.bin",
+   "tod": 38
+  },
+  "33": {
+   "name": "char_adv05.bin",
+   "tod": 39
+  },
+  "34": {
+   "name": "char_adv06.bin",
+   "tod": 40
+  },
+  "35": {
+   "name": "char_adv07.bin",
+   "tod": 41
+  },
+  "36": {
+   "name": "colo_monitor.bin",
+   "tod": 42
+  },
+  "37": {
+   "name": "dc_ctrl.bin",
+   "tod": 43
+  },
+  "38": {
+   "name": "stage1.bin",
+   "tod": 44
+  },
+  "39": {
+   "name": "stage2.bin",
+   "tod": 45
+  },
+  "40": {
+   "name": "stage3.bin",
+   "tod": 46
+  },
+  "41": {
+   "name": "stage4.bin",
+   "tod": 47
+  },
+  "42": {
+   "name": "eff_1.bin",
+   "tod": 48
+  },
+  "43": {
+   "name": "eff_2.bin",
+   "tod": 49
+  },
+  "44": {
+   "name": "eff_3.bin",
+   "tod": 50
+  },
+  "45": {
+   "name": "eff_4.bin",
+   "tod": 51
+  },
+  "46": {
+   "name": "eff_boss3.bin",
+   "tod": 52
+  },
+  "47": {
+   "name": "eff_boss4.bin",
+   "tod": 53
+  },
+  "48": {
+   "name": "eff_boss5.bin",
+   "tod": 54
+  },
+  "49": {
+   "name": "eff_boss6.bin",
+   "tod": 55
+  },
+  "50": {
+   "name": "eff_car.bin",
+   "tod": 56
+  },
+  "51": {
+   "name": "eff_colo.bin",
+   "tod": 57
+  },
+  "52": {
+   "name": "eff_dokan.bin",
+   "tod": 58
+  },
+  "53": {
+   "name": "eff_funsui.bin",
+   "tod": 59
+  },
+  "54": {
+   "name": "eff_funsui2.bin",
+   "tod": 60
+  },
+  "55": {
+   "name": "eff_izumi.bin",
+   "tod": 61
+  },
+  "56": {
+   "name": "eff_org.bin",
+   "tod": 62
+  },
+  "57": {
+   "name": "eff_org2.bin",
+   "tod": 63
+  },
+  "58": {
+   "name": "eff_org3.bin",
+   "tod": 64
+  },
+  "59": {
+   "name": "eff_org4.bin",
+   "tod": 65
+  },
+  "60": {
+   "name": "eff_org5.bin",
+   "tod": 66
+  },
+  "61": {
+   "name": "eff_org5b.bin",
+   "tod": 67
+  },
+  "62": {
+   "name": "eff_org6.bin",
+   "tod": 68
+  },
+  "63": {
+   "name": "eff_org7.bin",
+   "tod": 69
+  },
+  "64": {
+   "name": "eff_org8.bin",
+   "tod": 70
+  },
+  "65": {
+   "name": "eff_org9.bin",
+   "tod": 71
+  },
+  "66": {
+   "name": "eff_org10.bin",
+   "tod": 72
+  },
+  "67": {
+   "name": "eff_org11.bin",
+   "tod": 73
+  },
+  "68": {
+   "name": "eff_org12.bin",
+   "tod": 74
+  },
+  "69": {
+   "name": "eff_shop.bin",
+   "tod": 75
+  },
+  "70": {
+   "name": "eff_taki.bin",
+   "tod": 76
+  },
+  "71": {
+   "name": "car_1.bin",
+   "tod": 77
+  },
+  "72": {
+   "name": "car_2.bin",
+   "tod": 78
+  },
+  "73": {
+   "name": "car_org.bin",
+   "tod": 79
+  },
+  "74": {
+   "name": "car_pl.bin",
+   "tod": 80
+  },
+  "75": {
+   "name": "dolam.bin",
+   "tod": 81
+  },
+  "76": {
+   "name": "door_1.bin",
+   "tod": 82
+  },
+  "77": {
+   "name": "gameover_player.bin",
+   "tod": 83
+  },
+  "78": {
+   "name": "gameover_route.bin",
+   "tod": 84
+  },
+  "79": {
+   "name": "garasu.bin",
+   "tod": 85
+  },
+  "80": {
+   "name": "tv.bin",
+   "tod": 86
+  },
+  "81": {
+   "name": "hito_kao_baba.bin",
+   "tod": 87
+  },
+  "82": {
+   "name": "hito_kao_boy.bin",
+   "tod": 88
+  },
+  "83": {
+   "name": "hito_kao_gal.bin",
+   "tod": 89
+  },
+  "84": {
+   "name": "hito_kao_garl.bin",
+   "tod": 90
+  },
+  "85": {
+   "name": "hito_kao_man.bin",
+   "tod": 91
+  },
+  "86": {
+   "name": "hito_kao_mario.bin",
+   "tod": 92
+  },
+  "87": {
+   "name": "hito_kao_oyaji.bin",
+   "tod": 93
+  },
+  "88": {
+   "name": "item_dia.bin",
+   "tod": 94
+  },
+  "89": {
+   "name": "komono_1.bin",
+   "tod": 95
+  },
+  "90": {
+   "name": "komono_2.bin",
+   "tod": 96
+  },
+  "91": {
+   "name": "komono_3.bin",
+   "tod": 97
+  },
+  "92": {
+   "name": "komono_4.bin",
+   "tod": 98
+  },
+  "93": {
+   "name": "komono_5.bin",
+   "tod": 99
+  },
+  "94": {
+   "name": "komono_6.bin",
+   "tod": 100
+  },
+  "95": {
+   "name": "komono_7.bin",
+   "tod": 101
+  },
+  "96": {
+   "name": "komono_8.bin",
+   "tod": 102
+  },
+  "97": {
+   "name": "komono_anna.bin",
+   "tod": 103
+  },
+  "98": {
+   "name": "komono_bar.bin",
+   "tod": 104
+  },
+  "99": {
+   "name": "komono_barmae.bin",
+   "tod": 105
+  },
+  "100": {
+   "name": "komono_boat.bin",
+   "tod": 106
+  },
+  "101": {
+   "name": "komono_boss2.bin",
+   "tod": 107
+  },
+  "102": {
+   "name": "komono_ido_oke.bin",
+   "tod": 108
+  },
+  "103": {
+   "name": "komono_kanban.bin",
+   "tod": 109
+  },
+  "104": {
+   "name": "komono_room.bin",
+   "tod": 110
+  },
+  "105": {
+   "name": "komono_st1.bin",
+   "tod": 111
+  },
+  "106": {
+   "name": "komono_st1b.bin",
+   "tod": 112
+  },
+  "107": {
+   "name": "komono_st2.bin",
+   "tod": 113
+  },
+  "108": {
+   "name": "komono_st4.bin",
+   "tod": 114
+  },
+  "109": {
+   "name": "komono_st6.bin",
+   "tod": 115
+  },
+  "110": {
+   "name": "komono_shop.bin",
+   "tod": 116
+  },
+  "111": {
+   "name": "komono_shop2.bin",
+   "tod": 117
+  },
+  "112": {
+   "name": "komono_souko.bin",
+   "tod": 118
+  },
+  "113": {
+   "name": "komono_suimon.bin",
+   "tod": 119
+  },
+  "114": {
+   "name": "komono_suimonie.bin",
+   "tod": 120
+  },
+  "115": {
+   "name": "komono_title.bin",
+   "tod": 121
+  },
+  "116": {
+   "name": "komono_tokeidai.bin",
+   "tod": 122
+  },
+  "117": {
+   "name": "komono_uemiti.bin",
+   "tod": 123
+  },
+  "118": {
+   "name": "komono_unga.bin",
+   "tod": 124
+  },
+  "119": {
+   "name": "komono_venis.bin",
+   "tod": 125
+  },
+  "120": {
+   "name": "kyoukai_garasu.bin",
+   "tod": 126
+  },
+  "121": {
+   "name": "nment.bin",
+   "tod": 127
+  },
+  "122": {
+   "name": "ranking.bin",
+   "tod": 128
+  },
+  "123": {
+   "name": "rating.bin",
+   "tod": 129
+  },
+  "124": {
+   "name": "result.bin",
+   "tod": 130
+  },
+  "125": {
+   "name": "sanbasi.bin",
+   "tod": 131
+  },
+  "126": {
+   "name": "st3_tika_bos.bin",
+   "tod": 132
+  },
+  "127": {
+   "name": "tokei_gear.bin",
+   "tod": 133
+  },
+  "128": {
+   "name": "tutorial.bin",
+   "tod": 134
+  },
+  "129": {
+   "name": "water.bin",
+   "tod": 135
+  },
+  "130": {
+   "name": "water_boat.bin",
+   "tod": 136
+  },
+  "131": {
+   "name": "water_hamon.bin",
+   "tod": 137
+  },
+  "132": {
+   "name": "znkage_dam.bin",
+   "tod": 138
+  },
+  "133": {
+   "name": "harold.bin",
+   "tod": 139
+  },
+  "134": {
+   "name": "znassb.bin",
+   "tod": 140
+  },
+  "135": {
+   "name": "znchain.bin",
+   "tod": 141
+  },
+  "136": {
+   "name": "zndina.bin",
+   "tod": 142
+  },
+  "137": {
+   "name": "zngold.bin",
+   "tod": 143
+  },
+  "138": {
+   "name": "znnick.bin",
+   "tod": 144
+  },
+  "139": {
+   "name": "znnickb.bin",
+   "tod": 145
+  },
+  "140": {
+   "name": "znsam2.bin",
+   "tod": 146
+  },
+  "141": {
+   "name": "znsam2b.bin",
+   "tod": 147
+  },
+  "142": {
+   "name": "znjikken1.bin",
+   "tod": 148
+  },
+  "143": {
+   "name": "znjoe.bin",
+   "tod": 149
+  },
+  "144": {
+   "name": "znkage.bin",
+   "tod": 150
+  },
+  "145": {
+   "name": "znkager.bin",
+   "tod": 151
+  },
+  "146": {
+   "name": "znkagex.bin",
+   "tod": 152
+  },
+  "147": {
+   "name": "znken.bin",
+   "tod": 153
+  },
+  "148": {
+   "name": "znebi2.bin",
+   "tod": 154
+  },
+  "149": {
+   "name": "znebi3.bin",
+   "tod": 155
+  },
+  "150": {
+   "name": "znebi4.bin",
+   "tod": 156
+  },
+  "151": {
+   "name": "znele.bin",
+   "tod": 157
+  },
+  "152": {
+   "name": "znonoo.bin",
+   "tod": 158
+  },
+  "153": {
+   "name": "znonoopa.bin",
+   "tod": 159
+  },
+  "154": {
+   "name": "samson.bin",
+   "tod": 160
+  },
+  "155": {
+   "name": "zsass.bin",
+   "tod": 161
+  },
+  "156": {
+   "name": "zskamere.bin",
+   "tod": 162
+  },
+  "157": {
+   "name": "zslman.bin",
+   "tod": 163
+  },
+  "158": {
+   "name": "zstin.bin",
+   "tod": 164
+  },
+  "159": {
+   "name": "cat.bin",
+   "tod": 165
+  },
+  "160": {
+   "name": "frog.bin",
+   "tod": 166
+  },
+  "161": {
+   "name": "frog_gold.bin",
+   "tod": 167
+  },
+  "162": {
+   "name": "mol.bin",
+   "tod": 168
+  },
+  "163": {
+   "name": "zabat.bin",
+   "tod": 169
+  },
+  "164": {
+   "name": "zabat_wing.bin",
+   "tod": 170
+  },
+  "165": {
+   "name": "hitoc.bin",
+   "tod": 171
+  },
+  "166": {
+   "name": "hito_baba.bin",
+   "tod": 172
+  },
+  "167": {
+   "name": "hito_babann.bin",
+   "tod": 173
+  },
+  "168": {
+   "name": "hito_boyaa.bin",
+   "tod": 174
+  },
+  "169": {
+   "name": "hito_buru.bin",
+   "tod": 175
+  },
+  "170": {
+   "name": "hito_fem.bin",
+   "tod": 176
+  },
+  "171": {
+   "name": "hito_gal.bin",
+   "tod": 177
+  },
+  "172": {
+   "name": "hito_gal2.bin",
+   "tod": 178
+  },
+  "173": {
+   "name": "hito_gal3.bin",
+   "tod": 179
+  },
+  "174": {
+   "name": "hito_galaa.bin",
+   "tod": 180
+  },
+  "175": {
+   "name": "hito_galjk.bin",
+   "tod": 181
+  },
+  "176": {
+   "name": "hito_galjkaa.bin",
+   "tod": 182
+  },
+  "177": {
+   "name": "hito_garl.bin",
+   "tod": 183
+  },
+  "178": {
+   "name": "hito_garl2.bin",
+   "tod": 184
+  },
+  "179": {
+   "name": "hito_man.bin",
+   "tod": 185
+  },
+  "180": {
+   "name": "hito_man2.bin",
+   "tod": 186
+  },
+  "181": {
+   "name": "hito_manbest.bin",
+   "tod": 187
+  },
+  "182": {
+   "name": "hito_mario.bin",
+   "tod": 188
+  },
+  "183": {
+   "name": "hito_mario2.bin",
+   "tod": 189
+  },
+  "184": {
+   "name": "hito_marioaa.bin",
+   "tod": 190
+  },
+  "185": {
+   "name": "hito_oyaji.bin",
+   "tod": 191
+  },
+  "186": {
+   "name": "hito_oyaji2.bin",
+   "tod": 192
+  },
+  "187": {
+   "name": "hito_oyajiaa.bin",
+   "tod": 193
+  },
+  "188": {
+   "name": "hito_oyajisagyo.bin",
+   "tod": 194
+  },
+  "189": {
+   "name": "deka_musume.bin",
+   "tod": 195
+  },
+  "190": {
+   "name": "player1.bin",
+   "tod": 196
+  },
+  "191": {
+   "name": "player2.bin",
+   "tod": 197
+  },
+  "192": {
+   "name": "player3.bin",
+   "tod": 198
+  },
+  "193": {
+   "name": "player4.bin",
+   "tod": 199
+  },
+  "194": {
+   "name": "player_gold.bin",
+   "tod": 200
+  },
+  "195": {
+   "name": "hou.bin",
+   "tod": 201
+  },
+  "196": {
+   "name": "logan.bin",
+   "tod": 202
+  },
+  "197": {
+   "name": "deka_otoko.bin",
+   "tod": 203
+  },
+  "198": {
+   "name": "curien.bin",
+   "tod": 204
+  },
+  "199": {
+   "name": "hou_hod1.bin",
+   "tod": 205
+  },
+  "200": {
+   "name": "logan_hod1.bin",
+   "tod": 206
+  },
+  "201": {
+   "name": "boss1q.bin",
+   "tod": 207
+  },
+  "202": {
+   "name": "boss1z.bin",
+   "tod": 208
+  },
+  "203": {
+   "name": "boss1z_wing.bin",
+   "tod": 209
+  },
+  "204": {
+   "name": "boss2.bin",
+   "tod": 210
+  },
+  "205": {
+   "name": "boss3l.bin",
+   "tod": 211
+  },
+  "206": {
+   "name": "boss3.bin",
+   "tod": 212
+  },
+  "207": {
+   "name": "boss4.bin",
+   "tod": 213
+  },
+  "208": {
+   "name": "boss5.bin",
+   "tod": 214
+  },
+  "209": {
+   "name": "boss6.bin",
+   "tod": 215
+  },
+  "210": {
+   "name": "b6boss1z.bin",
+   "tod": 216
+  },
+  "211": {
+   "name": "b6boss1z_wing.bin",
+   "tod": 217
+  },
+  "212": {
+   "name": "b6boss2.bin",
+   "tod": 218
+  },
+  "213": {
+   "name": "b6boss3.bin",
+   "tod": 219
+  },
+  "214": {
+   "name": "b6boss4.bin",
+   "tod": 220
+  },
+  "215": {
+   "name": "b6boss5.bin",
+   "tod": 221
+  },
+  "216": {
+   "name": "boss2_hod1.bin",
+   "tod": 222
+  },
+  "217": {
+   "name": "boss3_hod1.bin",
+   "tod": 223
+  },
+  "218": {
+   "name": "boss4_hod1.bin",
+   "tod": 224
+  },
+  "219": {
+   "name": "buyo.bin",
+   "tod": 225
+  },
+  "220": {
+   "name": "fish.bin",
+   "tod": 226
+  },
+  "221": {
+   "name": "mouse.bin",
+   "tod": 227
+  },
+  "222": {
+   "name": "owl.bin",
+   "tod": 228
+  },
+  "223": {
+   "name": "zabat_hod1.bin",
+   "tod": 229
+  },
+  "224": {
+   "name": "boss2_hane_hod1.bin",
+   "tod": 230
+  },
+  "225": {
+   "name": "boss4_hrs_hod1.bin",
+   "tod": 231
+  },
+  "226": {
+   "name": "boss4_kls_hod1.bin",
+   "tod": 232
+  },
+  "227": {
+   "name": "boss4_mls_hod1.bin",
+   "tod": 233
+  },
+  "228": {
+   "name": "test_1.bin",
+   "tod": 255
+  },
+  "229": {
+   "name": "test_2.bin",
+   "tod": 256
+  },
+  "230": {
+   "name": "test_3.bin",
+   "tod": 257
+  },
+  "231": {
+   "name": "st1_1.bin",
+   "tod": 258
+  },
+  "232": {
+   "name": "st1_1b.bin",
+   "tod": 259
+  },
+  "233": {
+   "name": "st1_01.bin",
+   "tod": 260
+  },
+  "234": {
+   "name": "st1_01b.bin",
+   "tod": 261
+  },
+  "235": {
+   "name": "st1_01c.bin",
+   "tod": 262
+  },
+  "236": {
+   "name": "st1_02.bin",
+   "tod": 263
+  },
+  "237": {
+   "name": "st1_03.bin",
+   "tod": 264
+  },
+  "238": {
+   "name": "st1_03b.bin",
+   "tod": 265
+  },
+  "239": {
+   "name": "st1_03c.bin",
+   "tod": 266
+  },
+  "240": {
+   "name": "st1_04.bin",
+   "tod": 267
+  },
+  "241": {
+   "name": "st1_04b.bin",
+   "tod": 268
+  },
+  "242": {
+   "name": "st1_04c.bin",
+   "tod": 269
+  },
+  "243": {
+   "name": "st1_05.bin",
+   "tod": 270
+  },
+  "244": {
+   "name": "st2_01.bin",
+   "tod": 271
+  },
+  "245": {
+   "name": "st2_02.bin",
+   "tod": 272
+  },
+  "246": {
+   "name": "st2_02b.bin",
+   "tod": 273
+  },
+  "247": {
+   "name": "st2_03.bin",
+   "tod": 274
+  },
+  "248": {
+   "name": "st2_04.bin",
+   "tod": 275
+  },
+  "249": {
+   "name": "st2_05.bin",
+   "tod": 276
+  },
+  "250": {
+   "name": "st2_06.bin",
+   "tod": 277
+  },
+  "251": {
+   "name": "st2_06b.bin",
+   "tod": 278
+  },
+  "252": {
+   "name": "st2_06c.bin",
+   "tod": 279
+  },
+  "253": {
+   "name": "st2_07.bin",
+   "tod": 280
+  },
+  "254": {
+   "name": "st2_08.bin",
+   "tod": 281
+  },
+  "255": {
+   "name": "st2_09.bin",
+   "tod": 282
+  },
+  "256": {
+   "name": "st2_10.bin",
+   "tod": 283
+  },
+  "257": {
+   "name": "st2_11.bin",
+   "tod": 284
+  },
+  "258": {
+   "name": "st2_11b.bin",
+   "tod": 285
+  },
+  "259": {
+   "name": "st2_12.bin",
+   "tod": 286
+  },
+  "260": {
+   "name": "st2_13.bin",
+   "tod": 287
+  },
+  "261": {
+   "name": "st2_14.bin",
+   "tod": 288
+  },
+  "262": {
+   "name": "st3.bin",
+   "tod": 289
+  },
+  "263": {
+   "name": "st3_01.bin",
+   "tod": 290
+  },
+  "264": {
+   "name": "st3_02.bin",
+   "tod": 291
+  },
+  "265": {
+   "name": "st3_03.bin",
+   "tod": 292
+  },
+  "266": {
+   "name": "st3_04.bin",
+   "tod": 293
+  },
+  "267": {
+   "name": "st3_05.bin",
+   "tod": 294
+  },
+  "268": {
+   "name": "st3_06.bin",
+   "tod": 295
+  },
+  "269": {
+   "name": "st3_07.bin",
+   "tod": 296
+  },
+  "270": {
+   "name": "st3_08.bin",
+   "tod": 297
+  },
+  "271": {
+   "name": "st4.bin",
+   "tod": 298
+  },
+  "272": {
+   "name": "st4_01.bin",
+   "tod": 299
+  },
+  "273": {
+   "name": "st4_02.bin",
+   "tod": 300
+  },
+  "274": {
+   "name": "st4_03.bin",
+   "tod": 301
+  },
+  "275": {
+   "name": "st4_04.bin",
+   "tod": 302
+  },
+  "276": {
+   "name": "st4_05.bin",
+   "tod": 303
+  },
+  "277": {
+   "name": "st4_06.bin",
+   "tod": 304
+  },
+  "278": {
+   "name": "st4_07.bin",
+   "tod": 305
+  },
+  "279": {
+   "name": "st4_08.bin",
+   "tod": 306
+  },
+  "280": {
+   "name": "st4_09.bin",
+   "tod": 307
+  },
+  "281": {
+   "name": "st5.bin",
+   "tod": 308
+  },
+  "282": {
+   "name": "st5_01.bin",
+   "tod": 309
+  },
+  "283": {
+   "name": "st5_01b.bin",
+   "tod": 310
+  },
+  "284": {
+   "name": "st5_02.bin",
+   "tod": 311
+  },
+  "285": {
+   "name": "st5_02b.bin",
+   "tod": 312
+  },
+  "286": {
+   "name": "st6_01.bin",
+   "tod": 313
+  },
+  "287": {
+   "name": "st6_01b.bin",
+   "tod": 314
+  },
+  "288": {
+   "name": "st_adver.bin",
+   "tod": 315
+  },
+  "289": {
+   "name": "st_adver00.bin",
+   "tod": 316
+  },
+  "290": {
+   "name": "st_adver01.bin",
+   "tod": 317
+  },
+  "291": {
+   "name": "st_adver02.bin",
+   "tod": 318
+  },
+  "292": {
+   "name": "st_adver03.bin",
+   "tod": 319
+  },
+  "293": {
+   "name": "st_adver04.bin",
+   "tod": 320
+  },
+  "294": {
+   "name": "st_adver05.bin",
+   "tod": 321
+  },
+  "295": {
+   "name": "st_adver06.bin",
+   "tod": 322
+  },
+  "296": {
+   "name": "st_adver07.bin",
+   "tod": 323
+  },
+  "297": {
+   "name": "st_adver08.bin",
+   "tod": 324
+  },
+  "298": {
+   "name": "st_org00.bin",
+   "tod": 325
+  },
+  "299": {
+   "name": "st_org01.bin",
+   "tod": 326
+  },
+  "300": {
+   "name": "st_org02.bin",
+   "tod": 327
+  },
+  "301": {
+   "name": "st_org03.bin",
+   "tod": 328
+  },
+  "302": {
+   "name": "etc_1.bin",
+   "tod": 329
+  },
+  "303": {
+   "name": "etc_1_01.bin",
+   "tod": 330
+  },
+  "304": {
+   "name": "etc_1_02.bin",
+   "tod": 331
+  },
+  "305": {
+   "name": "etc_1_03.bin",
+   "tod": 332
+  },
+  "306": {
+   "name": "etc_1_04.bin",
+   "tod": 333
+  },
+  "307": {
+   "name": "etc_1_05.bin",
+   "tod": 334
+  },
+  "308": {
+   "name": "etc_1_06.bin",
+   "tod": 335
+  },
+  "309": {
+   "name": "etc_1_07.bin",
+   "tod": 336
+  },
+  "310": {
+   "name": "etc_1_08.bin",
+   "tod": 337
+  },
+  "311": {
+   "name": "etc_1_09.bin",
+   "tod": 338
+  },
+  "312": {
+   "name": "etc_2.bin",
+   "tod": 339
+  },
+  "313": {
+   "name": "etc_door.bin",
+   "tod": 342
+  },
+  "314": {
+   "name": "etc_boy_kao.bin",
+   "tod": 343
+  },
+  "315": {
+   "name": "etc_gal_kao.bin",
+   "tod": 344
+  },
+  "316": {
+   "name": "etc_man_kao.bin",
+   "tod": 345
+  },
+  "317": {
+   "name": "etc_oyaji_kao.bin",
+   "tod": 346
+  },
+  "318": {
+   "name": "etc_komono_baba.bin",
+   "tod": 347
+  },
+  "319": {
+   "name": "etc_komono_boy.bin",
+   "tod": 348
+  },
+  "320": {
+   "name": "etc_komono_buru.bin",
+   "tod": 349
+  },
+  "321": {
+   "name": "etc_komono_fem.bin",
+   "tod": 350
+  },
+  "322": {
+   "name": "etc_komono_gal.bin",
+   "tod": 351
+  },
+  "323": {
+   "name": "etc_komono_garl.bin",
+   "tod": 352
+  },
+  "324": {
+   "name": "etc_komono_man.bin",
+   "tod": 353
+  },
+  "325": {
+   "name": "etc_komono_mario.bin",
+   "tod": 354
+  },
+  "326": {
+   "name": "etc_komono_oyaji.bin",
+   "tod": 355
+  }
+ },
+ "tex": {
+  "1": {
+   "name": "common.bin",
+   "tod": 1
+  },
+  "2": {
+   "name": "bg_adv00.bin",
+   "tod": 2
+  },
+  "3": {
+   "name": "bg_adv01.bin",
+   "tod": 3
+  },
+  "4": {
+   "name": "bg_adv02.bin",
+   "tod": 4
+  },
+  "5": {
+   "name": "bg_adv03.bin",
+   "tod": 5
+  },
+  "6": {
+   "name": "bg_adv04.bin",
+   "tod": 6
+  },
+  "7": {
+   "name": "bg_adv05.bin",
+   "tod": 7
+  },
+  "8": {
+   "name": "bg_adv06.bin",
+   "tod": 8
+  },
+  "9": {
+   "name": "bg_adv07.bin",
+   "tod": 9
+  },
+  "10": {
+   "name": "bg_adv08.bin",
+   "tod": 10
+  },
+  "11": {
+   "name": "bg_adv09.bin",
+   "tod": 11
+  },
+  "12": {
+   "name": "bg_adv10.bin",
+   "tod": 12
+  },
+  "13": {
+   "name": "bg_adv11.bin",
+   "tod": 13
+  },
+  "14": {
+   "name": "bg_adv12.bin",
+   "tod": 14
+  },
+  "15": {
+   "name": "bg_adv13.bin",
+   "tod": 15
+  },
+  "16": {
+   "name": "bg_adv14.bin",
+   "tod": 16
+  },
+  "17": {
+   "name": "bg_adv15.bin",
+   "tod": 17
+  },
+  "18": {
+   "name": "bg_adv16.bin",
+   "tod": 18
+  },
+  "19": {
+   "name": "bg_adv17.bin",
+   "tod": 19
+  },
+  "20": {
+   "name": "bg_adv18.bin",
+   "tod": 20
+  },
+  "21": {
+   "name": "bg_result01.bin",
+   "tod": 21
+  },
+  "22": {
+   "name": "bg_result02.bin",
+   "tod": 22
+  },
+  "23": {
+   "name": "bg_result03.bin",
+   "tod": 23
+  },
+  "24": {
+   "name": "bg_result04.bin",
+   "tod": 24
+  },
+  "25": {
+   "name": "boss5b.bin",
+   "tod": 25
+  },
+  "26": {
+   "name": "bridge.bin",
+   "tod": 32
+  },
+  "27": {
+   "name": "bridge_st5.bin",
+   "tod": 33
+  },
+  "28": {
+   "name": "char_adv00.bin",
+   "tod": 34
+  },
+  "29": {
+   "name": "char_adv01.bin",
+   "tod": 35
+  },
+  "30": {
+   "name": "char_adv02.bin",
+   "tod": 36
+  },
+  "31": {
+   "name": "char_adv03.bin",
+   "tod": 37
+  },
+  "32": {
+   "name": "char_adv04.bin",
+   "tod": 38
+  },
+  "33": {
+   "name": "char_adv05.bin",
+   "tod": 39
+  },
+  "34": {
+   "name": "char_adv06.bin",
+   "tod": 40
+  },
+  "35": {
+   "name": "char_adv07.bin",
+   "tod": 41
+  },
+  "36": {
+   "name": "colo_monitor.bin",
+   "tod": 42
+  },
+  "37": {
+   "name": "dc_ctrl.bin",
+   "tod": 43
+  },
+  "38": {
+   "name": "stage1.bin",
+   "tod": 44
+  },
+  "39": {
+   "name": "stage2.bin",
+   "tod": 45
+  },
+  "40": {
+   "name": "stage3.bin",
+   "tod": 46
+  },
+  "41": {
+   "name": "stage4.bin",
+   "tod": 47
+  },
+  "42": {
+   "name": "eff_1.bin",
+   "tod": 48
+  },
+  "43": {
+   "name": "eff_2.bin",
+   "tod": 49
+  },
+  "44": {
+   "name": "eff_3.bin",
+   "tod": 50
+  },
+  "45": {
+   "name": "eff_4.bin",
+   "tod": 51
+  },
+  "46": {
+   "name": "eff_boss3.bin",
+   "tod": 52
+  },
+  "47": {
+   "name": "eff_boss4.bin",
+   "tod": 53
+  },
+  "48": {
+   "name": "eff_boss5.bin",
+   "tod": 54
+  },
+  "49": {
+   "name": "eff_boss6.bin",
+   "tod": 55
+  },
+  "50": {
+   "name": "eff_car.bin",
+   "tod": 56
+  },
+  "51": {
+   "name": "eff_colo.bin",
+   "tod": 57
+  },
+  "52": {
+   "name": "eff_dokan.bin",
+   "tod": 58
+  },
+  "53": {
+   "name": "eff_funsui.bin",
+   "tod": 59
+  },
+  "54": {
+   "name": "eff_funsui2.bin",
+   "tod": 60
+  },
+  "55": {
+   "name": "eff_izumi.bin",
+   "tod": 61
+  },
+  "56": {
+   "name": "eff_org.bin",
+   "tod": 62
+  },
+  "57": {
+   "name": "eff_org2.bin",
+   "tod": 63
+  },
+  "58": {
+   "name": "eff_org3.bin",
+   "tod": 64
+  },
+  "59": {
+   "name": "eff_org4.bin",
+   "tod": 65
+  },
+  "60": {
+   "name": "eff_org5.bin",
+   "tod": 66
+  },
+  "61": {
+   "name": "eff_org5b.bin",
+   "tod": 67
+  },
+  "62": {
+   "name": "eff_org6.bin",
+   "tod": 68
+  },
+  "63": {
+   "name": "eff_org7.bin",
+   "tod": 69
+  },
+  "64": {
+   "name": "eff_org8.bin",
+   "tod": 70
+  },
+  "65": {
+   "name": "eff_org9.bin",
+   "tod": 71
+  },
+  "66": {
+   "name": "eff_org10.bin",
+   "tod": 72
+  },
+  "67": {
+   "name": "eff_org11.bin",
+   "tod": 73
+  },
+  "68": {
+   "name": "eff_org12.bin",
+   "tod": 74
+  },
+  "69": {
+   "name": "eff_shop.bin",
+   "tod": 75
+  },
+  "70": {
+   "name": "eff_taki.bin",
+   "tod": 76
+  },
+  "71": {
+   "name": "car_1.bin",
+   "tod": 77
+  },
+  "72": {
+   "name": "car_2.bin",
+   "tod": 78
+  },
+  "73": {
+   "name": "car_org.bin",
+   "tod": 79
+  },
+  "74": {
+   "name": "car_pl.bin",
+   "tod": 80
+  },
+  "75": {
+   "name": "dolam.bin",
+   "tod": 81
+  },
+  "76": {
+   "name": "door_1.bin",
+   "tod": 82
+  },
+  "77": {
+   "name": "gameover_player.bin",
+   "tod": 83
+  },
+  "78": {
+   "name": "gameover_route.bin",
+   "tod": 84
+  },
+  "79": {
+   "name": "garasu.bin",
+   "tod": 85
+  },
+  "80": {
+   "name": "tv.bin",
+   "tod": 86
+  },
+  "81": {
+   "name": "hito_kao_baba.bin",
+   "tod": 87
+  },
+  "82": {
+   "name": "hito_kao_boy.bin",
+   "tod": 88
+  },
+  "83": {
+   "name": "hito_kao_gal.bin",
+   "tod": 89
+  },
+  "84": {
+   "name": "hito_kao_garl.bin",
+   "tod": 90
+  },
+  "85": {
+   "name": "hito_kao_man.bin",
+   "tod": 91
+  },
+  "86": {
+   "name": "hito_kao_mario.bin",
+   "tod": 92
+  },
+  "87": {
+   "name": "hito_kao_oyaji.bin",
+   "tod": 93
+  },
+  "88": {
+   "name": "item_dia.bin",
+   "tod": 94
+  },
+  "89": {
+   "name": "komono_1.bin",
+   "tod": 95
+  },
+  "90": {
+   "name": "komono_2.bin",
+   "tod": 96
+  },
+  "91": {
+   "name": "komono_3.bin",
+   "tod": 97
+  },
+  "92": {
+   "name": "komono_4.bin",
+   "tod": 98
+  },
+  "93": {
+   "name": "komono_5.bin",
+   "tod": 99
+  },
+  "94": {
+   "name": "komono_6.bin",
+   "tod": 100
+  },
+  "95": {
+   "name": "komono_7.bin",
+   "tod": 101
+  },
+  "96": {
+   "name": "komono_8.bin",
+   "tod": 102
+  },
+  "97": {
+   "name": "komono_anna.bin",
+   "tod": 103
+  },
+  "98": {
+   "name": "komono_bar.bin",
+   "tod": 104
+  },
+  "99": {
+   "name": "komono_barmae.bin",
+   "tod": 105
+  },
+  "100": {
+   "name": "komono_boat.bin",
+   "tod": 106
+  },
+  "101": {
+   "name": "komono_boss2.bin",
+   "tod": 107
+  },
+  "102": {
+   "name": "komono_ido_oke.bin",
+   "tod": 108
+  },
+  "103": {
+   "name": "komono_kanban.bin",
+   "tod": 109
+  },
+  "104": {
+   "name": "komono_room.bin",
+   "tod": 110
+  },
+  "105": {
+   "name": "komono_st1.bin",
+   "tod": 111
+  },
+  "106": {
+   "name": "komono_st1b.bin",
+   "tod": 112
+  },
+  "107": {
+   "name": "komono_st2.bin",
+   "tod": 113
+  },
+  "108": {
+   "name": "komono_st4.bin",
+   "tod": 114
+  },
+  "109": {
+   "name": "komono_st6.bin",
+   "tod": 115
+  },
+  "110": {
+   "name": "komono_shop.bin",
+   "tod": 116
+  },
+  "111": {
+   "name": "komono_shop2.bin",
+   "tod": 117
+  },
+  "112": {
+   "name": "komono_souko.bin",
+   "tod": 118
+  },
+  "113": {
+   "name": "komono_suimon.bin",
+   "tod": 119
+  },
+  "114": {
+   "name": "komono_suimonie.bin",
+   "tod": 120
+  },
+  "115": {
+   "name": "komono_title.bin",
+   "tod": 121
+  },
+  "116": {
+   "name": "komono_tokeidai.bin",
+   "tod": 122
+  },
+  "117": {
+   "name": "komono_uemiti.bin",
+   "tod": 123
+  },
+  "118": {
+   "name": "komono_unga.bin",
+   "tod": 124
+  },
+  "119": {
+   "name": "komono_venis.bin",
+   "tod": 125
+  },
+  "120": {
+   "name": "kyoukai_garasu.bin",
+   "tod": 126
+  },
+  "121": {
+   "name": "nment.bin",
+   "tod": 127
+  },
+  "122": {
+   "name": "ranking.bin",
+   "tod": 128
+  },
+  "123": {
+   "name": "rating.bin",
+   "tod": 129
+  },
+  "124": {
+   "name": "result.bin",
+   "tod": 130
+  },
+  "125": {
+   "name": "sanbasi.bin",
+   "tod": 131
+  },
+  "126": {
+   "name": "st3_tika_bos.bin",
+   "tod": 132
+  },
+  "127": {
+   "name": "tokei_gear.bin",
+   "tod": 133
+  },
+  "128": {
+   "name": "tutorial.bin",
+   "tod": 134
+  },
+  "129": {
+   "name": "water.bin",
+   "tod": 135
+  },
+  "130": {
+   "name": "water_boat.bin",
+   "tod": 136
+  },
+  "131": {
+   "name": "water_hamon.bin",
+   "tod": 137
+  },
+  "132": {
+   "name": "znkage_dam.bin",
+   "tod": 138
+  },
+  "133": {
+   "name": "harold.bin",
+   "tod": 139
+  },
+  "134": {
+   "name": "znassb.bin",
+   "tod": 140
+  },
+  "135": {
+   "name": "znchain.bin",
+   "tod": 141
+  },
+  "136": {
+   "name": "zndina.bin",
+   "tod": 142
+  },
+  "137": {
+   "name": "zngold.bin",
+   "tod": 143
+  },
+  "138": {
+   "name": "znnick.bin",
+   "tod": 144
+  },
+  "139": {
+   "name": "znnickb.bin",
+   "tod": 145
+  },
+  "140": {
+   "name": "znsam2.bin",
+   "tod": 146
+  },
+  "141": {
+   "name": "znsam2b.bin",
+   "tod": 147
+  },
+  "142": {
+   "name": "znjikken1.bin",
+   "tod": 148
+  },
+  "143": {
+   "name": "znjoe.bin",
+   "tod": 149
+  },
+  "144": {
+   "name": "znkage.bin",
+   "tod": 150
+  },
+  "145": {
+   "name": "znkager.bin",
+   "tod": 151
+  },
+  "146": {
+   "name": "znkagex.bin",
+   "tod": 152
+  },
+  "147": {
+   "name": "znken.bin",
+   "tod": 153
+  },
+  "148": {
+   "name": "znebi2.bin",
+   "tod": 154
+  },
+  "149": {
+   "name": "znebi3.bin",
+   "tod": 155
+  },
+  "150": {
+   "name": "znebi4.bin",
+   "tod": 156
+  },
+  "151": {
+   "name": "znele.bin",
+   "tod": 157
+  },
+  "152": {
+   "name": "znonoo.bin",
+   "tod": 158
+  },
+  "153": {
+   "name": "znonoopa.bin",
+   "tod": 159
+  },
+  "154": {
+   "name": "samson.bin",
+   "tod": 160
+  },
+  "155": {
+   "name": "zsass.bin",
+   "tod": 161
+  },
+  "156": {
+   "name": "zskamere.bin",
+   "tod": 162
+  },
+  "157": {
+   "name": "zslman.bin",
+   "tod": 163
+  },
+  "158": {
+   "name": "zstin.bin",
+   "tod": 164
+  },
+  "159": {
+   "name": "cat.bin",
+   "tod": 165
+  },
+  "160": {
+   "name": "frog.bin",
+   "tod": 166
+  },
+  "161": {
+   "name": "frog_gold.bin",
+   "tod": 167
+  },
+  "162": {
+   "name": "mol.bin",
+   "tod": 168
+  },
+  "163": {
+   "name": "zabat.bin",
+   "tod": 169
+  },
+  "164": {
+   "name": "zabat_wing.bin",
+   "tod": 170
+  },
+  "165": {
+   "name": "hitoc.bin",
+   "tod": 171
+  },
+  "166": {
+   "name": "hito_baba.bin",
+   "tod": 172
+  },
+  "167": {
+   "name": "hito_babann.bin",
+   "tod": 173
+  },
+  "168": {
+   "name": "hito_boyaa.bin",
+   "tod": 174
+  },
+  "169": {
+   "name": "hito_buru.bin",
+   "tod": 175
+  },
+  "170": {
+   "name": "hito_fem.bin",
+   "tod": 176
+  },
+  "171": {
+   "name": "hito_gal.bin",
+   "tod": 177
+  },
+  "172": {
+   "name": "hito_gal2.bin",
+   "tod": 178
+  },
+  "173": {
+   "name": "hito_gal3.bin",
+   "tod": 179
+  },
+  "174": {
+   "name": "hito_galaa.bin",
+   "tod": 180
+  },
+  "175": {
+   "name": "hito_galjk.bin",
+   "tod": 181
+  },
+  "176": {
+   "name": "hito_galjkaa.bin",
+   "tod": 182
+  },
+  "177": {
+   "name": "hito_garl.bin",
+   "tod": 183
+  },
+  "178": {
+   "name": "hito_garl2.bin",
+   "tod": 184
+  },
+  "179": {
+   "name": "hito_man.bin",
+   "tod": 185
+  },
+  "180": {
+   "name": "hito_man2.bin",
+   "tod": 186
+  },
+  "181": {
+   "name": "hito_manbest.bin",
+   "tod": 187
+  },
+  "182": {
+   "name": "hito_mario.bin",
+   "tod": 188
+  },
+  "183": {
+   "name": "hito_mario2.bin",
+   "tod": 189
+  },
+  "184": {
+   "name": "hito_marioaa.bin",
+   "tod": 190
+  },
+  "185": {
+   "name": "hito_oyaji.bin",
+   "tod": 191
+  },
+  "186": {
+   "name": "hito_oyaji2.bin",
+   "tod": 192
+  },
+  "187": {
+   "name": "hito_oyajiaa.bin",
+   "tod": 193
+  },
+  "188": {
+   "name": "hito_oyajisagyo.bin",
+   "tod": 194
+  },
+  "189": {
+   "name": "deka_musume.bin",
+   "tod": 195
+  },
+  "190": {
+   "name": "player1.bin",
+   "tod": 196
+  },
+  "191": {
+   "name": "player2.bin",
+   "tod": 197
+  },
+  "192": {
+   "name": "player3.bin",
+   "tod": 198
+  },
+  "193": {
+   "name": "player4.bin",
+   "tod": 199
+  },
+  "194": {
+   "name": "player_gold.bin",
+   "tod": 200
+  },
+  "195": {
+   "name": "hou.bin",
+   "tod": 201
+  },
+  "196": {
+   "name": "logan.bin",
+   "tod": 202
+  },
+  "197": {
+   "name": "deka_otoko.bin",
+   "tod": 203
+  },
+  "198": {
+   "name": "curien.bin",
+   "tod": 204
+  },
+  "199": {
+   "name": "hou_hod1.bin",
+   "tod": 205
+  },
+  "200": {
+   "name": "logan_hod1.bin",
+   "tod": 206
+  },
+  "201": {
+   "name": "boss1q.bin",
+   "tod": 207
+  },
+  "202": {
+   "name": "boss1z.bin",
+   "tod": 208
+  },
+  "203": {
+   "name": "boss1z_wing.bin",
+   "tod": 209
+  },
+  "204": {
+   "name": "boss2.bin",
+   "tod": 210
+  },
+  "205": {
+   "name": "boss3l.bin",
+   "tod": 211
+  },
+  "206": {
+   "name": "boss3.bin",
+   "tod": 212
+  },
+  "207": {
+   "name": "boss4.bin",
+   "tod": 213
+  },
+  "208": {
+   "name": "boss5.bin",
+   "tod": 214
+  },
+  "209": {
+   "name": "boss6.bin",
+   "tod": 215
+  },
+  "210": {
+   "name": "b6boss1z.bin",
+   "tod": 216
+  },
+  "211": {
+   "name": "b6boss1z_wing.bin",
+   "tod": 217
+  },
+  "212": {
+   "name": "b6boss2.bin",
+   "tod": 218
+  },
+  "213": {
+   "name": "b6boss3.bin",
+   "tod": 219
+  },
+  "214": {
+   "name": "b6boss4.bin",
+   "tod": 220
+  },
+  "215": {
+   "name": "b6boss5.bin",
+   "tod": 221
+  },
+  "216": {
+   "name": "boss2_hod1.bin",
+   "tod": 222
+  },
+  "217": {
+   "name": "boss3_hod1.bin",
+   "tod": 223
+  },
+  "218": {
+   "name": "boss4_hod1.bin",
+   "tod": 224
+  },
+  "219": {
+   "name": "buyo.bin",
+   "tod": 225
+  },
+  "220": {
+   "name": "fish.bin",
+   "tod": 226
+  },
+  "221": {
+   "name": "mouse.bin",
+   "tod": 227
+  },
+  "222": {
+   "name": "owl.bin",
+   "tod": 228
+  },
+  "223": {
+   "name": "zabat_hod1.bin",
+   "tod": 229
+  },
+  "224": {
+   "name": "boss2_hane_hod1.bin",
+   "tod": 230
+  },
+  "225": {
+   "name": "boss4_hrs_hod1.bin",
+   "tod": 231
+  },
+  "226": {
+   "name": "boss4_kls_hod1.bin",
+   "tod": 232
+  },
+  "227": {
+   "name": "boss4_mls_hod1.bin",
+   "tod": 233
+  },
+  "228": {
+   "name": "test_1.bin",
+   "tod": 255
+  },
+  "229": {
+   "name": "test_2.bin",
+   "tod": 256
+  },
+  "230": {
+   "name": "test_3.bin",
+   "tod": 257
+  },
+  "231": {
+   "name": "st1_1.bin",
+   "tod": 258
+  },
+  "232": {
+   "name": "st1_1b.bin",
+   "tod": 259
+  },
+  "233": {
+   "name": "st1_01.bin",
+   "tod": 260
+  },
+  "234": {
+   "name": "st1_01b.bin",
+   "tod": 261
+  },
+  "235": {
+   "name": "st1_01c.bin",
+   "tod": 262
+  },
+  "236": {
+   "name": "st1_02.bin",
+   "tod": 263
+  },
+  "237": {
+   "name": "st1_03.bin",
+   "tod": 264
+  },
+  "238": {
+   "name": "st1_03b.bin",
+   "tod": 265
+  },
+  "239": {
+   "name": "st1_03c.bin",
+   "tod": 266
+  },
+  "240": {
+   "name": "st1_04.bin",
+   "tod": 267
+  },
+  "241": {
+   "name": "st1_04b.bin",
+   "tod": 268
+  },
+  "242": {
+   "name": "st1_04c.bin",
+   "tod": 269
+  },
+  "243": {
+   "name": "st1_05.bin",
+   "tod": 270
+  },
+  "244": {
+   "name": "st2_01.bin",
+   "tod": 271
+  },
+  "245": {
+   "name": "st2_02.bin",
+   "tod": 272
+  },
+  "246": {
+   "name": "st2_02b.bin",
+   "tod": 273
+  },
+  "247": {
+   "name": "st2_03.bin",
+   "tod": 274
+  },
+  "248": {
+   "name": "st2_04.bin",
+   "tod": 275
+  },
+  "249": {
+   "name": "st2_05.bin",
+   "tod": 276
+  },
+  "250": {
+   "name": "st2_06.bin",
+   "tod": 277
+  },
+  "251": {
+   "name": "st2_06b.bin",
+   "tod": 278
+  },
+  "252": {
+   "name": "st2_06c.bin",
+   "tod": 279
+  },
+  "253": {
+   "name": "st2_07.bin",
+   "tod": 280
+  },
+  "254": {
+   "name": "st2_08.bin",
+   "tod": 281
+  },
+  "255": {
+   "name": "st2_09.bin",
+   "tod": 282
+  },
+  "256": {
+   "name": "st2_10.bin",
+   "tod": 283
+  },
+  "257": {
+   "name": "st2_11.bin",
+   "tod": 284
+  },
+  "258": {
+   "name": "st2_11b.bin",
+   "tod": 285
+  },
+  "259": {
+   "name": "st2_12.bin",
+   "tod": 286
+  },
+  "260": {
+   "name": "st2_13.bin",
+   "tod": 287
+  },
+  "261": {
+   "name": "st2_14.bin",
+   "tod": 288
+  },
+  "262": {
+   "name": "st3.bin",
+   "tod": 289
+  },
+  "263": {
+   "name": "st3_01.bin",
+   "tod": 290
+  },
+  "264": {
+   "name": "st3_02.bin",
+   "tod": 291
+  },
+  "265": {
+   "name": "st3_03.bin",
+   "tod": 292
+  },
+  "266": {
+   "name": "st3_04.bin",
+   "tod": 293
+  },
+  "267": {
+   "name": "st3_05.bin",
+   "tod": 294
+  },
+  "268": {
+   "name": "st3_06.bin",
+   "tod": 295
+  },
+  "269": {
+   "name": "st3_07.bin",
+   "tod": 296
+  },
+  "270": {
+   "name": "st3_08.bin",
+   "tod": 297
+  },
+  "271": {
+   "name": "st4.bin",
+   "tod": 298
+  },
+  "272": {
+   "name": "st4_01.bin",
+   "tod": 299
+  },
+  "273": {
+   "name": "st4_02.bin",
+   "tod": 300
+  },
+  "274": {
+   "name": "st4_03.bin",
+   "tod": 301
+  },
+  "275": {
+   "name": "st4_04.bin",
+   "tod": 302
+  },
+  "276": {
+   "name": "st4_05.bin",
+   "tod": 303
+  },
+  "277": {
+   "name": "st4_06.bin",
+   "tod": 304
+  },
+  "278": {
+   "name": "st4_07.bin",
+   "tod": 305
+  },
+  "279": {
+   "name": "st4_08.bin",
+   "tod": 306
+  },
+  "280": {
+   "name": "st4_09.bin",
+   "tod": 307
+  },
+  "281": {
+   "name": "st5.bin",
+   "tod": 308
+  },
+  "282": {
+   "name": "st5_01.bin",
+   "tod": 309
+  },
+  "283": {
+   "name": "st5_01b.bin",
+   "tod": 310
+  },
+  "284": {
+   "name": "st5_02.bin",
+   "tod": 311
+  },
+  "285": {
+   "name": "st5_02b.bin",
+   "tod": 312
+  },
+  "286": {
+   "name": "st6_01.bin",
+   "tod": 313
+  },
+  "287": {
+   "name": "st6_01b.bin",
+   "tod": 314
+  },
+  "288": {
+   "name": "st_adver.bin",
+   "tod": 315
+  },
+  "289": {
+   "name": "st_adver00.bin",
+   "tod": 316
+  },
+  "290": {
+   "name": "st_adver01.bin",
+   "tod": 317
+  },
+  "291": {
+   "name": "st_adver02.bin",
+   "tod": 318
+  },
+  "292": {
+   "name": "st_adver03.bin",
+   "tod": 319
+  },
+  "293": {
+   "name": "st_adver04.bin",
+   "tod": 320
+  },
+  "294": {
+   "name": "st_adver05.bin",
+   "tod": 321
+  },
+  "295": {
+   "name": "st_adver06.bin",
+   "tod": 322
+  },
+  "296": {
+   "name": "st_adver07.bin",
+   "tod": 323
+  },
+  "297": {
+   "name": "st_adver08.bin",
+   "tod": 324
+  },
+  "298": {
+   "name": "st_org00.bin",
+   "tod": 325
+  },
+  "299": {
+   "name": "st_org01.bin",
+   "tod": 326
+  },
+  "300": {
+   "name": "st_org02.bin",
+   "tod": 327
+  },
+  "301": {
+   "name": "st_org03.bin",
+   "tod": 328
+  },
+  "302": {
+   "name": "etc_1.bin",
+   "tod": 329
+  },
+  "303": {
+   "name": "etc_1_01.bin",
+   "tod": 330
+  },
+  "304": {
+   "name": "etc_1_02.bin",
+   "tod": 331
+  },
+  "305": {
+   "name": "etc_1_03.bin",
+   "tod": 332
+  },
+  "306": {
+   "name": "etc_1_04.bin",
+   "tod": 333
+  },
+  "307": {
+   "name": "etc_1_05.bin",
+   "tod": 334
+  },
+  "308": {
+   "name": "etc_1_06.bin",
+   "tod": 335
+  },
+  "309": {
+   "name": "etc_1_07.bin",
+   "tod": 336
+  },
+  "310": {
+   "name": "etc_1_08.bin",
+   "tod": 337
+  },
+  "311": {
+   "name": "etc_1_09.bin",
+   "tod": 338
+  },
+  "312": {
+   "name": "etc_2.bin",
+   "tod": 339
+  },
+  "313": {
+   "name": "etc_door.bin",
+   "tod": 342
+  },
+  "314": {
+   "name": "etc_boy_kao.bin",
+   "tod": 343
+  },
+  "315": {
+   "name": "etc_gal_kao.bin",
+   "tod": 344
+  },
+  "316": {
+   "name": "etc_man_kao.bin",
+   "tod": 345
+  },
+  "317": {
+   "name": "etc_oyaji_kao.bin",
+   "tod": 346
+  },
+  "318": {
+   "name": "etc_komono_baba.bin",
+   "tod": 347
+  },
+  "319": {
+   "name": "etc_komono_boy.bin",
+   "tod": 348
+  },
+  "320": {
+   "name": "etc_komono_buru.bin",
+   "tod": 349
+  },
+  "321": {
+   "name": "etc_komono_fem.bin",
+   "tod": 350
+  },
+  "322": {
+   "name": "etc_komono_gal.bin",
+   "tod": 351
+  },
+  "323": {
+   "name": "etc_komono_garl.bin",
+   "tod": 352
+  },
+  "324": {
+   "name": "etc_komono_man.bin",
+   "tod": 353
+  },
+  "325": {
+   "name": "etc_komono_mario.bin",
+   "tod": 354
+  },
+  "326": {
+   "name": "etc_komono_oyaji.bin",
+   "tod": 355
+  },
+  "327": {
+   "name": "scr_common.bin",
+   "tod": 356
+  },
+  "328": {
+   "name": "scr_adx.bin",
+   "tod": 357
+  },
+  "329": {
+   "name": "scr_back.bin",
+   "tod": 358
+  },
+  "330": {
+   "name": "scr_back2.bin",
+   "tod": 359
+  },
+  "331": {
+   "name": "scr_back3.bin",
+   "tod": 360
+  },
+  "332": {
+   "name": "scr_back4.bin",
+   "tod": 361
+  },
+  "333": {
+   "name": "scr_back5.bin",
+   "tod": 362
+  },
+  "334": {
+   "name": "scr_boss.bin",
+   "tod": 363
+  },
+  "335": {
+   "name": "scr_bunki.bin",
+   "tod": 365
+  },
+  "336": {
+   "name": "scr_dc_common.bin",
+   "tod": null
+  },
+  "337": {
+   "name": "scr_dc_taiken.bin",
+   "tod": null
+  },
+  "338": {
+   "name": "scr_dokan.bin",
+   "tod": 366
+  },
+  "339": {
+   "name": "scr_end.bin",
+   "tod": 367
+  },
+  "340": {
+   "name": "scr_etc_1.bin",
+   "tod": 369
+  },
+  "341": {
+   "name": "scr_gameover.bin",
+   "tod": 370
+  },
+  "342": {
+   "name": "scr_item.bin",
+   "tod": 371
+  },
+  "343": {
+   "name": "scr_lisence.bin",
+   "tod": 408
+  },
+  "344": {
+   "name": "scr_load.bin",
+   "tod": 409
+  },
+  "345": {
+   "name": "scr_load2.bin",
+   "tod": 410
+  },
+  "346": {
+   "name": "scr_opt_moji01.bin",
+   "tod": 411
+  },
+  "347": {
+   "name": "scr_opt_moji02.bin",
+   "tod": 412
+  },
+  "348": {
+   "name": "scr_opt_moji03.bin",
+   "tod": 413
+  },
+  "349": {
+   "name": "scr_opt_moji04.bin",
+   "tod": 414
+  },
+  "350": {
+   "name": "scr_opt_moji05.bin",
+   "tod": 415
+  },
+  "351": {
+   "name": "scr_org.bin",
+   "tod": 416
+  },
+  "352": {
+   "name": "scr_rank_bos01.bin",
+   "tod": 417
+  },
+  "353": {
+   "name": "scr_rank_bos02.bin",
+   "tod": 418
+  },
+  "354": {
+   "name": "scr_rank_bos03.bin",
+   "tod": 419
+  },
+  "355": {
+   "name": "scr_rank_bos04.bin",
+   "tod": 420
+  },
+  "356": {
+   "name": "scr_rank_bos05.bin",
+   "tod": 421
+  },
+  "357": {
+   "name": "scr_rank_bos06.bin",
+   "tod": 422
+  },
+  "358": {
+   "name": "scr_rank_bos07.bin",
+   "tod": 423
+  },
+  "359": {
+   "name": "scr_rank_bos_all.bin",
+   "tod": 424
+  },
+  "360": {
+   "name": "scr_ranking.bin",
+   "tod": 425
+  },
+  "361": {
+   "name": "scr_ranking2.bin",
+   "tod": 426
+  },
+  "362": {
+   "name": "scr_result.bin",
+   "tod": 427
+  },
+  "363": {
+   "name": "scr_setumei.bin",
+   "tod": null
+  },
+  "364": {
+   "name": "scr_setumei_e.bin",
+   "tod": null
+  },
+  "365": {
+   "name": "scr_title.bin",
+   "tod": 428
+  },
+  "366": {
+   "name": "scr_training.bin",
+   "tod": 429
+  },
+  "367": {
+   "name": "scr_training2.bin",
+   "tod": 430
+  },
+  "368": {
+   "name": "scr_training_game.bin",
+   "tod": 431
+  },
+  "369": {
+   "name": "scr_training_sele.bin",
+   "tod": 432
+  },
+  "370": {
+   "name": "scr_trn_byo.bin",
+   "tod": 433
+  },
+  "371": {
+   "name": "scr_trn_com.bin",
+   "tod": 434
+  },
+  "372": {
+   "name": "scr_trn_icon.bin",
+   "tod": 435
+  },
+  "373": {
+   "name": "scr_tv.bin",
+   "tod": 436
+  },
+  "374": {
+   "name": "scr_vmc.bin",
+   "tod": 437
+  },
+  "375": {
+   "name": "scr_bosmater.bin",
+   "tod": 496
+  },
+  "376": {
+   "name": "scr_water.bin",
+   "tod": 484
+  },
+  "377": {
+   "name": "scr_jimaku.bin",
+   "tod": 485
+  },
+  "378": {
+   "name": "scr_jimaku_adv.bin",
+   "tod": 486
+  },
+  "379": {
+   "name": "scr_jimaku_e.bin",
+   "tod": 487
+  },
+  "380": {
+   "name": "scr_jimaku_e2.bin",
+   "tod": 488
+  },
+  "381": {
+   "name": "scr_jimaku_ending.bin",
+   "tod": 489
+  },
+  "382": {
+   "name": "scr_jimaku_st2.bin",
+   "tod": 490
+  },
+  "383": {
+   "name": "scr_jimaku_st3.bin",
+   "tod": 491
+  },
+  "384": {
+   "name": "scr_jimaku_st4.bin",
+   "tod": 492
+  },
+  "385": {
+   "name": "scr_jimaku_st5.bin",
+   "tod": 493
+  },
+  "386": {
+   "name": "scr_jimaku_st6.bin",
+   "tod": 494
+  },
+  "387": {
+   "name": "scr_jimaku_new.bin",
+   "tod": 495
+  },
+  "388": {
+   "name": "scr_adver.bin",
+   "tod": 364
+  },
+  "389": {
+   "name": "scr_endstaff.bin",
+   "tod": 368
+  },
+  "390": {
+   "name": "scr_bosmater_st1.bin",
+   "tod": 497
+  },
+  "391": {
+   "name": "scr_bosmater_st2.bin",
+   "tod": 498
+  },
+  "392": {
+   "name": "scr_bosmater_st3.bin",
+   "tod": 499
+  },
+  "393": {
+   "name": "scr_bosmater_st4.bin",
+   "tod": 500
+  },
+  "394": {
+   "name": "scr_bosmater_st5.bin",
+   "tod": 501
+  },
+  "395": {
+   "name": "scr_bosmater_st6.bin",
+   "tod": 502
+  },
+  "396": {
+   "name": "scr_chapter_st1.bin",
+   "tod": 503
+  },
+  "397": {
+   "name": "scr_chapter_st2.bin",
+   "tod": 504
+  },
+  "398": {
+   "name": "scr_chapter_st3.bin",
+   "tod": 505
+  },
+  "399": {
+   "name": "scr_chapter_st4.bin",
+   "tod": 506
+  },
+  "400": {
+   "name": "scr_chapter_st5.bin",
+   "tod": 507
+  },
+  "401": {
+   "name": "scr_chapter_st6.bin",
+   "tod": 508
+  },
+  "402": {
+   "name": "scr_hinichi.bin",
+   "tod": 509
+  },
+  "403": {
+   "name": "scr_item_00.bin",
+   "tod": 372
+  },
+  "404": {
+   "name": "scr_item_01.bin",
+   "tod": 373
+  },
+  "405": {
+   "name": "scr_item_02.bin",
+   "tod": 374
+  },
+  "406": {
+   "name": "scr_item_03.bin",
+   "tod": 375
+  },
+  "407": {
+   "name": "scr_item_04.bin",
+   "tod": 376
+  },
+  "408": {
+   "name": "scr_item_05.bin",
+   "tod": 377
+  },
+  "409": {
+   "name": "scr_item_06.bin",
+   "tod": 378
+  },
+  "410": {
+   "name": "scr_item_07.bin",
+   "tod": 379
+  },
+  "411": {
+   "name": "scr_item_08.bin",
+   "tod": 380
+  },
+  "412": {
+   "name": "scr_item_09.bin",
+   "tod": 381
+  },
+  "413": {
+   "name": "scr_item_10.bin",
+   "tod": 382
+  },
+  "414": {
+   "name": "scr_item_11.bin",
+   "tod": 383
+  },
+  "415": {
+   "name": "scr_item_12.bin",
+   "tod": 384
+  },
+  "416": {
+   "name": "scr_item_13.bin",
+   "tod": 385
+  },
+  "417": {
+   "name": "scr_item_14.bin",
+   "tod": 386
+  },
+  "418": {
+   "name": "scr_item_15.bin",
+   "tod": 387
+  },
+  "419": {
+   "name": "scr_item_16.bin",
+   "tod": 388
+  },
+  "420": {
+   "name": "scr_item_17.bin",
+   "tod": 389
+  },
+  "421": {
+   "name": "scr_item_18.bin",
+   "tod": 390
+  },
+  "422": {
+   "name": "scr_item_19.bin",
+   "tod": 391
+  },
+  "423": {
+   "name": "scr_item_20.bin",
+   "tod": 392
+  },
+  "424": {
+   "name": "scr_item_21.bin",
+   "tod": 393
+  },
+  "425": {
+   "name": "scr_item_22.bin",
+   "tod": 394
+  },
+  "426": {
+   "name": "scr_item_23.bin",
+   "tod": 395
+  },
+  "427": {
+   "name": "scr_item_24.bin",
+   "tod": 396
+  },
+  "428": {
+   "name": "scr_item_25.bin",
+   "tod": 397
+  },
+  "429": {
+   "name": "scr_item_26.bin",
+   "tod": 398
+  },
+  "430": {
+   "name": "scr_item_27.bin",
+   "tod": 399
+  },
+  "431": {
+   "name": "scr_item_28.bin",
+   "tod": 400
+  },
+  "432": {
+   "name": "scr_item_29.bin",
+   "tod": 401
+  },
+  "433": {
+   "name": "scr_item_30.bin",
+   "tod": 402
+  },
+  "434": {
+   "name": "scr_item_31.bin",
+   "tod": 403
+  },
+  "435": {
+   "name": "scr_item_32.bin",
+   "tod": 404
+  },
+  "436": {
+   "name": "scr_item_33.bin",
+   "tod": 405
+  },
+  "437": {
+   "name": "scr_item_all.bin",
+   "tod": 406
+  },
+  "438": {
+   "name": "scr_itemc_all.bin",
+   "tod": 407
+  },
+  "439": {
+   "name": "scr_dc_option.bin",
+   "tod": null
+  },
+  "440": {
+   "name": "scr_vmc_ctrl.bin",
+   "tod": 546
+  },
+  "441": {
+   "name": "scr_vmc_cant.bin",
+   "tod": 545
+  },
+  "442": {
+   "name": "scr_blood_red.bin",
+   "tod": 547
+  },
+  "443": {
+   "name": "scr_blood_green.bin",
+   "tod": 548
+  }
+ },
+ "pol_tod_only": [
+  {
+   "tod": 26,
+   "name": "boss5c.bin"
+  },
+  {
+   "tod": 27,
+   "name": "boss5d.bin"
+  },
+  {
+   "tod": 28,
+   "name": "boss5e.bin"
+  },
+  {
+   "tod": 29,
+   "name": "boss5f.bin"
+  },
+  {
+   "tod": 30,
+   "name": "boss5g.bin"
+  },
+  {
+   "tod": 31,
+   "name": "boss5h.bin"
+  },
+  {
+   "tod": 234,
+   "name": "tod_boxetc.bin"
+  },
+  {
+   "tod": 235,
+   "name": "tod_wordpoly.bin"
+  },
+  {
+   "tod": 236,
+   "name": "tod_item.bin"
+  },
+  {
+   "tod": 237,
+   "name": "tod_item2.bin"
+  },
+  {
+   "tod": 238,
+   "name": "tod_book.bin"
+  },
+  {
+   "tod": 239,
+   "name": "tod_rank_ac.bin"
+  },
+  {
+   "tod": 240,
+   "name": "tod_rank_drill.bin"
+  },
+  {
+   "tod": 241,
+   "name": "tod_rank_pres.bin"
+  },
+  {
+   "tod": 242,
+   "name": "tod_res_ac.bin"
+  },
+  {
+   "tod": 243,
+   "name": "tod_res_ac2.bin"
+  },
+  {
+   "tod": 244,
+   "name": "tod_res_drill.bin"
+  },
+  {
+   "tod": 245,
+   "name": "tod_ext01.bin"
+  },
+  {
+   "tod": 246,
+   "name": "tod_ext02.bin"
+  },
+  {
+   "tod": 247,
+   "name": "tod_ext03.bin"
+  },
+  {
+   "tod": 248,
+   "name": "tod_ext04.bin"
+  },
+  {
+   "tod": 249,
+   "name": "tod_ext05.bin"
+  },
+  {
+   "tod": 250,
+   "name": "tod_les_notepc.bin"
+  },
+  {
+   "tod": 251,
+   "name": "tod_les_etc.bin"
+  },
+  {
+   "tod": 252,
+   "name": "tod_les_stage2.bin"
+  },
+  {
+   "tod": 253,
+   "name": "tod_les_stage4.bin"
+  },
+  {
+   "tod": 254,
+   "name": "tod_les_blaster.bin"
+  },
+  {
+   "tod": 340,
+   "name": "tod_etc.bin"
+  },
+  {
+   "tod": 341,
+   "name": "tod_etc2.bin"
+  }
+ ],
+ "tex_missing_in_tod": [
+  {
+   "hod2": 336,
+   "name": "scr_dc_common.bin"
+  },
+  {
+   "hod2": 337,
+   "name": "scr_dc_taiken.bin"
+  },
+  {
+   "hod2": 363,
+   "name": "scr_setumei.bin"
+  },
+  {
+   "hod2": 364,
+   "name": "scr_setumei_e.bin"
+  },
+  {
+   "hod2": 439,
+   "name": "scr_dc_option.bin"
+  }
+ ]
+}

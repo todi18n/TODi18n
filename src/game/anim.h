@@ -23,21 +23,21 @@ struct SkeletonNode {
 
 struct Skeleton {
     int type = -1;
-    int nodeCount = 0;               // from 0x004E0724 (rotation slots per frame)
+    int nodeCount = 0;               // tod::kSkeletonNodeCounts (rotation slots per frame)
     std::vector<SkeletonNode> nodes;  // depth-first; nodes[0] is the root
 };
 
-// Skeleton type t (0..63): root pointer 0x004E0430[t], node count 0x004E0724[t].
+// Skeleton type t (0..85): root pointer tod::kSkeletonRoots[t], node count tod::kSkeletonNodeCounts[t].
 bool LoadSkeleton(const ExeImage& exe, int type, Skeleton& out);
 
 struct MotionFileEntry {
     int index;
-    std::string name;            // file in mot\  (0x004D1B00[n])
-    std::vector<int16_t> motionIds;  // 0x004E2B14[n], count 0x004E2BDC[n]
+    std::string name;            // file in mot\  (tod::kMotFileNames[n])
+    std::vector<int16_t> motionIds;  // tod::kMotFileIdListPtrs[n], count tod::kMotFileIdCounts[n]
 };
 std::vector<MotionFileEntry> ListMotionFiles(const ExeImage& exe);
 
-// Length of a motion in 60 Hz ticks (0x004E07D0[id]).
+// Length of a motion in 60 Hz ticks (tod::kMotionTicks[id]).
 int MotionTicks(const ExeImage& exe, int motionId);
 
 // One motion's block from a mot file: u32 header + frames stored at 30 Hz.
@@ -54,7 +54,7 @@ struct Motion {
     void Rotation(int frame, int slot, int16_t out[3]) const;  // x, y, z angles (0x10000 = 360 degrees)
 };
 
-// Splits a mot file into its motions (offsets table + exe ids/ticks). nodes: node count to assume.
+// Splits a Tod mot file into its motions (offsets table + exe ids/ticks, non-monotone offsets, 4-byte padding). nodes: node count to assume.
 std::vector<Motion> SplitMotionFile(const ExeImage& exe, const MotionFileEntry& f, const std::vector<uint8_t>& file,
                                     int nodes);
 

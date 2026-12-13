@@ -1,0 +1,54 @@
+# Western Punjabi (Shahmukhi) test words: every letter of lang/pa.toml, joined
+# and final shapes, and one entry of two words. No lam-alef (ل before ا), as
+# for Arabic. Not a full dictionary: for Drill mode, encode it as one list
+# and copy that to every word/Z000L*.bin:
+#   grep -v -e "^#" -e "^$" dict/pa/pool/01-test.txt | sed "s/^/auto\t/" > pa.txt
+#   tools/todwords.py build --lang pa pa.txt Z.bin
+
+پنجاب
+پنجابی
+کتاب
+گھر
+پانی
+ٹھنڈا
+چائے
+کڑی
+منڈا
+ماں
+بھین
+رات
+سورج
+چاچا
+کھیڈ
+ساڈا
+ہتھ
+اکھ
+جاؤ
+جزء
+ژالہ
+مٹھائی
+ڈاکٹر
+روٹی
+دودھ
+خوشی
+عزت
+صبر
+ضرورت
+طاقت
+غریب
+فصل
+قلم
+لسی
+زمین
+شہر
+یار
+وڈا
+ویر
+دھی
+گڈی
+سویر
+پیار
+کھوتا
+پھل
+ٹھیک
+پنجابی بولی

@@ -1,7 +1,7 @@
 // VS CPU mode, front end: the ATTENTION paper and the opponent select (original task 0x6f: S1 0x4A5920 paper, S3 0x4A5A50 select).
 // Spec docs/tod-parity/vscpu/SELECT-SCREEN.md; progress (stars, unlock count) vscpu::Progress, world_tod_password.cpp.
 #include "game/world_internal.h"
-#include "game/world_nightshift.h"
+#include "game/world_tod_menu.h"
 #include "game/world_typing_drill_visuals.h"
 #include "game/sound_table.h"
 #include "game/typing_vscpu_progress.h"
@@ -124,7 +124,7 @@ bool TodVsCpuSelectFrame(World::Impl& w, uint32_t buttons) {
         // 0x4A5F82: from 0x348 on he sinks, y = -22 - (counter - 0x348) / 2 (signed halving), out of the view by 0x384
         const float sink = s.counter > kCardAt ? -float((s.counter - kCardAt) / 2) : 0.f;
         const bool locked = s.cursor >= unlocked;   // 0x349 -> 0x34A (native 0x320 -> 0x321) instead of 0x343 -> 0x345 (0x31A -> 0x31C)
-        TodSelectAgent(w, s.counter - s.agentStart, locked ? 0x320 : 0x31A, locked ? 0x321 : 0x31C, sink);
+        TodSelectAgent(w, s.counter - s.agentStart, locked ? 0x349 : 0x343, locked ? 0x34A : 0x345, sink);
     }
     if (!idle) return true;
     if (buttons & 0x40) { s.cursor = (s.cursor + 4) % 5; w.Sound(kSoundMove); }

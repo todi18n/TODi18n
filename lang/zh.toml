@@ -1,0 +1,18 @@
+# Mandarin Chinese language profile; see lang/de.toml for the field descriptions.
+# Words are written in simplified characters, which the game draws from the
+# kanji records of its font (`hanzi`, see todhanzi.py), with the toneless
+# pinyin under them. The pinyin needs only one extra letter, ü, and it is
+# typed as v (the ASCII spelling, as in lv, nv, lve).
+
+name = "中文"
+menu = "Chinese"
+weight = 5
+hanzi = true
+# pinyin writes ü as v (lv, nv), so v counts on every layout, also where ü has a key
+ascii_always = true
+
+[letters]
+"ü" = { cell = "#", base = "u", marks = ["diaeresis"] }
+
+[ascii]
+"ü" = "v"

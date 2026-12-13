@@ -4,8 +4,8 @@
 export WINEPREFIX=$HOME/tod-work/prefix PATH=$HOME/tod-work/wine/bin:$PATH WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml="
 cd ~/tod-work
 for k in $(seq 1 $1); do
-  sh ~/projects/hotd2-re/tools/pi/local/launch_original.sh || continue  # starts the game, clicks away the D3D dialog, mutes
+  sh ~/projects/todi18n/tools/pi/local/launch_original.sh || continue  # starts the game, clicks away the D3D dialog, mutes
   rm -rf first$k
-  ./xvenv/bin/python -I ~/projects/hotd2-re/tools/pi/local_arcade_capture.py ~/tod-work/first$k 200 --start --stop-after-pickup
+  ./xvenv/bin/python -I ~/projects/todi18n/tools/pi/local_arcade_capture.py ~/tod-work/first$k 200 --start --stop-after-pickup
   echo "run $k done" >> first_runs.log
 done

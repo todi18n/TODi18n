@@ -51,7 +51,7 @@ enum : GLenum {
 };
 
 // X macro: R name, return type, parameter list.
-#define HOTD2_GLES2_FUNCTIONS(X) \
+#define TOD_GLES2_FUNCTIONS(X) \
     X(glGetString, const GLubyte*, (GLenum)) \
     X(glGetError, GLenum, ()) \
     X(glGetIntegerv, void, (GLenum, GLint*)) \
@@ -115,7 +115,7 @@ enum : GLenum {
 
 struct Api {
 #define X(name, ret, params) ret(*name) params = nullptr;
-    HOTD2_GLES2_FUNCTIONS(X)
+    TOD_GLES2_FUNCTIONS(X)
 #undef X
 };
 

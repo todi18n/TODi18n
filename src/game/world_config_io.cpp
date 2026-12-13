@@ -35,7 +35,7 @@ bool Unhex(const std::string& s, void* p, size_t n) {
 bool SaveWorldConfig(const WorldConfig& c, const std::string& path) {
     FILE* f = fopen(path.c_str(), "w");
     if (!f) return false;
-    fprintf(f, "# hotd2-re WorldConfig (world_test --save-config)\n");
+    fprintf(f, "# todi18n WorldConfig (world_test --save-config)\n");
     fprintf(f, "eventMode %d\nscene %d\ngameMode %d\ndemoIndex %d\ndifficulty %d\nfirstSerial %u\nstartFrame %d\n", c.eventMode,
             c.scene, c.gameMode, c.demoIndex, c.difficulty, c.firstSerial, c.startFrame);
     fprintf(f, "resourceStepsPerFrame %d\nseedCounter %u\nplayerState %d %d\nlivesSetting %d\nfreePlay %d\ncredits %d\n",
@@ -43,7 +43,6 @@ bool SaveWorldConfig(const WorldConfig& c, const std::string& path) {
             c.credits);
     fprintf(f, "coins %d %d\ncreditSetting %d\ntitleSkyYaw %d\ngameType %d\n", c.coinsStart, c.coinsContinue, c.creditSetting,
             c.titleSkyYaw, c.gameType);
-    fprintf(f, "gunCal %s\n", Hex(c.gunCal, sizeof(c.gunCal)).c_str());
     fprintf(f, "carry %u %s\n", static_cast<unsigned>(sizeof(WorldCarry)), Hex(&c.carry, sizeof(WorldCarry)).c_str());
     fclose(f);
     return true;
@@ -85,14 +84,7 @@ bool LoadWorldConfig(const std::string& path, WorldConfig* c, std::string* err) 
         } else if (k == "creditSetting") s >> c->creditSetting;
         else if (k == "titleSkyYaw") s >> c->titleSkyYaw;
         else if (k == "gameType") s >> c->gameType;
-        else if (k == "gunCal") {
-            std::string h;
-            s >> h;
-            if (!Unhex(h, c->gunCal, sizeof(c->gunCal))) {
-                if (err) *err = "bad gunCal";
-                return false;
-            }
-        } else if (k == "carry") {
+        else if (k == "carry") {
             std::string h;
             s >> u >> h;
             if (u != sizeof(WorldCarry) || !Unhex(h, &c->carry, sizeof(WorldCarry))) {

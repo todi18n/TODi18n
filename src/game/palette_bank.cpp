@@ -3,59 +3,65 @@
 namespace game {
 
 namespace {
-int Table(const ExeImage& exe, uint32_t table, int i) {
-    return exe.S16(table + static_cast<uint32_t>(i) * 2);
+int Byte(const ExeImage& exe, uint32_t table, int i) {
+    return exe.U8(table + static_cast<uint32_t>(i));
 }
 }  // namespace
 
-// 0x0041C9E0
+// Tod_e FUN_00492b40 (the bank byte) + 1, as FUN_00492b20 passes it to the texture loader FUN_004becb0.
+// `file` is the Tod_e texture file index (0x004F0108 numbering).
 int GetPaletteBank(const ExeImage& exe, int file, int i) {
-    switch (file) {
-    case 0x147: return Table(exe, 0x0057A524, i);  // scr_common.bin
-    case 0x14E: return Table(exe, 0x0057A464, i);
-    case 0x169: return Table(exe, 0x0057A43C, i);
-    case 0x16D: return Table(exe, 0x0057A38C, i);
-    case 0x170: return Table(exe, 0x0057A490, i);
-    case 0x171: return Table(exe, 0x0057A4DC, i);
-    case 0x173: return Table(exe, 0x0057A4CC, i);
-    case 0x184: return Table(exe, 0x0057A4F8, i);
+    return TexPaletteByte(exe, file, i) + 1;
+}
 
-    case 0x156:
+int TexPaletteByte(const ExeImage& exe, int file, int i) {
+    switch (file) {
+    case 0x164: return Byte(exe, 0x005BC008, i);  // scr_common.bin
+    case 0x16C: return Byte(exe, 0x005BBFEC, i);
+    case 0x1AC: return Byte(exe, 0x005BBF88, i);
+    case 0x1B2: return Byte(exe, 0x005BBFE4, i);
+
+    case 0x16B: return i == 0x17 ? 0x10 : 0;
+    case 0x170: return i > 0x6D ? 0x0D : 0x2B;
+    case 0x173: case 0x174: case 0x175: case 0x176: case 0x177: case 0x178: case 0x179: case 0x17A: case 0x17B:
+    case 0x17C: case 0x17D: case 0x17E: case 0x17F: case 0x180: case 0x181: case 0x182: case 0x183: case 0x184:
+    case 0x185: case 0x186: case 0x187: case 0x188: case 0x189: case 0x18A: case 0x18B: case 0x18C: case 0x18D:
+    case 0x18E: case 0x18F: case 0x190: case 0x191: case 0x192: case 0x193: case 0x194: case 0x195:
         return 0x14;
-    case 0x168:
-        return (i < 0x2B || i > 0x38) ? 0 : 0x2F;
-    case 0x176:
-        return i == 0x10 ? 0x31 : 0;
-    case 0x177:
-    case 0x186: case 0x187: case 0x188: case 0x189: case 0x18A: case 0x18B:
-        return 10;
-    case 0x179:
-    case 0x17D: case 0x17E: case 0x17F: case 0x180: case 0x181: case 0x182: case 0x183:
-        return 1;
-    case 0x17A:
-        return 0x21;
-    case 0x17C:
-        return 0x1A;
-    case 0x185:
-        return i > 0x6D ? 0x0D : 0x2B;
-    case 0x18C: case 0x18D: case 0x18E: case 0x18F: case 0x190: case 0x191:
-        return 0x0B;
-    case 0x1B5:
-        return 0x1B;
-    case 0x1B8:
-        return 0x2E;
-    case 0x1B9:
-        return 0x2D;
-    case 0x192:
-        // Range split by index; the negative branch is kept as decompiled.
+    case 0x196: return 0x1B;
+    case 0x1A9: return (i > 0x2A && i < 0x39) ? 0x2F : 0;
+    case 0x1AA: return i == 0x11 ? 0x10 : 0;
+    case 0x1AD: return i > 0x0D ? 0 : 0x13;
+    case 0x1AF:
+        if (i == 1) return 0x31;
+        if (i > 0x2B && i < 0x39) return 0x32;
+        if (i > 2 && i < 0x10) return 0x33;
+        return 0;
+    case 0x1B0: return i > 6 ? 0 : 0x10;
+    case 0x1B1: return (i == 3 || i == 5 || i == 6) ? 0x12 : 0;
+    case 0x1B5: case 0x1D4: case 0x221: case 0x222: return 0x2D;
+    case 0x1E5: case 0x1E9: case 0x1EA: case 0x1EB: case 0x1EC: case 0x1ED: case 0x1EE: case 0x1EF: return 1;
+    case 0x1E6: return 0x21;
+    case 0x1E8: return 0x1A;
+    case 0x1F0: case 0x1F1: case 0x1F2: case 0x1F3: case 0x1F4: case 0x1F5: case 0x1F6: return 10;
+    case 0x1F7: case 0x1F8: case 0x1F9: case 0x1FA: case 0x1FB: case 0x1FC: return 0x0B;
+    case 0x1FD:
         if (i < 0) return 0x2D;
         if (i < 0x4B) return 0x1C;
         if (i < 0x96) return 0x1D;
         if (i < 0xE1) return 0x1E;
         return i > 299 ? 0x20 : 0x1F;
-    default:
-        if (file >= 0x193 && file <= 0x1B4) return 0x14;
-        return 0;
+    case 0x1FE: case 0x1FF: case 0x200: case 0x201: case 0x202: case 0x203: case 0x204: case 0x205: case 0x206:
+    case 0x207: case 0x208: case 0x209: case 0x20A: case 0x20B: case 0x20C: case 0x20D: case 0x20E: case 0x20F:
+    case 0x210: case 0x211: case 0x212: case 0x213: case 0x214:
+        return 0x30;
+    case 0x215: case 0x216: case 0x217: case 0x218: case 0x219: case 0x21A: case 0x21D: return 0x34;
+    case 0x21B: return 0x36;
+    case 0x21C: return 0x35;
+    case 0x21E: return 0x37;
+    case 0x21F: return 0x38;
+    case 0x220: return 0x39;
+    default: return 0;
     }
 }
 

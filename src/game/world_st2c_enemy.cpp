@@ -1,5 +1,5 @@
 // game::World - enemy kinds / behaviours first reached in stage 2 after frame 22122 (scene 0x1B on).
-// Verification: notes/agents/stage2c.md.
+// Verification: the old stage2c note (removed).
 
 #include <cmath>
 #include <cstring>
@@ -88,37 +88,6 @@ void World::Impl::EnemySetupKind2(EnemyTask& e) {
     }
     ++count;
     e.c131B = 1;
-}
-
-// 0x004048A0 (Hit_TestNodeRecursive 0x00404750 for a node with flags 0x10 and a mesh): the node's world matrix
-// (inverse camera x node model-view) becomes the object matrix 0x0059D898, the shot segment of 0x00404AD0 is tested
-// in that frame (0x00404F60); the normal goes through the matrix without translation (0x004A8AF0); the entry gets the
-// node flags | 0x40 and 0x00404CB0 adds 0x10 (key from the view-space hit point).
-bool World::Impl::ShotNodeMesh(int p, const EnemyNode& n, LevelShotHit& out) {
-    Mat4 rot = cam.inverse;
-    rot.m[12] = rot.m[13] = rot.m[14] = 0.0f;
-    float dir[3], origin[3];
-    const float zero[3] = { 0, 0, 0 };
-    mx::Transform(cam.inverse, zero, origin);
-    mx::Transform(rot, player[p].ray.dir, dir);
-    const float s[3] = { dir[0] * 1000.0f + origin[0], dir[1] * 1000.0f + origin[1], dir[2] * 1000.0f + origin[2] };
-    // the node keeps its model-view of the last evaluation (built with the previous frame's view); the original
-    // multiplies it by the current camera matrix 0x009A6040
-    const Mat4 m = n.world * camViewPrev * cam.inverse;
-    const Mat4 inv = mx::Inverse(m);
-    float le[3], ls[3];
-    mx::Transform(inv, origin, le);
-    mx::Transform(inv, s, ls);
-    cac40 = 0;
-    if (MeshSegment(ls, le, static_cast<uint32_t>(n.mesh)) == 0) return false;
-    const float h[3] = { cac54, cac58, cac50 };
-    mx::Transform(m, h, out.pos);
-    mx::TransformDir(m, cac64, out.n);
-    out.material = cac40;
-    float v[3];
-    mx::Transform(cam.view, out.pos, v);
-    out.key = static_cast<int32_t>(-(v[2] * 10.0f));
-    return true;
 }
 
 bool World::Impl::EnemyBehaviourSt2c(EnemyTask& e) {

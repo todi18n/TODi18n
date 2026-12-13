@@ -1,0 +1,12 @@
+# Cantonese language profile (colloquial written Cantonese, Hong Kong style);
+# see lang/de.toml for the field descriptions and lang/zh.toml for the hanzi
+# line. Words are written in traditional characters, with the colloquial ones
+# (嘅 咗 冇 嘢 ...) in the `big5` set of the kanji records (todhanzi.py), and
+# typed as toneless Jyutping: plain a-z, so no letter needs a cell of its own.
+
+name = "粵語"
+menu = "Cantonese"
+weight = 5
+hanzi = true
+hanzi_set = "big5"
+reading = "jyutping"

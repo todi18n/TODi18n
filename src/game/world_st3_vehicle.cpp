@@ -1,5 +1,5 @@
 // game::World - actor type 0x13 vehicles (stage 3: the enemy boat with a civilian and enemies on board) and the actors
-// riding them (actor 0x18 enemies 0x0045CD60 -> 0x0045CD90, civilians 0x0048B140). Verification: notes/agents/stage3.md.
+// riding them (actor 0x18 enemies 0x0045CD60 -> 0x0045CD90, civilians 0x0048B140). Verification: the old stage3 note (removed).
 //
 // A rider runs inside the vehicle's matrix (translate, RotX, RotZ, RotY of the vehicle): its position and angles are
 // local to the vehicle. EnemyTask::framed / frame make AnimDraw and the floor shadow start from that matrix; when the
@@ -27,12 +27,6 @@ float Bits(uint32_t u) {
     float f;
     memcpy(&f, &u, 4);
     return f;
-}
-
-double F64(const ExeImage& exe, uint32_t va) {
-    double d = 0;
-    exe.Read(va, &d, 8);
-    return d;
 }
 
 bool EvalPath(World::Impl& w, int path, float t, float pos[3], int ang[3]) {  // 0x004042D0
@@ -82,7 +76,7 @@ void TaskExplosion(Task& t) {
 }
 
 void SpawnExplosion(World::Impl& w, const float pos[3], const int rot[3], int type, float scale) {  // 0x0043FCA0
-    static const int16_t kModels[4][2] = { { 0x1339, 0x1356 }, { 0x16E1, 0x172F }, { 0xDD7, 0xE22 }, { 0x174A, 0x1785 } };
+    static const int16_t kModels[4][2] = { { 0x1384, 0x13A1 }, { 0x1795, 0x17E3 }, { 0xE14, 0xE5F }, { 0x17FE, 0x1839 } };
     ExplosionTask* x = w.NewTask<ExplosionTask>(TaskExplosion, 0x0043FBC0);
     x->flags34 = 0x8000;
     memcpy(x->pos, pos, 12);
@@ -105,11 +99,11 @@ struct VehicleTask : EnemyTask {
     int16_t model = 0;       // +0x1F4
     // motion 6 data block (ctl +4, 0x18 bytes)
     int tick = 0;            // [0]
-    int wave = 0x24A;        // [1]
+    int wave = 0x279;        // [1]
     int waveOn = 1;          // [2]
     float waveScale = 1.0f;  // [3]
     float waveStep = 0;      // [4]
-    int fire = 0x1AAB;       // [5]
+    int fire = 0x1D71;       // [5]
     int st4[24] = {};        // motions 2 / 3 / 4 data block (world_st4_vehicle.cpp)
     uint8_t drawMode = 8;    // 0x004A79F0 mode set by the motion for the vehicle's draw
     int drillHits = 0; // PC coin globals 0x5F548C / 0x5F5488 / 0x5F5490.
@@ -128,7 +122,7 @@ void BowWaves(World::Impl& w, VehicleTask& v, int model, float scale, float z) {
     int pitch = 0, yaw = 0;
     mx::DirToAngles(dir[0], dir[1], dir[2], &pitch, &yaw);  // Cam_DirToAngles 0x004016B0
     int mat = 0;
-    const float fl = w.FloorHeight(v.pos[0], v.pos[1] + F32(w.exe, 0x004C43B0), v.pos[2], &mat);  // 0x00409D40
+    const float fl = w.FloorHeight(v.pos[0], v.pos[1] + F32(w.exe, 0x004DA898), v.pos[2], &mat);  // 0x00409D40
     Mat4 m = Mat4::Identity();
     mx::Translate(m, v.pos[0], fl, v.pos[2]);
     mx::RotY(m, yaw);
@@ -139,14 +133,14 @@ void BowWaves(World::Impl& w, VehicleTask& v, int model, float scale, float z) {
 }
 
 // 0x004413C0 (motion 6): along camera path 0x161 (then 0x160 when 0x009CA0E8 != 0 at tick 0x635), bow waves fading out
-// at tick 0x668 / 0x672; path 0x161 to 0x6AE: explosion at 0x6A4, burning (0x1AAB..0x1AD2) until off screen, then sunk
+// at tick 0x668 / 0x672; path 0x161 to 0x6AE: explosion at 0x6A4, burning (0x1D71..0x1D98) until off screen, then sunk
 // (+0x34 | 0x4000000) and removed
 void Motion6(World::Impl& w, VehicleTask& v) {
     const ExeImage& exe = w.exe;
     bool count = false;
     switch (v.state) {
     case 0:
-        v.wave = 0x24A;
+        v.wave = 0x279;
         v.waveOn = 1;
         v.waveScale = 1.0f;
         v.waveStep = 0;
@@ -156,14 +150,14 @@ void Motion6(World::Impl& w, VehicleTask& v) {
         [[fallthrough]];
     case 1: {
         float p[3];
-        if (EvalPath(w, 0x161, static_cast<float>(v.tick), p, v.rot)) memcpy(v.pos, p, 12);  // 0x00440130
+        if (EvalPath(w, 0x183, static_cast<float>(v.tick), p, v.rot)) memcpy(v.pos, p, 12);  // 0x00440130
         if (v.tick == 0x635) v.state = static_cast<int16_t>(w.countA0E8 != 0 ? 2 : 4);
         count = true;
         break;
     }
     case 2: {
         float p[3];
-        if (EvalPath(w, 0x160, static_cast<float>(v.tick), p, v.rot)) memcpy(v.pos, p, 12);
+        if (EvalPath(w, 0x182, static_cast<float>(v.tick), p, v.rot)) memcpy(v.pos, p, 12);
         if (v.tick == 0x672) v.waveStep = Bits(0xBC75C28F);
         else if (v.tick == 0x6AE) v.state = 3;
         count = true;
@@ -171,9 +165,9 @@ void Motion6(World::Impl& w, VehicleTask& v) {
     }
     case 4: {
         float p[3];
-        if (EvalPath(w, 0x161, static_cast<float>(v.tick), p, v.rot)) memcpy(v.pos, p, 12);
-        if (v.tick >= static_cast<int>(exe.U32(0x005772BC))) {
-            v.fire = 0x1AAB;
+        if (EvalPath(w, 0x183, static_cast<float>(v.tick), p, v.rot)) memcpy(v.pos, p, 12);
+        if (v.tick >= static_cast<int>(exe.U32(0x005937AC))) {
+            v.fire = 0x1D71;
             v.state = 5;
             v.flags34 |= 0x400000;
         } else if (v.tick == 0x668) {
@@ -204,8 +198,8 @@ void Motion6(World::Impl& w, VehicleTask& v) {
         mx::RotX(m, v.rot[0]);
         mx::RotY(m, w.cam.yaw);
         w.Draw(v.fire, m);
-        if (0x1AD2 < ++v.fire) v.fire = 0x1AAB;
-        if (v.state == 5 && w.runner->camera.tick >= static_cast<int>(exe.U32(0x005772BC))) v.state = 6;
+        if (0x1D98 < ++v.fire) v.fire = 0x1D71;
+        if (v.state == 5 && w.runner->camera.tick >= static_cast<int>(exe.U32(0x005937AC))) v.state = 6;
         if (v.state == 6) {
             // 0x004459C0: on screen (view point +0x70, radius +0x124)
             const float* p = v.viewPos;
@@ -217,7 +211,7 @@ void Motion6(World::Impl& w, VehicleTask& v) {
                 const float s = w.focal / p[2];
                 const float x1 = s * ex, y1 = s * ey;
                 const float x2 = -((w.focal * p[0]) / p[2]), y2 = -((w.focal * p[1]) / p[2]);
-                const float kx = F32(exe, 0x004C49CC), kx2 = F32(exe, 0x004D1D10), ky = F32(exe, 0x004C49C8), ky2 = F32(exe, 0x004C4D00);
+                const float kx = F32(exe, 0x004DA6D8), kx2 = F32(exe, 0x004E21D4), ky = F32(exe, 0x004DAF3C), ky2 = F32(exe, 0x004E21D0);
                 if ((x1 < kx || x2 < kx) && (kx2 < x1 || kx2 < x2) && (y1 < ky || y2 < ky)) on = !(y1 <= ky2 && y2 <= ky2);
             }
             if (!on) {
@@ -240,7 +234,7 @@ void Motion6(World::Impl& w, VehicleTask& v) {
     }
     if (v.waveOn != 0) {
         BowWaves(w, v, v.wave, v.waveScale, Bits(0x42020000));
-        if (0x25F < ++v.wave) v.wave = 0x24A;
+        if (0x28E < ++v.wave) v.wave = 0x279;
     }
 }
 
@@ -255,7 +249,7 @@ bool VehicleOnScreen(World::Impl& w, const VehicleTask& v) {
     const float s = w.focal / p[2];
     const float x1 = s * ex, y1 = s * ey;
     const float x2 = -((w.focal * p[0]) / p[2]), y2 = -((w.focal * p[1]) / p[2]);
-    const float kx = F32(exe, 0x004C49CC), kx2 = F32(exe, 0x004D1D10), ky = F32(exe, 0x004C49C8), ky2 = F32(exe, 0x004C4D00);
+    const float kx = F32(exe, 0x004DA6D8), kx2 = F32(exe, 0x004E21D4), ky = F32(exe, 0x004DAF3C), ky2 = F32(exe, 0x004E21D0);
     if ((x1 < kx || x2 < kx) && (kx2 < x1 || kx2 < x2) && (y1 < ky || y2 < ky)) return !(y1 <= ky2 && y2 <= ky2);
     return false;
 }
@@ -268,7 +262,7 @@ void Motion1(World::Impl& w, VehicleTask& v) {
     bool count = false;
     switch (v.state) {
     case 0:
-        v.wave = 0x24A;
+        v.wave = 0x279;
         v.waveOn = 1;
         v.waveScale = 1.0f;
         v.waveStep = 0;
@@ -278,14 +272,14 @@ void Motion1(World::Impl& w, VehicleTask& v) {
         [[fallthrough]];
     case 1: {
         float p[3];
-        if (EvalPath(w, 0x15F, static_cast<float>(v.tick), p, v.rot)) memcpy(v.pos, p, 12);  // 0x00440130
+        if (EvalPath(w, 0x181, static_cast<float>(v.tick), p, v.rot)) memcpy(v.pos, p, 12);  // 0x00440130
         if (v.tick == 0x500) v.state = static_cast<int16_t>(w.countA0E8 != 0 ? 2 : 4);
         count = true;
         break;
     }
     case 2: {
         float p[3];
-        if (EvalPath(w, 0x15E, static_cast<float>(v.tick), p, v.rot)) memcpy(v.pos, p, 12);
+        if (EvalPath(w, 0x180, static_cast<float>(v.tick), p, v.rot)) memcpy(v.pos, p, 12);
         if (v.tick == 0x501) v.waveStep = Bits(0xBC75C28F);
         else if (v.tick == 0x528) v.state = 3;
         count = true;
@@ -293,9 +287,9 @@ void Motion1(World::Impl& w, VehicleTask& v) {
     }
     case 4: {
         float p[3];
-        if (EvalPath(w, 0x15F, static_cast<float>(v.tick), p, v.rot)) memcpy(v.pos, p, 12);
-        if (v.tick >= static_cast<int>(exe.U32(0x005772B4))) {
-            v.fire = 0x1AAB;
+        if (EvalPath(w, 0x181, static_cast<float>(v.tick), p, v.rot)) memcpy(v.pos, p, 12);
+        if (v.tick >= static_cast<int>(exe.U32(0x005937A4))) {
+            v.fire = 0x1D71;
             v.state = 5;
         } else if (v.tick == 0x550) {
             v.waveStep = Bits(0xBC75C28F);
@@ -326,8 +320,8 @@ void Motion1(World::Impl& w, VehicleTask& v) {
         mx::RotX(m, v.rot[0]);
         mx::RotY(m, w.cam.yaw);
         w.Draw(v.fire, m);
-        if (0x1AD2 < ++v.fire) v.fire = 0x1AAB;
-        if (v.state == 5 && w.runner->camera.tick >= static_cast<int>(exe.U32(0x005772B4))) v.state = 6;
+        if (0x1D98 < ++v.fire) v.fire = 0x1D71;
+        if (v.state == 5 && w.runner->camera.tick >= static_cast<int>(exe.U32(0x005937A4))) v.state = 6;
         if (v.state == 6 && !VehicleOnScreen(w, v)) {
             v.flags34 |= 0x4000000;
             v.state = 7;
@@ -347,42 +341,42 @@ void Motion1(World::Impl& w, VehicleTask& v) {
     }
     if (v.waveOn != 0) {
         BowWaves(w, v, v.wave, v.waveScale, 27.0f);  // 0x41D80000
-        if (0x25F < ++v.wave) v.wave = 0x24A;
+        if (0x28E < ++v.wave) v.wave = 0x279;
     }
 }
 
-// 0x00440210 (motion 0, stage 2 scene 16): camera path 0x151 to tick 0x275 with a wake model (0x24A..0x25F at z 27.5,
-// scale y 0.15), then to tick 0x0057727C; from tick 0x276 a splash sequence 0xFD4..0x1031 at a fixed point
+// 0x00440210 (motion 0, stage 2 scene 16): camera path 0x151 to tick 0x275 with a wake model (0x279..0x28E at z 27.5,
+// scale y 0.15), then to tick 0x0057727C; from tick 0x276 a splash sequence 0x1011..0x106E at a fixed point
 void Motion0(World::Impl& w, VehicleTask& v) {
     const ExeImage& exe = w.exe;
     bool count = false;
     if (v.state == 0) {
-        v.wave = 0x24A;
+        v.wave = 0x279;
         v.fire = 0;  // ([2]: the splash model, 0 = off)
         v.tick = w.runner->camera.tick;
         ++v.state;
     }
     if (v.state == 1) {
         float p[3];
-        if (EvalPath(w, w.typingReferenceActive ? 0x4173 : 0x151, static_cast<float>(v.tick), p, v.rot)) memcpy(v.pos, p, 12);  // 0x00440130
+        if (EvalPath(w, 0x173, static_cast<float>(v.tick), p, v.rot)) memcpy(v.pos, p, 12);  // 0x00440130
         if (0x275 < v.tick) ++v.state;
         Mat4 m = Mat4::Identity();
         VehicleOps(m, v.pos, v.rot);
         mx::Translate(m, 0.0f, 0.0f, 27.5f);  // 0x41DC0000
         mx::Scale(m, 1.0f, Bits(0x3E19999A), 1.0f);
         w.Draw(v.wave, m);
-        if (0x25F < ++v.wave) v.wave = 0x24A;
+        if (0x28E < ++v.wave) v.wave = 0x279;
         count = true;
     } else if (v.state == 2) {
         float p[3];
-        if (EvalPath(w, w.typingReferenceActive ? 0x4173 : 0x151, static_cast<float>(v.tick), p, v.rot)) memcpy(v.pos, p, 12);
-        if (static_cast<int>(exe.U32(0x0057727C)) <= v.tick) ++v.state;
+        if (EvalPath(w, 0x173, static_cast<float>(v.tick), p, v.rot)) memcpy(v.pos, p, 12);
+        if (static_cast<int>(exe.U32(0x0059376C)) <= v.tick) ++v.state;
         else count = true;
     }
     if (count) ++v.tick;
     if (v.fire == 0) {
         if (v.tick == 0x276) {
-            v.fire = 0xFD4;
+            v.fire = 0x1011;
             w.Sound(0x4116A9);
         }
     } else {
@@ -392,13 +386,13 @@ void Motion0(World::Impl& w, VehicleTask& v) {
         const float s = Bits(0x3F19999A);
         mx::Scale(m, s, s, s);
         w.Draw(v.fire++, m);
-        if (0x1031 < v.fire) v.fire = 0;
+        if (0x106E < v.fire) v.fire = 0;
     }
 }
 
 // ---- vehicle motion function 9 (0x00445050, training lesson 9: the target thrown up, kept in the air by shots) ----
 // data (ctl +4, 0x38 bytes) in VehicleTask::st4: [0] spin angle, [1..3] spin axis, [4] start yaw to the camera,
-// [5..7] / [8..10] the points left / right of the start (view x -+ tan(0x00564548) z), [0xB] count, [0xC] limit by
+// [5..7] / [8..10] the points left / right of the start (view x -+ tan(pi/8) z), [0xB] count, [0xC] limit by
 // difficulty {1200, 1500, 1800, 2400, 3000}, [0xD] end timer
 float DF(const int* d, int i) {
     float f;
@@ -435,7 +429,7 @@ bool Motion9(World::Impl& w, VehicleTask& v) {  // false: removed
         Mat4 mv = w.cam.view;
         mx::Translate(mv, v.pos[0], v.pos[1], v.pos[2]);
         mx::GetTranslation(mv, v.viewPos);  // 0x004A8CC0 -> +0x70
-        const float t = static_cast<float>(std::tan(F64(exe, 0x00564548)));  // fptan (24-bit)
+        const float t = static_cast<float>(std::tan(0.39269908169872414 /* pi/8 (Hod2 double, no verified Tod address) */));  // fptan (24-bit)
         const float k = t * v.viewPos[2];
         const float l[3] = { v.viewPos[0] - k, v.viewPos[1], v.viewPos[2] };
         float p[3];
@@ -454,7 +448,7 @@ bool Motion9(World::Impl& w, VehicleTask& v) {  // false: removed
         Normalize3(ax);
         DS(d, 1, ax[0]), DS(d, 2, ax[1]), DS(d, 3, ax[2]);
         d[0] = 0xC00;
-        const float sx[3] = { static_cast<float>(w.Rand(0x004452AC) % 0xC9 - 100) * F32(exe, 0x0055CB98), 0.0f, 0.0f };
+        const float sx[3] = { static_cast<float>(w.Rand(0x004452AC) % 0xC9 - 100) * F32(exe, 0x004DA5B0), 0.0f, 0.0f };
         float vv[3];
         mx::Transform(rot, sx, vv);
         v.vel[0] = vv[0];
@@ -481,17 +475,14 @@ bool Motion9(World::Impl& w, VehicleTask& v) {  // false: removed
     case 2: {
         if (v.flags34 & 8) {  // shot: the push away from the aim point, the spin about the shot's axis
             if(pcDrill)w.TypingWords(-1,v.drillHits<10?100:v.drillHits<40?200:v.drillHits<80?300:400);
-            float f = w.focal / v.viewPos[2];
-            if (f < 0.0f) f = f * F32(exe, 0x004C4C64);
-            const int p = static_cast<int>((~v.flags34 >> 1) & 1);
-            const float ax = w.player[p].aim[0] / f, ay = w.player[p].aim[1] / f;
+            const float ax = 0.0f, ay = 0.0f;  // (the gun's aim point is gone)
             const float dx = v.viewPos[0] - ax, dy = v.viewPos[1] - ay;
             const Mat4 rot = CamRotation(w);
             float n[3];
             const float l[3] = { dy, -dx, 0.0f };
             mx::Transform(rot, l, n);
             Normalize3(n);
-            const int spin = static_cast<int>(static_cast<float>(std::sqrt(dy * dy + dx * dx)) * F32(exe, 0x0055D22C) / v.radius);  // __ftol
+            const int spin = static_cast<int>(static_cast<float>(std::sqrt(dy * dy + dx * dx)) * F32(exe, 0x004DB3D4) / v.radius);  // __ftol
             if (d[0] == 0) {
                 DS(d, 1, n[0]), DS(d, 2, n[1]), DS(d, 3, n[2]);
                 d[0] = spin;
@@ -527,7 +518,7 @@ bool Motion9(World::Impl& w, VehicleTask& v) {  // false: removed
             float side;
             if (dyaw < -0x1000 && !(dx <= 0.0f)) side = Bits(0xBDCCCCCD);
             else if (0x1000 < dyaw && dx < 0.0f) side = Bits(0x3DCCCCCD);
-            else side = static_cast<float>(w.Rand(0x0044571B) % 3 - 1) * F32(exe, 0x004C4CC0) + dx * F32(exe, 0x00564544);
+            else side = static_cast<float>(w.Rand(0x0044571B) % 3 - 1) * F32(exe, 0x004DA500) + dx * F32(exe, 0x004E21C0);
             const float sl[3] = { side, 0.0f, 0.0f };
             float sd[3];
             mx::Transform(CamRotation(w), sl, sd);
@@ -536,9 +527,9 @@ bool Motion9(World::Impl& w, VehicleTask& v) {  // false: removed
             v.vel[2] = sd[2];
             // PC 0x43290E..432925 fixes every word rebound at1.2; gun
             // hits vary their vertical impulse with the aim's local offset.
-            const float vy = pcDrill ? 1.2f : dy * F32(exe, 0x004D1D24) / v.radius + F32(exe, 0x004C4380);
+            const float vy = pcDrill ? 1.2f : dy * F32(exe, 0x004DB32C) / v.radius + F32(exe, 0x004DA4F0);
             v.vel[1] = vy;
-            const float n2 = (vy / v.acc[1]) * F32(exe, 0x004C4C90);
+            const float n2 = (vy / v.acc[1]) * F32(exe, 0x004DB128);
             const int dyaw2 = YawTo(w, n2 * sd[0] + v.pos[0], n2 * sd[2] + v.pos[2]) - d[4];
             if (side <= 0.0f) {
                 if (0x1000 < dyaw2) {
@@ -575,9 +566,9 @@ bool Motion9(World::Impl& w, VehicleTask& v) {  // false: removed
         v.pos[1] = speed*v.vel[1] + v.pos[1];
         v.pos[2] = speed*v.vel[2] + v.pos[2];
         v.vel[1] = speed*v.acc[1] + v.vel[1];
-        if (v.vel[1] < F32(exe, 0x00564540)) v.vel[1] = Bits(0xBFE66666);
+        if (v.vel[1] < F32(exe, 0x004E21B8)) v.vel[1] = Bits(0xBFE66666);
         if (v.pos[1] <= w.ground) {  // dropped: the lesson is failed
-            w.runner->globals[0x009A2234] = 1;
+            w.runner->globals[tod::g::kCoinDrillResult] = 1;
             d[0xD] = 0x14;
             v.state = 4;
             if(pcDrill)v.typingFlags=(v.typingFlags&~0x200u)|0x400u;
@@ -603,7 +594,6 @@ bool Motion9(World::Impl& w, VehicleTask& v) {  // false: removed
     if (!v.lock) v.lock = &w.lockTargets[w.nextLockTarget++];
     w.SyncLock(v);
     w.lockOn.Register(v.lock, w.playerPos);  // 0x00408EC0
-    if(!pcDrill)TrainTimeLeft(w, d[0xC], d[0xB]);        // 0x00498C10
     return true;
 }
 
@@ -615,8 +605,8 @@ void TaskVehicle(Task& t) {  // 0x0043FE90
         return;
     }
     v.drawMode = 8;
-    if (v.motion == 0x0041EBB0) {  // motion function 0: the no-op (a parked vehicle, stage 2 scenes 16 / 17 / 20)
-    } else if (v.motion == 0x00445050) {  // motion function 9 (training lesson 9)
+    if (v.motion == 0x004BD820) {  // motion function 0: the no-op (a parked vehicle, stage 2 scenes 16 / 17 / 20)
+    } else if (v.motion == 0x00432130) {  // motion function 9 (training lesson 9)
         if (!Motion9(w, v)) return;
     } else if (v.mode == 6) {
         Motion6(w, v);
@@ -737,7 +727,7 @@ void TaskVehicleEnemy(Task& t) {  // 0x0045CD60 / 0x0045CD90
 // the completed strike through the same motion handler as an accepted shot.
 bool TypingDrillCoin(World::Impl& w,ActorTask& actor,TypingTargetSpec& out,bool complete) {
     auto* coin=dynamic_cast<VehicleTask*>(&actor);
-    if(!coin || coin->motion!=0x00445050 ||
+    if(!coin || coin->motion!=0x00432130 ||
        !(w.cfg.portTyping&&w.cfg.eventMode==7&&w.cfg.gameType==2))return false;
     if(coin->state!=2)return true;
     out.node=1;out.danger=true;out.retain=true;out.token=0x130009u;
@@ -766,25 +756,25 @@ void World::Impl::SpawnVehicle(Task& t, SpawnTask& s) {
     v.lo = static_cast<int16_t>(r.lo);
     v.model = r.ParamS16(0);
     v.objMesh = r.ParamS32(4);
-    v.motion = exe.U32(0x005926A8 + 4 * static_cast<uint32_t>(r.ParamS32(0x10)));
+    v.motion = exe.U32(0x0059C980 + 4 * static_cast<uint32_t>(r.ParamS32(0x10)));
     v.mode = r.ParamS32(0x14);
     v.state = 0;
-    if (getenv("HOTD2_SPAWNLOG")) fprintf(stderr, "VEHICLE addr %X model %d motionIdx %d mode %d objMesh %d endCam %d endTick %d\n", r.addr, int(v.model), int(r.ParamS32(0x10)), int(v.mode), int(v.objMesh), int(r.ParamS16(8)), int(r.ParamS16(0xA)));
+    if (getenv("TOD_SPAWNLOG")) fprintf(stderr, "VEHICLE addr %X model %d motionIdx %d mode %d objMesh %d endCam %d endTick %d p0C %08X\n", r.addr, int(v.model), int(r.ParamS32(0x10)), int(v.mode), int(v.objMesh), int(r.ParamS16(8)), int(r.ParamS16(0xA)), unsigned(r.ParamS32(0xC)));
     v.endCam = r.ParamS16(8);
     v.endTick = r.ParamS16(0xA);
     const int32_t sc = r.ParamS32(0xC);
     memcpy(&v.scale, &sc, 4);
     v.alpha = 1.0f;
     v.actorSlot = -1;
-    if (v.motion == 0x00440190) {  // the ctor's first motion call (0x00440190): selects the motion function
+    if (v.motion == 0x0042D4C0) {  // the ctor's first motion call (0x00440190): selects the motion function
         obj9A2C88 = &v;
         v.motion = 0;
-    } else if (v.motion != 0x00445050 && v.motion != 0x0041EBB0) {
-        Note("vehicle motion function " + std::to_string(r.ParamS32(0x10)) + " (0x005926A8) not ported");
+    } else if (v.motion != 0x00432130 && v.motion != 0x004BD820) {
+        Note("vehicle motion function " + std::to_string(r.ParamS32(0x10)) + " not ported");
     }
     t.data = std::move(d);
     t.fn = TaskVehicle;
-    if (static_cast<VehicleTask&>(*t.data).motion == 0x00445050) Motion9(*this, static_cast<VehicleTask&>(*t.data));  // the ctor's first call
+    if (static_cast<VehicleTask&>(*t.data).motion == 0x00432130) Motion9(*this, static_cast<VehicleTask&>(*t.data));  // the ctor's first call
 }
 
 // 0x00408A20 for an actor 0x18 record (a civilian's child riding the vehicle): first run 0x0045CD60
@@ -841,7 +831,7 @@ void Beh48(World::Impl& w, EnemyTask& e) {
             e.flags136C = (e.flags136C & 0xDFFEFFFFu) | 0x4000;
             const float vy = EvF32(mem, list + 8), g = EvF32(mem, list + 12);
             float t = vy / g;
-            if (t < F32(exe, 0x004C436C)) t = t * F32(exe, 0x004C4C64);
+            if (t < F32(exe, 0x004DA49C)) t = t * F32(exe, 0x004DA5B8);
             e.vel[0] = (EvF32(mem, list) - e.pos[0]) / (t + t);
             e.vel[2] = (EvF32(mem, list + 4) - e.pos[2]) / (t + t);
             e.vel[1] = vy;
@@ -863,7 +853,7 @@ void Beh48(World::Impl& w, EnemyTask& e) {
         e.vel[1] = e.acc[1] + e.vel[1];
         if (e.anim.tick[0] == EvS16(mem, list + 0x14)) e.flags34 |= 0x4000;
         int mat = 0;
-        float f = w.FloorHeight(e.pos[0], e.pos[1] + F32(exe, 0x004C43B0), e.pos[2], &mat);  // 0x00409D40
+        float f = w.FloorHeight(e.pos[0], e.pos[1] + F32(exe, 0x004DA898), e.pos[2], &mat);  // 0x00409D40
         if (e.pos[1] < f && (w.cac40 == 0x37 || w.cac40 == 5)) {
             if (!(e.flags136C & 0x10000)) {
                 const float p[3] = { e.pos[0], f, e.pos[2] };
@@ -873,7 +863,7 @@ void Beh48(World::Impl& w, EnemyTask& e) {
             float y = f;
             do {
                 do {
-                    y = y - F32(exe, 0x004C4380);
+                    y = y - F32(exe, 0x004DA4F0);
                     f = w.FloorHeight(e.pos[0], y, e.pos[2], &mat);
                 } while (w.cac40 == 0x37);
             } while (w.cac40 == 5);

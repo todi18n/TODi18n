@@ -1,6 +1,6 @@
 #pragma once
 
-// HOTD2 task (coroutine-less "process") system, see notes/agents/props.md. From Task_InitRoot 0x004A6F50,
+// HOTD2 task (coroutine-less "process") system, see the old props note (removed). From Task_InitRoot 0x004A6F50,
 // Task_Create 0x004A6FA0, Task_Kill 0x004A7040, Task_FreeDead 0x004A70D0, Task_Unlink 0x004A7120,
 // Task_Run 0x004A71A0, Task_RunFrom 0x004A7240, Task_Clear 0x004A73D0.
 //

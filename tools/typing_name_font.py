@@ -1,9 +1,11 @@
-"""Offline preparation of the English PC name-entry font (453160/453370).
+"""Offline preparation of the English PC name-entry font (Tod_e 0x453160/0x453370).
 
 The original 24x24 two-bit glyphs become one outlined 32x32 glyph each. Runtime
 uses the prepared atlas; it neither loads font.bin nor reads the reference exe.
 """
 import struct
+
+import typing_layouts as L
 
 FONT_FILE = 0x10300
 FONT_TEXTURE = 0x70000000
@@ -12,10 +14,10 @@ FIRST_GLYPH = 0xF74
 
 def prepare_name_font(source, root):
     font = (root / "word" / "font.bin").read_bytes()
-    punctuation = bytes(source.image[0x5AFDD8-source.base:0x5AFDD8-source.base+26])
-    punctuation_codes = bytes(source.image[0x5AFDF4-source.base:0x5AFDF4-source.base+52])
-    dx = struct.unpack("<8b", source.image[0x4F13C4-source.base:0x4F13CC-source.base])
-    dy = struct.unpack("<8b", source.image[0x4F13CC-source.base:0x4F13D4-source.base])
+    punctuation = bytes(source.image[L.PUNCTUATION-source.base:L.PUNCTUATION-source.base+26])
+    punctuation_codes = bytes(source.image[L.PUNCTUATION_CODES-source.base:L.PUNCTUATION_CODES-source.base+52])
+    dx = struct.unpack("<8b", source.image[L.OUTLINE_DX-source.base:L.OUTLINE_DX-source.base+8])
+    dy = struct.unpack("<8b", source.image[L.OUTLINE_DY-source.base:L.OUTLINE_DY-source.base+8])
     atlas = [0] * (512 * 256)
     for character in range(32, 128):
         if 48 <= character <= 57:
@@ -29,7 +31,7 @@ def prepare_name_font(source, root):
             code = int.from_bytes(punctuation_codes[index*2:index*2+2], "big")
         else:
             continue
-        index = source.i16(0x592878 + code*2)
+        index = source.i16(L.NAME_GLYPH_INDEX + code*2)
         if index <= 0:
             continue
         start = 16 + index*32

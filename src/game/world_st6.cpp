@@ -1,5 +1,5 @@
 // game::World - stage-6 objects (st6evtbl.bin). Each function names the original it ports; status and the verification
-// (world_test --stage-start 70806 on build\scene_capture_auto_st6.txt) are in notes/agents/stage6.md.
+// (world_test --stage-start 70806 on build\scene_capture_auto_st6.txt) are in the old stage6 note (removed).
 
 #include <cmath>
 #include <cstdio>
@@ -22,20 +22,9 @@ St6State& State(World::Impl& w) {
 using namespace st6;
 
 namespace {
-// Todus.exe 0x004868D0 (this file's TaskBridge6) tests TOD's camera ids: 0xF0 / 0xF2 for HOTD2's 0xDD / 0xDF and 0x101..0x103 for
-// 0xE9..0xEB (jump table 0x00486AB4, byte table 0x00486AC4). The importer keeps unchanged cameras under the HOTD2 id and gives the
-// others 0x4000 + the TOD id, so the cutscene cameras of Goldman's room arrive as 0x40F0 / 0x40F2 and were never recognised: the
-// desk and chair (st5_02 model 3382) were not placed.
-int BridgeCam(World::Impl& w) {
-    const int id = w.runner->camera.camId;
-    if (id < 0x4000) return id;
-    const int tod = id - 0x4000;
-    if (tod == 0xF0) return 0xDD;
-    if (tod == 0xF2) return 0xDF;
-    if (tod >= 0x101 && tod <= 0x103) return 0xE9 + (tod - 0x101);
-    if (tod == 0x104) return 0xEC;  // Todus.exe 0x00486CA0
-    return id;
-}
+// Tod_e 0x004868D0 (this file's TaskBridge6) tests the Tod camera ids 0xF0 / 0xF2 and 0x101..0x103 (jump table 0x00486AB4, byte
+// table 0x00486AC4); the running camera id is the plain Tod id (the camera bank may report it as 0x4000 + id).
+int BridgeCam(World::Impl& w) { return st5::TodCam(w.runner->camera.camId); }
 }  // namespace
 
 namespace {
@@ -54,14 +43,14 @@ void TaskLift6(Task& t) {
         w.ts.KillCurrent();  // Task_Kill 0x004A7040
         return;
     }
-    // Todus.exe 0x004864E4: the lift's cameras 0xDA / 0xDB / 0xDC / 0xEC are TOD's 0xED / 0xEE / 0xEF / 0x104, path 0x182 is 0x1A4
-    const int cam = NativeCam(w.runner->camera.camId, { {0xED, 0xDA}, {0xEE, 0xDB}, {0xEF, 0xDC}, {0x104, 0xEC} });
+    // Tod_e 0x004864E4: the lift's cameras 0xED / 0xEE / 0xEF / 0x104, path 0x1A4
+    const int cam = st5::TodCam(w.runner->camera.camId);
     int tickArg = 0;  // the task pointer's stack slot, reused for the clamped tick (camera 0xDB)
     int doors = 0, mode = 0;
     auto place = [&](float tm) {
         float p[3];
         int ang[3];
-        if (st5::EvalPath(w, PathKey(w.typingReferenceActive, 0x182), tm, p, ang)) {  // 0x004042D0
+        if (st5::EvalPath(w, 0x1A4, tm, p, ang)) {  // 0x004042D0
             memcpy(a.pos, p, 12);
             for (int k = 0; k < 3; ++k) a.rot[k] = ang[k];
         }
@@ -75,23 +64,23 @@ void TaskLift6(Task& t) {
         a.rot[2] = 0;
     };
     switch (cam) {
-    case 0xDA:
+    case 0xED:
         place(0.0f);
         mode = 1;
         break;
-    case 0xDB: {
-        doors = 0x182;
+    case 0xEE: {
+        doors = 0x1A4;
         mode = 2;
-        tickArg = static_cast<int>(w.exe.U32(0x00577340));  // path 0x182's end (0x00576D38 + 0x182 * 4)
+        tickArg = static_cast<int>(w.exe.U32(0x00593830));  // path 0x182's end (0x00576D38 + 0x182 * 4)
         if (w.runner->camera.tick <= tickArg) tickArg = w.runner->camera.tick;
         place(static_cast<float>(tickArg));
         break;
     }
-    case 0xDC:
+    case 0xEF:
         fixed();
         mode = 3;
         break;
-    case 0xEC:
+    case 0x104:
         fixed();
         mode = 4;
         break;
@@ -104,18 +93,18 @@ void TaskLift6(Task& t) {
     mx::RotZ(m, a.rot[2]);
     mx::RotY(m, a.rot[1]);
     mx::RotX(m, a.rot[0]);
-    w.Draw(0x1913, m);
-    if (cam == 0xDA) {
+    w.Draw(0x19C7, m);
+    if (cam == 0xED) {
         Mat4 q = m;
         mx::Translate(q, 0.0f, Bits(0x40D00000), Bits(0x41780000));
-        w.Draw(0xAFE, q);
-        w.Draw(0xAFF, q);
+        w.Draw(0xB35, q);
+        w.Draw(0xB36, q);
     }
-    if (doors != 0 || cam == 0xEC) {
+    if (doors != 0 || cam == 0x104) {
         Mat4 q = m;
         mx::Translate(q, 0.0f, Bits(0x40D00000), Bits(0xC134CCCD));
-        w.Draw(0xAFC, q);
-        w.Draw(0xAFD, q);
+        w.Draw(0xB33, q);
+        w.Draw(0xB34, q);
     }
     int tens = 0, units = 0;
     switch (mode) {
@@ -147,7 +136,7 @@ void TaskLift6(Task& t) {
         { Bits(0x40C61062), Bits(0x41D36E2F), Bits(0xC12B67A1) },
         { Bits(0x40E80347), Bits(0x41D35254), Bits(0xC12B62B7) },
     };
-    const int models[4] = { tens + 0xAD4, units + 0xADE, tens + 0xAE8, units + 0xAF2 };
+    const int models[4] = { tens + 0xB05, units + 0xB0F, tens + 0xB19, units + 0xB23 };
     for (int i = 0; i < 4; ++i) {
         Mat4 q = m;
         mx::Translate(q, kDigit[i][0], kDigit[i][1], kDigit[i][2]);
@@ -157,7 +146,7 @@ void TaskLift6(Task& t) {
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Actor type 0x26 states 6 / 7 (0x0048E290 -> task 0x0048F930): the two halves of the final room's floor bridge (6:
-// models 0x1914 / 0x1915 + 0xD36 + 0x9A8, 7: 0x190C + 0x7E9 / 0x7EB) placed on camera paths 0x183 / 0x184 (0x005703B4
+// models 0x1914 / 0x1915 + 0xD36 + 0x9A8, 7: 0x190C + 0x7E9 / 0x7EB) placed on camera paths 0x183 / 0x184 (0x0051348C
 // [state - 6]) at 1311 on cameras 0xDD / 0xDF (0xDF from tick 0x51E: at the camera tick), then 0x0048FB40 (camera 0xDF
 // from tick 0x629) or 0x0048FD00 (cameras 0xE9..0xEB, ends on camera 0xEC). Draw only.
 struct Bridge6Task : EnemyTask {
@@ -171,38 +160,38 @@ void Bridge6Draw(World::Impl& w, Bridge6Task& a) {  // 0x0048FB40
     mx::Translate(m, a.pos[0], a.pos[1], a.pos[2]);
     if (st == 6) {
         if (a.f1320 == 1) {
-            w.Draw(0x1914, m);
+            w.Draw(0x19C8, m);
         } else {
-            w.Draw(0x1915, m);
+            w.Draw(0x19C9, m);
             mx::Translate(m, Bits(0x43190000), 0.0f, 0.0f);
-            w.Draw(0xD36, m);
+            w.Draw(0xD72, m);
             mx::Translate(m, Bits(0xC10B70A4), Bits(0x4105460B), Bits(0xBF4EBEE0));
             mx::Scale(m, Bits(0x3DCCCCCD), Bits(0x3EDA9FBE), Bits(0x422DA8F6));
             w.LightColor(Bits(0x3D4CCCCD), Bits(0x3C23D70A), 0.0f);  // 0x004AA0A0(0.05, 0.01, 0)
-            w.Draw(0x9A8, m);
+            w.Draw(0x9D9, m);
             w.LightScene();  // 0x0041DCC0
         }
         const int tick = w.runner->camera.tick;
-        if (BridgeCam(w) == 0xDF && 0x56D < tick) {
+        if (BridgeCam(w) == 0xF2 && 0x56D < tick) {
             Mat4 q = w.cam.view;
             mx::Translate(q, a.pos[0], Bits(0x452DD19A),
-                          static_cast<float>(tick - 0x56E) * 0.5f + a.pos[2] + F32(w.exe, 0x0055D2AC));
-            w.Draw(0x1914, q);
+                          static_cast<float>(tick - 0x56E) * 0.5f + a.pos[2] + F32(w.exe, 0x004DB450));
+            w.Draw(0x19C8, q);
         }
         return;
     }
     if (st != 7) return;
-    w.Draw(0x190C, m);
+    w.Draw(0x19C0, m);
     Mat4 q = w.cam.view;
     mx::Translate(q, Bits(0x443C3805), a.pos[1], Bits(0xC61A405C));
-    if (w.runner->flags[0x31] == 0) w.Draw(0x7E9, q);
-    else if (w.GlobalInt(0x009A5C48, 0) == 0) w.Draw(0x7EB, q);
+    if (w.runner->flags[0x31] == 0) w.Draw(0x81A, q);
+    else if (w.GlobalInt(tod::g::kHitsNotCounted, 0) == 0) w.Draw(0x81C, q);
 }
 
 void TaskBridge6End(Task& t) {  // 0x0048FD00
     World::Impl& w = *CurrentWorld();
     Bridge6Task& a = t.As<Bridge6Task>();
-    if (BridgeCam(w) == 0xEC) {
+    if (BridgeCam(w) == 0x104) {
         w.ts.KillCurrent();
         return;
     }
@@ -210,8 +199,8 @@ void TaskBridge6End(Task& t) {  // 0x0048FD00
     Mat4 m = w.cam.view;
     mx::Translate(m, a.pos[0], a.pos[1], a.pos[2]);
     const int st = static_cast<int16_t>(a.hp);
-    if (st == 6) w.Draw(0x1914, m);
-    else if (st == 7) w.Draw(0x190C, m);
+    if (st == 6) w.Draw(0x19C8, m);
+    else if (st == 7) w.Draw(0x19C0, m);
 }
 
 void TaskBridge6Hold(Task& t) {  // 0x0048FB40 as the task function
@@ -222,11 +211,8 @@ void TaskBridge6Hold(Task& t) {  // 0x0048FB40 as the task function
 void TaskBridge6(Task& t) {  // 0x0048F930
     World::Impl& w = *CurrentWorld();
     Bridge6Task& a = t.As<Bridge6Task>();
-    // Todus.exe 0x004868D0 is this task with the camera paths 0x22 higher (table 0x00517140: 421 / 422 for HOTD2's 387 / 388): the
-    // original's Goldman's-room desk (st5_02 model 3382) and chair stand where its own path puts them, not in HOTD2's final room.
-    // The paths of the typing reference are the bank's ids 0x4000 + the TOD id.
-    int path = w.exe.S16(0x005703B4 + static_cast<uint32_t>(static_cast<int16_t>(a.hp) - 6) * 2);
-    if (w.typingReferenceActive && path != 0) path += 0x4000 + 0x22;
+    // Tod_e path table 0x0051348C (421 / 422): the plain Tod path ids
+    int path = w.exe.S16(0x0051348C + static_cast<uint32_t>(static_cast<int16_t>(a.hp) - 6) * 2);
     float p[3];
     int ang[3];
     auto place = [&](float tm) {
@@ -245,14 +231,14 @@ void TaskBridge6(Task& t) {  // 0x0048F930
     }
     const int cam = BridgeCam(w), tick = w.runner->camera.tick;
     auto at1311 = [&] {  // camera 0xDD (and 0xDF before tick 0x51E)
-        if (place(Bits(0x44A3C000))) a.pos[1] = static_cast<float>(static_cast<double>(p[1]) + F64(w.exe, 0x004C4C98));
+        if (place(Bits(0x44A3C000))) a.pos[1] = static_cast<float>(static_cast<double>(p[1]) + F64(w.exe, 0x004DB130));
         Bridge6Draw(w, a);
     };
     switch (cam) {
-    case 0xDD:
+    case 0xF0:
         at1311();
         return;
-    case 0xDF:
+    case 0xF2:
         if (tick < 0x51E) {
             at1311();
             return;
@@ -266,7 +252,7 @@ void TaskBridge6(Task& t) {  // 0x0048F930
         }
         if (0x577 < tick) a.f1320 = 1;
         if (path != 0) {
-            int end = static_cast<int>(w.exe.U32(0x00576D38 + static_cast<uint32_t>(w.typingReferenceActive ? path - 0x4000 - 0x22 : path) * 4));
+            int end = static_cast<int>(w.exe.U32(0x005931A0 + static_cast<uint32_t>(path) * 4));
             if (tick <= end) end = tick;
             if (st5::EvalPath(w, path, static_cast<float>(end), p, ang)) {
                 memcpy(a.pos, p, 12);
@@ -275,7 +261,7 @@ void TaskBridge6(Task& t) {  // 0x0048F930
         }
         Bridge6Draw(w, a);
         return;
-    case 0xE9: case 0xEA: case 0xEB:
+    case 0x101: case 0x102: case 0x103:
         if (place(Bits(0x44A3C000))) a.pos[1] = Bits(0x452E619A);
         a.fn = 0x0048FD00;
         t.fn = TaskBridge6End;
@@ -315,7 +301,7 @@ void TaskSlide44(Task& t) {
         w.ts.KillCurrent();
         return;
     }
-    if (BridgeCam(w) == 0xDD && w.runner->camera.tick == 0x35C) {
+    if (BridgeCam(w) == 0xF0 && w.runner->camera.tick == 0x35C) {
         w.ts.KillCurrent();
         return;
     }
@@ -337,12 +323,12 @@ void TaskSlide44(Task& t) {
     const Mat4 m = build(Mat4::Identity());
     w.Draw(k.model, m, 9);
     k.m150 = build(w.cam.view);  // 0x004A8CA0 -> +0x150 (model-view)
-    if (k.model == 0x189C) {
+    if (k.model == 0x1950) {
         Mat4 q = m;
         mx::Translate(q, Bits(0x4196F3EB), Bits(0x41DBFE5D), Bits(0xBED2CA58));
         mx::Scale(q, Bits(0x3C11D14E), 1.0f, Bits(0x3F28F5C3));
         w.LightColor(0.0f, Bits(0x3C23D70A), Bits(0x3C23D70A));  // 0x004AA0A0(0, 0.01, 0.01)
-        w.Draw(0x1730, q, 9);
+        w.Draw(0x17E4, q, 9);
         w.LightScene();  // 0x0041DCC0
     }
     if (k.objMesh != -1) w.RegisterTarget(&k);  // 0x00405160
@@ -356,7 +342,7 @@ void SpawnSlide44(World::Impl& w, const SpawnRecord& r) {  // 0x004734A0
     k->model = static_cast<int16_t>(r.ParamS32(4));
     k->objMesh = r.ParamS32(8);
     const double speed = static_cast<double>(r.ParamS32(0x10));
-    const double a0 = F64(w.exe, 0x00564410);
+    const double a0 = F64(w.exe, 0x004E20A8);
     k->dir[0] = static_cast<float>(std::sin(a0) * speed);
     k->dir[1] = static_cast<float>(std::cos(a0) * speed);
     k->limit = static_cast<float>(r.ParamS32(0x14));
@@ -364,14 +350,14 @@ void SpawnSlide44(World::Impl& w, const SpawnRecord& r) {  // 0x004734A0
     k->killFlag = r.ParamS8(0x21);
     k->prepared = 0;
     const int model = r.ParamS32(4);
-    if (model == 0xAFC || model == 0xAFD || model == 0xAFE || model == 0xAFF) {
+    if (model == 0xB33 || model == 0xB34 || model == 0xB35 || model == 0xB36) {
         Mat4 m = Mat4::Identity();
         mx::Translate(m, Bits(0x440B6000), w.runner->scene == 0 ? Bits(0xC2673333) : Bits(0x451BC333), Bits(0xC61A60CD));
         mx::RotY(m, 0x7555);
         mx::Translate(m, k->pos[0], k->pos[1], k->pos[2]);
         mx::GetTranslation(m, k->pos);  // 0x004A8CC0
         k->yaw = 0x7555;
-        const double a1 = F64(w.exe, 0x00569168);
+        const double a1 = F64(w.exe, 0x004F45C0);
         k->dir[0] = static_cast<float>(std::sin(a1) * speed);
         k->dir[1] = static_cast<float>(std::cos(a1) * speed);
     }
@@ -397,28 +383,28 @@ void SpawnFigures61(World::Impl& w, const SpawnRecord& r) {  // 0x004641F0
     for (int i = 0; i < 9; ++i) {
         EnemyTask* e = w.NewTask<EnemyTask>(TaskFigure61, 0x004729E0);  // block 0x13F4, Task_Clear
         e->flags34 = 1;
-        const float k = F32(w.exe, 0x004ECB84);
+        const float k = F32(w.exe, 0x004F4478);
         if (i < 4) {
             e->pos[2] = Bits(0xC6161400);
             e->rot[1] = 0x8000;
-            e->pos[0] = static_cast<float>(i) * k + F32(w.exe, 0x00569024);
+            e->pos[0] = static_cast<float>(i) * k + F32(w.exe, 0x004F4474);
         } else {
             e->pos[2] = Bits(0xC6158000);
             e->rot[1] = 0;
-            e->pos[0] = static_cast<float>(i - 4) * k + F32(w.exe, 0x00569020);
+            e->pos[0] = static_cast<float>(i - 4) * k + F32(w.exe, 0x004F4470);
         }
-        const int kind = static_cast<int8_t>(w.exe.U32(0x0059504C + static_cast<uint32_t>(i)) & 0xFF);
+        const int kind = static_cast<int8_t>(w.exe.U32(0x005B1A50 + static_cast<uint32_t>(i)) & 0xFF);
         e->pos[1] = (kind == 0x19 || kind == 0x16) ? Bits(0x451CB000) : Bits(0x451CE000);
         e->actorSlot = -1;
         e->slot120 = -1;
         e->anim.kind = static_cast<int16_t>(kind);
-        e->anim.motion[0] = 0x2F6;
+        e->anim.motion[0] = 0x31F;
         if (kind == 0x13) {
-            e->anim.motion[0] = 0x3EA;
+            e->anim.motion[0] = 0x423;
             e->pos[2] = Bits(0xC6162000);
         }
         if (kind == 0x16) {
-            e->anim.motion[0] = 0x3DA;
+            e->anim.motion[0] = 0x413;
             e->pos[2] = Bits(0xC6157866);
         }
         w.EnemyInitPose(*e);  // 0x00410440 (+ actor slot)
@@ -451,13 +437,13 @@ void TaskKomono62(Task& t) {
     }
     for (int i = 0; i < 8; ++i) {
         float x, z;
-        const float step = F32(w.exe, 0x004ECB84);
+        const float step = F32(w.exe, 0x004F4478);
         if (i < 4) {
             z = -9605.0f;
-            x = static_cast<float>(i) * step + F32(w.exe, 0x00569024);
+            x = static_cast<float>(i) * step + F32(w.exe, 0x004F4474);
         } else {
             z = -9568.0f;
-            x = static_cast<float>(i - 4) * step + F32(w.exe, 0x00569130);
+            x = static_cast<float>(i - 4) * step + F32(w.exe, 0x004F4578);
         }
         if (100 < ++k.counter[i]) k.counter[i] = 0;
         k.anim.frame = k.counter[i];
@@ -496,13 +482,13 @@ void TaskKomono63(Task& t) {
     b.areaSeen = k.area;
     b.areaChanges = 0;
     b.lifetime = k.life;
-    for (uint32_t e = 0x005950C8; e < 0x00595158; e += 0xC) {
+    // Tod_e 0x004616F0: the 12 rows {u8 item slot, f32 x, f32 z} at 0x005B1B80 all drop (Tod item slot ids, no filter)
+    for (uint32_t e = 0x005B1B80; e < 0x005B1C10; e += 0xC) {
         uint8_t s = 0;
         w.exe.Read(e, &s, 1);
         b.pos[0] = F32(w.exe, e + 4);
-        b.pos[2] = F32(w.exe, e + 8) - F32(w.exe, 0x004C49C0);
-        const int slot = static_cast<int8_t>(s);
-        if (slot == 1 || slot == 2 || slot == 3 || (slot >= 5 && slot <= 8)) w.DropItem(b, slot);
+        b.pos[2] = F32(w.exe, e + 8) - F32(w.exe, 0x004DA4C4);
+        w.DropItem(b, static_cast<int8_t>(s));
     }
     w.ts.KillCurrent();  // 0x004A7040
 }
@@ -518,7 +504,7 @@ void SpawnKomono62(World::Impl& w, const SpawnRecord& r) {  // 0x00461CF0 case 0
     k->flags34 = 0x80000001u;
     (void)r;
     k->anim.skeleton = 0x1C;
-    k->anim.motion = 0x1C6;
+    k->anim.motion = 0x216;
     for (int i = 0; i < 8; ++i) k->counter[0] = w.Rand(0x004624F1) % 100;
 }
 // ---------------------------------------------------------------------------------------------------------------------
@@ -543,7 +529,7 @@ void TaskDebris55(Task& t) {
         w.ts.KillCurrent();
         return;
     }
-    const float g = F32(w.exe, 0x00569098), floorY = F32(w.exe, 0x00569114);
+    const float g = F32(w.exe, 0x004F44E4), floorY = F32(w.exe, 0x004F455C);
     for (int i = 0; i < 800; ++i) {
         float* p = k.pos[i];
         float* v = k.vel[i];
@@ -554,7 +540,7 @@ void TaskDebris55(Task& t) {
         for (int a = 0; a < 3; ++a) k.ang[i][a] = static_cast<int16_t>(k.ang[i][a] + k.spin[i][a]);
         if (p[1] < floorY) {
             const int r = w.Rand(0x0046EF69);
-            v[1] = -((static_cast<float>(r % 0x15) * F32(w.exe, 0x004D5464) + F32(w.exe, 0x004C4D10)) * v[1]);
+            v[1] = -((static_cast<float>(r % 0x15) * F32(w.exe, 0x004DA500) + F32(w.exe, 0x004DA4A8)) * v[1]);
             k.spin[i][0] = static_cast<int16_t>(w.Rand(0x0046EF90) % 0x601 - 0x300);
             k.spin[i][1] = static_cast<int16_t>(w.Rand(0x0046EFA7) % 0x601 - 0x300);
             k.spin[i][2] = static_cast<int16_t>(w.Rand(0x0046EFBD) % 0x601 - 0x300);
@@ -567,7 +553,7 @@ void TaskDebris55(Task& t) {
             mx::RotX(m, k.ang[i][0]);
             const float s = k.scale[i];
             mx::Scale(m, s, s, s);
-            w.Draw(i % 0x30 + 0x19D, m, 8, 0.5f);  // 0x004185A0
+            w.Draw(i % 0x30 + 0x19E, m, 8, 0.5f);  // 0x004185A0
         }
     }
 }
@@ -575,18 +561,18 @@ void TaskDebris55(Task& t) {
 void SpawnDebris55(World::Impl& w, const SpawnRecord& r) {  // 0x00463FE0
     Debris55Task* k = w.NewTask<Debris55Task>(TaskDebris55, 0x0046EEB0);
     memcpy(k->base, r.pos, 12);
-    const float m = F32(w.exe, 0x0055D2B0), c = F32(w.exe, 0x004D5464);
+    const float m = F32(w.exe, 0x004DA5B0), c = F32(w.exe, 0x004DA500);
     for (int i = 0; i < 800; ++i) {
         int row = i;
         if (0x2F < i) {
             row = w.Rand(0x0046404C) % 0x30;
-            k->scale[i] = static_cast<float>(w.Rand(0x0046405B) % 0x29) * c + F32(w.exe, 0x004C4CC8);
+            k->scale[i] = static_cast<float>(w.Rand(0x0046405B) % 0x29) * c + F32(w.exe, 0x004DB158);
         }
-        const uint32_t e = 0x00594F2A + static_cast<uint32_t>(row) * 6;
+        const uint32_t e = 0x005B1930 + static_cast<uint32_t>(row) * 6;
         const float tx = static_cast<float>(w.exe.S16(e)), ty = static_cast<float>(w.exe.S16(e + 2)),
                     tz = static_cast<float>(w.exe.S16(e + 4));
         k->pos[i][0] = tx * m + k->base[0];
-        k->pos[i][1] = ty * m + k->base[1] + F32(w.exe, 0x0056901C);
+        k->pos[i][1] = ty * m + k->base[1] + F32(w.exe, 0x004F446C);
         k->pos[i][2] = tz * m + k->base[2];
         k->vel[i][0] = static_cast<float>(w.Rand(0x004640E6) % 0x65) * m * tx * m;
         k->vel[i][2] = static_cast<float>(w.Rand(0x0046411C) % 0x65) * m * tz * m;

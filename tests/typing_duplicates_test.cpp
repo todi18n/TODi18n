@@ -9,6 +9,7 @@
 #include "game/config_editor.h"
 #include "game/typing_dictionary.h"
 #include "game/typing_language.h"
+#include "game/typing_translations.h"
 #include "game/typing_words.h"
 
 using namespace game;
@@ -42,6 +43,22 @@ static int IndexOf(const char* bank, const std::string& text, int nth = 0) {
     }
     return -1;
 }
+// A file with words of the user's own in a pool: the bank, the text and symbols (file form) of each.
+struct Own { const char* bank; std::string text; std::vector<std::string> symbols; };
+static UserTranslations FileWith(const std::vector<Own>& words) {
+    UserTranslations u;
+    u.language = DictionaryUserTranslations().language;
+    int n = 0;
+    for (const auto& w : words) {
+        const std::string key = u.language + ":f" + std::to_string(n++);
+        u.keys.push_back({key, w.bank});
+        KeyedTranslation t;
+        t.key = key; t.text = w.text; t.symbols = w.symbols;
+        u.translations.push_back(std::move(t));
+    }
+    return u;
+}
+static std::string TextOf(const char* bank, size_t index) { DictRecord r; CHECK(DictionaryEntry(bank, index, r)); return r.text; }
 static void ReadAll(const fs::path& p, std::string& out) { std::ifstream f(p, std::ios::binary); std::ostringstream s; s << f.rdbuf(); out = s.str(); }
 
 int main(int argc, char** argv) {
@@ -56,47 +73,47 @@ int main(int argc, char** argv) {
     CHECK(TypingLanguageSet("", dir));
     DictionaryResetAll();
     {
-        Dictionary d = DictionaryExport(false);
         std::vector<std::string> problems;
-        CHECK(DictionaryApply(d, false, problems));   // the shipped words as they are always come back (the built-ins repeat themselves in fixed lists)
-        d.banks["Z000L020"].push_back(d.banks["Z000L020"][4]);   // a new repeat of entry 5
-        problems.clear();
-        CHECK(!DictionaryApply(d, false, problems));
-        const std::string word = d.banks["Z000L020"][4].text;
-        const std::string expect = "bank Z000L020 entry #" + std::to_string(d.banks["Z000L020"].size()) + " \"" + word + "\" repeats entry #5";
-        CHECK(Has(problems, expect));
-        CHECK(problems.front().rfind("error: ", 0) == 0);
+        const std::string word = TextOf("Z000L020", 4);
+        const auto dup = FileWith({{"Z000L020", word, {}}});
+        CHECK(!DictionaryApplyTranslations(dup, false, problems, nullptr));
+        const std::string again = "\"" + word + "\" repeats entry #5";
+        CHECK(Has(problems, "bank Z000L020 entry #") && Has(problems, again));
+        CHECK(problems.front().rfind("error: ", 0) == 0 || Has(problems, "error: bank Z000L020"));
         CHECK(!DictionaryEdited("Z000L020"));   // all or nothing
         // the same through a file and the importer
         const std::string path = (tmp / "dup.json").string();
-        { std::ofstream f(path, std::ios::binary); f << DictionaryToJson(d); }
+        { std::ofstream f(path, std::ios::binary); f << TranslationsToJson(dup); }
         problems.clear();
         int banks = 0;
-        CHECK(!DictionaryImportFile(path, problems, &banks) && Has(problems, expect));
+        CHECK(!DictionaryImportFile(path, problems, &banks) && Has(problems, again));
         // a fixed list may repeat (names in a story list): no complaint
-        Dictionary fixed = DictionaryExport(false);
         size_t repeats = 0;
-        for (const auto& [name, records] : fixed.banks)
-            if (!DictionaryBankGrows(name)) for (size_t i = 0; i < records.size(); ++i) for (size_t k = 0; k < i; ++k) if (records[i].text == records[k].text) { ++repeats; break; }
+        std::string fixedBank;
+        for (const auto& name : DictionaryAllBanks()) {
+            if (DictionaryBankGrows(name)) continue;
+            const size_t n = DictionaryBankSize(name);
+            for (size_t i = 0; i < n; ++i) for (size_t k = 0; k < i; ++k) if (TextOf(name.c_str(), i) == TextOf(name.c_str(), k)) { ++repeats; if (fixedBank.empty()) fixedBank = name; break; }
+        }
         CHECK(repeats > 10);
-        problems.clear();
-        CHECK(DictionaryApply(fixed, false, problems));
+        std::string problem;
+        const std::string other = TextOf(fixedBank.c_str(), 1);
+        CHECK(DictionaryEditEntry(fixedBank, 0, other, problem) >= 0 && DictionaryEditEntry(fixedBank, 2, other, problem) >= 0);   // two more of the same text
+        DictionaryResetAll();
     }
     // ---- US English ships a few doubled words in its pools: they stay importable, one more is not
     CHECK(TypingLanguageSet("en-US", dir));
     DictionaryResetAll();
     {
-        Dictionary d = DictionaryExport(false);
         std::vector<std::string> problems;
-        CHECK(DictionaryApply(d, false, problems));
         size_t pairs = 0;
-        for (const auto& [name, records] : d.banks)
-            if (name.rfind("Z000", 0) == 0) for (size_t i = 0; i < records.size(); ++i) for (size_t k = 0; k < i; ++k) if (records[i].text == records[k].text) ++pairs;
+        for (const auto& name : DictionaryAllBanks())
+            if (name.rfind("Z000", 0) == 0) for (size_t i = 0; i < DictionaryBankSize(name); ++i) for (size_t k = 0; k < i; ++k) if (TextOf(name.c_str(), i) == TextOf(name.c_str(), k)) ++pairs;
         CHECK(pairs > 0);
-        d.banks["Z000L010"].push_back(d.banks["Z000L010"].front());
-        d.banks["Z000L010"].push_back(d.banks["Z000L010"].front());
-        problems.clear();
-        CHECK(!DictionaryApply(d, false, problems) && Has(problems, "bank Z000L010 entry #"));
+        const std::string first = TextOf("Z000L010", 0);
+        const bool accepted = DictionaryApplyTranslations(FileWith({{"Z000L010", first, {}}, {"Z000L010", first, {}}}), false, problems, nullptr);
+        for (const auto& m : problems) std::fprintf(stderr, "problem: %s\n", m.c_str());
+        CHECK(!accepted && Has(problems, "bank Z000L010 entry #"));
     }
     CHECK(TypingLanguageSet("", dir));
     DictionaryResetAll();
@@ -168,16 +185,21 @@ int main(int argc, char** argv) {
         CHECK(f2 >= 0 && s2 >= 0);
         CHECK(SymbolsOfEntry("Z000L010", size_t(f2))[0].cp != SymbolsOfEntry("Z000L010", size_t(s2))[0].cp);
         // the file round trip (export, import) keeps both and refuses a third identical one
-        Dictionary d = DictionaryExport(true);
+        UserTranslations d = DictionaryUserTranslations();
         std::vector<std::string> problems;
         DictionaryResetAll();
         CHECK(IndexOf("Z000L010", "ditu", 1) < 0);
-        CHECK(DictionaryApply(d, false, problems));
+        CHECK(DictionaryApplyTranslations(d, false, problems, nullptr));
         CHECK(IndexOf("Z000L010", "ditu", 1) >= 0);
-        d.banks["Z000L010"].push_back(d.banks["Z000L010"][size_t(f2)]);
+        std::vector<std::string> sameSymbols;
+        for (const auto& sy : SymbolsOfEntry("Z000L010", size_t(f2))) sameSymbols.push_back(DictionarySymbolString(sy));
+        UserTranslations third = d;
+        const std::string key = third.language + ":third";
+        third.keys.push_back({key, "Z000L010"});
+        third.translations.push_back({key, "ditu", -1, -1, sameSymbols});
         problems.clear();
-        CHECK(!DictionaryApply(d, false, problems));
-        CHECK(Has(problems, "bank Z000L010 entry #" + std::to_string(d.banks["Z000L010"].size()) + " \"") && Has(problems, "repeats entry #"));
+        CHECK(!DictionaryApplyTranslations(third, false, problems, nullptr));
+        CHECK(Has(problems, "bank Z000L010 entry #") && Has(problems, "repeats entry #"));
         // swapping the hanzi of a shipped word is a real edit
         DictionaryResetAll();
         CHECK(DictionaryEditEntry("Z000L010", size_t(IndexOf("Z000L010", "ditu")), "ditu", liwuSymbols, problem) >= 0);
@@ -209,15 +231,12 @@ int main(int argc, char** argv) {
         int glyphs[2] = {-1, -1};
         for (const auto& w : words) if (w.text == "ditu") { glyphs[found++ % 2] = TypingLanguageAksharas(w.text)[0].glyph; }
         CHECK(found == 2 && glyphs[0] >= 0 && glyphs[1] >= 0 && glyphs[0] != glyphs[1]);
-        // and the export of that bank shows both with their own symbols
-        const Dictionary d = DictionaryExport(false);
+        // and the entries of that bank show both with their own symbols
         int seen = 0;
         char32_t cps[2] = {0, 0};
-        for (const auto& r : d.banks.at("Z000L010")) if (r.text == "ditu") cps[seen++ % 2] = r.symbols[0].cp;
+        for (size_t i = 0; i < DictionaryBankSize("Z000L010"); ++i) { DictRecord r; DictionaryEntry("Z000L010", i, r); if (r.text == "ditu") cps[seen++ % 2] = r.symbols[0].cp; }
         CHECK(seen == 2 && cps[0] != cps[1]);
-        std::vector<std::string> problems;
-        CHECK(DictionaryApply(d, false, problems));   // the shipped doubled reading (same text, other symbols) is no repeat
-        CHECK(!DictionaryEdited("Z000L010"));
+        CHECK(!DictionaryEdited("Z000L010"));   // the shipped doubled reading (same text, other symbols) is no edit
     }
     fs::remove_all(tmp);
     std::puts("typing_duplicates_test ok");

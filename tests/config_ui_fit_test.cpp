@@ -14,6 +14,7 @@
 #include "game/tutorial_text.h"
 #include "game/typing_dictionary.h"
 #include "game/typing_language.h"
+#include "game/typing_translations.h"
 #include "game/typing_names.h"
 #include "game/typing_words.h"
 
@@ -85,7 +86,8 @@ static void Language(const std::string& dir, const std::string& code) {
     const bool symbols = DictionaryHasSymbols();
 
     // A: the same-reading confirm (symbol languages): entry 1 edited into entry 2's letters under other symbols
-    if (symbols && !r2.symbols.empty()) {
+    // (not Telex: there the letters follow from the symbols, so other symbols never have the same letters)
+    if (symbols && !TypingLanguageTelex() && !r2.symbols.empty()) {
         e.Key(EditorKey::Enter);                         // entry view
         e.Key(EditorKey::Enter);                         // edit -> Symbols
         EXPECT(e.State() == EditorState::Symbols, "edit did not open the symbol step");
@@ -176,12 +178,22 @@ static void ImportRejection(const std::string& dir, const std::string& code) {
     fs::create_directories(tmp);
     DictionarySetUserPrefix((tmp / "save").string());
     DictionaryResetAll();
-    Dictionary d = DictionaryExport(false);
+    UserTranslations dup;   // a file in which three pools list a word twice: a word of the user's own with the text of entry 5
+    dup.language = DictionaryUserTranslations().language;
     int made = 0;
-    for (auto& [name, recs] : d.banks)
-        if (name.compare(0, 4, "Z000") == 0 && recs.size() > 5 && made < 3) { recs.push_back(recs[4]); ++made; }
+    for (const char* bank : {"Z000L010", "Z000L020", "Z000L030"}) {
+        DictRecord five;
+        if (DictionaryBankSize(bank) < 6 || !DictionaryEntry(bank, 4, five) || made >= 3) continue;
+        const std::string key = dup.language + ":d" + std::to_string(made++);
+        dup.keys.push_back({key, bank});
+        KeyedTranslation t;
+        t.key = key;
+        t.text = five.text;
+        for (const auto& sy : five.symbols) t.symbols.push_back(DictionarySymbolString(sy));
+        dup.translations.push_back(std::move(t));
+    }
     const fs::path file = tmp / "dup.json";
-    std::ofstream(file, std::ios::binary | std::ios::trunc) << DictionaryToJson(d);
+    std::ofstream(file, std::ios::binary | std::ios::trunc) << TranslationsToJson(dup);
     std::vector<std::string> problems;
     int banks = 0;
     if (DictionaryImportFile(file.string(), problems, &banks)) return;   // accepted (a language whose pools tolerate doubles)

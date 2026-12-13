@@ -1,0 +1,11 @@
+# 水果
+苹果 ping guo
+香蕉 xiang jiao
+西瓜 xi gua
+葡萄 pu tao
+橘子 ju zi
+桃子 tao zi
+梨子 li zi
+草莓 cao mei
+樱桃 ying tao
+柠檬 ning meng

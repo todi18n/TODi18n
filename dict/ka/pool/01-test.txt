@@ -1,0 +1,39 @@
+# Georgian test words: every letter of lang/ka.toml (there are no capitals),
+# and entries with punctuation. Not a full dictionary: for Drill mode, encode
+# it as one list and copy that to every lang/ka/word/Z000L*.bin:
+#   grep -v -e "^#" -e "^$" dict/ka/pool/01-test.txt | sed "s/^/auto\t/" > ka.txt
+#   tools/todwords.py build --lang ka ka.txt Z.bin
+
+გამარჯობა!
+როგორ ხარ?
+ჭიქა
+ღვინო
+ჟურნალი
+ძაღლი
+ჯარი
+ჰაერი
+ხმა
+ფრინველი
+წყალი
+ჩანთა
+ცხენი
+შვილი
+ტბა
+პური
+ბიჭი
+გზა
+დღე
+ზღვა
+ეზო
+ვაშლი
+თევზი
+კატა
+ლიმონი
+მამა
+ნიღაბი
+ოთახი
+რძე
+სახლი
+უნივერსიტეტი
+ქალაქი
+ყვავილი

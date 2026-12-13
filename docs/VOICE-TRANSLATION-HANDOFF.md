@@ -53,7 +53,7 @@ Reference clip: `tod_l1r_m_000.wav` ("Hi, my name is James ...", from `voice_cat
   on James, RVC or Seed-VC, on refbox) or try other settings first (reference clip choice: more than one clip, longer; `ChatterboxVC` has no strength knob).
 - Not yet checked: lesson waits with the longer German lines (user did not report problems), result screen, menu lines, stereo originals.
 - Run the game with the tutorial directly (the menus start plain HOTD2 otherwise, "Challenge mode"): scratch dir with `game`, `scenes`, `lang` symlinks and copies of the profile files, then
-  `HOTD2_TUT_TRACE=1 ~/build/hotd2-linux/src/port/tod SCRATCH/game --audio --typing --tutorial 1 --typing-reference ~/tod-work/bank-ext/tut.bank`
+  `TOD_TUT_TRACE=1 ~/build/hotd2-linux/src/port/tod SCRATCH/game --audio --typing --tutorial 1 --typing-reference ~/tod-work/bank-ext/tut.bank`
   (the installed game's own `typing_reference.bank` lacks the tutorial stage; the window needs a click for keyboard focus).
 - Piper's randomness: a line fixed by editing its translation is redone alone (manifest), e.g. `--only tod_h_006`. Run a second synth into a separate work dir while a long run is going.
 - Uncommitted: `lang/voice-lines.json` (the user's translations) and `lang/de/` (generated audio; decide before committing, see the distribution caveat).
@@ -76,7 +76,7 @@ Reference clip: `tod_l1r_m_000.wav` ("Hi, my name is James ...", from `voice_cat
    source of step 1 with it. This is the real "fine-tune"; budget a few hours on the 3060. Document the training recipe in `docs/VOICE-TRANSLATION.md`.
 4. **Hear it in the game.** Put a few packed files into `lang/de/voice/org/` (see `voice_pack.py`), start the tutorial in German
    (`tod` target, language de; run notes in `docs/tod-parity/tutorial/README.md` and the memory note about scratch dirs), check lesson timing with longer lines
-   (`HOTD2_TUT_TRACE=1`) and that the translated length drives the waits. Not yet verified: result screen and menu lines, stereo originals (packer keeps channel count).
+   (`TOD_TUT_TRACE=1`) and that the translated length drives the waits. Not yet verified: result screen and menu lines, stereo originals (packer keeps channel count).
 5. Short lines (letters `tod_w_001..026`, "Weg", ...): re-roll with `--only NAME --seed N --force`, respell for pronunciation, or record by hand.
 6. User translates the 256 lines (`translation` in `lang/voice-lines.json`); decide whether generated WAVs are shipped (voice-clone distribution caveat in the doc) or only
    the tools + catalogue.

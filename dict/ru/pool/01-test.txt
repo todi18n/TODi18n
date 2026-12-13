@@ -1,0 +1,48 @@
+# Russian test words: every letter in both cases (the capitals Ъ Ы Ь only
+# occur in words written in capitals), and entries with punctuation. Not a
+# full dictionary yet: for Drill mode, encode it as one list and copy that
+# to every word/Z000L*.bin:
+#   grep -v -e "^#" -e "^$" dict/ru/pool/01-test.txt | sed "s/^/auto\t/" > ru.txt
+#   tools/todwords.py build --lang ru ru.txt Z.bin
+
+Привет, мир!
+Как дела?
+Ёжик
+Жук
+Щука
+Цветок
+Шапка
+Чайник
+Юбка
+Яблоко
+Эхо
+Йогурт
+Фонарь
+Хлеб
+Зима
+Белка
+Гора
+Дом
+Ива
+Кошка
+Лиса
+Москва
+Нос
+Окно
+Утро
+Река
+Солнце
+Тигр
+Арбуз
+ящик
+фея
+чай
+поэт
+юла
+Ель
+подъезд
+рыба
+съешь ещё
+ВЫХОД
+ОБЪЯВЛЕНИЕ
+ОГОНЬ

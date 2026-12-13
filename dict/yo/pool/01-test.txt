@@ -1,0 +1,46 @@
+# Yoruba test words, without tone marks: every extra letter (ẹ ọ ṣ) in both
+# cases, and phrases with spaces. Not a full dictionary yet: for Drill mode,
+# encode it as one list and copy that to every word/Z000L*.bin:
+#   grep -v -e "^#" -e "^$" dict/yo/pool/01-test.txt | sed "s/^/auto\t/" > yo.txt
+#   tools/todwords.py build --lang yo yo.txt Z.bin
+
+Ẹ kaabo
+Ẹ ku aaro
+Ẹ ku ọsan
+Ẹ ku irọlẹ
+Bawo ni
+Ẹ dupẹ
+Ẹ ṣe
+Ẹ ṣeun
+O dabọ
+Mo nifẹ rẹ
+Ọmọ mi
+Ọrẹ mi
+ẹja
+ẹran
+ẹṣin
+ẹsẹ
+ẹyin
+ọbẹ
+ọgbọn
+ọkọ
+ọwọ
+ọjọ
+ọrun
+Ọlọrun
+ṣe
+ṣaaju
+ṣọra
+Ilẹ Yoruba
+Ọjọ ibi
+Ile ẹkọ
+Ẹ pẹlẹ o
+Ọba ati ọmọ
+Ṣe daadaa ni
+Ṣọọṣi
+ẸṢỌ ẹṣọ
+Orile-ede wa
+Ọpọlọpọ ẹja
+Ẹgbọn mi obinrin
+Ọkunrin ati obinrin
+Ọgbọn ju agbara lọ

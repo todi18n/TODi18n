@@ -7,15 +7,15 @@ For every language (default en,de,hi,ko,ar,zh,ja; "en" = the built-in English) a
           quiz ZE01*, story ZE04*, survey ZE06*, the built-in lists; `dictionary_markers bossmarkers` makes the file and validates it
           like an import). Every marker word is two shipped words glued together ("word i + word i+1"), so it is valid in the language.
   stock:  no user file.
-The fight runs in warp mode (HOTD2_WARP, HOTD2_AUTOTYPE=1 types the selected word, and the right answer of a Tower quiz, --seed 1)
-until the result page (mode 6 = boss won, mode 7 = game over), with HOTD2_BANKLOG=1: the game logs on stderr every bank it reads
+The fight runs in warp mode (TOD_WARP, TOD_AUTOTYPE=1 types the selected word, and the right answer of a Tower quiz, --seed 1)
+until the result page (mode 6 = boss won, mode 7 = game over), with TOD_BANKLOG=1: the game logs on stderr every bank it reads
 (`BANK`), every word it gives a target (`WORD`, cell string) and every quiz / survey question (`QUESTION`). The check:
   - no crash (control socket stays up), no hang (frame advances), the result page is reached before the timeout;
   - edited: every WORD / QUESTION is a marker word; a word of the shipped (stock) lists of an edited bank never shows up; a word that is
     neither is allowed only if the fight also read a bank the language does not have (then the built-in English bank answers: listed
     as `fallback`, e.g. hi/ko/ar have no quiz, story or survey banks);
   - stock: no marker word shows up and the words are the shipped ones.
-  - quiz / story / survey banks: for a language that has its own bank of the group, HOTD2_BOSS_BANKS makes the fight pick it (otherwise a
+  - quiz / story / survey banks: for a language that has its own bank of the group, TOD_BOSS_BANKS makes the fight pick it (otherwise a
     language with one own bank would meet it once in a hundred fights); the markers must then show up as QUESTION / WORD.
 Screenshots (first question, last fight frame, result page) are kept in OUT/. The scratch ini and the user file are restored afterwards.
     . tools/pi/local/session/env.sh ; python3 -I tools/check_edited_boss.py [--lang de,hi] [--boss 1,4,9] [--no-stock] [--warp 8] [--timeout 400]
@@ -46,7 +46,7 @@ class Ctl:   # the control socket client of tools/pi/ctl.py (that file runs its 
     def state(self):
         return json.loads(self.call('state'))
 
-PREFIX = os.path.join(SW, 'hotd2re_save.bin')
+PREFIX = os.path.join(SW, 'todi18n_save.bin')
 INI = PREFIX + '.typing.ini'
 NAMES = {1: 'Judgment', 2: 'Hierophant A', 3: 'Hierophant B', 4: 'Tower A', 5: 'Tower B', 6: 'Strength A', 7: 'Strength B',
          8: 'Magician', 9: 'Emperor', 10: 'boss rush'}
@@ -75,7 +75,7 @@ def fight(n, env, timeout, shots, tag):
     """Runs `play --boss n`; returns (verdict, seconds, frames, notes)."""
     stop()
     sh(os.path.join(SESSION, 'start_port.sh'), '--boss', str(n), '--seed', '1', env=env)
-    c = Ctl(E['HOTD2_CTL'])
+    c = Ctl(E['TOD_CTL'])
     t0 = time.time(); last_frame = -1; last_change = t0; verdict = 'timeout'; fr = 0
     shot_q = shot_p = False
     mid = os.path.join(shots, tag + '-fight.png')
@@ -146,8 +146,8 @@ def main():
                     if os.path.exists(uf): os.remove(uf)
                     set_language(base_ini, code)
                     if edited: shutil.copy(marker, uf)
-                    env = {'HOTD2_BANKLOG': '1', 'HOTD2_AUTOTYPE': '1', 'HOTD2_WARP': a.warp}
-                    if edited and own: env['HOTD2_BOSS_BANKS'] = ','.join(own.values())
+                    env = {'TOD_BANKLOG': '1', 'TOD_AUTOTYPE': '1', 'TOD_WARP': a.warp}
+                    if edited and own: env['TOD_BOSS_BANKS'] = ','.join(own.values())
                     verdict, secs, frames, why = fight(n, env, a.timeout, shots, tag)
                     banks, words, questions = parse_log()
                     ok = verdict == 'won'

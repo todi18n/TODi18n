@@ -49,7 +49,7 @@ int TypingReference::SoundFrames(const std::string& path) const {
     const auto found = soundFrames_.find(path); return found == soundFrames_.end() ? 0 : found->second;
 }
 
-bool TypingReference::Load(const std::string& path, std::string* error, bool loadAudioData) {
+bool TypingReference::Load(const std::string& path, std::string* error) {
     *this = TypingReference{};
     auto fail = [&](const std::string& text) { if (error) *error = text; return false; };
     std::ifstream file(path, std::ios::binary | std::ios::ate);
@@ -64,7 +64,7 @@ bool TypingReference::Load(const std::string& path, std::string* error, bool loa
     Reader reader(std::move(bytes));
     uint32_t version, complete, issueCount, stageCount, cameraCount, mapCount, motionCount, resourceCount, paletteCount;
     if (!reader.Word(version) || !reader.Word(complete) || !reader.Word(issueCount) || !reader.Word(stageCount) ||
-        !reader.Word(cameraCount) || !reader.Word(mapCount) || !reader.Word(motionCount) || version != 5 ||
+        !reader.Word(cameraCount) || !reader.Word(mapCount) || !reader.Word(motionCount) || version != 6 ||
         !reader.Word(resourceCount) || !reader.Word(paletteCount) || resourceCount > 2048 || paletteCount > 256 ||
         issueCount > 100000 || stageCount > 16 || cameraCount > 64 || mapCount > 16384 || motionCount > 4096)
         return fail("invalid prepared typing reference header");
@@ -103,15 +103,14 @@ bool TypingReference::Load(const std::string& path, std::string* error, bool loa
         uint32_t source = 0, native = 0;
         if (!reader.Word(source) || !reader.Word(native) || source >= 16384 || native >= 32768)
             return fail("invalid prepared typing motion mapping");
-        loaded.motionMap_[static_cast<int>(source)] = static_cast<int>(native);
+        (void)source; (void)native;  // an identity list in the format 6 bank: nothing to store
     }
     for (uint32_t i = 0; i < motionCount; ++i) {
         uint32_t id = 0, ticks = 0;
         Motion motion;
         if (!reader.Word(id) || !reader.Word(ticks) || id >= 32768 || ticks > 65535 || !reader.Blob(motion.data))
             return fail("invalid prepared typing motion data");
-        motion.id = static_cast<int>(id); motion.ticks = static_cast<int>(ticks);
-        loaded.motions_.emplace(motion.id, std::move(motion));
+        // format 6 carries no extra clips (every clip is read through the Tod tables): nothing to store
     }
     for (uint32_t i = 0; i < resourceCount; ++i) {
         TypingReferenceResource resource;
@@ -193,12 +192,12 @@ bool TypingReference::Load(const std::string& path, std::string* error, bool loa
         uint32_t source = 0, mapped = 0;
         if (!reader.Word(source) || !reader.Word(mapped) || source >= 16384 || mapped >= 32768)
             return fail("invalid prepared typing model mapping");
-        loaded.modelMap_[int(source)] = int(mapped);
+        (void)source; (void)mapped;  // an identity list in the format 6 bank: nothing to store
     }
     uint32_t soundCount = 0, soundFiles = 0;
     if (!reader.Word(soundCount) || soundCount > 8192) return fail("invalid prepared typing sound count");
     auto audioPath = [](const std::string& path) {
-        return (path.empty() || path.rfind("Sound/",0) == 0 || path.rfind("TypingSound/",0) == 0) &&
+        return (path.empty() || path.rfind("sound/",0) == 0) &&
             path.find("..") == std::string::npos && path.find_first_of("\\:") == std::string::npos;
     };
     for (uint32_t i = 0; i < soundCount; ++i) {
@@ -216,7 +215,7 @@ bool TypingReference::Load(const std::string& path, std::string* error, bool loa
     for (uint32_t i = 0; i < nativeSoundCount; ++i) {
         uint32_t native = 0, source = 0;
         if (!reader.Word(native) || !reader.Word(source) || !loaded.Sound(source)) return fail("invalid prepared typing native sound identity");
-        loaded.nativeSounds_[native] = source;
+        (void)native;  // format 6 has no pairs
     }
     if (!reader.Word(soundFiles) || soundFiles > 2048) return fail("invalid prepared typing sound file count");
     for (uint32_t i = 0; i < soundFiles; ++i) {
@@ -227,7 +226,7 @@ bool TypingReference::Load(const std::string& path, std::string* error, bool loa
         if (!reader.Blob(data)) return fail("truncated prepared typing sound payload");
         // The length is kept even without the payload: the lesson scripts wait for a voice line to end (op 0x74).
         if (const int frames = WavFrames(data)) loaded.soundFrames_[path] = frames;
-        if (loadAudioData) loaded.soundData_.emplace(std::move(path),std::move(data));
+        // (format 6 embeds no payloads: the audio output reads the game folder's sound/ files)
     }
     std::vector<uint8_t> choices, dialogue, records, segments, glyphs;
     if (!reader.Blob(choices) || choices.size() != 732*2 || !reader.Blob(dialogue) || dialogue.size() != 402*16 ||
@@ -264,9 +263,6 @@ bool TypingReference::Load(const std::string& path, std::string* error, bool loa
             (kind != 0xFFFFFFFFu && kind >= 86) || (node != 0xFFFFFFFFu && node >= 32) ||
             native >= 16384 || mapped >= 32768)
             return fail("invalid prepared typing enemy model binding");
-        const std::array<int,3> key{static_cast<int32_t>(kind),static_cast<int32_t>(node),int(native)};
-        if (!loaded.enemyModels_.emplace(key,int(mapped)).second)
-            return fail("duplicate prepared typing enemy model binding");
     }
     if (reader.at != reader.data.size()) return fail("unexpected bytes after prepared typing reference");
     loaded.soundTestEffects_.assign(kTypingOptionEffects.begin(),kTypingOptionEffects.end());
@@ -298,17 +294,11 @@ bool TypingReference::ApplyStage(int mode, EventMemory& memory, CameraBank& came
     return true;
 }
 
-const Motion* TypingReference::ExtraMotion(int id) const {
-    const auto found = motions_.find(id);
-    return found == motions_.end() ? nullptr : &found->second;
-}
-
 const TypingReferenceResource* TypingReference::Resource(uint32_t file, uint32_t kind) const {
     for (const auto& r : resources_) if (r.file == file && r.kind == kind) return &r;
     return nullptr;
 }
 int TypingReference::ModelFile(int model) const {
-    if (model < 0x4000) return -1;
     for (const auto& r : resources_) if (r.kind == 0)
         for (size_t i = 0; i < r.models.size(); ++i)
             if (r.models[i] == model && r.canonicalModels[i]) return int(r.file);
@@ -335,8 +325,8 @@ bool TypingReference::CivilianWord(uint32_t address, uint32_t* value) const {
 }
 
 const TypingReferenceSprite* TypingReference::SourceSprite(int id) const {
-    if (id < 0x4000 || static_cast<size_t>(id - 0x4000) >= sprites_.size()) return nullptr;
-    return &sprites_[static_cast<size_t>(id - 0x4000)];
+    if (id < 0 || static_cast<size_t>(id) >= sprites_.size()) return nullptr;
+    return &sprites_[static_cast<size_t>(id)];
 }
 
 const TypingReferenceReward* TypingReference::Reward(int item) const {
@@ -344,28 +334,8 @@ const TypingReferenceReward* TypingReference::Reward(int item) const {
     return found == rewards_.end() ? nullptr : &found->second;
 }
 
-int TypingReference::SourceModel(int id) const {
-    const auto found = modelMap_.find(id); return found == modelMap_.end() ? 0 : found->second;
-}
-int TypingReference::NativeEnemyModel(int kind, int node, int model) const {
-    for (const std::array<int,3>& key : {std::array<int,3>{kind,node,model},
-                                      std::array<int,3>{kind,-1,model},
-                                      std::array<int,3>{-1,-1,model}}) {
-        const auto found = enemyModels_.find(key);
-        if (found != enemyModels_.end()) return found->second;
-    }
-    return model;
-}
 const TypingReferenceSound* TypingReference::Sound(uint32_t id) const {
     const auto found = sounds_.find(id); return found == sounds_.end() ? nullptr : &found->second;
-}
-bool TypingReference::NativeSound(uint32_t id, uint32_t* source) const {
-    const auto found = nativeSounds_.find(id);
-    if (!source || found == nativeSounds_.end()) return false;
-    *source = found->second; return true;
-}
-const std::vector<uint8_t>* TypingReference::SoundData(const std::string& path) const {
-    const auto found = soundData_.find(path); return found == soundData_.end() ? nullptr : &found->second;
 }
 const TypingReferenceDialogue* TypingReference::Dialogue(int voice, int player) const {
     if (voice < 0 || player < 0 || player > 2 || size_t(voice)*3+size_t(player) >= dialogueChoices_.size()) return nullptr;

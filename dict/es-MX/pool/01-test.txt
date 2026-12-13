@@ -1,0 +1,44 @@
+# Mexican Spanish test words: every extra letter in both cases (Ü only in a word
+# in capitals), the opening ¿ and ¡, and phrases with spaces. Not a full
+# dictionary yet: for Drill mode, encode it as one list and copy that to
+# every word/Z000L*.bin:
+#   grep -v -e "^#" -e "^$" dict/es-MX/pool/01-test.txt | sed "s/^/auto\t/" > es-MX.txt
+#   tools/todwords.py build --lang es-MX es-MX.txt Z.bin
+
+¿Qué tal?
+¡Hola!
+¿Cómo estás?
+¡Olé!
+¿Dónde está el baño?
+¡Feliz cumpleaños!
+¿Por qué?
+mañana
+niño
+pequeño
+España
+Ñandú
+Ñu
+árbol
+Ángel
+Ágil
+canción
+corazón
+Óscar
+Ópera
+Él
+Época
+Éxito
+íntimo
+Índice
+Ícaro
+último
+Único
+Última
+azúcar
+lápiz
+música
+murciélago
+pingüino
+cigüeña
+vergüenza
+PINGÜINO

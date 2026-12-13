@@ -1,0 +1,1818 @@
+#--------0
+On
+开
+#--------1
+Very Easy
+很容易   
+#--------2
+Easy
+容易
+#--------3
+Normal
+一般  
+#--------4
+Hard
+困难
+#--------5
+Very Hard
+很难     
+#--------6
+Normal
+正常  
+#--------7
+Large
+大   
+#--------8
+Off
+关 
+#--------9
+6CStage 01 
+6C第一关 
+#--------10
+Stage 02 
+第二关 
+#--------11
+Stage 03 
+第三关 
+#--------12
+Stage 04 
+第四关 
+#--------13
+Stage 05 
+第五关 
+#--------14
+Stage 06 
+第六关 
+#--------15
+Stage tra
+Stage tra
+#--------16
+Stage trn
+Stage trn
+#--------17
+Stage les
+Stage les
+#--------18
+Stage clr
+Stage clr
+#--------19
+Stage tut
+Stage tut
+#--------20
+Stage end
+Stage end
+#--------21
+Stage adv
+Stage adv
+#--------22
+Stage adv
+Stage adv
+#--------23
+Scene 00 
+画面 00 
+#--------24
+Scene 01 
+画面 01 
+#--------25
+Scene 020
+画面 020
+#--------26
+Scene 021
+画面 021
+#--------27
+Scene 022
+画面 022
+#--------28
+Scene 023
+画面 023
+#--------29
+Scene 024
+画面 024
+#--------30
+Scene 130
+画面 130
+#--------31
+Scene 131
+画面 131
+#--------32
+Scene 14 
+画面 14 
+#--------33
+Scene 15 
+画面 15 
+#--------34
+Scene 16 
+画面 16 
+#--------35
+Scene 17 
+画面 17 
+#--------36
+Scene 18 
+画面 18 
+#--------37
+Scene 315
+画面 315
+#--------38
+Scene 999
+画面 999
+#--------39
+Scene 01 
+画面 01 
+#--------40
+Scene 020
+画面 020
+#--------41
+Scene 021
+画面 021
+#--------42
+Scene 022
+画面 022
+#--------43
+Scene 023
+画面 023
+#--------44
+Scene 024
+画面 024
+#--------45
+Scene 03 
+画面 03 
+#--------46
+Scene 04 
+画面 04 
+#--------47
+Scene 050
+画面 050
+#--------48
+Scene 051
+画面 051
+#--------49
+Scene 052
+画面 052
+#--------50
+Scene 060
+画面 060
+#--------51
+Scene 061
+画面 061
+#--------52
+Scene 062
+画面 062
+#--------53
+Scene 063
+画面 063
+#--------54
+Scene 070
+画面 070
+#--------55
+Scene 071
+画面 071
+#--------56
+Scene 080
+画面 080
+#--------57
+Scene 081
+画面 081
+#--------58
+Scene 082
+画面 082
+#--------59
+Scene 083
+画面 083
+#--------60
+Scene 09 
+画面 09 
+#--------61
+Scene 100
+画面 100
+#--------62
+Scene 101
+画面 101
+#--------63
+Scene 11 
+画面 11 
+#--------64
+Scene 12 
+画面 12 
+#--------65
+Scene 130
+画面 130
+#--------66
+Scene 131
+画面 131
+#--------67
+Scene 132
+画面 132
+#--------68
+Scene 14 
+画面 14 
+#--------69
+Scene 15 
+画面 15 
+#--------70
+Scene 16 
+画面 16 
+#--------71
+Scene 17 
+画面 17 
+#--------72
+Scene 18 
+画面 18 
+#--------73
+Scene 19 
+画面 19 
+#--------74
+Scene 315
+画面 315
+#--------75
+Scene 086
+画面 086
+#--------76
+Scene 998
+画面 998
+#--------77
+Scene 999
+画面 999
+#--------78
+Scene 01 
+画面 01 
+#--------79
+Scene 020
+画面 020
+#--------80
+Scene 021
+画面 021
+#--------81
+Scene 030
+画面 030
+#--------82
+Scene 031
+画面 031
+#--------83
+Scene 032
+画面 032
+#--------84
+Scene 033
+画面 033
+#--------85
+Scene 04 
+画面 04 
+#--------86
+Scene 05 
+画面 05 
+#--------87
+Scene 06 
+画面 06 
+#--------88
+Scene 07 
+画面 07 
+#--------89
+Scene 315
+画面 315
+#--------90
+Scene 086
+画面 086
+#--------91
+Scene 998
+画面 998
+#--------92
+Scene 999
+画面 999
+#--------93
+Scene 010
+画面 010
+#--------94
+Scene 011
+画面 011
+#--------95
+Scene 02 
+画面 02 
+#--------96
+Scene 03 
+画面 03 
+#--------97
+Scene 04 
+画面 04 
+#--------98
+Scene 050
+画面 050
+#--------99
+Scene 051
+画面 051
+#--------100
+Scene 052
+画面 052
+#--------101
+Scene 053
+画面 053
+#--------102
+Scene 060
+画面 060
+#--------103
+Scene 061
+画面 061
+#--------104
+Scene 062
+画面 062
+#--------105
+Scene 063
+画面 063
+#--------106
+Scene 07 
+画面 07 
+#--------107
+Scene 080
+画面 080
+#--------108
+Scene 081
+画面 081
+#--------109
+Scene 09 
+画面 09 
+#--------110
+Scene 10 
+画面 10 
+#--------111
+Scene 11 
+画面 11 
+#--------112
+Scene 12 
+画面 12 
+#--------113
+Scene 13 
+画面 13 
+#--------114
+Scene 14 
+画面 14 
+#--------115
+Scene 15 
+画面 15 
+#--------116
+Scene 315
+画面 315
+#--------117
+Scene 086
+画面 086
+#--------118
+Scene 998
+画面 998
+#--------119
+Scene 999
+画面 999
+#--------120
+Scene 01 
+画面 01 
+#--------121
+Scene 02 
+画面 02 
+#--------122
+Scene 030
+画面 030
+#--------123
+Scene 031
+画面 031
+#--------124
+Scene 040
+画面 040
+#--------125
+Scene 041
+画面 041
+#--------126
+Scene 06 
+画面 06 
+#--------127
+Scene 315
+画面 315
+#--------128
+Scene 999
+画面 999
+#--------129
+Scene 01 
+画面 01 
+#--------130
+Scene 020
+画面 020
+#--------131
+Scene 021
+画面 021
+#--------132
+Scene 030
+画面 030
+#--------133
+Scene 031
+画面 031
+#--------134
+Scene 040
+画面 040
+#--------135
+Scene 041
+画面 041
+#--------136
+Scene 05 
+画面 05 
+#--------137
+Scene 06 
+画面 06 
+#--------138
+Scene 070
+画面 070
+#--------139
+Scene 071
+画面 071
+#--------140
+Scene 08 
+画面 08 
+#--------141
+Scene 315
+画面 315
+#--------142
+Scene 050
+画面 050
+#--------143
+Scene 051
+画面 051
+#--------144
+Scene 052
+画面 052
+#--------145
+Scene 999
+画面 999
+#--------146
+Scene 00 
+画面 00 
+#--------147
+Scene 01 
+画面 01 
+#--------148
+Scene 02 
+画面 02 
+#--------149
+Scene 03 
+画面 03 
+#--------150
+Scene 04 
+画面 04 
+#--------151
+Scene 05 
+画面 05 
+#--------152
+Scene 06 
+画面 06 
+#--------153
+Scene 07 
+画面 07 
+#--------154
+Scene 08 
+画面 08 
+#--------155
+Scene 09 
+画面 09 
+#--------156
+Scene 10 
+画面 10 
+#--------157
+Scene 00 
+画面 00 
+#--------158
+Scene 01 
+画面 01 
+#--------159
+Scene 02 
+画面 02 
+#--------160
+Scene 03 
+画面 03 
+#--------161
+Scene 04 
+画面 04 
+#--------162
+Scene 05 
+画面 05 
+#--------163
+Scene 06 
+画面 06 
+#--------164
+Scene 00 
+画面 00 
+#--------165
+Scene 00 
+画面 00 
+#--------166
+Scene 01 
+画面 01 
+#--------167
+Scene 02 
+画面 02 
+#--------168
+Scene 03 
+画面 03 
+#--------169
+Scene 04 
+画面 04 
+#--------170
+Scene 05 
+画面 05 
+#--------171
+Scene 06 
+画面 06 
+#--------172
+Scene 315
+画面 315
+#--------173
+Scene 00 
+画面 00 
+#--------174
+Scene 00 
+画面 00 
+#--------175
+Scene 00 
+画面 00 
+#--------176
+Scene 01 
+画面 01 
+#--------177
+December
+十二月
+#--------178
+November
+十一月
+#--------179
+October
+十月
+#--------180
+September
+九月
+#--------181
+August
+八月
+#--------182
+July
+七月
+#--------183
+June
+六月
+#--------184
+April
+四月
+#--------185
+March
+三月
+#--------186
+February
+二月
+#--------187
+January
+一月
+#--------188
+Dec
+12
+#--------189
+Nov
+11
+#--------190
+Oct
+10
+#--------191
+Sep
+9
+#--------192
+Aug
+8
+#--------193
+Jul
+7
+#--------194
+Jun
+6
+#--------195
+May
+5
+#--------196
+Apr
+4
+#--------197
+Mar
+3
+#--------198
+Feb
+2
+#--------199
+Jan
+1
+#--------200
+Saturday
+星期六
+#--------201
+Friday
+星期五
+#--------202
+Thursday
+星期四
+#--------203
+Wednesday
+星期三
+#--------204
+Tuesday
+星期二
+#--------205
+Monday
+星期一
+#--------206
+Sunday
+星期日
+#--------207
+Sat
+周6
+#--------208
+Fri
+周5
+#--------209
+Thu
+周4
+#--------210
+Wed
+周3
+#--------211
+Tue
+周2
+#--------212
+Mon
+周1
+#--------213
+Sun
+周0
+#--------214
+We're meeting G over there.
+我们要在那儿与G会合。
+#--------215
+What!?
+什么!?
+#--------216
+I've already taken care of G.
+我已经招待好G了。
+#--------217
+This is only the beginning.
+这只是个开始。
+#--------218
+You're next.
+下一个就是你
+#--------219
+Get him!
+杀死他！
+#--------220
+Get them!
+杀死他们!
+#--------221
+Let's go Gary!
+我们去找加里！
+#--------222
+Please be safe, G!
+注意安全，G！
+#--------223
+No, not G...
+不，不要G...
+#--------224
+How could anyone do this?
+这是怎么回事？
+#--------225
+How could this happen?
+发生了什么事？
+#--------226
+James... I tried...
+詹姆士...我已经尽力了...
+#--------227
+Gary... I tried...
+加里.我已经尽力了.
+#--------228
+Don't underestimate the enemy.
+不要低估他们。
+#--------229
+James, take this.
+詹姆士，拿着这个.
+#--------230
+Gary take this.
+加里，拿着这个.
+#--------231
+Harry and Amy are coming to back us up.
+汉瑞和艾米会来协助我们的。
+#--------232
+Hurry, GO!
+快，快走！
+#--------233
+Thanks, G.
+谢谢，G。
+#--------234
+I don't wanna die.
+我不想死。
+#--------235
+My God.
+天哪。
+#--------236
+Thanks, you can get outside that way.
+谢谢，你可以从那儿出去。
+#--------237
+There was nothing we could do.
+对此，我们无能为力。
+#--------238
+Thank you so mach.
+非常感谢。
+#--------239
+Please take this and rescue the others.
+给你这个，去救其它人吧。
+#--------240
+G's bloodstains.
+G的血迹。
+#--------241
+Thank you. Please take this.
+谢谢。拿着这个。
+#--------242
+Seems like my advice had no effect.
+你竟敢不听我的劝告。
+#--------243
+Suffer, like G did.
+和G一样去死吧。
+#--------244
+Suffer, like G did.
+和G一样去死吧。
+#--------245
+Go, Kuarl!
+去，卡尔！
+#--------246
+Get them, Kuarl!
+干掉他们，卡尔！
+#--------247
+Get him, Kuarl!
+干掉他，卡尔！
+#--------248
+Is he invincible?
+这家伙难道无敌？
+#--------249
+The small one must be the brain!?
+那个小的可能是大脑！？
+#--------250
+Sir Go-l-d...
+完啦，我...
+#--------251
+James.
+詹姆士
+#--------252
+Gary.
+加里。
+#--------253
+Amy! Harry!
+艾米!汉瑞!
+#--------254
+Thank God you're all right.
+感谢上帝，你还活着。
+#--------255
+What the hell's going on in this city?
+这座城市到底要发生什么可怕的事？
+#--------256
+Don't know...
+不知道...
+#--------257
+but it's very similar to the 1998 Curien case.
+但是，这和1998年的逑瑞恩事件很相似。
+#--------258
+That case!?
+那次事件!?
+#--------259
+James, go and prevent the confusion in the city.
+詹姆士，快去阻止这座城市的混乱。
+#--------260
+Gary, go and prevent the confusion in the city.
+加里，快去阻止这座城市的混乱。
+#--------261
+Let's meet at Sunset Bridge.
+让我们在日落桥会合吧！
+#--------262
+We're counting on you Gary.
+就看你的了，加里。
+#--------263
+We're counting on you, James.
+就看你的了，詹姆士。
+#--------264
+Dogs of the AMS... time they made a move.
+AMS这些坏蛋...他们开始行动了。
+#--------265
+No! Help me!
+不！救救我！
+#--------266
+Need to hurry.
+要快。
+#--------267
+Gary, let's hurry.
+加里，我们快点。
+#--------268
+What?
+什么?
+#--------269
+Thank you for rescuing me.
+谢谢你救了我。
+#--------270
+How could anyone do this?
+这是怎么回事？
+#--------271
+If only I'd noticed sooner.
+如果我早点注意到就好了。
+#--------272
+How could anyone do this?
+这是怎么回事？
+#--------273
+Don't come don't come.
+别过来，别过来。
+#--------274
+Go away go away.
+走开，走开。
+#--------275
+There are more inside.
+里面还有许多人。
+#--------276
+Who could do such a thing.
+谁能这样做？
+#--------277
+I've had it.
+我得手了。
+#--------278
+We're flying right over the Sunset Bridge.
+我们正飞行在日落桥的上方。
+#--------279
+Something or someone has... taken... the city.
+这座城市...出现了一些怪事或怪人...在搞破坏。
+#--------280
+Need to hurry.
+要快。
+#--------281
+Let's go, Gary.
+我们走吧，加里.
+#--------282
+Help! help!
+救命!救命!
+#--------283
+Help me!, help me!
+救救我！救救我！
+#--------284
+Thanks for saving me.
+谢谢你救了我。
+#--------285
+Heard a voice over there.
+听到一个声音。
+#--------286
+Get back.
+让开。
+#--------287
+Please get back.
+请过来。
+#--------288
+Can we get to Sunset bridge this way?
+我们在这条路上能去日落桥吗？
+#--------289
+Yes, go straight and you'll get to Sunset bridge.
+是的，径直向前走，你就会到达日落桥。
+#--------290
+Thank you. 
+谢谢！
+#--------291
+Go straight ahead and you'll get to the wharf.
+径直向前走，你就会到达码头。
+#--------292
+What are they?
+那些是什么？
+#--------293
+What's wrong with this city?!
+这座城市出什么事了？！
+#--------294
+Thanks, Sunset Bridge is just ahead.
+谢谢，日落桥就在前面。
+#--------295
+Looks like they didn't make it.
+看起来他们没行动。
+#--------296
+My dad's still inside.
+我的爸爸还在里面。
+#--------297
+Don't worry, I'll get him out.
+不要担心，我会把他救出来的。
+#--------298
+Don't worry, we'll get him out.
+不要担心，我们会把他救出来的。
+#--------299
+Trust me.
+相信我。
+#--------300
+Trust us.
+相信我们.
+#--------301
+What the...
+什么...
+#--------302
+How could anyone do this?
+这是怎么回事？
+#--------303
+My son...
+我的儿子.
+#--------304
+He's waiting outside.
+他在外面等着。
+#--------305
+He's waiting for you out side.
+他在外面等着你。
+#--------306
+Thank you for saving my life.
+谢谢你救了我。
+#--------307
+Mom...
+妈妈..
+#--------308
+This has gone too far.
+走得太远了。
+#--------309
+There's no way down...
+没有向下去的路了...
+#--------310
+The control tower must be up there.
+指挥塔台应该就在这上面。
+#--------311
+That was close.
+关了。
+#--------312
+Thanks, I owe you.
+谢谢，我很感激你。
+#--------313
+How could any one do this?
+这是怎么回事？
+#--------314
+This is too much...
+这太过份了...
+#--------315
+can't let this go on.
+不能让其再继续下去。
+#--------316
+James.
+詹姆士
+#--------317
+Gary.
+加里.
+#--------318
+Amy! Harry!
+艾米!汉瑞!
+#--------319
+The chaos of this city's increasing.
+这座城市越来越混乱了。
+#--------320
+Amy! Harry!
+艾米!汉瑞!
+#--------321
+The state of this city's too much!
+这座城市的状况太糟了！
+#--------322
+Well it's about that.
+嗯，是那样。
+#--------323
+It seems like Goldman...
+看起来像高曼...
+#--------324
+Wait! We'll talk later.
+等等！稍后，我们再说。
+#--------325
+Amy! Harry!
+艾米!汉瑞!
+#--------326
+I was looking for you, James.
+我正在找你，詹姆士。
+#--------327
+I was looking for you Gary.
+我正在找你，加里。
+#--------328
+We were looking for you Gary.
+我们正在找你，加里。
+#--------329
+What's going on?
+发生了什么事？
+#--------330
+The city's chaos is increasing.
+这座城市越来越混乱了。
+#--------331
+This city, the state that it's in...
+这座城市，状况...
+#--------332
+this is too much!
+这太过份了！
+#--------333
+What!? Harry, we'll talk later!
+什么！？汉瑞，我们稍后再谈！
+#--------334
+Don't care who it is,
+别管它是什么，
+#--------335
+no one's gonna get away with this.
+都别想从我的手下溜掉。
+#--------336
+No one's gonna get away with this.
+都别想从我的手下溜掉。
+#--------337
+Which one?
+哪一个？
+#--------338
+Right.
+右边。
+#--------339
+Left.
+左边.
+#--------340
+What's gonna happen to this city?
+这座城市要发生什么事？
+#--------341
+The bridge has been destroyed.
+桥已经被毁了。
+#--------342
+It's been a while, hasn't it,
+这只是暂时的，是吧？
+#--------343
+My friends from the AMS?
+我的AMS朋友？
+#--------344
+It's me, Goldman.
+是我，高曼。
+#--------345
+Well, the 1998 Curien case.
+嗯，1998年的逑瑞恩事件。
+#--------346
+Guess who was behind it.
+猜猜它的背后是谁。
+#--------347
+It was Goldman.
+是高曼。
+#--------348
+He's the head of an eminent financial group
+他是著名金融集团的首脑
+#--------349
+and an expert on the Genome theory.
+以及基因组理论的专家。
+#--------350
+We have to stop him...
+我们必须阻止他...
+#--------351
+Yes, this is Amy.
+是的，我是艾米。
+#--------352
+Yes... yes...
+是...是...
+#--------353
+It seems that Goldman left a message for us.
+看起来，高曼向我们下战书了。
+#--------354
+What? From Goldman!?
+什么？高曼！？
+#--------355
+From Goldman? It can't be.
+高曼？不可能。
+#--------356
+Well, he says that he'll be waiting at the colosseum
+嗯，他说他会在这座城市北边的
+#--------357
+on the north side of the city.
+圆形大剧场等着我们。
+#--------358
+The colosseum?
+圆形大剧场？
+#--------359
+It might be a trap... but let's go on.
+或许是一个陷阱...但是，我们还是得去。
+#--------360
+James, let's split from here.
+詹姆士，我们从这儿分开行动吧.
+#--------361
+Gary, let's split from here
+加里，我们从这儿分开行动吧.
+#--------362
+James, you guys take the underground passage.
+詹姆士，你走那条秘密通道吧。
+#--------363
+We'll go this way.
+我们走这条路。
+#--------364
+James, you take the underground passage.
+詹姆士，你走那条秘密通道吧。
+#--------365
+We'll go this way.
+我们走这条路。
+#--------366
+Gary, you take the underground passage.
+加里，你走那条秘密通道吧。
+#--------367
+We'll go this way.
+我们走这条路。
+#--------368
+OK.
+好.
+#--------369
+I'll call you when something happens.
+若是有事，我会叫你的。
+#--------370
+My friends went inside.
+我的朋友在里面。
+#--------371
+But they're not back yet.
+但是，他们还没回来。
+#--------372
+I told them not to go...
+我告诉他们不要去...
+#--------373
+Help, my friends are inside.
+帮帮我，我的朋友还在里面。
+#--------374
+James.
+詹姆士
+#--------375
+It's me, Gary.
+是我，加里。
+#--------376
+James! Come quickly!
+詹姆士！快来！
+#--------377
+Something terrible is happening!
+太可怕了！
+#--------378
+Gary! Come quickly!
+加里！快来！
+#--------379
+we're in a serious state!
+我们的形势很严峻！
+#--------380
+No~ Harry...
+不~汉瑞...
+#--------381
+Amy! What happened Amy!?
+艾米！怎么了，艾米！？
+#--------382
+James, back me up!
+詹姆士，帮帮我！
+#--------383
+Gary, back me up!
+加里，帮帮我！
+#--------384
+The water gate's closing.
+水闸要关了。
+#--------385
+Harry, looks like we can go around from the right.
+汉瑞，看起来，我们可以从右边过去。
+#--------386
+Are you all right James?
+詹姆士，你还好吧？
+#--------387
+Are you all right, Gary?
+你还好吧，加里？
+#--------388
+Yeah, I'm hanging on.
+是的，我还好。
+#--------389
+Hurry and run to somewhere safe!
+快跑到安全的地方去！
+#--------390
+Ok, thank's for rescuing me.
+很好，谢谢你救了我。
+#--------391
+James, over there!
+詹姆士，那儿！
+#--------392
+Gary, over there!
+加里，那儿！
+#--------393
+Let's hurry.
+让我们快点吧
+#--------394
+What the...
+什么...
+#--------395
+What!?
+什么!?
+#--------396
+How could anyone do this?
+这是怎么回事？
+#--------397
+I'll get you.
+我必须杀了你.
+#--------398
+Gary, come on let's go and get him.
+加里，快点，我们去杀了他。
+#--------399
+Everything's set.
+每个环节都弄好了.
+#--------400
+All we need to do is wait...
+一切都在我们的计划之中...
+#--------401
+What happened to Amy and Harry!?
+艾米和汉瑞怎么了！？
+#--------402
+Have to hurry.
+要快。
+#--------403
+We have no time. Let's hurry Gary.
+没时间了。加里，快点。
+#--------404
+People of the AMS, I am Goldman.
+AMS人，我是高曼。
+#--------405
+I don't care if you people try to get in my way or not.
+我不在意你的人是否妨碍了我。
+#--------406
+In time you'll find out who's right
+到时，你会发现谁是对的。
+#--------407
+This is a present from me to you.
+这是我给你的礼物。
+#--------408
+Look at your left.
+看看你的左边。
+#--------409
+Amy! Harry!
+艾米!汉瑞!
+#--------410
+Well friends,
+好，朋友们，
+#--------411
+I look forward to meeting you people again...
+我盼望着再次见到你们...
+#--------412
+Run!
+跑！
+#--------413
+Are you all right?
+你还好吧？
+#--------414
+Is this the colosseum?
+这是圆形大剧场吗？
+#--------415
+What?
+什么?
+#--------416
+How could anyone do this?
+这是怎么回事？
+#--------417
+Hurry and run to somewhere safe!
+快跑到安全的地方去！
+#--------418
+Man went to far...
+人们太过份了...
+#--------419
+That is why they die.
+那是他们死的原因。
+#--------420
+Wharf
+码头
+#--------421
+The water gate's still blocked...
+水闸仍然关着...
+#--------422
+James! Over there!
+詹姆士！那儿！
+#--------423
+Gary! Over there!
+加里！那儿！
+#--------424
+What is it!?
+那是什么！？
+#--------425
+Thank you. I'll open the water gate for you.
+谢谢你。我会给你打开水闸。
+#--------426
+James! Behind you!
+詹姆士！在你后面！
+#--------427
+Gary! Behind you!
+加里！在你后面！
+#--------428
+We'll go from the left.
+我们从左边走。
+#--------429
+Gary! After him!
+加里！在他后面！
+#--------430
+I'm not gonna let you get away.
+我不会让你逃掉的。
+#--------431
+Too late...
+太晚了...
+#--------432
+How could anyone do this?
+这是怎么回事？
+#--------433
+I ran from the colosseum. Thanks for saving me.
+我从圆形大剧场跑来。谢谢你救了我。
+#--------434
+Power's still coming.
+电压还够用。
+#--------435
+Look to your right.
+注意你的右边。
+#--------436
+Amy, Harry, are you all right?
+艾米，汉瑞，你们还好吧？
+#--------437
+I'm all right... but Harry's...
+我还好...但是，汉瑞...
+#--------438
+No... Why...
+不..为什么..
+#--------439
+James...
+詹姆士..
+#--------440
+Gary...
+加里...
+#--------441
+The car's parked in the city square...
+车停在了城市的广场处...
+#--------442
+the top floor... building at point A0063...
+顶楼...第A0063号...
+#--------443
+he's there...
+他在那里...
+#--------444
+Go... James.
+走...詹姆士.
+#--------445
+Go... Gary.
+走...加里.
+#--------446
+Thanks, Harry.
+谢谢你，汉瑞。
+#--------447
+Goldman, I'm not gonna let you get away with this!
+高曼，我不会让你逃掉的！
+#--------448
+Goldman... I'll get you.
+高曼...我要杀了你。
+#--------449
+Our Emperor shall awaken soon... hurry friends.
+我们的君主不久就会醒来...快点，朋友们。
+#--------450
+Point A0063 is just ahead.
+A0063就号在前面。
+#--------451
+Gary, let's go!
+加里，我们走！
+#--------452
+This must be the car.
+这肯定是那辆车。
+#--------453
+Let's get in.
+我们进去吧。
+#--------454
+You!
+你！
+#--------455
+This can't be...
+这不会是...
+#--------456
+Sir Goldman has given me a second chance.
+高曼先生给了我第二次机会。
+#--------457
+Don't even think you can get past me.
+你别想从我这儿溜过去。
+#--------458
+Go Kuarl!
+上，卡尔!
+#--------459
+Remember, there's no such thing as a second chance.
+记住，你不会再有机会了。
+#--------460
+What!?
+什么!?
+#--------461
+Too bad, you're better off that way!
+太糟了，你的状况不错嘛！
+#--------462
+I won't let you have it your own way any more!
+我不会再让你为所欲为的。
+#--------463
+Gary let's go!
+加里，我们走！
+#--------464
+Let's go!
+我们走吧!
+#--------465
+So this is Goldman's headquarters.
+这是高曼的总部。
+#--------466
+Can't be... You're...
+不可能...你是...
+#--------467
+Can't be...
+不可能...
+#--------468
+...I've been waiting for this time to come.
+....我一直在等着这次机会。
+#--------469
+You have no future.
+你没有希望了。
+#--------470
+There's no future for you people.
+你们没有希望了。
+#--------471
+Either I get you or the Emperor will.
+我要杀了你，头儿也要杀了你。
+#--------472
+Either way, your fate is in our hands.
+无论如何，你的命运掌握在我们的手中。
+#--------473
+Either way, there's nothing you people can do.
+无论如何，你们都无能为力了。
+#--------474
+Only man himself can control his fate. You're nothing!
+只有人类自己能掌握自己的命运。你算什么！
+#--------475
+You're the one who's gonna get defeated, Magician!
+你是一个就要战败的人，朋友！
+#--------476
+It's too quiet...
+太安静了...
+#--------477
+The enemy's started an all-out attack.
+敌人开始了一次全面的进攻。
+#--------478
+How many are there!?
+有多少！？
+#--------479
+Prepare yourself, Goldman.
+准备好，高曼。
+#--------480
+I'm coming to get you, Goldman.
+我要来杀了你，高曼。
+#--------481
+At last you've come...friends.
+你终于来了...朋友。
+#--------482
+The door of fate shall open...
+命运之门就要开了...
+#--------483
+It's like they're inviting me in.
+看起来，他们正在等着我进去。
+#--------484
+It's like they're inviting us in.
+看起来，他们正在等着我们进去。
+#--------485
+Gary, be careful.
+加里，小心！
+#--------486
+No turning back now...
+现在，不要往后退...
+#--------487
+What is this place!?
+这是什么地方！？
+#--------488
+I've been waiting for you... friends.
+我一直在等着你...朋友。
+#--------489
+GOLDMAN!
+高曼！
+#--------490
+Do you know what you're doing!?
+你知道自己在做什么吗！？
+#--------491
+I'm fully aware of what I'm doing. Can't you see?
+我完全知道自己在做什么。你看不见吗？
+#--------492
+Man committed a sin...
+人类应该负责...
+#--------493
+disturbing the life cycle of nature...
+破坏大自然的过失...
+#--------494
+The original sin that man is responsible to...
+人类应该负责最初的过失...
+#--------495
+To protect the life cycle.
+去保护生态平衡。
+#--------496
+I have made a creature to rule over mankind...
+我研制出一种统治整个人类的生物...
+#--------497
+This is the final battle!
+这是最后的战斗！
+#--------498
+Show yourself! Our new ruler the 'Emperor'!
+发挥出你的能力来吧！我们的新‘君主’！
+#--------499
+I am the one who rules over nature.
+我是统治大自然的人。
+#--------500
+I shall destroy... and hate mankind.
+我会毁灭...憎恨人类。
+#--------501
+I am the Emperor!
+我是君主！
+#--------502
+Unlocked.
+没锁。
+#--------503
+Fate will decide which survives.
+能否成功就看运气了。
+#--------504
+Friends, it is not over yet.
+朋友，一切还没有结束。
+#--------505
+Is that all you have to say!?
+这就是你要说的话吗！？
+#--------506
+In time... a successor will come.
+现在...帮忙的要来了。
+#--------507
+Farewell, friends.
+再见，朋友。
+#--------508
+It's finally over.
+终于结束了。
+#--------509
+James.
+詹姆士
+#--------510
+Did we really do the right thing?
+我们真的做得对吗？
+#--------511
+Don't know... but...
+不知道...但是...
+#--------512
+We have to find the answer by our selves.
+我们必须找出我们自身的答案。
+#--------513
+As long as we try to keep on living...
+只要我们还活着...
+#--------514
+Good-bye Goldman.
+再见，高曼。
+#--------515
+Goldman... I don't care if a successor comes or not.
+高曼...我不管是否有人帮忙。
+#--------516
+I'll go on fighting.
+我会继续战斗下去。
+#--------517
+As long as we have the will to live...
+只要我们还有活下去的意愿...
+#--------518
+Is it really over...?
+真的结束了...？
+#--------519
+Was I really right?
+我真的对吗？
+#--------520
+Someday...
+某一天...
+#--------521
+Until the answer is found...
+直到找出答案...
+#--------522
+James.
+詹姆士
+#--------523
+Gary.
+加里.
+#--------524
+ROGAN!
+罗干！
+#--------525
+G and Harry are all right. Let's leave the rest to them.
+G和汉瑞都很好。让他们休息吧。
+#--------526
+On we go, to our next battle.
+我们要去参加下一次战斗。
+#--------527
+As long as we have the will to live.
+只要我们还有活下的意愿。
+#--------528
+As long as there is an answer...
+只要那儿有答案...
+#--------529
+No more fooling around.
+四周没发现什么。
+#--------530
+Leave it to me.
+把它留给我处理.
+#--------531
+Please, help him!
+请帮帮他！
+#--------532
+Need some light.
+需要一些灯光。
+#--------533
+Let's hurry!
+让我们快点吧
+#--------534
+Gary, let's hurry.
+加里，我们快点吧。
+#--------535
+The Curien Mansion Incident...
+逑瑞恩公寓事件...
+#--------536
+The mad scientist Dr. Curien.
+那个疯狂的科学家逑瑞恩博士。
+#--------537
+They had to face countless atrocious enemies...
+他们不得不面对数不尽的残暴的敌人...
+#--------538
+They battled on, taking injuries and zapping zombies.
+他们一直与邪恶的妖怪作战，受到了许多伤害。
+#--------539
+"Magician," the ultimate opponent.
+“Magician,”是最终的敌人。
+#--------540
+Against all odds, they at last defeated him.
+他们全力以赴，最后终于击败了他。
+#--------541
+They were sure that they had resolved the incident...
+他们相信他们已经解决了那次事件...
+#--------542
+Yet now, one year later, unprecedented terror looms...
+然而，现在，一年以后，更恐怖的事逼近了...
+#--------543
+AMS agents "Rogan" and "G" went to solve it.
+AMS派“罗干”和“G”去解决这件事。
+#--------544
+Player1
+玩家1
+#--------545
+edit
+编辑
+#--------546
+Player2
+玩家2
+#--------547
+PLAYER1 DISCONNECTED.  
+玩家1断开。  
+#--------548
+PLAYER2 DISCONNECTED.  
+玩家2断开。  
+#--------549
+FAILED. DISCONNECTED.  
+失败。断开。  
+#--------550
+TIME OUT. DISCONNECTED.
+中止联接。断开。
+#--------551
+EXIT
+退出
+#--------552
+Default
+默认
+#--------553
+Display Adjustment
+显示调整
+#--------554
+Blood Effects
+血液效果
+#--------555
+Sound Test Music
+游戏音乐测试
+#--------556
+Sound Test Special Effects
+特殊音效测试
+#--------557
+Word Size
+字体
+#--------558
+Continue
+继续
+#--------559
+Life
+生命
+#--------560
+Difficulty
+难度等级
+#--------561
+OPTIONS
+选项
+#--------562
+Free Play
+自由运行
+#--------563
+"Type or Die!" It's the only  way for me!!   
+"打字或死！"这是我唯一的出路！！   
+#--------564
+Secretary
+秘书
+#--------565
+Melissa
+梅利莎
+#--------566
+Sega rules.    Period.                       
+世嘉出的游戏就是好玩！                     
+#--------567
+Sega fan
+世嘉迷
+#--------568
+Jenny
+珍妮
+#--------569
+It reminds     me of House of the Dead 2...  
+它使我想起死亡之屋2...  
+#--------570
+Tap dancer
+中央情报局特工
+#--------571
+John
+约翰
+#--------572
+Pro-surfer
+冲浪运动员
+#--------573
+Parkinson
+帕克森
+#--------574
+It was a scary game. I almost wet myself.    
+它是一个恐怖类游戏。我几乎全身湿透。    
+#--------575
+Accountant
+会计师
+#--------576
+Martin
+马丁
+#--------577
+Rock star
+摇滚名星
+#--------578
+Wow man. Like  that was cool, Like...Yeah!   
+感觉很酷！
+#--------579
+David
+大卫
+#--------580
+I've yet to    unleash my     full potential.
+我已经释放出了全部的潜能。
+#--------581
+Scientist
+科学家
+#--------582
+Sally
+萨利
+#--------583
+Oooooh! What a splendid game! I had a blast! 
+呜！多么精彩的一个游戏！我很喜欢！ 
+#--------584
+Florist
+游戏设计师
+#--------585
+Shiino-man
+金鸿
+#--------586
+Exit
+退出
+#--------587
+Drill Mode Ranking
+训练模式排行榜
+#--------588
+Boss Mode Ranking
+Boss模式排行榜
+#--------589
+AC Chapter Result Ranking
+街机模式章节报告
+#--------590
+AC Players Result Ranking
+街机模式玩家资料
+#--------591
+Original Mode Ranking
+原始模式排行榜
+#--------592
+Arcade Mode Ranking
+街机模式排行榜
+#--------593
+SEGA ENTERPRISES, LTD.     
+世嘉有限公司     
+#--------594
+VIOLATING PARTY TO LEGAL PROCEEDINGS.  
+违犯法定程序。  
+#--------595
+PROPERTY RIGHTS AND SUBJECT THE     
+根据著作权和生产法，     
+#--------596
+LAWS ON COPYRIGHTS AND/OR INDUSTRIAL   
+公司保留所有权和商标。   
+#--------597
+CONSTITUTE A VIOLATION OF INTERNATIONAL 
+根据国际相关法律， 
+#--------598
+OPERATION OUTSIDE THIS AREA MAY      
+公司保留出口、      
+#--------599
+EXPORT, SALES, DISTRIBUTION AND/OR    
+销售、发行权。   
+#--------600
+THIS GAME IS TO BE USED ONLY IN JAPAN.  
+此游戏只能在中国使用。  
+#--------601
+Please insert the 'The Typing of The Dead' CD.
+请插入“死亡打字员”光盘。
+#--------602
+The Typing of The Dead
+死亡打字员
+#--------603
+Are you sure you want to quit?
+你确定要退出吗？
+#--------604
+Not Initialized Sound System!!
+没有初始化声音系统！！
+#--------605
+Not Support Graphic Device
+不支持图象设备

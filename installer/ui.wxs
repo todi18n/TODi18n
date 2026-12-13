@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The wizard: a license page, then one page (game folder) with an optional Advanced page (install folder, user data folder).  A silent install
+     (/qn) skips it and takes every value from the command line or its default (todi18n.wxs). -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Fragment>
+    <UI Id="TodUI">
+      <UIRef Id="WixUI_Common" />
+      <Binary Id="TodBanner" SourceFile="$(Banner)" />
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Tahoma" Size="8" />
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Tahoma" Size="12" />
+      <TextStyle Id="WixUI_Font_Title" FaceName="Tahoma" Size="9" Bold="yes" />
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
+      <UIRef Id="WixUI_ErrorProgressText" />
+      <!-- the library dialogs around the wizard (errors, progress); the end pages (finish, error, cancelled) are ours below -->
+      <DialogRef Id="CancelDlg" />
+      <DialogRef Id="ErrorDlg" />
+      <DialogRef Id="FilesInUse" />
+      <DialogRef Id="MsiRMFilesInUse" />
+      <DialogRef Id="PrepareDlg" />
+      <DialogRef Id="ResumeDlg" />
+      <Property Id="BROWSE_PROPERTY" Value="GAMEDIR" />
+      <Property Id="BROWSE_TITLE" Value="Select a folder" />
+
+      <Dialog Id="LicenseDlg" Width="370" Height="332" Title="todi18n Setup">
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="370" Height="59" TabSkip="yes" Text="TodBanner" />
+        <Control Id="Title" Type="Text" X="15" Y="72" Width="340" Height="20" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Title}License agreement" />
+        <Control Id="Intro" Type="Text" X="15" Y="92" Width="340" Height="24" Transparent="yes" NoPrefix="yes"
+                 Text="Please read the license terms. Use Page Down or the scroll bar to see all of it." />
+        <Control Id="LicenseText" Type="ScrollableText" X="15" Y="120" Width="340" Height="150" Sunken="yes" TabSkip="no">
+          <Text SourceFile="$(LicenseRtf)" />
+        </Control>
+        <Control Id="Accept" Type="CheckBox" X="15" Y="276" Width="340" Height="18" CheckBoxValue="1" Property="LicenseAccepted" Text="I &amp;accept the terms of the license agreement" />
+        <Control Id="Line" Type="Line" X="0" Y="296" Width="370" Height="0" />
+        <Control Id="Next" Type="PushButton" X="236" Y="305" Width="56" Height="17" Default="yes" Text="&amp;Next">
+          <Publish Event="NewDialog" Value="GameDirDlg" Condition="LicenseAccepted = 1" Order="1" />
+          <Publish Event="SpawnDialog" Value="LicenseNeededDlg" Condition="NOT LicenseAccepted = 1" Order="2" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="305" Width="56" Height="17" Cancel="yes" Text="&amp;Cancel">
+          <Publish Event="SpawnDialog" Value="TodCancelDlg" />
+        </Control>
+      </Dialog>
+
+      <Dialog Id="LicenseNeededDlg" Width="370" Height="332" Title="todi18n Setup">
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="370" Height="59" TabSkip="yes" Text="TodBanner" />
+        <Control Id="Title" Type="Text" X="15" Y="72" Width="340" Height="20" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Title}License agreement" />
+        <Control Id="Text" Type="Text" X="15" Y="100" Width="340" Height="60" Transparent="yes" NoPrefix="yes"
+                 Text="Please tick &quot;I accept the terms of the license agreement&quot; to continue the installation." />
+        <Control Id="Line" Type="Line" X="0" Y="296" Width="370" Height="0" />
+        <Control Id="OK" Type="PushButton" X="304" Y="305" Width="56" Height="17" Default="yes" Cancel="yes" Text="OK">
+          <Publish Event="EndDialog" Value="Return" />
+        </Control>
+      </Dialog>
+
+      <Dialog Id="GameDirDlg" Width="370" Height="332" Title="todi18n Setup">
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="370" Height="59" TabSkip="yes" Text="TodBanner" />
+        <Control Id="Title" Type="Text" X="15" Y="72" Width="340" Height="20" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Title}Where is The Typing of the Dead?" />
+        <Control Id="Intro" Type="Text" X="15" Y="100" Width="340" Height="44" Transparent="yes" NoPrefix="yes"
+                 Text="Select the folder that contains Tod_e.exe of your US installation. todi18n reads the game's files from there and never changes them; the files are checked during the installation." />
+        <Control Id="FolderLabel" Type="Text" X="15" Y="154" Width="200" Height="12" Transparent="yes" Text="&amp;Game folder (with Tod_e.exe):" />
+        <Control Id="GameDir" Type="Edit" X="15" Y="168" Width="270" Height="18" Property="GAMEDIR" />
+        <Control Id="Browse" Type="PushButton" X="291" Y="167" Width="64" Height="20" Text="&amp;Browse...">
+          <Publish Property="BROWSE_PROPERTY" Value="GAMEDIR" Order="1" />
+          <Publish Property="BROWSE_TITLE" Value="Select the folder that contains Tod_e.exe" Order="2" />
+          <Publish Property="BROWSE_RESULT" Value="{}" Order="3" />
+          <Publish Event="DoAction" Value="BrowseFolder" Order="4" />
+          <Publish Property="GAMEDIR" Value="[BROWSE_RESULT]" Order="5" Condition="BROWSE_RESULT &lt;&gt; &quot;&quot;" />
+          <Publish Event="DoAction" Value="CheckGameDirQuick" Order="6" Condition="GAMEDIR &lt;&gt; &quot;&quot;" />
+          <Publish Property="GameDirStatus" Value="[GameDirStatusOut]" Order="7" Condition="GAMEDIR &lt;&gt; &quot;&quot;" />
+        </Control>
+        <Control Id="Status" Type="Text" X="15" Y="196" Width="340" Height="60" Transparent="yes" NoPrefix="yes" Text="[GameDirStatus]" />
+        <Control Id="Line" Type="Line" X="0" Y="296" Width="370" Height="0" />
+        <Control Id="Advanced" Type="PushButton" X="15" Y="305" Width="76" Height="17" Text="&amp;Advanced...">
+          <Publish Event="DoAction" Value="CheckGameDirQuick" Order="1" />
+          <Publish Property="GameDirStatus" Value="[GameDirStatusOut]" Order="2" />
+          <Publish Event="DoAction" Value="ResolvePaths" Order="3" Condition="GameDirQuickOk = 1" />
+          <Publish Event="NewDialog" Value="AdvancedDlg" Order="4" Condition="GameDirQuickOk = 1" />
+        </Control>
+        <Control Id="Back" Type="PushButton" X="180" Y="305" Width="56" Height="17" Text="Bac&amp;k">
+          <Publish Event="NewDialog" Value="LicenseDlg" />
+        </Control>
+        <Control Id="Install" Type="PushButton" X="236" Y="305" Width="56" Height="17" Default="yes" Text="&amp;Install">
+          <Publish Event="DoAction" Value="CheckGameDirQuick" Order="1" />
+          <Publish Property="GameDirStatus" Value="[GameDirStatusOut]" Order="2" />
+          <Publish Event="DoAction" Value="ResolvePaths" Order="3" Condition="GameDirQuickOk = 1" />
+          <Publish Event="EndDialog" Value="Return" Order="4" Condition="GameDirQuickOk = 1" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="305" Width="56" Height="17" Cancel="yes" Text="&amp;Cancel">
+          <Publish Event="SpawnDialog" Value="TodCancelDlg" />
+        </Control>
+      </Dialog>
+
+      <Dialog Id="AdvancedDlg" Width="370" Height="332" Title="todi18n Setup">
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="370" Height="59" TabSkip="yes" Text="TodBanner" />
+        <Control Id="Title" Type="Text" X="15" Y="72" Width="340" Height="20" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Title}Folders" />
+        <Control Id="InstallLabel" Type="Text" X="15" Y="104" Width="340" Height="24" Transparent="yes"
+                 Text="Install &amp;folder: todi18n goes here, and so does the generated typing_reference.bank:" />
+        <Control Id="InstallDir" Type="Edit" X="15" Y="130" Width="270" Height="18" Property="INSTALLDIR" />
+        <Control Id="BrowseInstall" Type="PushButton" X="291" Y="129" Width="64" Height="20" Text="Browse (&amp;1)">
+          <Publish Property="BROWSE_PROPERTY" Value="INSTALLDIR" Order="1" />
+          <Publish Property="BROWSE_TITLE" Value="Select the installation folder" Order="2" />
+          <Publish Property="BROWSE_RESULT" Value="{}" Order="3" />
+          <Publish Event="DoAction" Value="BrowseFolder" Order="4" />
+          <Publish Property="INSTALLDIR" Value="[BROWSE_RESULT]" Order="5" Condition="BROWSE_RESULT &lt;&gt; &quot;&quot;" />
+        </Control>
+        <Control Id="UserLabel" Type="Text" X="15" Y="170" Width="340" Height="24" Transparent="yes"
+                 Text="&amp;Data folder: saves, settings and your word lists are stored here (created if it does not exist):" />
+        <Control Id="UserDir" Type="Edit" X="15" Y="196" Width="270" Height="18" Property="USERDATADIR" />
+        <Control Id="BrowseUser" Type="PushButton" X="291" Y="195" Width="64" Height="20" Text="Browse (&amp;2)">
+          <Publish Property="BROWSE_PROPERTY" Value="USERDATADIR" Order="1" />
+          <Publish Property="BROWSE_TITLE" Value="Select the folder for your data (use Make New Folder to create one)" Order="2" />
+          <Publish Property="BROWSE_RESULT" Value="{}" Order="3" />
+          <Publish Event="DoAction" Value="BrowseFolder" Order="4" />
+          <Publish Property="USERDATADIR" Value="[BROWSE_RESULT]" Order="5" Condition="BROWSE_RESULT &lt;&gt; &quot;&quot;" />
+        </Control>
+        <Control Id="Line" Type="Line" X="0" Y="296" Width="370" Height="0" />
+        <Control Id="Back" Type="PushButton" X="180" Y="305" Width="56" Height="17" Text="&amp;Back">
+          <Publish Event="NewDialog" Value="GameDirDlg" />
+        </Control>
+        <Control Id="Install" Type="PushButton" X="236" Y="305" Width="56" Height="17" Default="yes" Text="&amp;Install">
+          <Publish Event="DoAction" Value="CheckGameDirQuick" Order="1" />
+          <Publish Property="GameDirStatus" Value="[GameDirStatusOut]" Order="2" />
+          <Publish Event="NewDialog" Value="GameDirDlg" Order="3" Condition="GameDirQuickOk &lt;&gt; 1" />
+          <Publish Event="DoAction" Value="ResolvePaths" Order="4" Condition="GameDirQuickOk = 1" />
+          <Publish Event="EndDialog" Value="Return" Order="5" Condition="GameDirQuickOk = 1" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="305" Width="56" Height="17" Cancel="yes" Text="&amp;Cancel">
+          <Publish Event="SpawnDialog" Value="TodCancelDlg" />
+        </Control>
+      </Dialog>
+
+      <Dialog Id="RemoveDataDlg" Width="370" Height="332" Title="todi18n Setup">
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="370" Height="59" TabSkip="yes" Text="TodBanner" />
+        <Control Id="Title" Type="Text" X="15" Y="72" Width="340" Height="20" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Title}Remove your data too?" />
+        <Control Id="Intro" Type="Text" X="15" Y="100" Width="340" Height="30" Transparent="yes" NoPrefix="yes"
+                 Text="todi18n is removed either way. Your own data can stay for a later reinstall, or be deleted now." />
+        <Control Id="Detail" Type="Text" X="15" Y="138" Width="340" Height="100" Transparent="yes" NoPrefix="yes"
+                 Text="Delete my data removes your saves, settings and edited word lists (the language .json files) in [USERDATADIR] and the generated typing_reference.bank in [INSTALLDIR]. The game folder and the original game files are never touched." />
+        <Control Id="Line" Type="Line" X="0" Y="296" Width="370" Height="0" />
+        <Control Id="Delete" Type="PushButton" X="128" Y="305" Width="76" Height="17" Text="&amp;Delete my data">
+          <Publish Property="REMOVEUSERDATA" Value="1" Order="1" />
+          <Publish Event="EndDialog" Value="Return" Order="2" />
+        </Control>
+        <Control Id="Keep" Type="PushButton" X="210" Y="305" Width="84" Height="17" Default="yes" Text="&amp;Keep my data">
+          <Publish Property="REMOVEUSERDATA" Value="{}" Order="1" />
+          <Publish Event="EndDialog" Value="Return" Order="2" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="305" Width="56" Height="17" Cancel="yes" Text="&amp;Cancel">
+          <Publish Event="SpawnDialog" Value="TodCancelDlg" />
+        </Control>
+      </Dialog>
+
+      <!-- our own progress page: the library one shows only the step description, not the per-item ActionData line
+           ("Checking original game files: <file>") -->
+      <Dialog Id="TodProgressDlg" Width="370" Height="332" Title="todi18n Setup" Modeless="yes">
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="370" Height="59" TabSkip="yes" Text="TodBanner" />
+        <Control Id="Title" Type="Text" X="15" Y="72" Width="340" Height="20" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Title}Installing todi18n" />
+        <Control Id="StepText" Type="Text" X="15" Y="122" Width="340" Height="12" Transparent="yes" NoPrefix="yes" Text="Please wait...">
+          <Subscribe Event="ActionText" Attribute="Text" />
+        </Control>
+        <Control Id="ItemText" Type="Text" X="15" Y="138" Width="340" Height="24" Transparent="yes" NoPrefix="yes">
+          <Subscribe Event="ActionData" Attribute="Text" />
+        </Control>
+        <Control Id="ProgressBar" Type="ProgressBar" X="15" Y="172" Width="340" Height="10" ProgressBlocks="yes" Text="Progress">
+          <Subscribe Event="SetProgress" Attribute="Progress" />
+        </Control>
+        <Control Id="Line" Type="Line" X="0" Y="296" Width="370" Height="0" />
+        <Control Id="Cancel" Type="PushButton" X="304" Y="305" Width="56" Height="17" Cancel="yes" Text="&amp;Cancel">
+          <Publish Event="SpawnDialog" Value="TodCancelDlg" />
+        </Control>
+      </Dialog>
+
+      <Dialog Id="TodExitDlg" Width="370" Height="332" Title="todi18n Setup">
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="370" Height="59" TabSkip="yes" Text="TodBanner" />
+        <Control Id="Title" Type="Text" X="15" Y="72" Width="340" Height="20" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Title}Setup is complete" />
+        <Control Id="Text" Type="Text" X="15" Y="100" Width="340" Height="90" Transparent="yes" NoPrefix="yes"
+                 Text="todi18n is installed. Start it from the Start menu." />
+        <Control Id="Line" Type="Line" X="0" Y="296" Width="370" Height="0" />
+        <Control Id="Finish" Type="PushButton" X="304" Y="305" Width="56" Height="17" Default="yes" Cancel="yes" Text="&amp;Finish">
+          <Publish Event="EndDialog" Value="Return" />
+        </Control>
+      </Dialog>
+
+      <Dialog Id="TodFatalDlg" Width="370" Height="332" Title="todi18n Setup">
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="370" Height="59" TabSkip="yes" Text="TodBanner" />
+        <Control Id="Title" Type="Text" X="15" Y="72" Width="340" Height="20" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Title}Setup ended prematurely" />
+        <Control Id="Text" Type="Text" X="15" Y="100" Width="340" Height="90" Transparent="yes" NoPrefix="yes"
+                 Text="todi18n setup ended prematurely because of an error. Your system has not been changed. Run setup again to retry; the installation log (msiexec /i todi18n.msi /l*v install.log) shows the reason." />
+        <Control Id="Line" Type="Line" X="0" Y="296" Width="370" Height="0" />
+        <Control Id="Finish" Type="PushButton" X="304" Y="305" Width="56" Height="17" Default="yes" Cancel="yes" Text="&amp;Finish">
+          <Publish Event="EndDialog" Value="Exit" />
+        </Control>
+      </Dialog>
+
+      <Dialog Id="TodUserExitDlg" Width="370" Height="332" Title="todi18n Setup">
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="370" Height="59" TabSkip="yes" Text="TodBanner" />
+        <Control Id="Title" Type="Text" X="15" Y="72" Width="340" Height="20" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Title}Setup was interrupted" />
+        <Control Id="Text" Type="Text" X="15" Y="100" Width="340" Height="90" Transparent="yes" NoPrefix="yes"
+                 Text="todi18n setup was interrupted before it finished. Your system has not been changed. Run setup again to install todi18n." />
+        <Control Id="Line" Type="Line" X="0" Y="296" Width="370" Height="0" />
+        <Control Id="Finish" Type="PushButton" X="304" Y="305" Width="56" Height="17" Default="yes" Cancel="yes" Text="&amp;Finish">
+          <Publish Event="EndDialog" Value="Exit" />
+        </Control>
+      </Dialog>
+
+      <Dialog Id="TodResumeDlg" Width="370" Height="332" Title="todi18n Setup">
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="370" Height="59" TabSkip="yes" Text="TodBanner" />
+        <Control Id="Title" Type="Text" X="15" Y="72" Width="340" Height="20" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Title}todi18n is already installed" />
+        <Control Id="Text" Type="Text" X="15" Y="100" Width="340" Height="90" Transparent="yes" NoPrefix="yes"
+                 Text="Setup will complete the installation of todi18n or repair the installed copy. To remove todi18n, use Apps &amp; features in the Windows settings." />
+        <Control Id="Line" Type="Line" X="0" Y="296" Width="370" Height="0" />
+        <Control Id="Install" Type="PushButton" X="236" Y="305" Width="56" Height="17" Default="yes" Text="&amp;Install">
+          <Publish Event="EndDialog" Value="Return" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="305" Width="56" Height="17" Cancel="yes" Text="&amp;Cancel">
+          <Publish Event="SpawnDialog" Value="TodCancelDlg" />
+        </Control>
+      </Dialog>
+
+      <Dialog Id="TodPrepareDlg" Width="370" Height="332" Title="todi18n Setup" Modeless="yes">
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="370" Height="59" TabSkip="yes" Text="TodBanner" />
+        <Control Id="Title" Type="Text" X="15" Y="72" Width="340" Height="20" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Title}Preparing to install todi18n" />
+        <Control Id="Text" Type="Text" X="15" Y="100" Width="340" Height="30" Transparent="yes" NoPrefix="yes" Text="Please wait while setup prepares the installation." />
+        <Control Id="ActionText" Type="Text" X="15" Y="140" Width="340" Height="20" Transparent="yes" NoPrefix="yes">
+          <Subscribe Event="ActionText" Attribute="Text" />
+        </Control>
+        <Control Id="ActionData" Type="Text" X="15" Y="160" Width="340" Height="30" Transparent="yes" NoPrefix="yes">
+          <Subscribe Event="ActionData" Attribute="Text" />
+        </Control>
+        <Control Id="Line" Type="Line" X="0" Y="296" Width="370" Height="0" />
+        <Control Id="Cancel" Type="PushButton" X="304" Y="305" Width="56" Height="17" Cancel="yes" Text="&amp;Cancel">
+          <Publish Event="SpawnDialog" Value="TodCancelDlg" />
+        </Control>
+      </Dialog>
+
+      <Dialog Id="TodCancelDlg" Width="370" Height="332" Title="todi18n Setup">
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="370" Height="59" TabSkip="yes" Text="TodBanner" />
+        <Control Id="Title" Type="Text" X="15" Y="72" Width="340" Height="20" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Title}Cancel setup?" />
+        <Control Id="Text" Type="Text" X="15" Y="100" Width="340" Height="60" Transparent="yes" NoPrefix="yes" Text="Are you sure you want to cancel the todi18n installation? Nothing is changed on your computer until the installation has finished." />
+        <Control Id="Line" Type="Line" X="0" Y="296" Width="370" Height="0" />
+        <Control Id="Yes" Type="PushButton" X="236" Y="305" Width="56" Height="17" Text="&amp;Yes">
+          <Publish Event="EndDialog" Value="Exit" />
+        </Control>
+        <Control Id="No" Type="PushButton" X="304" Y="305" Width="56" Height="17" Default="yes" Cancel="yes" Text="&amp;No">
+          <Publish Event="EndDialog" Value="Return" />
+        </Control>
+      </Dialog>
+
+      <Dialog Id="TodErrorDlg" Width="370" Height="332" Title="todi18n Setup" ErrorDialog="yes">
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="370" Height="59" TabSkip="yes" Text="TodBanner" />
+        <Control Id="Title" Type="Text" X="15" Y="72" Width="340" Height="20" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Title}Setup problem" />
+        <Control Id="ErrorText" Type="Text" X="15" Y="100" Width="340" Height="150" Transparent="yes" NoPrefix="yes" Text="Information text" />
+        <Control Id="Line" Type="Line" X="0" Y="296" Width="370" Height="0" />
+        <Control Id="Y" Type="PushButton" X="100" Y="305" Width="56" Height="17" Text="&amp;Yes"><Publish Event="EndDialog" Value="ErrorYes" /></Control>
+        <Control Id="N" Type="PushButton" X="100" Y="305" Width="56" Height="17" Text="&amp;No"><Publish Event="EndDialog" Value="ErrorNo" /></Control>
+        <Control Id="A" Type="PushButton" X="100" Y="305" Width="56" Height="17" Text="Cancel"><Publish Event="EndDialog" Value="ErrorAbort" /></Control>
+        <Control Id="C" Type="PushButton" X="100" Y="305" Width="56" Height="17" Text="Cancel"><Publish Event="EndDialog" Value="ErrorCancel" /></Control>
+        <Control Id="I" Type="PushButton" X="100" Y="305" Width="56" Height="17" Text="&amp;Ignore"><Publish Event="EndDialog" Value="ErrorIgnore" /></Control>
+        <Control Id="O" Type="PushButton" X="100" Y="305" Width="56" Height="17" Text="OK"><Publish Event="EndDialog" Value="ErrorOk" /></Control>
+        <Control Id="R" Type="PushButton" X="100" Y="305" Width="56" Height="17" Text="&amp;Retry"><Publish Event="EndDialog" Value="ErrorRetry" /></Control>
+      </Dialog>
+
+      <ProgressText Action="VerifyGameFiles" Message="Checking original game files" Template="Checking original game files: [1]" />
+      <ProgressText Action="MakeBank" Message="Creating typing_reference.bank" Template="Creating typing_reference.bank: [1]" />
+
+      <InstallUISequence>
+        <Show Dialog="override ExitDialog" Sequence="9001" Condition="0" />   <!-- the library's end pages are replaced by ours -->
+        <Show Dialog="override FatalError" Sequence="9002" Condition="0" />
+        <Show Dialog="override UserExit" Sequence="9003" Condition="0" />
+        <Show Dialog="override ResumeDlg" Before="ProgressDlg" Condition="0" />
+        <Show Dialog="override PrepareDlg" Sequence="9004" Condition="0" />
+        <Show Dialog="TodPrepareDlg" Before="AppSearch" />
+        <Show Dialog="TodExitDlg" OnExit="success" />
+        <Show Dialog="TodFatalDlg" OnExit="error" />
+        <Show Dialog="TodUserExitDlg" OnExit="cancel" />
+        <Show Dialog="TodResumeDlg" Before="ProgressDlg" Condition="Installed AND (RESUME OR Preselected)" />
+        <Custom Action="ResolvePaths" Before="CostInitialize" />
+        <Show Dialog="LicenseDlg" After="MigrateFeatureStates" Condition="NOT Installed" />
+        <Show Dialog="TodProgressDlg" After="ProgressDlg" />
+        <Show Dialog="RemoveDataDlg" After="MigrateFeatureStates" Condition="Installed AND REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      </InstallUISequence>
+    </UI>
+    <SetProperty Id="ErrorDialog" Value="TodErrorDlg" Action="SetTodErrorDialog" Before="FindRelatedProducts" Sequence="ui" />   <!-- the library sets ErrorDlg; ours takes over before anything can fail -->
+  </Fragment>
+</Wix>

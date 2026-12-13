@@ -1,0 +1,362 @@
+[
+ {
+  "name": "file:evt/*.bin",
+  "hod2_va": null,
+  "tod_va": null,
+  "count": 13,
+  "stride": null,
+  "notes": "raw; comevtbl 428 B + 12 programs; pristine identical to bank input; id rewrite only"
+ },
+ {
+  "name": "file:cam/*.bin",
+  "hod2_va": null,
+  "tod_va": null,
+  "count": 23,
+  "stride": null,
+  "notes": "raw; bank payload == file for 23/23"
+ },
+ {
+  "name": "file:coli/*.bin",
+  "hod2_va": null,
+  "tod_va": null,
+  "count": 9,
+  "stride": null,
+  "notes": "raw; identical to HOTD2"
+ },
+ {
+  "name": "file:mot/*.bin",
+  "hod2_va": null,
+  "tod_va": null,
+  "count": 49,
+  "stride": null,
+  "notes": "raw u32 offset table; 95 clips embedded in bank are slices (strip trailing FFFFFFFF)"
+ },
+ {
+  "name": "file:pol/*.bin",
+  "hod2_va": null,
+  "tod_va": null,
+  "count": 358,
+  "stride": null,
+  "notes": "257 PRS, 101 raw (3 non-model: bg_adv19, komono_0, tv2 = save blobs/attract)"
+ },
+ {
+  "name": "file:tex/*.bin",
+  "hod2_va": null,
+  "tod_va": null,
+  "count": 554,
+  "stride": null,
+  "notes": "438 PRS, 115 raw (3 BMP scr_etc000..002); tex/scr_tod_itm_itamidome2 is a save blob"
+ },
+ {
+  "name": "file:sound/**.wav",
+  "hod2_va": null,
+  "tod_va": null,
+  "count": 1314,
+  "stride": null,
+  "notes": "mixed-case dirs, lowercase on lookup; 34 *_off.wav referenced but absent; 1072 referenced"
+ },
+ {
+  "name": "file:word/Z*.bin",
+  "hod2_va": null,
+  "tod_va": null,
+  "count": 488,
+  "stride": null,
+  "notes": "XOR 0x41, 12-byte records {metadata,textOff,glyphOff}, end 0xFFFFFFFF; == typing_word_data.inc 488/488"
+ },
+ {
+  "name": "file:word/font.bin",
+  "hod2_va": null,
+  "tod_va": null,
+  "count": 1,
+  "stride": null,
+  "notes": "24x24 2-bit glyphs; input to generated name font"
+ },
+ {
+  "name": "name table pol",
+  "hod2_va": null,
+  "tod_va": "0x4EFB78",
+  "count": 355,
+  "stride": 4,
+  "notes": "index 0 null, valid 1..355; ptr to name"
+ },
+ {
+  "name": "name table tex",
+  "hod2_va": null,
+  "tod_va": "0x4F0108",
+  "count": 548,
+  "stride": 4,
+  "notes": "index 0 null, 1..548; scr_title.bin = 428"
+ },
+ {
+  "name": "name table mot",
+  "hod2_va": null,
+  "tod_va": "0x4F09A0",
+  "count": 49,
+  "stride": 4,
+  "notes": "1..49"
+ },
+ {
+  "name": "name table cam",
+  "hod2_va": null,
+  "tod_va": "0x4F0A68",
+  "count": 23,
+  "stride": 4,
+  "notes": "1..23"
+ },
+ {
+  "name": "name table evt",
+  "hod2_va": null,
+  "tod_va": "0x4F0B08",
+  "count": 13,
+  "stride": 4,
+  "notes": "1..13 (adv2 advevt com end st1..st6 tra trn les)"
+ },
+ {
+  "name": "name table coli",
+  "hod2_va": null,
+  "tod_va": "0x4F0B4C",
+  "count": 9,
+  "stride": 4,
+  "notes": "1..9"
+ },
+ {
+  "name": "name table word",
+  "hod2_va": null,
+  "tod_va": "0x4F0B78",
+  "count": 488,
+  "stride": 4,
+  "notes": "0-based Z000L010..ZE07L202"
+ },
+ {
+  "name": "mode->evt table",
+  "hod2_va": "0x579928",
+  "tod_va": "0x5B3F94",
+  "count": 14,
+  "stride": 4,
+  "notes": "u32 index 0-based into evt names {4,5,6,7,8,9,10,11,12,-1,-1,3,1,0}; likely (structure-matched to importer modes)"
+ },
+ {
+  "name": "scene routes ptr table",
+  "hod2_va": null,
+  "tod_va": "0x5E45B0",
+  "count": 14,
+  "stride": 4,
+  "notes": "per VM mode pointer to rows of 8 B, (scenes+1) rows; vmMode = mode except 9,10,11 -> 11,12,13"
+ },
+ {
+  "name": "camera id list ptr",
+  "hod2_va": null,
+  "tod_va": "0x4DAC40",
+  "count": 23,
+  "stride": 4,
+  "notes": "per cam file index; ids i16"
+ },
+ {
+  "name": "camera id count",
+  "hod2_va": null,
+  "tod_va": "0x4DACA0",
+  "count": 23,
+  "stride": 2,
+  "notes": "i16 per cam file"
+ },
+ {
+  "name": "motion id list ptr",
+  "hod2_va": null,
+  "tod_va": "0x500B78",
+  "count": 49,
+  "stride": 4,
+  "notes": "per mot file; ids i16"
+ },
+ {
+  "name": "motion count",
+  "hod2_va": null,
+  "tod_va": "0x500C40",
+  "count": 49,
+  "stride": 2,
+  "notes": "i16 per mot file = offset-table length"
+ },
+ {
+  "name": "motion ticks",
+  "hod2_va": null,
+  "tod_va": "0x4FE640",
+  "count": null,
+  "stride": 2,
+  "notes": "i16 per motion id"
+ },
+ {
+  "name": "model id->file",
+  "hod2_va": "0x4E83B4",
+  "tod_va": "0x509370",
+  "count": null,
+  "stride": 2,
+  "notes": "u16 per model id (canonical file)"
+ },
+ {
+  "name": "pol per-file model id list ptr",
+  "hod2_va": "0x4E794C",
+  "tod_va": "0x508688",
+  "count": 355,
+  "stride": 4,
+  "notes": "i16 ids"
+ },
+ {
+  "name": "pol per-file model count",
+  "hod2_va": "0x4E803C",
+  "tod_va": "0x508F20",
+  "count": 355,
+  "stride": 2,
+  "notes": "i16"
+ },
+ {
+  "name": "tex descriptor ptr",
+  "hod2_va": null,
+  "tod_va": "0x5872C8",
+  "count": 548,
+  "stride": 4,
+  "notes": "16 B descriptors {s16 w,s16 h,u32 fmt,u32 off,u32 id}"
+ },
+ {
+  "name": "tex descriptor count",
+  "hod2_va": null,
+  "tod_va": "0x587B60",
+  "count": 548,
+  "stride": 2,
+  "notes": "i16"
+ },
+ {
+  "name": "sprite file",
+  "hod2_va": null,
+  "tod_va": "0x5BC050",
+  "count": 3956,
+  "stride": 4,
+  "notes": "u32 per sprite id (0xF74)"
+ },
+ {
+  "name": "sprite texture id",
+  "hod2_va": null,
+  "tod_va": "0x5BFE20",
+  "count": 3956,
+  "stride": 4,
+  "notes": "u32"
+ },
+ {
+  "name": "palette descriptors",
+  "hod2_va": null,
+  "tod_va": "0x5B48E0",
+  "count": 59,
+  "stride": 12,
+  "notes": "{s16,s16 count=16,u32 ptr,s32} until count!=16; 32 B palette each"
+ },
+ {
+  "name": "palette rule category",
+  "hod2_va": null,
+  "tod_va": "0x492D84",
+  "count": 191,
+  "stride": 1,
+  "notes": "byte per sprite texture file 0x164..0x222 (code-adjacent table)"
+ },
+ {
+  "name": "palette rule table",
+  "hod2_va": null,
+  "tod_va": "0x492D10",
+  "count": null,
+  "stride": 4,
+  "notes": "u32 per category; tables 0x5BC008,0x5BBFEC,0x5BBFE4,0x5BBF88"
+ },
+ {
+  "name": "civilian programs",
+  "hod2_va": null,
+  "tod_va": "0x50E400",
+  "count": 67,
+  "stride": null,
+  "notes": "root table 0x512F30, bank copy 19,248 B"
+ },
+ {
+  "name": "rewards model/sprite/record",
+  "hod2_va": null,
+  "tod_va": "0x592770",
+  "count": 3,
+  "stride": null,
+  "notes": "0x592770 model, 0x592718 sprite, 0x5927C8 12-byte records; items 1,9,4"
+ },
+ {
+  "name": "SE table",
+  "hod2_va": null,
+  "tod_va": "0x5CA658",
+  "count": 332,
+  "stride": 52,
+  "notes": "u32 id + name[48]; loop ids 0x5CE9C8, stop ids 0x5CEA80"
+ },
+ {
+  "name": "voice table",
+  "hod2_va": null,
+  "tod_va": "0x5C3DB8",
+  "count": 744,
+  "stride": 36,
+  "notes": "u32? id/+2 s16==-1 empty, name[32] at +4"
+ },
+ {
+  "name": "BGM ptr table",
+  "hod2_va": null,
+  "tod_va": "0x5C3CC0",
+  "count": 42,
+  "stride": 4,
+  "notes": "alt table 0x5C3D68 x20"
+ },
+ {
+  "name": "dialogue blobs",
+  "hod2_va": null,
+  "tod_va": "0x593FD8",
+  "count": 5,
+  "stride": null,
+  "notes": "0x593FD8 dialogue, 0x5958F8 choices, 0x595EB0 records, 0x59BC70 segments(402x8), 0x4DBCF8 glyph map(128xi16)"
+ },
+ {
+  "name": "name-font tables",
+  "hod2_va": null,
+  "tod_va": "0x592878",
+  "count": null,
+  "stride": 2,
+  "notes": "i16 per SJIS code; punctuation 0x5AFDD8(26) codes 0x5AFDF4(26x2); outline dx 0x4F13C4 dy 0x4F13CC (8 x s8)"
+ },
+ {
+  "name": "builtin word banks",
+  "hod2_va": null,
+  "tod_va": "0x58A270",
+  "count": 9,
+  "stride": null,
+  "notes": "KEYS 0x58A270x26, SHORT 0x58A3A8x41, STAFF_A 0x58A598x21, STAFF_B 0x58A698x27, ABBREVIATIONS 0x58A7E0x60, HOME_KEYS 0x58A058x2, NUMBER_KEYS 0x58A070x9, ZERO_KEY 0x58A0E0x1, SYMBOL_KEYS 0x58A0ECx9; 12-byte {metadata,textVA,glyphVA}"
+ },
+ {
+  "name": "bonus bank selectors",
+  "hod2_va": null,
+  "tod_va": "0x589F18",
+  "count": 35,
+  "stride": 4,
+  "notes": "Early; Late at 0x589FA8 x41; u32 levels 1..88"
+ },
+ {
+  "name": "bank:typing_reference.bank",
+  "hod2_va": null,
+  "tod_va": null,
+  "count": null,
+  "stride": null,
+  "notes": "TOTDREF1 v5, 89,562,246 B; tools/import_typing_reference.py; loaded typing_reference.cpp:55; all raw payloads are pristine files, rest exe tables; see md section 2"
+ },
+ {
+  "name": "scene:st1_play.scene",
+  "hod2_va": null,
+  "tod_va": null,
+  "count": null,
+  "stride": null,
+  "notes": "env line points at HOTD2 st1evtbl addresses 0x0097A208..0x0097A28C; replace by 'env default'"
+ },
+ {
+  "name": "file:naomi_*.bank",
+  "hod2_va": null,
+  "tod_va": null,
+  "count": 2,
+  "stride": null,
+  "notes": "dead; no reference in the tree"
+ }
+]

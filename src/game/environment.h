@@ -24,7 +24,7 @@ namespace game {
 // One env block (the fields the renderer reads).
 struct EnvBlock {
     int lightPitch = 0, lightYaw = 0;           // +0x18 / +0x1C, s16 angles (65536 = full turn); title: 0, 0 (captured)
-    // boot values (the blocks are initialised data; captured from frame 0, HOTD2_SCENECAP_ENV): fog colour 0, near 65535,
+    // boot values (the blocks are initialised data; captured from frame 0, TOD_SCENECAP_ENV): fog colour 0, near 65535,
     // far 65536 (FOGSTART 131070: no visible fog), colour 1, intensity 0.7, angles 0; the stage scripts set their own
     int fogColor[3] = { 0, 0, 0 };              // +0x24..
     float fogNear = 65535, fogFar = 65536;      // +0x30 / +0x34
@@ -53,7 +53,7 @@ struct Environment : EnvBlock {  // the EnvBlock part is block 0
     // Stage_Start 0x00460030 (part at 0x00460250): fog colour (255, 0, 0), near -600, far 1800, light colour
     // (1, 0.2, 0.1) in both blocks, block-1 intensity 1.0 (current values and channel records).
     void StageDefaults();
-    // Stage start (captured at every stage start of a whole game, HOTD2_SCENECAP_ENV): both blocks back to their boot
+    // Stage start (captured at every stage start of a whole game, TOD_SCENECAP_ENV): both blocks back to their boot
     // values (angles 0, fog colour 0, near 65535, far 65536, colour 1, intensity 0.7). The writer is not traced.
     void ResetBlocks();
     // Env_InitInterp 0x0040AE60: channel records of both blocks seeded (inactive; colour 1.0, intensity 0.7).

@@ -1,6 +1,6 @@
 #pragma once
 
-// HOTD2 random-number stream (see notes/agents/effects.md, "RNG stream").
+// HOTD2 random-number stream (see the old effects note (removed), "RNG stream").
 //
 // The game uses the statically linked MSVC6 multithreaded CRT rand()/srand():
 //   rand  0x004ADED2 (every game call site goes through the jmp thunk 0x004ABE60)
@@ -12,7 +12,7 @@
 
 namespace game {
 
-// The one CRT stream type of the port (enemy.h and shooting.h use it too). `state` is public so captured states
+// The one CRT stream type of the port (enemy.h uses it too). `state` is public so captured states
 // (Z lines) can be loaded directly.
 class CrtRand {
 public:
@@ -54,17 +54,5 @@ bool GameIsDemoMode(int mode, int subMode);
 // (0x00460030) and by event opcode 0x4D (0x0045EEC0; in mode 5 only the first time after a stage start, flag
 // 0x009A26A4). In the attract demo the seed is therefore always 0.
 inline uint32_t GameRandomSeed(bool demoMode, uint32_t counter) { return demoMode ? 0u : counter; }
-
-// Player_DemoInput 0x00415710: the attract demo's fake gun, run once per player per frame from the player task
-// (0x00413E90 -> 0x00414940 / 0x00414B90) while 0x009C71C4 == 1. One rand() decides whether to fire:
-// rand() % 60 < 1, or < 6 when the "busy" flag 0x009C7006 is set (return addresses 0x0041572E / 0x00415740).
-// On a shot two more calls pick the aim offset: x = (rand() % 150) * 2 - 150, y = (rand() % 100) * 2 - 100
-// (0x00415757 / 0x0041576B). Without a shot the original stores the low 16 bits of a pointer as the aim (unused
-// because the shot flag is 0); this returns 0, 0 instead.
-struct DemoInput {
-    bool fire = false;
-    int16_t x = 0, y = 0;
-};
-DemoInput PlayerDemoInput(CrtRand& rng, bool busy);
 
 }  // namespace game

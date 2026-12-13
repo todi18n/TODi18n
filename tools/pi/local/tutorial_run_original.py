@@ -3,7 +3,7 @@
   ~/tod-work/xvenv/bin/python tutorial_run_original.py 0 1 2 3     (entry numbers of the set menu; CONT=1 continues an entry already running)
 Shift pages: a blue Shift key means "press this Shift" (left/right matter!), a lit key together with a blue Shift = Shift (that side) + key."""
 import sys, time
-sys.path.insert(0,'/home/user/projects/hotd2-re/tools/pi')
+sys.path.insert(0,'/home/user/projects/todi18n/tools/pi')
 import subprocess
 from PIL import Image
 from Xlib import X, XK, display

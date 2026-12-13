@@ -1,0 +1,38 @@
+# Vietnamese test words (original): typed as Telex, shown with their marks.
+mèo
+chó
+cá
+nhà
+trường
+Việt Nam
+Hà Nội
+xin chào
+cảm ơn
+con rồng
+người đẹp
+đường phố
+tiếng Việt
+phở bò
+cà phê sữa đá
+bánh mì
+ăn cơm chưa?
+tôi yêu bạn
+học sinh
+thầy giáo
+quả chuối
+nước mắm
+Đà Nẵng
+Huế
+Sài Gòn
+Nguyễn Văn An
+Trần Thị Lan
+một hai ba bốn năm
+xe máy
+cửa sổ
+ngôi sao
+mặt trời
+Tết Nguyên Đán
+chúc mừng năm mới!
+bạn khỏe không?
+tạm biệt, hẹn gặp lại
+ông ấy ở đâu?

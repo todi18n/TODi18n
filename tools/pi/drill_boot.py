@@ -50,8 +50,8 @@ def boot_to_drill_menu(language='German'):
     D.press('enter'); time.sleep(4)
     if not select_language(language): raise SystemExit('boot: language %s not found' % language)
     D.log('boot: language is %s' % language)
-    D.press(*(['down'] * 4)); time.sleep(1); D.press('enter'); time.sleep(4)   # Sound settings, 2 Player keyboard setup, Default, EXIT: leave Options at the bottom
-    ini = os.path.join(os.environ.get('GAME_DIR', os.path.expanduser('~/tod-clean')), 'hotd2re_save.bin.typing.ini')
+    D.press(*(['down'] * 4)); time.sleep(1); D.press('enter'); time.sleep(4)   # Sound settings, Keyboard setup, Default, EXIT: leave Options at the bottom
+    ini = os.path.join(os.environ.get('GAME_DIR', os.path.expanduser('~/manualport-work')), 'todi18n_save.bin.typing.ini')
     D.log('boot: saved setting:', [l for l in open(ini).read().split() if l.startswith('language')] if os.path.exists(ini) else 'no ini yet')
     if not goto_menu_entry('DRILL', 'up'): raise SystemExit('boot: Drill mode not found in the main menu')
     D.press('enter'); time.sleep(4); D.log('boot: on the Drill selection')

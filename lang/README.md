@@ -2,7 +2,7 @@
 
 > ## ⚠ The `.atlas` files are generated, binary, and not editable by hand
 >
-> Every `*.atlas` file in this directory (and `names.map`) is **built by scripts from the todi18n repository and TrueType fonts**.
+> Every `*.atlas` file in this directory (and `names.map`) is **built by scripts in `tools/` from the language profiles (`lang/*.toml`), the word lists (`dict/`) and TrueType fonts**.
 > If you change a language, a font, or the characters a name may contain, you must **rebuild** them (recipes below) and commit the
 > result. Nothing builds them during a normal game build, and the game never needs the scripts at run time. The one exception is `fonts/`:
 > words the player types in Configuration Mode are shaped at run time with the fonts there (`LANG.lang` `shape_*` lines, HarfBuzz; see `fonts/README.md`).
@@ -13,8 +13,13 @@
 > | `LANG.atlas` | glyphs of that language's letters / words (only languages that cannot use the game's letter models: Indic, Korean, Arabic family, Russian, Georgian, Chinese ...) | `tools/import_typing_language.py` (same run) |
 > | **`names.atlas` + `names.map`** | glyphs for **record names** (Drill, final report, Boss mode): every non-ASCII character of every language, ~13,000 of them | **`tools/build_name_atlas.py`** |
 
-The build is deterministic: with the same todi18n checkout and the same fonts it reproduces the committed files byte for byte
-(checked with `cmp` on 2026-11-09). If your rebuilt file differs, your fonts or your todi18n revision differ from the ones used before.
+The build is deterministic: with the same fonts it reproduces `names.atlas` and `names.map` byte for byte (checked with `cmp` on 2026-12-13,
+run from this repository alone). If yours differ, your fonts differ from the ones used before.
+
+> **Shipped languages are not rebuilt over `lang/`.** The importer writes the *base* of a language. The shipped files have since been changed: baked
+> translations (`tools/bake_translations.cpp`), editor hot keys and `shape_*` lines in `LANG.lang`, and a later pass over the Korean and Indic atlases.
+> Importing de, fr, ja, zh, vi, ru, ka, hi or ar reproduces their atlases, but `ko`, `ta`, `te`, `jv` and `bn` differ and the `.bank` / `.lang` of
+> several languages lose later changes. Use the importer for a **new** language, or write to a scratch directory and compare.
 
 > **Spoken tutorial lines** (the instructor's voice) are translated separately: `voice-lines.json` here and `docs/VOICE-TRANSLATION.md`.
 
@@ -22,7 +27,8 @@ The build is deterministic: with the same todi18n checkout and the same fonts it
 
 | Requirement | Why |
 | --- | --- |
-| A checkout of **todi18n** (`git@git.dasrapboard.de:2222/dasrapboard/todi18n.git`), called `TODI18N` below | the language profiles `TODI18N/lang/*.toml`, the dictionaries, and the hanzi tables (`tools/todhanzi.py`, `tools/todakshara.py`) |
+| This repository, used as the `TODI18N_DIR` argument of the scripts (`.` from the repository root) | the language profiles `lang/*.toml` and cluster tables `lang/*-clusters.txt`, the word lists `dict/LANG/`, and the modules the scripts import (`tools/todhanzi.py`, `tools/todakshara.py` and the `tod*.py` they use; copied from the todi18n-win project) |
+| The original game's `tex/tod_boxetc.bin` (only for `import_typing_language.py`), e.g. `export TOD_BOXETC=game/tex/tod_boxetc.bin` | the button sheet that the Latin importer reads |
 | **Python 3.11+** (uses `tomllib`) | both scripts |
 | **Pillow built with libraqm** (`python3 -c "import PIL.features as f; print(f.check('raqm'))"` must print `True`) | shaping of Indic and Arabic text. pip's `Pillow` wheels include it; on Debian also check `libraqm0` |
 | The fonts below, at exactly these paths | glyph shapes |
@@ -43,14 +49,14 @@ A missing font does not stop the build: `build_name_atlas.py` falls back to the 
 ## Rebuild the name atlas (`names.atlas`, `names.map`)
 
 ```sh
-python3 -I tools/build_name_atlas.py TODI18N lang
+python3 -I tools/build_name_atlas.py . lang
 ```
 
 Takes ~10 s. Expected output today: `13007 glyphs, 2048x8192, 7157607 bytes; no glyph for 35 characters` (the 35 are Georgian Mtavruli
 capitals and a few unassigned code points, which names refuse).
 
 What goes in (edit `build_name_atlas.py` to change it):
-- every non-ASCII letter of every `TODI18N/lang/*.toml` (both cases, aliases), rendered with that profile's font;
+- every non-ASCII letter of every `lang/*.toml` (both cases, aliases), rendered with that profile's font;
 - Latin-1, Latin Extended-A, Latin Extended Additional (Vietnamese);
 - hiragana / katakana, JIS level 1 kanji, the `gb`, `big5` and `wu` hanzi sets of todi18n, 2,350 KS X 1001 Hangul syllables.
 
@@ -66,18 +72,18 @@ A word the player typed in Configuration Mode is not in the shipped banks, so th
 cover it. Akshara languages (hi mr bn te ta jv ko) carry `shape_font`, `shape_lang`, `shape_style` and `shape_class` lines: the game cuts the word
 into aksharas by those classes and renders each new cluster with HarfBuzz into glyphs appended to the atlas. Joined scripts (ar arz apc fa ur pa)
 carry every shape of every letter (`rtl_letter`, `form`), so a new word just picks the glyphs. The importer writes these lines itself; to add them to an
-already imported akshara language without re-importing: `python3 -I tools/add_typing_shape_info.py TODI18N lang hi mr bn te ta jv ko`.
+already imported akshara language without re-importing: `python3 -I tools/add_typing_shape_info.py . lang hi mr bn te ta jv ko`.
 Check: `typing_shaper_test` (shapes shipped words again and compares them with the importer's glyphs).
 
 ## Rebuild a language (`LANG.bank`, `LANG.lang`, `LANG.atlas`)
 
 ```sh
-python3 -I tools/import_typing_language.py TODI18N LANG lang        # e.g. ru, hi, ar, zh
-# all of them:
-for f in TODI18N/lang/*.toml; do python3 -I tools/import_typing_language.py TODI18N "$(basename "$f" .toml)" lang; done
+export TOD_BOXETC=game/tex/tod_boxetc.bin
+python3 -I tools/import_typing_language.py . LANG /tmp/LANG-out      # a scratch directory, then compare with lang/ and copy what you want
+python3 -I tools/import_typing_language.py . LANG lang              # only for a NEW language (add lang/LANG.toml and dict/LANG/ first)
 ```
 
-The importer runs todi18n's `tools/builddict.py` to build the word lists and keeps only the banks whose size matches the port's tables
+The importer runs `tools/builddict.py` to build the word lists and keeps only the banks whose size matches the port's tables
 (`src/game/typing_word_data.inc`). Its header comment documents the `.bank` / `.lang` text formats.
 After importing languages, rebuild `names.atlas` too if the letters of a profile changed.
 
@@ -92,7 +98,7 @@ After importing languages, rebuild `names.atlas` too if the letters of a profile
 | `icons-src/*.svg` | sources of the key icons (Bootstrap Icons, MIT); rasterise with `sh tools/make_key_icons.sh` (needs inkscape) |
 | `label-f.png` | the f of the drum label (`tools/make_label_f.py`; the Caslon font itself is never shipped) |
 | `flags/credits-port.png`, `flags/credits-config-mode.png` | the credits headings "PORT" and "CONFIG MODE": 512 x 32 pictures in the look of the original headings (`tools/make_credits_headings.py`, Caslon Antique Bold; the font itself is never shipped) |
-| `todi18n-dictionary.schema.json` | JSON schema of import / export files (`tools/make_dictionary_schema.py`; 33 exports validate) |
+| `keys.json`, `LANG.keys` | the stable key of every string of the game, and of the shipped pool words of a pack (`tools/make_key_registry.py`; see `docs/DICTIONARY-KEYS.md`) |
 
 All atlases are uploaded with a transparent 1-texel gutter around every cell (`GlyphPackLevel`, `src/game/glyph_mip.*`); the files themselves stay tightly packed.
 Overview of the feature: `docs/tod-parity/config-mode/README.md`.

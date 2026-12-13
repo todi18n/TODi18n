@@ -1,0 +1,27 @@
+# Yoruba language profile; see lang/de.toml for the field descriptions.
+# Yoruba is written in Latin letters with three dotted ones, ẹ ọ ṣ, in both
+# cases (gb is two letters). The tone marks (à á è é ẹ̀ ẹ́ ọ̀ ọ́ ǹ ń ...) are
+# left out: with them the alphabet needs some 40 more letters, and the game has
+# 80 cells in all; informal Yoruba is often typed without them. The game keeps
+# all Latin letters but c q v x z, which Yoruba does without; ẹ ọ ṣ take the
+# cells c v x, so the game picks the case as for English.
+
+name = "Yorùbá"
+menu = "Yoruba"
+weight = 5
+
+[letters]
+"ẹ" = { cell = "c", base = "e", marks = ["dot_below"] }
+"Ẹ" = { cell = "C", base = "E", marks = ["dot_below"] }
+"ọ" = { cell = "v", base = "o", marks = ["dot_below"] }
+"Ọ" = { cell = "V", base = "O", marks = ["dot_below"] }
+"ṣ" = { cell = "x", base = "s", marks = ["dot_below"] }
+"Ṣ" = { cell = "X", base = "S", marks = ["dot_below"] }
+
+[ascii]
+"ẹ" = "e"
+"Ẹ" = "E"
+"ọ" = "o"
+"Ọ" = "O"
+"ṣ" = "s"
+"Ṣ" = "S"

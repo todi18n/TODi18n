@@ -13,7 +13,7 @@ Feasible, and cheaper than the Pi 1 port, because the hard part (a GLES2 rendere
 | Platform layer | **Easy.** SDL3 has an Emscripten backend. The port already uses SDL3 for window, events, audio and clock. |
 | Graphics | **Mostly done.** `--renderer gles2` (src/port/render/gles2_device.cpp) maps to WebGL2 through Emscripten's GLES2 layer. Work: replace the `SDL_GL_GetProcAddress` loader, check the extension strings. |
 | CPU | **Fine.** The Pi 1 is 14-57x slower than the laptop, and wasm runs at roughly 0.5-0.8x native. |
-| Pointers | **Good.** The build is already 32-bit clean (`HOTD2_ALLOW_64BIT` is OFF by default), which matches wasm32. |
+| Pointers | **Good.** The build is already 32-bit clean (`TOD_ALLOW_64BIT` is OFF by default), which matches wasm32. |
 | Main loop | **Real work.** The game probably has a blocking `while` loop, which a browser forbids (verify, phase 1). |
 | Game data | **Biggest decision.** About 611 MB, and the original assets belong to Sega. They cannot be hosted. See section 3. |
 | Threads | Optional. `asset_store.cpp` uses a worker pool. It can run single-threaded or use pthreads (section 5). |
@@ -78,7 +78,7 @@ steps (a backgrounded tab will deliver a huge delta). Audio must not be tied to 
 
 - Toolchain: Emscripten (`emcmake cmake`), pinned version in the repo docs. Preset `build-wasm`.
 - SDL3 is already fetched by FetchContent at the pinned 3.4.18, which supports Emscripten. No system SDL.
-- New option `HOTD2_WASM` that: forces `HOTD2_SDL_GPU=OFF`, turns off every Windows/D3D/DLSS/FSR/hidapi/Wii/Sinden
+- New option `TOD_WASM` that: forces `TOD_SDL_GPU=OFF`, turns off every Windows/D3D/DLSS/FSR/hidapi/Wii/Sinden
   target, and builds only `port_play_tod` as `tod.html`/`tod.js`/`tod.wasm`.
 - Flags to try first: `-sUSE_WEBGL2=1 -sFULL_ES2=1 -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=2gb -sSTACK_SIZE=...
   -lidbfs.js -sEXPORTED_RUNTIME_METHODS=FS`, `-O2`, later `-O3`/`-flto` and `wasm-opt`.
@@ -142,7 +142,7 @@ This is a keyboard game, and the keyboard is where the web differs most.
 
 Each phase ends with something runnable and a note in this file.
 
-1. **Skeleton (1-2 days).** `HOTD2_WASM` option, Emscripten toolchain file, build only a tiny executable that
+1. **Skeleton (1-2 days).** `TOD_WASM` option, Emscripten toolchain file, build only a tiny executable that
    opens an SDL window and clears to a colour, then the lang/ unit tests in Node. Answer the open questions:
    main-loop shape, where saves are written, thread usage. Exit: a page shows the colour.
 2. **Renderer and loop (3-5 days).** Convert the loop (route A, or Asyncify as a stopgap), build `port_play_tod`
@@ -176,7 +176,7 @@ Rough total to a playable build: 2-3 weeks of focused work. Phase 2 is the main 
 ## 11. First concrete steps
 
 1. Install and pin Emscripten (`emsdk`) on the laptop; add `cmake/emscripten.cmake` and a `build-wasm` preset.
-2. Add `HOTD2_WASM` to CMakeLists.txt, gating off the Windows/D3D/hidapi/SDL_GPU targets.
+2. Add `TOD_WASM` to CMakeLists.txt, gating off the Windows/D3D/hidapi/SDL_GPU targets.
 3. Grep for the main loop in `src/port/play/` (the `tod` entry point) and write down its structure.
 4. Grep for every writer of settings, scores and profile files, and route them through one `SaveState()`.
 5. Build the skeleton and record the measurements (build time, wasm size, startup time) in this file.

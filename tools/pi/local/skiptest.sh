@@ -1,8 +1,8 @@
 #!/bin/zsh
 # usage: skiptest.sh press|nopress  -> prints seconds the hint stayed visible
-pkill -x play; sleep 1; cd ~/tod-work/port && rm -f hotd2.ctl
-(SDL_AUDIODRIVER=dummy DISPLAY=:8 HOTD2_CTL=$PWD/hotd2.ctl HOTD2_LOBBY=127.0.0.1:9 setsid nohup ~/build/hotd2-linux-full/src/port/play game --renderer gles2 --width 640 --height 480 --typing > play.log 2>&1 < /dev/null &)
-until [ -S hotd2.ctl ]; do sleep 0.1; done; sleep 0.8; ~/tod-work/xvenv/bin/python -I ~/projects/hotd2-re/tools/pi/local/focus.py :8 >/dev/null
+pkill -x tod; sleep 1; cd ~/manualport-work && rm -f tod.ctl
+(SDL_AUDIODRIVER=dummy DISPLAY=:8 TOD_CTL=$PWD/tod.ctl setsid nohup ~/build/todi18n-new/src/port/tod game --renderer gles2 --width 640 --height 480 --typing > play.log 2>&1 < /dev/null &)
+until [ -S tod.ctl ]; do sleep 0.1; done; sleep 0.8; ~/tod-work/xvenv/bin/python -I ~/projects/todi18n-new/tools/pi/local/focus.py :8 >/dev/null
 cat > /tmp/hint_probe.py <<'PY'
 import sys,subprocess,time
 from PIL import Image
@@ -24,4 +24,4 @@ while time.time()-t0<40:
     elif first is not None and now-last>1.5: break
 print(mode,'hint visible from %.1f to %.1f s = %.1f s'%(first or -1,last or -1,(last or 0)-(first or 0)))
 PY
-python3 /tmp/hint_probe.py $1 $PWD/hotd2.ctl ~/projects/hotd2-re/tools/pi/ctl.py ~/tod-work/xvenv/bin/python ~/projects/hotd2-re/tools/pi/xkeys.py
+python3 /tmp/hint_probe.py $1 $PWD/tod.ctl ~/projects/todi18n-new/tools/pi/ctl.py ~/tod-work/xvenv/bin/python ~/projects/todi18n-new/tools/pi/xkeys.py

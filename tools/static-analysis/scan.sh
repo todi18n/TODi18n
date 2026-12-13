@@ -12,7 +12,7 @@ sb=(scan-build --use-analyzer="$clang" --use-cc="$clang" --use-c++="$clangxx" -o
 if [ ! -f "$bld/CMakeCache.txt" ]; then
   # clang's constexpr step limit is lower than GCC's; the generated word tables need more
   "${sb[@]}" cmake -S "$src" -B "$bld" -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS=-fconstexpr-steps=50000000 \
-    -DHOTD2_ALLOW_64BIT=ON -DHOTD2_GLES2=ON -DHOTD2_SDL3=ON -DHOTD2_SDL_GPU=ON \
+    -DTOD_ALLOW_64BIT=ON -DTOD_GLES2=ON -DTOD_SDL3=ON -DTOD_SDL_GPU=ON \
     -DFETCHCONTENT_SOURCE_DIR_SDL3="$sdl" -DFETCHCONTENT_SOURCE_DIR_HARFBUZZ="$hb"
 fi
 excludes=(--exclude "$(dirname "$sdl")" --exclude "$bld/_deps")

@@ -8,7 +8,7 @@
 #include "game/typing_book_leaves.h"
 #include "game/typing_score_ui.h"
 #include "game/world_internal.h"
-#include "game/world_nightshift.h"
+#include "game/world_tod_menu.h"
 
 namespace game {
 namespace {
@@ -16,7 +16,7 @@ using Piece=std::array<uint32_t,9>;
 #include "game/typing_score_layout.inc"
 float F(uint32_t bits) { return std::bit_cast<float>(bits); }
 int Model(World::Impl& world,int raw) {
-    const int id=world.typingReference.SourceModel(raw);
+    const int id=raw;
     if (id<=0) return 0;
     if (id>=int(world.modelLoaded.size()) || !world.modelLoaded[id]) {
         const int file=world.typingReference.ModelFile(id);
@@ -242,9 +242,9 @@ void StartTypingScoreUi(World::Impl& world,TypingScoreUi& ui,const TypingFinalEv
     ui={}; ui.original=world.cfg.typingOriginal;
     ui.record.points=uint16_t(world.typing.currentChapterPoints(unsigned(std::max(0,int(world.rescueTotal)))));
     ui.record.player=evaluation.player; ui.record.proficiency=TypingPackedProficiency(evaluation.proficiency);
-    const bool network=world.cfg.portNetworkRoom || world.cfg.networkStartedAt!=0;
+    const bool network=false || 0!=0;
     const std::time_t now=network ?
-        std::time_t(world.cfg.networkStartedAt ? world.cfg.networkStartedAt : 946684800u) : std::time(nullptr);
+        std::time_t(0 ? 0 : 946684800u) : std::time(nullptr);
     std::tm date{};
 #ifdef _WIN32
     if (network) gmtime_s(&date,&now); else localtime_s(&date,&now);
@@ -254,6 +254,9 @@ void StartTypingScoreUi(World::Impl& world,TypingScoreUi& ui,const TypingFinalEv
     ui.record.year=uint16_t(date.tm_year+1900); ui.record.month=uint8_t(date.tm_mon+1); ui.record.day=uint8_t(date.tm_mday);
     if (world.typing.scoreRank(ui.record,ui.original)>=0) ui.phase=TypingScoreUi::Profile;
     world.TypingSound(0x10000006u);
+}
+void StartTypingScoreBook(TypingScoreUi& ui,bool original) {
+    ui={}; ui.original=original; ui.phase=TypingScoreUi::Opening;
 }
 bool QueueTypingScoreUiText(TypingScoreUi& ui,std::string_view text) {
     if (ui.phase==TypingScoreUi::Profile) ui.text.append(text.substr(0,64));

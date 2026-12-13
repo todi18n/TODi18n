@@ -1,5 +1,5 @@
 // game::World - the mode select's other entries (0x00496960 entries 1..6), the persistent data, the menu-mode dispatch
-// (Game_UpdateMode 0x004608A0 cases 8 / 12 / 15). notes/agents/modes.md.
+// (Game_UpdateMode 0x004608A0 cases 8 / 12 / 15). the old modes note (removed).
 
 #include <cstring>
 #include <filesystem>
@@ -69,7 +69,7 @@ void ModesState::Load(World::Impl& w) {
 // Game_Save 0x004011F0: the callers copy their runtime values into the block first (0x00425F40 grades / items, the
 // options screen its settings, the name entry its table): here every runtime copy is written back, then the port's file
 void ModesState::Store(World::Impl& w) {
-    if ((w.cfg.portTyping || w.TodFront()) && !RandomizerActive(w) && !savePath.empty()) {  // only the boss grades persist in the typing build
+    if ((w.cfg.portTyping || w.TodFront()) && !savePath.empty()) {  // only the boss grades persist in the typing build
         char g[10];
         for (int i = 0; i < 10; ++i) g[i] = static_cast<char>(bossGrades[i]);
         std::ofstream(BossGradesPath(savePath), std::ios::binary | std::ios::trunc).write(g, 10);
@@ -81,7 +81,7 @@ void ModesState::Store(World::Impl& w) {
                 f.write(tables[t][i].text, 13);
             }
     }
-    if (w.cfg.portTyping || RandomizerActive(w)) return;  // Alternate campaigns never replace shooting records or unlocks.
+    if (w.cfg.portTyping) return;  // Alternate campaigns never replace shooting records or unlocks.
     for (int t = 0; t < SaveData::kTables; ++t)  // 0x0041C5C0
         for (int i = 0; i < 10; ++i) save.SetEntry(t, i, tables[t][i]);
     for (int i = 0; i < 10; ++i) {
@@ -90,93 +90,59 @@ void ModesState::Store(World::Impl& w) {
     }
     for (int i = 0; i < 33; ++i) save.SetU8(SaveData::kItems + static_cast<uint32_t>(i), static_cast<uint8_t>(items[i]));
     if (!savePath.empty() && !save.SaveNative(savePath)) w.Note("save data: cannot write " + savePath);
-    // 0x0040AB50 (end of Game_Save): lives 0x004D0EDC[0x009C9F21], difficulty 0x009C9F20; the credit setting is read
+    // 0x0040AB50 (end of Game_Save): lives 1 + [0x009C9F21] % 5, difficulty 0x009C9F20; the credit setting is read
     // directly from 0x009C9F25 by 0x00496B70
-    w.cfg.livesSetting = w.exe.S16(0x004D0EDC + 2 * static_cast<uint32_t>(save.U8(SaveData::kLives) % 5));
+    w.cfg.livesSetting = 1 + save.U8(SaveData::kLives) % 5;  // the lives table is 1..5 (audio-ui.md section 6)
     w.cfg.difficulty = save.U8(SaveData::kDifficulty) % 5;
     const int c = save.S8(SaveData::kCredits);
-    if (!w.cfg.portNetworkRoom) w.cfg.creditSetting = c < 0 ? -1 : c;
+    if (!false) w.cfg.creditSetting = c < 0 ? -1 : c;
 }
 
 void ModesBoot(World::Impl& w) {
     w.modes = std::make_shared<ModesState>();
     w.modes->Load(w);
-    if (w.cfg.applySaveSettings) {  // 0x0040AB50: lives 0x004D0EDC[0x009C9F21], difficulty 0x009C9F20; credits 0x009C9F25
+    if (w.cfg.applySaveSettings) {  // 0x0040AB50: lives 1 + [0x009C9F21] % 5, difficulty 0x009C9F20; credits 0x009C9F25
         const SaveData& s = w.modes->save;
-        w.cfg.livesSetting = w.exe.S16(0x004D0EDC + 2 * static_cast<uint32_t>(s.U8(SaveData::kLives) % 5));
+        w.cfg.livesSetting = 1 + s.U8(SaveData::kLives) % 5;  // the lives table is 1..5
         w.cfg.difficulty = s.U8(SaveData::kDifficulty) % 5;
         const int c = s.S8(SaveData::kCredits);
         // The host selected continues when creating the room; the shared save supplies
         // difficulty/lives, but must not replace that explicit room rule.
-        if (!w.cfg.portNetworkRoom) w.cfg.creditSetting = c < 0 ? -1 : c;
+        if (!false) w.cfg.creditSetting = c < 0 ? -1 : c;
     }
 }
 
 // 0x00496B70: credits a game type gets (original mode 6, training / boss 1, arcade the setting + 1 or free play -1)
 int ModesCredits(World::Impl& w, int entry) {
     if (entry == 1) return 6;
-    if (entry == 3 && w.cfg.portFeatures && !w.cfg.portNetworkRoom) return 0; // per-player entries, not shared continues
+    if (entry == 3 && w.cfg.portFeatures && !false) return 0; // per-player entries, not shared continues
     if (entry > 1 && entry < 4) return 1;
     return w.cfg.creditSetting == -1 ? -1 : w.cfg.creditSetting + 1;
 }
 
 // 0x00496960, a confirmed entry other than arcade / exit (the caller freed the screens: 0x0049ED70, 0x0049DFD0)
 bool ModesMenuConfirm(World::Impl& w, int e) {
-    if (e < 1 || e > 6) return false;
-    if (e <= 3 || e == 6) {
-        w.cfg.portTyping = false;
-        w.ResetTyping();
-    }
-    if (e == 5 && w.cfg.portFeatures) {
-        // Both menu themes open the port's complete tabbed settings directly.
-        // Keep the original mode-12 handlers for exactness, without exposing a second options screen in the port.
-        w.front.nightShiftDisplayPage = 0;
-        ++w.front.nightShiftDisplayRequests;
-        w.SoundCall(World::kOptionFeedback, kOptionSelectSound);
-        return true;
-    }
+    if (e < 2 || e > 3) return false;  // the tod menus confirm 2 (original mode) / 3 (boss mode) only
+    w.cfg.portTyping = false;
+    w.ResetTyping();
     ModesState& m = *w.modes;
-    if (e <= 3) {
-        // 0x009A21C0 = 1, credits 0x00406F60(0x00496B70(e)), 0x009CA08C = e, 0x009A2BBC = 0, sound 0x121A9; the player's
-        // task (later in the list) sees the same trigger / start: Player_TryJoin -> Game_SetState(6)
-        w.front.menuConfirmed = true;
-        if (e == 3) m.bossJoinedPlayers = 0;
-        const int credits = ModesCredits(w, e);
-        if (credits == -1) {
-            w.cfg.freePlay = true;
-            w.cfg.credits = 0;
-        } else {
-            w.cfg.freePlay = false;
-            w.cfg.credits = credits;
-        }
-        w.front.gameType = e;
-        m.a2bbc = 0;
-        w.Sound(0x121A9);
-        if (e == 2 || e == 3) w.front.cheatFlag = 0;  // 0x009C87FC
-        return true;
+    // 0x009A21C0 = 1, credits 0x00406F60(0x00496B70(e)), 0x009CA08C = e, 0x009A2BBC = 0, sound 0x121A9; the player's
+    // task (later in the list) sees the same trigger / start: Player_TryJoin -> Game_SetState(6)
+    w.front.menuConfirmed = true;
+    if (e == 3) m.bossJoinedPlayers = 0;
+    const int credits = ModesCredits(w, e);
+    if (credits == -1) {
+        w.cfg.freePlay = true;
+        w.cfg.credits = 0;
+    } else {
+        w.cfg.freePlay = false;
+        w.cfg.credits = credits;
     }
-    // ranking 8 / options 12 / network 15: Game_SetState, sound 0x121A9
-    static const int kMode[3] = { 8, 12, 15 };
-    w.front.modeRequest = kMode[e - 4];
+    w.front.gameType = e;
+    m.a2bbc = 0;
     w.Sound(0x121A9);
+    w.front.cheatFlag = 0;  // 0x009C87FC
     return true;
-}
-
-// Game_UpdateMode 0x004608A0: the menu modes
-bool ModesFrame(World::Impl& w) {
-    switch (w.gameMode) {
-    case 8:
-        RankFrame(w);
-        return true;
-    case 12:
-        OptionsFrame(w);
-        return true;
-    case 15:
-        NetFrame(w);  // 0x0049F380: the lobby without a network (world_modes_net.cpp)
-        return true;
-    default:
-        return false;
-    }
 }
 
 }  // namespace game

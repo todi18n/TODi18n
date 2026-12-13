@@ -8,7 +8,7 @@
 // Shaders: hlsl_shaders.h compiled at run time to DXBC (shader model 5.1, D3DCompile) on Windows, so the device is
 // created for the D3D12 driver. Vulkan (SPIR-V) / Metal (MSL) need offline-compiled blobs of the same HLSL
 // (SDL_shadercross or DXC -spirv), not available yet: on other platforms device creation fails with a message
-// (notes/agents/platform.md).
+// (the old platform note (removed)).
 
 #include <memory>
 #include <string>

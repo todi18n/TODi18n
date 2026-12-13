@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Plays the Drill Mode in ONE game session, in the order of the 2026-11-15 crash: Special Key 1-3, Reflex 1-3, Speed 1-3, repeated.
 Screens are told apart by tesseract (strip title, dialogs); typing is ctl.py autotype. Start the game first:
-  HOTD2_CTL=/tmp/tod.sock ./run.sh --drill        (Drill selection)       then:  ./drill_session.py [rounds]
+  TOD_CTL=/tmp/tod.sock ./run.sh --drill        (Drill selection)       then:  ./drill_session.py [rounds]
 Stops when the game dies (prints the core file / backtrace hint) or the screen does not change for 60 s."""
 import subprocess, time, re, sys, os, json
 from PIL import Image
@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ocrlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 TMP = os.environ.get('DRILL_TMP', '/tmp')            # scratch dir (screenshots, log); set it when other sessions share this machine
-SOCK = os.environ.get('DRILL_SOCK', TMP + '/tod.sock')  # the game's HOTD2_CTL socket
+SOCK = os.environ.get('DRILL_SOCK', TMP + '/tod.sock')  # the game's TOD_CTL socket
 GAME_PID = int(os.environ.get('GAME_PID', 0))         # the game process of THIS session (else any process called tod)
 CTL = [sys.executable, os.path.join(HERE, 'ctl.py'), '--sock', SOCK]
 ORDER = [('SPECIAL', 1), ('SPECIAL', 2), ('SPECIAL', 3), ('REFLEX', 1), ('REFLEX', 2), ('REFLEX', 3), ('SPEED', 1), ('SPEED', 2), ('SPEED', 3)]

@@ -41,7 +41,7 @@ def parse(path):
     r['end']=p[0]; r['size']=len(b)
     return r
 if __name__=='__main__':
-    r=parse('/home/user/dl/hotd2re-1.9-data/hotd2re/game/typing_reference.bank')
+    r=parse('/home/user/dl/todi18n-1.9-data/todi18n/game/typing_reference.bank')
     print(r['hdr'],r['end'],r['size'])
     print([ (m,len(sc),len(d),len(rt)) for m,sc,d,rt in r['stages']])
     print(len(r['palettes']),len(r['sprites']),len(r['models']),len(r['audio']),[len(x) for x in r['dialogue']],len(r['bindings']),len(r['civ']))

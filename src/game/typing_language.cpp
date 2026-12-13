@@ -30,6 +30,7 @@ struct Language {
     std::map<std::string_view, std::vector<TypingAkshara>> aksharas;   // by text: the FIRST record of that text (a fallback)
     std::map<const char*, std::pair<std::string_view, std::vector<TypingAkshara>>> aksharasAt;   // by record: text storage -> {text, glyphs}
     std::map<std::string_view, std::vector<int>> forms;
+    bool telex = false;                   // `telex 1`: the typed line is Telex (Vietnamese), see DictionaryTelex
     std::map<char32_t, int> symbolGlyph;  // LANG.map: code point -> glyph of the atlas
     std::map<int, char32_t> glyphSymbol;
     // Run-time shaping of words the importer did not shape (user edits): font file, language tag, cluster rules (shape_* lines)
@@ -92,6 +93,7 @@ bool Parse(Language& l, const std::string& code, const std::string& langText) {
             }
         }
         else if (key == "reference_only") { l.atlas.referenceOnly = true; }
+        else if (key == "telex") { l.telex = true; }
         else if (key == "glyphcell") { unsigned cell; int glyph; if (ls >> cell >> glyph) l.cellGlyphs[char(cell)] = glyph; }
         else if (key == "editor_delete") { unsigned cp; if (ls >> std::hex >> cp && cp > 32) l.editorDelete = cp; }
         else if (key == "editor_reset") { unsigned cp; if (ls >> std::hex >> cp && cp > 32) l.editorReset = cp; }
@@ -332,6 +334,8 @@ int TypingLanguageSymbolGlyph(char32_t cp) {
 
 bool TypingLanguageHasSymbolMap() { return !g_lang.symbolGlyph.empty(); }
 
+bool TypingLanguageTelex() { return g_lang.telex; }
+
 std::vector<char32_t> TypingLanguageSymbolList() {
     std::vector<char32_t> out;
     out.reserve(g_lang.symbolGlyph.size());
@@ -346,14 +350,29 @@ char32_t TypingLanguageGlyphSymbol(int glyph) {
 
 std::string_view TypingLanguageCode() { return g_lang.code; }
 
-// Translated voice lines (docs/VOICE-TRANSLATION.md): LANG/voice/<path after "TypingSound/voice/"> next to LANG.lang, e.g.
-// "TypingSound/voice/org/tod_l1r_1_001.wav" -> lang/de/voice/org/tod_l1r_1_001.wav.
+// Translated voice lines (docs/VOICE-TRANSLATION.md): LANG/voice/<path after "sound/voice/"> next to LANG.lang, e.g.
+// "sound/voice/org/tod_l1r_1_001.wav" -> lang/de/voice/org/tod_l1r_1_001.wav.
+static std::string g_voiceDirectory;  // GAME/voice (generated recordings); empty until the game folder is known
+void TypingVoiceSetDirectory(const std::string& directory) { g_voiceDirectory = directory; }
+
 std::string TypingVoiceOverride(std::string_view soundPath) {
-    constexpr std::string_view kPrefix = "TypingSound/voice/";
-    if (g_lang.code.empty() || soundPath.substr(0, kPrefix.size()) != kPrefix) return {};
-    const std::string_view rel = soundPath.substr(kPrefix.size());
+    // The bank's paths are "sound/voice/org/x.wav"; the exe's voice table gives "Sound\\Voice\\ORG\\X.WAV" (some records with a
+    // doubled backslash): fold both to the lower-case slash form the language folders use.
+    std::string path;
+    for (char c : soundPath) {
+        if (c == '\\') c = '/';
+        if (c == '/' && !path.empty() && path.back() == '/') continue;
+        path += static_cast<char>(c >= 'A' && c <= 'Z' ? c + 32 : c);
+    }
+    constexpr std::string_view kPrefix = "sound/voice/";
+    if (g_lang.code.empty() || std::string_view(path).substr(0, kPrefix.size()) != kPrefix) return {};
+    const std::string_view rel = std::string_view(path).substr(kPrefix.size());
     if (rel.find("..") != std::string_view::npos) return {};
     std::error_code ec;
+    if (!g_voiceDirectory.empty()) {
+        const std::filesystem::path own = std::filesystem::path(g_voiceDirectory) / g_lang.code / std::string(rel);
+        if (std::filesystem::is_regular_file(own, ec)) return own.string();
+    }
     const std::filesystem::path file = std::filesystem::path(g_directory) / g_lang.code / "voice" / std::string(rel);
     return std::filesystem::is_regular_file(file, ec) ? file.string() : std::string();
 }
@@ -473,7 +492,11 @@ char TypingLanguageKeyCell(char latin) {
 char TypingLanguageCell(char32_t codepoint) {
     if (g_lang.code.empty()) return 0;
     const auto at = g_lang.cells.find(codepoint);
-    return at == g_lang.cells.end() ? 0 : at->second;
+    if (at != g_lang.cells.end()) return at->second;
+    // A Latin language takes the cells of some ASCII characters for its letters (French: the digits and $ @ / # % & * " ( ) :). Such a
+    // character is still typable as the cell with bit 7 set, which the game draws as the plain ASCII character (world_typing_hud.cpp).
+    if (g_lang.hasOverlay && codepoint >= 33 && codepoint <= 126 && TypingLanguageReserved(char(codepoint))) return char(codepoint | 0x80);
+    return 0;
 }
 
 const TypingGlyphAtlas* TypingLanguageAtlas() { return g_lang.hasAtlas ? &g_lang.atlas : nullptr; }

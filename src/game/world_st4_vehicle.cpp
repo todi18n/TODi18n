@@ -1,7 +1,7 @@
-// game::World - vehicle (actor type 0x13, world_st3_vehicle.cpp) motions first reached in stage 4 (0x00440190 table):
-// mode 2 = 0x004408A0 (the boss's truck on camera path 0x175, its doors 0x952 / 0x953 swinging open), mode 3 =
-// 0x00440AD0 (fading out to 0.7 and back, draw mode 9), mode 4 = 0x00440C20 (path 0x176 with a fire, then the prop
-// animations 0x1CD / 0x1CC of prop skeleton 0x15). Verification: notes/agents/stage4b.md.
+// game::World - vehicle (actor type 0x13, world_st3_vehicle.cpp) motions first reached in stage 4 (Tod_e dispatcher table):
+// mode 2 = 0x0042DBD0 (the boss's truck on camera path 0x197, its doors 0x983 / 0x984 swinging open), mode 3 =
+// fade out to 0.7 and back (draw mode 9), mode 4 = 0x0042DF70 (path 0x198 with a fire), mode 5 = 0x0042E1E0 (path 0x199).
+// Verification: the old stage4b note (removed).
 
 #include <cmath>
 #include <cstring>
@@ -18,6 +18,9 @@ float F32(const ExeImage& exe, uint32_t va) {
     exe.Read(va, &f, 4);
     return f;
 }
+
+// the running camera as the Tod_e script id (the bank may run a camera as 0x4000 + id)
+int TodCamId(int running) { return running >= 0x4000 ? running - 0x4000 : running; }
 
 float Bits(uint32_t u) {
     float f;
@@ -40,7 +43,7 @@ float AsFloat(int i) {
 void PathPose(World::Impl& w, EnemyTask& v, int path, int tick) {
     float p[3] = {}, tg[3] = {};
     int roll = 0;
-    if (!w.cameraBank.Evaluate(PathKey(w.typingReferenceActive, path), static_cast<float>(tick), p, tg, &roll, false)) {  // (TOD: path + 0x22, Todus.exe 0x0042E170 / 0x0042E3A0)
+    if (!w.cameraBank.Evaluate(path, static_cast<float>(tick), p, tg, &roll, false)) {  // 0x0042D460
         w.Note("camera path " + std::to_string(path) + " not evaluated (0x004042D0)");
         return;
     }
@@ -57,16 +60,16 @@ Mat4 Frame(const EnemyTask& v) {  // translate, RotX(+0x64), RotZ(+0x6C), RotY(+
     return m;
 }
 
-// 0x004408A0 (mode 2): data {door yaw 0x952, door yaw 0x953, step}
+// 0x0042DBD0 (mode 2): data {door yaw 0x983, door yaw 0x984, step}
 void Motion2(World::Impl& w, EnemyTask& v, int mode, int16_t& state, int* d) {
     const CameraDirector& cd = w.runner->camera;
     switch (state) {
     case 0:
         if (mode == 9) {
-            PathPose(w, v, 0x175, 0x168);
-            d[0] = w.exe.S16(0x00592744) + 0xC000;
-            d[1] = 0xC000 - w.exe.S16(0x00592744);
-            if (cd.camId == Cam(w.typingReferenceActive, 0xBD, 0xCD)) v.rot[1] += 0x8000;
+            PathPose(w, v, 0x197, 0x168);
+            d[0] = w.exe.S16(0x0059CA1C) + 0xC000;
+            d[1] = 0xC000 - w.exe.S16(0x0059CA1C);
+            if (TodCamId(cd.camId) == 0xCD) v.rot[1] += 0x8000;
             state = 4;
             break;
         }
@@ -77,25 +80,25 @@ void Motion2(World::Impl& w, EnemyTask& v, int mode, int16_t& state, int* d) {
         [[fallthrough]];
     case 1:
         if (cd.tick < 0xBE) {
-            PathPose(w, v, 0x175, 0xBE);
+            PathPose(w, v, 0x197, 0xBE);
         } else if (cd.tick < 0x169) {
             if (cd.tick == 0x15E) w.Sound(0xB16A9);
-            PathPose(w, v, 0x175, cd.tick);
+            PathPose(w, v, 0x197, cd.tick);
         } else {
-            PathPose(w, v, 0x175, 0x168);
+            PathPose(w, v, 0x197, 0x168);
             ++state;
         }
-        if (cd.camId == Cam(w.typingReferenceActive, 0xBB, 0xCB)) v.rot[1] += 0x8000;
+        if (TodCamId(cd.camId) == 0xCB) v.rot[1] += 0x8000;
         break;
     case 2:
-        if ((cd.camId == Cam(w.typingReferenceActive, 0xB4, 0xC4) || cd.camId == Cam(w.typingReferenceActive, 0xBC, 0xCC)) && 0xFA <= cd.tick) {
+        if ((TodCamId(cd.camId) == 0xC4 || TodCamId(cd.camId) == 0xCC) && 0xFA <= cd.tick) {
             w.Sound(0x2316A9);
             ++state;
         }
         break;
     case 3: {
         const int i = d[2];
-        const int a = w.exe.S16(0x005926D0 + static_cast<uint32_t>(i) * 2);
+        const int a = w.exe.S16(0x0059C9A8 + static_cast<uint32_t>(i) * 2);
         d[0] = a + 0xC000;
         d[1] = 0xC000 - a;
         d[2] = i + 1;
@@ -109,35 +112,35 @@ void Motion2(World::Impl& w, EnemyTask& v, int mode, int16_t& state, int* d) {
     Mat4 m = f;
     mx::Translate(m, Bits(0x41DDA3D7), Bits(0xC1F0A234), Bits(0xC1C6D326));
     mx::RotY(m, d[0]);
-    w.Draw(0x952, m);
+    w.Draw(0x983, m);
     m = f;
     mx::Translate(m, Bits(0x41DDA3D7), Bits(0xC1F0A234), Bits(0x41C96F69));
     mx::RotY(m, d[1]);
-    w.Draw(0x953, m);
+    w.Draw(0x984, m);
 }
 
-// 0x00440AD0 (mode 3): data {counter 0x958.., timer}; fades (ctl +0x18) to 0.7, holds until camera tick 0x1DF + 0xB9
+// (mode 3): data {counter 0x989.., timer}; fades (ctl +0x18) to 0.7, holds until camera tick 0x1DF + 0xB9
 // frames, back to 1, then the task ends; draw mode 9 after the first frame
 int Motion3(World::Impl& w, int16_t& state, float& alpha, uint8_t& drawMode, int* d) {
     drawMode = 9;
     switch (state) {
     case 0:
-        d[0] = 0x958;
+        d[0] = 0x989;
         ++state;
         alpha = 1.0f;
         w.Sound(0x2F1BA9);
         drawMode = 8;
         return 1;
     case 1:
-        if (d[0] < 0x95D) {
+        if (d[0] < 0x98E) {
             ++d[0];
             return 1;
         }
         break;
     case 2: {
-        const float a = alpha - F32(w.exe, 0x005644F8);
+        const float a = alpha - F32(w.exe, 0x004DBC78);
         alpha = a;
-        if (a <= F32(w.exe, 0x005644F4)) {
+        if (a <= F32(w.exe, 0x004E2174)) {
             alpha = Bits(0x3F333333);
             ++state;
         }
@@ -156,14 +159,14 @@ int Motion3(World::Impl& w, int16_t& state, float& alpha, uint8_t& drawMode, int
         return 1;
     }
     case 5: {
-        const float a = alpha + F32(w.exe, 0x005644F8);
+        const float a = alpha + F32(w.exe, 0x004DBC78);
         alpha = a;
         if (a < 1.0f) return 1;
         alpha = 1.0f;
         break;
     }
     case 6:
-        if (0x958 < d[0]) {
+        if (0x989 < d[0]) {
             --d[0];
             return 1;
         }
@@ -179,53 +182,22 @@ int Motion3(World::Impl& w, int16_t& state, float& alpha, uint8_t& drawMode, int
     return 1;
 }
 
-// 0x00440C20 (mode 4): data = prop animation {skeleton 0x15, motion 0x1CD, frame, prevFrame} + [0x15] fire model
+// 0x0042DF70 (mode 4): path 0x198 with the fire (states 0 / 1); states 2..6 just count up (nothing else is run)
 void Motion4(World::Impl& w, EnemyTask& v, int mode, int16_t& state, int16_t& model, int* d) {
-    const CameraDirector& cd = w.runner->camera;
-    const int tick = cd.tick;
-    const int end = static_cast<int>(w.exe.U32(0x00577310));
+    const int tick = w.runner->camera.tick;
+    const int end = static_cast<int>(w.exe.U32(0x00593800));
     auto offset = [&] {
-        v.pos[0] = v.pos[0] - F32(w.exe, 0x00564508);
-        v.pos[1] = v.pos[1] - F32(w.exe, 0x00564504);
-        v.pos[2] = v.pos[2] + F32(w.exe, 0x00564500);
+        v.pos[0] = v.pos[0] - F32(w.exe, 0x004E2184);
+        v.pos[1] = v.pos[1] - F32(w.exe, 0x004E2180);
+        v.pos[2] = v.pos[2] + F32(w.exe, 0x004E217C);
     };
-    auto prop = [&](uint32_t x, uint32_t y, uint32_t z) {
-        if (!w.MotionResident(d[1])) return;  // 0x009A37E4[motion * 4] == 2
-        Mat4 m = Mat4::Identity();
-        mx::Translate(m, Bits(x), Bits(y), Bits(z));
-        PropAnim a;
-        a.skeleton = d[0];
-        a.motion = d[1];
-        a.frame = d[2];
-        a.prevFrame = d[3];
-        if (const Motion* mo = w.PropMotion(a.motion)) {
-            for (const PropDraw& p : PropPose(w.PropSkel(a.skeleton), *mo, a, m)) {  // 0x0040DD90
-                if (p.approx) w.Note("prop skeleton big-angle interpolation (0x00412750) approximated");
-                w.Draw(p.model, p.world);
-            }
-        }
-        d[2] = a.frame;
-        d[3] = a.prevFrame;
-    };
-    auto next = [&] {
-        d[2] = 0;
-        d[3] = 0;
-        ++state;
-    };
-    // Todus.exe 0x0042E4F0 (mode 4): the same path run and fire (state 0 / 1; 0x198 = path 0x176 + 0x22), then nothing: the camera wait of state 2 and the
-    // prop animations of states 3..6 (the truck's crash, 0x1CC / 0x1CD) are gone; the state just counts up to 7 (jump table 0x0042E740).
-    if (w.typingReferenceActive && state >= 2) {
-        if (state < 7) ++state;
-        if (tick == 0x38E) model = 0x954;
-        return;
-    }
     switch (state) {
     case 0:
         d[0] = 0x15;
-        d[1] = 0x1CD;
-        d[0x15] = 0x1AF0;
+        d[1] = 500;
+        d[0x15] = 0x1E36;
         if (mode == 7) {
-            PathPose(w, v, 0x176, end);
+            PathPose(w, v, 0x198, end);
             offset();
             state = 2;
             break;
@@ -234,8 +206,8 @@ void Motion4(World::Impl& w, EnemyTask& v, int mode, int16_t& state, int16_t& mo
         ++state;
         [[fallthrough]];
     case 1: {
-        if (w.shakeTimer < 0x1E) w.shakeTimer = 0x28;  // 0x009C8E8C
-        PathPose(w, v, 0x176, tick);
+        if (w.shakeTimer < 0x1E) w.shakeTimer = 0x28;  // 0x00A3702C
+        PathPose(w, v, 0x198, tick);
         if (tick == end - 0x1E) {
             w.Sound(0x1B1BA9);
             w.Sound(0x1C1BA9);
@@ -243,95 +215,47 @@ void Motion4(World::Impl& w, EnemyTask& v, int mode, int16_t& state, int16_t& mo
         if (end <= tick) ++state;
         offset();
         float s;
-        if (tick < 100) s = static_cast<float>(tick) * F32(w.exe, 0x0055D230);
+        if (tick < 100) s = static_cast<float>(tick) * F32(w.exe, 0x004DB158);
         else if (tick < 0x96) s = 10.0f;
-        else s = (static_cast<float>(end - tick) / static_cast<float>(end - 0x96)) * F32(w.exe, 0x005644FC) + F32(w.exe, 0x004C49C0);
+        else s = (static_cast<float>(end - tick) / static_cast<float>(end - 0x96)) * F32(w.exe, 0x004E2178) + F32(w.exe, 0x004DA4C4);
         Mat4 m = Mat4::Identity();
         mx::Translate(m, Bits(0xC1C80000), Bits(0x422C0000), Bits(0xC4CB2000));
-        mx::RotY(m, w.cam.yaw);  // 0x009A60D0[context]
+        mx::RotY(m, w.cam.yaw);  // 0x00A101D0[context]
         mx::Translate(m, 0.0f, s + s, 0.0f);
         mx::Scale(m, 30.0f, s, 1.0f);
         w.Draw(d[0x15], m);
-        if (0x1AF9 < ++d[0x15]) d[0x15] = 0x1AF0;
+        if (0x1E3F < ++d[0x15]) d[0x15] = 0x1E36;
         break;
     }
     case 2:
-        if (cd.camId == 0xB9 && 0xE7 <= tick) next();
-        break;
     case 3:
-        if (tick == 0x1CC) {
-            w.shakeTimer = 0x28;
-            w.Sound(0x1E1BA9);
-            ++state;
-        }
-        [[fallthrough]];
     case 4:
-        if (tick < 600) {
-            prop(0x4397AC57, 0x4229F0D8, 0xC4D2B0F6);
-            if (d[2] < w.MotionTicks(d[1]) - 2 && 0x1D5 < tick) ++d[2];
-        } else if (799 < tick) {
-            d[1] = 0x1CC;
-            next();
-        }
-        break;
     case 5:
-        if (tick == 0x3C0) {
-            w.shakeTimer = 0x28;
-            w.Sound(0x1E1BA9);
-            ++state;
-        }
-        [[fallthrough]];
     case 6:
-        prop(0x43A364F4, 0x4229F0D8, 0xC4F7DE46);
-        if (d[2] < w.MotionTicks(d[1]) - 2 && 0x3CA <= tick) ++d[2];
+        ++state;
         break;
     default:
         break;
     }
-    if (tick == 0x38E) model = 0x954;
+    if (tick == 0x38E) model = 0x985;
 }
 
-// 0x00441000 (modes 5 / 8; mode 8 = boss mode's stage-4 scene 29 start, at the path's end): path 0x177 with the fire,
-// then the prop animations 0x1CC / 0x1CD of prop skeleton 0x18 at two places (turned 0x8000)
+// 0x0042E1E0 (modes 5 / 8; mode 8 = boss mode's stage-4 scene 29 start, at the path's end): path 0x199 with the fire;
+// states 2..6 just count up
 void Motion5(World::Impl& w, EnemyTask& v, int mode, int16_t& state, int* d) {
-    const CameraDirector& cd = w.runner->camera;
-    const int tick = cd.tick;
-    const int end = static_cast<int>(w.exe.U32(0x00577314));
+    const int tick = w.runner->camera.tick;
+    const int end = static_cast<int>(w.exe.U32(0x00593804));
     auto offset = [&] {
-        v.pos[0] = v.pos[0] + F32(w.exe, 0x00564510);
-        v.pos[2] = v.pos[2] + F32(w.exe, 0x0056450C);
+        v.pos[0] = v.pos[0] + F32(w.exe, 0x004E218C);
+        v.pos[2] = v.pos[2] + F32(w.exe, 0x004E2188);
     };
-    auto prop = [&](uint32_t x, uint32_t y, uint32_t z) {
-        if (!w.MotionResident(d[1])) return;  // 0x009A37E4[motion * 4] == 2
-        Mat4 m = Mat4::Identity();
-        mx::Translate(m, Bits(x), Bits(y), Bits(z));
-        mx::RotY(m, 0x8000);
-        PropAnim a;
-        a.skeleton = d[0];
-        a.motion = d[1];
-        a.frame = d[2];
-        a.prevFrame = d[3];
-        if (const Motion* mo = w.PropMotion(a.motion)) {
-            for (const PropDraw& p : PropPose(w.PropSkel(a.skeleton), *mo, a, m)) {  // 0x0040DD90
-                if (p.approx) w.Note("prop skeleton big-angle interpolation (0x00412750) approximated");
-                w.Draw(p.model, p.world);
-            }
-        }
-        d[2] = a.frame;
-        d[3] = a.prevFrame;
-    };
-    // Todus.exe 0x0042E760 (mode 5): as mode 4, nothing after the path run (0x199 = path 0x177 + 0x22; table 0x0042E980).
-    if (w.typingReferenceActive && state >= 2) {
-        if (state < 7) ++state;
-        return;
-    }
     switch (state) {
     case 0:
         d[0] = 0x18;
-        d[1] = 0x1CC;
-        d[0x15] = 0x1AF0;
+        d[1] = 499;
+        d[0x15] = 0x1E36;
         if (mode == 8) {
-            PathPose(w, v, 0x177, end);
+            PathPose(w, v, 0x199, end);
             offset();
             state = 2;
             return;
@@ -340,8 +264,8 @@ void Motion5(World::Impl& w, EnemyTask& v, int mode, int16_t& state, int* d) {
         ++state;
         [[fallthrough]];
     case 1: {
-        if (w.shakeTimer < 0x1E) w.shakeTimer = 0x28;  // 0x009C8E8C
-        PathPose(w, v, 0x177, tick);
+        if (w.shakeTimer < 0x1E) w.shakeTimer = 0x28;  // 0x00A3702C
+        PathPose(w, v, 0x199, tick);
         if (tick == end - 0x1E) {
             w.Sound(0x1B1BA9);
             w.Sound(0x1C1BA9);
@@ -349,53 +273,24 @@ void Motion5(World::Impl& w, EnemyTask& v, int mode, int16_t& state, int* d) {
         if (end <= tick) ++state;
         offset();
         float s;
-        if (tick < 100) s = static_cast<float>(tick) * F32(w.exe, 0x0055D230);
+        if (tick < 100) s = static_cast<float>(tick) * F32(w.exe, 0x004DB158);
         else if (tick < 0x96) s = 10.0f;
-        else s = (static_cast<float>(end - tick) / static_cast<float>(end - 0x96)) * F32(w.exe, 0x005644FC) + F32(w.exe, 0x004C49C0);
+        else s = (static_cast<float>(end - tick) / static_cast<float>(end - 0x96)) * F32(w.exe, 0x004E2178) + F32(w.exe, 0x004DA4C4);
         Mat4 m = Mat4::Identity();
         mx::Translate(m, Bits(0xC3B18000), Bits(0x422C0000), Bits(0xC4CB2000));
-        mx::RotY(m, w.cam.yaw);  // 0x009A60D0[context]
+        mx::RotY(m, w.cam.yaw);  // 0x00A101D0[context]
         mx::Translate(m, 0.0f, s + s, 0.0f);
         mx::Scale(m, 30.0f, s, 1.0f);
         w.Draw(d[0x15], m);
-        if (0x1AF9 < ++d[0x15]) d[0x15] = 0x1AF0;
+        if (0x1E3F < ++d[0x15]) d[0x15] = 0x1E36;
         return;
     }
     case 2:
-        if (cd.camId == 0xC1 && 0x1C2 < tick) {
-            d[2] = 0;
-            d[3] = 0;
-            ++state;
-        }
-        return;
     case 3:
-        if (tick == 0x208) {
-            w.shakeTimer = 0x28;
-            w.Sound(0x1E1BA9);
-            ++state;
-        }
-        [[fallthrough]];
     case 4:
-        if (tick < 0x28A) {
-            prop(0xC3684FDF, 0x4229F4F1, 0xC4E4ADC3);
-            if (d[2] < w.MotionTicks(d[1]) - 2 && 0x211 < tick) ++d[2];
-        } else if (799 < tick) {
-            d[1] = 0x1CD;
-            d[2] = 0;
-            d[3] = 0;
-            ++state;
-        }
-        return;
     case 5:
-        if (tick == 0x3CA) {
-            w.shakeTimer = 0x28;
-            w.Sound(0x1E1BA9);
-            ++state;
-        }
-        [[fallthrough]];
     case 6:
-        prop(0xC3BADEFA, 0x4229F4F1, 0xC5034000);
-        if (d[2] < w.MotionTicks(d[1]) - 2 && 0x3D3 < tick) ++d[2];
+        ++state;
         return;
     default:
         return;
@@ -408,7 +303,7 @@ int World::Impl::VehicleMotionSt4(EnemyTask& v, int mode, int16_t& state, float&
                                   int* data) {
     (void)AsInt;
     (void)AsFloat;
-    if (static const bool runLog = getenv("HOTD2_RUNLOG") != nullptr; runLog) {  // debug: first call per vehicle mode / state
+    if (static const bool runLog = getenv("TOD_RUNLOG") != nullptr; runLog) {  // debug: first call per vehicle mode / state
         static std::set<std::pair<int, int>> seen;
         if (seen.insert({ mode, state }).second)
             fprintf(stderr, "VEHMODE mode %d state %d frame %d stage %d scene %d cam %X tick %d\n", mode, state, frame, cfg.eventMode, runner->scene,

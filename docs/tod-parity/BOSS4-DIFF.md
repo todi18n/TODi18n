@@ -28,7 +28,7 @@ fuzzy pairs it also includes alignment noise, so read the diff before trusting i
 ## Findings ported (s63, 2026-11-15)
 
 Measured in the original (Arcade chapter 4 and Boss mode `STRENGTH_A`, warp 8 + autotype, `~/s63-work/mon2.log`: ctl block 0x816028, anim 0x816024,
-motion = anim +0x20, camera id / tick 0xA0FD98 / 0xA12DB0) and in the port (`HOTD2_BOSS4_DEBUG=1`, `HOTD2_BOSS4_TRACE=1` per-frame line `b4t`).
+motion = anim +0x20, camera id / tick 0xA0FD98 / 0xA12DB0) and in the port (`TOD_BOSS4_DEBUG=1`, `TOD_BOSS4_TRACE=1` per-frame line `b4t`).
 
 - **TOD numbers the boss motions two above the port's bank** (`0x6B..0x7C` -> `0x6D..0x7E`; every motion constant of the exact pairs differs by +2:
   state 0 `0x6B` -> `0x6D`, flinch `0x73` -> `0x75`, death `0x69` -> `0x6B`, spawn `0x7C` -> `0x7E`, node-5 model `0x444` -> `0x475` is the model renumbering).

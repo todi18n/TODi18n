@@ -1,0 +1,39 @@
+# Turkish language profile; see lang/de.toml for the field descriptions.
+
+name = "Türkçe"
+menu = "Turkish"
+weight = 6
+
+# q, w and x are not part of the Turkish alphabet, so their cells hold the
+# letters with a case pair; the game then picks the cell for the case shown.
+# The game draws the g p q y cells lower than the others; todpatch.py
+# extends that to the w and x cells, so ğ ç ş take q w x and hang below the
+# line, while ö and ü sit on symbol cells.
+[letters]
+"ö" = { cell = "@", base = "o", marks = ["diaeresis"], case = "Ö" }
+"Ö" = { cell = "/", base = "O", marks = ["diaeresis"], case = "ö" }
+"ü" = { cell = "#", base = "u", marks = ["diaeresis"], case = "Ü" }
+"Ü" = { cell = "$", base = "U", marks = ["diaeresis"], case = "ü" }
+"ş" = { cell = "x", base = "s", marks = ["cedilla"], case = "Ş" }
+"Ş" = { cell = "X", base = "S", marks = ["cedilla"], case = "ş" }
+"ç" = { cell = "w", base = "c", marks = ["cedilla"], case = "Ç" }
+"Ç" = { cell = "W", base = "C", marks = ["cedilla"], case = "ç" }
+"ğ" = { cell = "q", base = "g", marks = ["breve"], case = "Ğ" }
+"Ğ" = { cell = "Q", base = "G", marks = ["breve"], case = "ğ" }
+# dotless ı pairs with the plain I, dotted İ with the plain i
+"ı" = { cell = "%", base = "i", marks = ["dotless"], case = "I" }
+"İ" = { cell = "&", base = "I", marks = ["dot_above"], case = "i" }
+
+[ascii]
+"ö" = "o"
+"Ö" = "O"
+"ü" = "u"
+"Ü" = "U"
+"ş" = "s"
+"Ş" = "S"
+"ç" = "c"
+"Ç" = "C"
+"ğ" = "g"
+"Ğ" = "G"
+"ı" = "i"
+"İ" = "I"

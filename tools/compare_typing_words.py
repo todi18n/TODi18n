@@ -1,7 +1,7 @@
 """Compare the port's kWords/kBanks with an original word dir dumped by todi18n's todwords.py (dump to *.txt).
 Usage: compare_typing_words.py DIR_WITH_TXT. Reads local game data only; prints counts and short samples."""
 import re, sys, os, collections
-inc=open(os.path.expanduser('~/projects/hotd2-re/src/game/typing_word_data.inc'),encoding='latin1').read()
+inc=open(os.path.expanduser('~/projects/todi18n/src/game/typing_word_data.inc'),encoding='latin1').read()
 words=[]
 for m in re.finditer(r'^\s*\{(\d+), (\d+), "((?:[^"\\]|\\.)*)", "', inc, re.M):
     t=m.group(3).replace('\\"','"').replace('\\\\','\\')

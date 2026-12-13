@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "game/tod_globals.h"
 #include "game/anim.h"
 #include "game/camera.h"
 #include "game/camera_ids.h"
@@ -21,10 +22,10 @@
 #include "game/event.h"
 #include "game/event_runner.h"
 #include "game/exe_image.h"
+#include "game/tod_tables.h"
 #include "game/props.h"
 #include "game/rng.h"
 #include "game/shoot_camera.h"
-#include "game/shooting.h"
 #include "game/stage.h"
 #include "game/tod_screen_ids.h"
 #include "game/task.h"
@@ -33,24 +34,26 @@
 #include "game/config_ui.h"
 #include "game/language_menu.h"
 #include "game/world_typing_drill.h"
+#include "game/typing_score_ui.h"
 #include "game/world_typing_drill_game.h"
 
 namespace game {
 
-// Original task function addresses (the capture's K-line ids).
+// Task function ids. Tod_e addresses where the actor type table 0x005A20D8 (Actor_InitTypeTable) is compared against them (enemy
+// create/update, kTypeVehicleEnemy, kTypeCivilian); the other values are still the Hod2 capture ids, used only as task identities.
 namespace fn {
 constexpr uint32_t kEvtInit = 0x0045ECB0, kEvt = 0x0045ECC0, kEnvInterp = 0x0040AD90, kCamera = 0x004022B0,
                    kSky = 0x004132D0, kRail = 0x00414F10, kPlayerInit = 0x004145C0, kPlayer = 0x00413E90,
                    kPlayerCount = 0x00414F40, kLetterbox = 0x00413970, kAltModels = 0x00480970,
                    kStageDraw = 0x00401260, kRain = 0x004136A0, kLockOn = 0x00408DD0, kAttackOrder = 0x004090B0,
-                   kCollision = 0x00406010, kHit = 0x004044A0, kDemoTimer = 0x00426960, kEnemyCreate = 0x00452DA0,
-                   kEnemy = 0x004533F0, kEffect = 0x00407A70, kSpark = 0x004667A0, kHanging = 0x00473CF0,
+                   kCollision = 0x00406010, kHit = 0x004044A0, kEnemyCreate = 0x004415D0,
+                   kEnemy = 0x00441CB0, kEffect = 0x00407A70, kSpark = 0x004667A0, kHanging = 0x00473CF0,
                    kBreakable = 0x00465FB0, kDecor = 0x0046DAB0, kAnimated = 0x00474120, kKomono = 0x00461CD0,
                    kType44 = 0x00472B10, kType33 = 0x00432FF0, kType33State3 = 0x00433AC0,
                    // player task functions (0x00579CD0[state * 5] / 0x00579DE8 rows)
                    kPlayerJoin = 0x00413DB0, kPlayerIdle = 0x004145F0, kPlayerContInit = 0x00414200,
                    kPlayerCont = 0x00414280, kPlayerOut = 0x00414420, kPlayerOut2 = 0x004144C0,
-                   // two players / continue (world_player.cpp, notes/agents/twoplayer.md)
+                   // two players / continue (world_player.cpp, the old twoplayer note (removed))
                    kPlayerRejoin = 0x00413DE0,   // state 1: continue accepted (row 1)
                    kPlayerRow2 = 0x00413E40,     // state 2 (row 2)
                    kPlayerJoinLate = 0x00413E50, // state 3: joined during the game (row 3)
@@ -58,6 +61,8 @@ constexpr uint32_t kEvtInit = 0x0045ECB0, kEvt = 0x0045ECC0, kEnvInterp = 0x0040
                    kPlayerWait = 0x00414690,     // state 10: then the saved state (+0x48)
                    kPlayerNone = 0x0041EBB0,     // no-op (0x00414520 state 7)
                    kPlayerContRestart = 0x00414250,  // continue countdown restarted (0x004141D0)
+                   // Tod_e actor type table 0x005A20D8 functions the spawn paths compare the record's type function with (types 0x30 / 0x18 / 0x10)
+                   kTypeEnemy = 0x004415D0, kTypeVehicleEnemy = 0x0044BC60, kTypeCivilian = 0x0047EFE0,
                    kSkipWatch = 0x00435F20, kSkipWatch2 = 0x00435F40, kSkipWatch3 = 0x00435FA0;
 }  // namespace fn
 
@@ -106,6 +111,7 @@ struct ActorTask : WTask {
     int typingPlayer = 0;
     int typingPickupItem = 0;
     uint32_t typingRevision = 0;
+    uint32_t typingMaxWords = 0;  // 0 = by actor type; else the number of words the prop takes (an item barrel: one, the typed hit breaks it)
     // Reference: explicit word-post registration, separate from gun collision.
     // Preserve the event source because identical props from type 0x44 do not
     // inherit the typing words of generic komono type 0x41.
@@ -336,9 +342,13 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
         uint64_t startingErrors = 0;
         std::vector<uint32_t> records;
         std::vector<uint32_t> enemies;
+        std::vector<uint32_t> ended;  // serials already ended by the result (a zombie that spawned that frame re-initialises its hp afterwards)
         std::vector<int> weighted;
     } typingChallenge;
     int typingSavedRank = 0;          // reference A372A8: rank before the most recent item
+    // the last word-list request (Tod_e 0x8349A4 / 0x8349A8, written only by FUN_004B00F0, so it survives stages); Player_JoinInit re-issues it
+    int typingLastGroup = 0, typingLastSelector = 0;
+    bool typingLastValid = false;
     int typingRankClears = 0;         // reference A372A4: scene clears before rank restoration
     ExeImage exe;
     EventMemory mem;
@@ -428,7 +438,11 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
     decltype(typingHud) typingHud2;
     unsigned typingGradeProgress2 = 0;
     int typingPlayer = 0;
+    bool typingPlayed[2] = {false,false};   // 0xA0FCEC / 0xA0FEF4: the player took part in this run (set when it joins)
     uint8_t typingItemKeys[2] = {};
+    int molotovCount = -1;    // 0x00834A00 while the molotov runs (-1: off); counts the frames without a selected word, ends past 0x3C (0x004B1370)
+    int acidPhase = -1, acidFrames = 0;  // the acid task 0x004B1400 (state, 0x38 counter); -1: off
+    int itemFlameFrames = 0;  // Tod_e 0x004ACF30 case 0x13: item effect 0x800 of 0x00A372B0 (molotov), about 60 frames (0x004B1370 ends it)
     TypingModeController& TypingController(int p) { return p == typingPlayer ? typing : typing2; }
     const TypingModeController& TypingController(int p) const { return p == typingPlayer ? typing : typing2; }
     void SwapTypingPlayer();
@@ -440,6 +454,7 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
     int typingAttackDelay = 0;  // Reference 0x005E53D8, shared attack grace counter
     int typingAttractDemo = -1; // Isolated preview: PC demo script variant, with native typing controls.
     bool typingResultsActive = false;
+    struct ChapterName { bool active = false; std::string name, text; int state = 0; } typingChapterName;   // AC Chapter Result ranking name entry
     struct TypingChapterChooser {
         bool active = false;
         int selected = 0, remaining = 720;
@@ -535,11 +550,6 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
         int16_t lives = 0;          // +0x06
         int16_t livesShown = 0;     // +0x08
         int score = 0;              // +0x0C
-        float aim[2] = {};          // +0x10 / +0x14
-        int pending = 0;            // +0x18
-        int16_t ammo = 0;           // +0x1C
-        int16_t empty = 0;          // +0x1E
-        int16_t reloadBlink = 0;    // +0x20
         int16_t streak = 0;         // +0x22
         int16_t shots = 0, hits = 0;  // +0x24 / +0x26
         int32_t outTimer = 0;       // +0x28 (state 6 "game over" display: 0x78 frames, 0x00414420 / 0x004144C0)
@@ -550,35 +560,16 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
         int16_t hitShake = 0;       // +0x70 (1: Player_HitShake restarts) / +0x72 hit kind
         int16_t hitKind = 0;
         uint32_t cb7C = 0, cb80 = 0;  // +0x7C / +0x80 per-state callbacks (0x00579DE8 rows)
-        float crosshair[2] = {};    // +0xE8 / +0xEC
-        bool crosshairOn = false;
         uint32_t flags12C = 0;      // +0x12C
         int8_t deviceKind = -1;     // +0x124
         int8_t inputKind = 0;       // +0x125 (1 gun, 0 pad, -1 none)
         int hitTimer = 0;           // 0x009C8E08[p]
-        float ammoAnim = 0;         // 0x007C2120[p] (ammo HUD scale while the letterbox opens)
         struct Overlay {            // 0x009A26C0 + p * 0x14 (damage overlay model, 0x00417440 / 0x00417300)
             int active = 0, timer = 0, kind = 0, route = 0;
             float x = 0;
         } overlay;
-        GunRecord gun;              // 0x009C8FC0 + p * 0x28
-        ShotRay ray;                // 0x009A2CB8 + p * 0x68 (view part)
-        bool firedThisFrame = false;
         int32_t contShown = -1;     // per-player CONTINUE drawn this frame (0x00416880 / 0x004168C0 from 0x00414280):
                                     // +0x68 as drawn; -1 none (WorldHud::Player::continueShown)
-        // muzzle flashes 0x009A2960 and tracers 0x009A2460 (rings of 6, index 0x009CA09C[p]), Shot_SpawnTracer
-        // 0x00416F70 / drawn by 0x00416B00
-        struct Flash {
-            bool active = false;
-            float pos[3] = {};  // view space
-            int pitch = 0, yaw = 0, counter = 0, type = 0;
-        } flash[6];
-        struct Tracer {
-            bool active = false;
-            float pos[3] = {}, vel[3] = {};  // world
-            int roll = 0, counter = 0, type = 0;
-        } tracer[6];
-        int ring = 0;
     } player[2];
 
     // ---- game mode 6 (world_player.cpp) ----
@@ -596,14 +587,9 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
     int shake = 0;                   // 0x009CA0E4
     bool skipRequest = false;        // 0x009A1A18
     int skip2230 = 0;                // 0x009A2230
-    int padClear = 1;                // 0x009A34DC (Stage_ResetState: pad cursors cleared until the letterbox opens)
     WorldInput input[2];             // device state written by SetInput (gun slots 0 / 6)
-    bool inputEdge[2] = {};          // input[p].fired / offscreen / pressed not consumed yet
-    struct ShotIn {                  // 0x009C8800 + p * 0x14 (Game_UpdateShots 0x0040CE70)
-        int16_t x = 0, y = 0, on = 0, fired = 0;
-    } shotIn[2];
+    bool inputEdge[2] = {};          // input[p].pressed not consumed yet
     uint32_t pressed = 0, held = 0;  // 0x009C9028 / 0x009C9034 (P1 bits 0..11, P2 << 16)
-    int devicePos[2][2] = {};        // 0x007DBD50 slot positions after Input_LatchShots (0xFFFF off screen)
     void InputFrame();               // Game_UpdateInput 0x0040E4D0 (latch, shots, buttons, gun records)
     bool paused = false;             // 0x009A1A00
     int pausePlayer = 0;             // 0x007C1792 (the player who paused; only that player's start resumes)
@@ -621,28 +607,14 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
     void SyncPlayerDrawBit();        // camera writes of the players' +0x12C bit 0 -> both players
     // ---- game mode 7: game over + map screen (world_gameover.cpp) ----
     int goTimer = 0;                 // 0x009CA0F8
-    uint8_t routeRec[10][16] = {};   // 0x009A5920: scenes played per stage (op 0x4D appends; 0xFF ends)
-    int routeCount = 0;              // 0x009A5C30 (Stage_ResetState: 0)
-    struct MapState {                // 0x007DCCD8..0x007DCD00 (map screen)
-        int scroll = 0;              // 0x007DCCD8
-        int footprint = 0x14C2;      // 0x007DCCE0 footprint model
-        int state = 0;               // 0x007DCCE4 (0 walking, 1 arrived, 2 / 3 end motion, -1 done)
-        int stage = 0;               // 0x007DCCE6 route row
-        int scene = 0;               // 0x007DCCE8
-        int dir = 0;                 // 0x007DCCEA (2 up, 4 right, 6 left, 8 down)
-        int step = 0;                // 0x007DCCEC point of the (stage, scene) path
-        int idx = 0;                 // 0x007DCCEE index in the route row
-        int mapY = 0;                // 0x007DCCF4
-        int targetX = 0, targetY = 0;  // 0x007DCCF8 / 0x007DCCFA
-        int screenY = 0;             // 0x007DCCFC
-        int mapX = 0;                // 0x007DCCFE
-    } map;
     std::vector<WorldHud::Effect> hudEffects;  // 2D sprites submitted by world tasks this frame (mode 7)
     std::vector<SpriteDef> hudSprites;         // other 2D sprites of world tasks (WorldHud::sprites)
     std::vector<WorldHud::SubtitleLine> hudSubtitles;  // WorldHud::subtitles
     uint32_t hudTitleSerial = 0;                       // WorldHud::titleSerial
-    int routeMapScroll = -1;         // map screen task 0x00461180 ran this frame: its scroll 0x007DCCD8
     void GameOverFrame();            // 0x00460960
+    static constexpr int kTypingGoSub = 20;  // typing build: mode 7 sub-states 20.. = the Tod_e game-over scene (world_gameover.cpp)
+    void StartTypingGameOver();
+    void TypingGameOverFrame();
     void CameraReset();              // 0x004021D0
     void BuildViews();               // Cam_BuildViews 0x00401F40 (+ mode commit, 0x009A5900 bit 0)
     void CreatePlayerTasks();        // 0x00414F20 + 0x00414ED0 + 0x00414FB0
@@ -651,12 +623,7 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
     void TaskSpriteFx(Task& t);      // 0x00499CE0
     void TaskGoCamera(Task& t);      // 0x00460E60
     void TaskGoText(Task& t);        // 0x00460CD0
-    void MapInit();                  // 0x00460F00 (+ Task_InitRoot(0x00460FF0))
-    void MapFrame();                 // 0x004610F0
     void TaskMapViews(Task& t);      // 0x00482C40
-    void TaskMapRoute(Task& t);      // 0x00461180
-    void TaskMapAgent(Task& t);      // 0x004614C0 / 0x004618C0
-    void TaskFootprint(Task& t);     // 0x00461AC0
     bool NonInteractive() const;     // 0x00413280
     bool CanContinue() const;        // 0x00406ED0
     int CreditOf(int p) const;       // 0x00406780
@@ -664,17 +631,13 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
     void PlayerInit(Task& t, int row);       // 0x00414770
     void PlayerMain(Task& t);                // Player_Task 0x00413E90
     void PlayerTrigger(Task& t);             // 0x00414940
-    void PlayerReload(int p);                // 0x00414B30
     void PlayerSetState(Task& t, int state, bool setFn);  // 0x00415080
     bool PlayerStartCheck(Task& t, int newState);         // 0x00414FC0
     void PlayerIdle(Task& t);                // 0x00414600
     void PlayerContinue(Task& t);            // 0x00414280
     void PlayerOutStart(Task& t);            // 0x00414420 (state 6)
     void PlayerOut(Task& t);                 // 0x004144C0
-    void PlayerAmmoHud(Task& t);             // 0x004177D0 (state part: reload prompt counter, empty click)
     void PlayerOverlay(Task& t);             // 0x00417300
-    void PlayerFlashes(int p);               // 0x00416B00
-    void PlayerCrosshair(Task& t);           // 0x004169C0
     void PlayerTakeHit(int p, int flag, int kind);  // Player_TakeHit 0x00415300
     void AddScore(int p, int points);        // Player_AddScore 0x004156C0
     void HitShake();                         // Player_HitShake 0x00415270
@@ -764,37 +727,17 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
     void PageBend(int angle) {
         auto e = std::make_shared<ModelEdit>();
         e->pageBend = angle;
-        modelEdits[0x7EE] = std::move(e);
+        modelEdits[0x81F] = std::move(e);
     }
 
     // outputs of the current frame
     std::vector<WorldDraw> draws;
     std::vector<WorldDraw> todFrozenDraws;  // the library scene's last stepped frame, replayed behind the select screens
     bool todFrozen = false;
-    std::vector<NativeVisualEffect> nativeVisualEffects;
-    struct NativeBloodEmitter {
-        uint32_t owner = 0;
-        int node = 0, ticks = 0;
-    };
-    std::vector<NativeBloodEmitter> nativeBloodEmitters;
-    uint64_t nativeVisualSerial = 0;
-    void AdvanceNativeVisualEffects();
-    void EmitNativePolygonBlood(const EnemyTask& enemy, int node);
-    void StartNativeDeathBlood(int node);
-    void UpdateNativeDeathBlood();
     // While a skeleton node callback runs (AnimNode) it gets the node's model-view matrix (the original's matrix-stack
     // top, built from the view) and every draw is recorded as model-view (viewSpace).
     bool drawMv = false;
-    int nativeModelKind = -1, nativeModelNode = -1;
-    struct NativeModelDrawScope {
-        Impl& w;
-        int kind, node;
-        NativeModelDrawScope(Impl& wi, int nextKind, int nextNode = -1)
-            : w(wi), kind(wi.nativeModelKind), node(wi.nativeModelNode) {
-            w.nativeModelKind = nextKind; w.nativeModelNode = nextNode;
-        }
-        ~NativeModelDrawScope() { w.nativeModelKind = kind; w.nativeModelNode = node; }
-    };
+
     // Draw-only code that builds its matrices on cam.view (the matrix-stack top) like the original: every draw in the
     // scope is recorded as model-view
     struct DrawMvScope {
@@ -843,7 +786,7 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
         Task* t = ts.Create(f, std::make_unique<T>());
         T& d = t->As<T>();
         d.fn = origFn;
-        if (static const bool taskLog = getenv("HOTD2_TASKLOG") != nullptr; taskLog) {  // debug: the first spawn of every task function and where
+        if (static const bool taskLog = getenv("TOD_TASKLOG") != nullptr; taskLog) {  // debug: the first spawn of every task function and where
             static std::set<uint32_t> seen;
             if (seen.insert(origFn).second)
                 fprintf(stderr, "TASKNEW fn %X frame %d stage %d scene %d cam %X tick %d\n", origFn, frame, cfg.eventMode, runner ? runner->scene : -1,
@@ -857,17 +800,16 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
     const Motion* EnemyMotion(int id, int nodes);
     const Skeleton& EnemySkeleton(int kind);
     int MotionTicks(int id) const {
-        if (typingReferenceActive) if (const Motion* motion = typingReference.ExtraMotion(id)) return motion->ticks;
-        return exe.S16(0x004E07D0 + id * 2);
+        return exe.S16(tod::kMotionTicks + id * 2);
     }
     bool MotionResident(int motion);
     void MotionTouch(int motion);  // 0x00412F50: an animation fetch loads a non-resident motion's file at once
     void UpdateCamera();
-    void DebugFrameLogs();  // HOTD2_RUNLOG / HOTD2_CAMLOG output, once per frame
+    void DebugFrameLogs();  // TOD_RUNLOG / TOD_CAMLOG output, once per frame
     void SpawnEffectAt(const float pos[3], int pitch, int yaw, int type, int faceMode, int arg);  // 0x00407340
     void SpawnEffectBlock(const EffectSpawn& in);                                              // 0x004073B0
     void RegisterTarget(ActorTask* a);    // Hit_RegisterTarget 0x00405160
-    void SpawnSpark(float viewZ, int p, float scale, float z);  // 0x004666B0
+    void SpawnSpark(float viewZ, float scale, float z);  // 0x004666B0
     void TaskKomono40(Task& t);           // 0x0046C570
     void SpawnBloodPool(EnemyTask& e);    // 0x00407DA0
     void TaskBloodPool(Task& t);          // 0x00407E30 / 0x00408100 / 0x00408220
@@ -1037,14 +979,8 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
     int LiveEnemies() override { return liveEnemies; }
     int Count7006() override { return cfg.portTyping && cfg.eventMode == 8 ? 1 + tutorial.modWaits : attackers; }  // lessons: op 0x43 waits for the task count 0xA378C6 (the controller + the Shift / Enter wait pages)
     int CountA0E8() override { return countA0E8; }
-    int SegmentCamera(int camId, bool singlePose) override;  // training lesson 3 (world_modes_train.cpp)
-    void LockOnSlots(LockOnSlot out[4]) override {  // (port: the Horde mode's camera stays on the rail: no lock-on targets)
-        lockOn.Slots(out);
-        if (hordeHoldRail)
-            for (int k = 0; k < 4; ++k) out[k].active = false;
-    }
-    bool RailAdvance() override {  // 0x0040C790 (port: the Horde mode holds the gameplay camera where it took over)
-        if (hordeHoldRail) return false;
+    void LockOnSlots(LockOnSlot out[4]) override { lockOn.Slots(out); }
+    bool RailAdvance() override {  // 0x0040C790
         return NonInteractive() || (shakeTimer == 0 && players != 0);
     }
     bool PlayersReady() override;  // op 0x32 (0x0045F900)
@@ -1052,6 +988,7 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
     void Spawn(uint32_t kind, uint32_t record) override;
     void SpawnFromRecord(uint32_t kind, const SpawnRecord& r);
     void TypingWords(int group, int selector) override;
+    void TypingReissue();  // Player_JoinInit 0x00483360 (one player in the game): FUN_00495B20 + FUN_004B0560
     void TypingProps(bool enabled) override;
     void TypingWordLimits(int maximum, int minimum) override;
     void TypingSceneClear() override;
@@ -1106,6 +1043,18 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
         int lastTasks = -1, spawnDelay = 0, endTimer = 0;  // 0x83631A / 0x836318 / 0x836314
         int recent[6] = {-1, -1, -1, -1, -1, -1}, recentNext = 0;  // 0x8362E0: fingers of the last spawned zombies; six slots are written, only the first five are checked (0x49A2F0)
     } tutorial;
+    // Training Mode (stage mode 6, world_training.cpp): the HUD task 0x4A3470 and the variables it shares with the stage
+    struct TrainingState {
+        bool active = false, running = false, unload = false, finished = false;  // task alive / 0xA36FDC / 0xA10790 / 0xA36988
+        int timer = 0x3138;       // task +0x44: frames left (210 s)
+        int state = 0, hold = 0x78, lastId = 0, timeup = 0, waitFrames = 0;  // +0x34 / +0x48 / +0x54 / +0x58
+        float alpha = 0.f;        // +0x3C: banner alpha
+        int penState = 0, penTimer = 0, penSteps = 0;  // +0x38 / +0x4C / +0x50: the "-5SEC" penalty
+        float penAlpha = 0.f;     // +0x40
+        float hudAlpha = 0.f;     // 0xA0D058: countdown digits alpha
+        bool hit = false;         // 0xA37284: the player was hit
+    } training;
+    void TrainingCommand(int id, int sub);
     void TutorialCamera();  // the held camera: (0, 3, -40) looking at (0, 3, 0)
     void TypingChallengeStep();
     int LoadTypingModel(int model);
@@ -1171,17 +1120,7 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
     uint32_t CollSegmentAll(const float s[3], const float e[3]);           // 0x004053B0
     float FloorQuery(float x, float y, float z, int* material);            // 0x00409D40
     bool MeshPush(const float c[3], float r);                              // 0x004057F0
-    struct LevelShotHit {                    // shot candidate of Hit_TestLevel 0x00404B80 (0x00404CB0)
-        int32_t key;                         // ftol(-view z * 10)
-        float pos[3], n[3];
-        uint32_t material;
-        ActorTask* obj = nullptr;            // collision-mesh object (Hit_TestObjectMesh 0x00404A00)
-    };
-    void ShotLevel(int p, std::vector<LevelShotHit>& out);                 // 0x00404B80
-    bool ShotObjMesh(int p, ActorTask& a, LevelShotHit& out);              // 0x00404A00
-    void ShotImpact(int p, const LevelShotHit& h);                         // Hit_RecordImpact 0x00405260
     uint32_t ObjMeshSegment(const ActorTask& a, const float s[3], const float e[3]);  // 0x00404F60
-    bool ShotNodeMesh(int p, const EnemyNode& n, LevelShotHit& out);       // 0x004048A0 (world_st2c_enemy.cpp)
 
     // ---------------------------------------------------------------- scene-1 objects (world_scene1.cpp)
     bool SpawnScene1(Task& t, SpawnTask& s);  // komono kinds 7, 9, 38, 39, 40 (variant 0), 44; actor types 0x24, 0x33
@@ -1212,7 +1151,6 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
     ActorTask* actor8E4C = nullptr;  // 0x009C8E4C the actor whose task ran last (enemies, civilians, actor 0x31)
     // stage-1 boss (world_st1b_boss.cpp)
     bool SpawnBoss22(Task& t, const SpawnRecord& r);  // actor 0x22 variant 1 (0x0049B0D0)
-    bool SpawnStageClear(Task& t, SpawnTask& s);  // actor types 0x61 / 0x62 (0x00434EF0 / 0x00435930)
     void StageEnd() override;   // 0x0045ED90 (world_st1b_boss.cpp)
     void Mode6StageEnd();        // game mode 6 sub-states 5 / 6 (0x00460390 / 0x004603B0) and 1 after them
     int stageEndCounter = 0;     // 0x007DCCCC
@@ -1225,7 +1163,7 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
     bool SpawnSt1b(Task& t, SpawnTask& s);  // actor types first reached after scene 1 (chained from SpawnScene1)
     uint8_t dcc48 = 0;                   // 0x007DCC48 the scene-3 creature group has started (the board falls)
     // bat group (actor type 0x40 variants 0 / 1, world_st1b_bats.cpp)
-    void SpawnBatGroup(const SpawnRecord& r, int variant, int count = 0);  // 0x0043BD30 (count: port only, the Horde mode)
+    void SpawnBatGroup(const SpawnRecord& r, int variant);  // 0x0043BD30
     int batAlive = 0;                    // 0x007DCBD0 bats alive in the group
     int batAttacker = 0;                 // 0x007DCBD4 index of the next bat to dive
     uint32_t batLastAttack = 0;          // 0x007DCC1C frame counter 0x009A32A0 at the last dive
@@ -1243,8 +1181,8 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
     void EnemySetupKind12(EnemyTask& e);      // world_st2_enemy.cpp: Enemy_SetupKind 0x00452FD0 case 0xC
     void EnemySetupKind2(EnemyTask& e);       // world_st2c_enemy.cpp: Enemy_SetupKind 0x00452FD0 cases 2 / 3
     bool EnemyBehaviourSt2c(EnemyTask& e);    // world_st2c_enemy.cpp: behaviours first reached after 22122
-    uint32_t& GroupCount() { return runner->globals[0x009C8A74]; }  // 0x009C8A74 (op 0x4D clears it)
-    // ---- stage-2 boss (world_st2c_boss.cpp; notes/agents/stage2c.md) ----
+    uint32_t& GroupCount() { return runner->globals[tod::g::kGroupCount]; }  // 0x009C8A74 (op 0x4D clears it)
+    // ---- stage-2 boss (world_st2c_boss.cpp; the old stage2c note (removed)) ----
     bool SpawnStage2c(Task& t, SpawnTask& s);  // actor types 0x14 (boss) / 0x16 (water level), komono kind 18
     void PlayerBonus() override;               // event op 0x2B = 0x0045FE40 (hit-rate bonus, world_st2c_boss.cpp)
     float st2Water = 0;                        // 0x007DCC4C block +8 (actor type 0x16 = 0x00442290: record y)
@@ -1259,7 +1197,7 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
     void SpawnFlyingHeadModel(EnemyTask& e, int model);      // 0x0040A130(obj, model), world_enemy_beh.cpp
     ActorTask* pushObj = nullptr;                             // 0x009C71C8: the object of the last 0x00405B10 push
     void StartLightTask(const EventOp& op);                   // event op 0x17: task 0x0040E3B0 (world_st2_misc.cpp)
-    void SpawnSmoke(float viewZ, int p, float z);             // 0x00465860 (task 0x00465950), world_st1b.cpp
+    void SpawnSmoke(float viewZ, float z);             // 0x00465860 (task 0x00465950), world_st1b.cpp
     int bat43Attacker = -1;                                // 0x008111E0: index of the attacking bat (world_st2_bats.cpp)
     float bat43SegStep = 0;                                     // 0x007DCC68 (0.06, set by the bat ctor 0x00445DB0)
 
@@ -1270,7 +1208,7 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
     ActorTask* obj5C34 = nullptr;             // 0x009A5C34: the players' boat (0x0048EAD0) / actor 0x33 (0x004331D0)
     void SpawnWake(EnemyTask& e, float waterY, int yaw);  // world_st3_enemy.cpp: 0x00408740 (two wake tasks 0x004083D0)
     void AddLife(int p);                                   // Player_AddLife 0x00415630 (world_st3_actors.cpp)
-    void SpawnAimFx(float viewZ, int p, float z);          // 0x00465860: aim effect task 0x00465950 (world_st3_actors.cpp)
+    void SpawnAimFx(float viewZ, float z);          // 0x00465860: aim effect task 0x00465950 (world_st3_actors.cpp)
     bool EnemyBehaviourSt3(EnemyTask& e);  // world_st3_enemy.cpp: behaviours first met in stage 3 (false: not ported)
     void SpawnFish(Task& t, SpawnTask& s);  // actor type 0x51 (0x00438540, world_st3_fish.cpp)
     int fishSlots[4] = {};                  // 0x009A2C20: fish attack points taken
@@ -1300,14 +1238,14 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
     void SpawnBird0(const SpawnRecord& r);  // actor 0x46 variant 0 (0x0042D9C0 -> task 0x0042E230), world_st4_birds.cpp
     void BirdSpawnBody(EnemyTask& member, int group, int idx);  // 0x0042E060 companion (world_st3_birds.cpp)
     void BirdShotFx(EnemyTask& b, uint32_t siteSound, uint32_t siteShooter);  // shot sound / score / blood (world_st3_birds.cpp)
-    // ---- stage-3 boss (world_st3_boss.cpp, notes/agents/stage3b.md)
+    // ---- stage-3 boss (world_st3_boss.cpp, the old stage3b note (removed))
     void SpawnHydra(Task& t, SpawnTask& s);           // actor type 0x45 (0x0041FC00)
     std::shared_ptr<HydraState> hydra;                // boss block 0x007DC6F0.. / 0x00811200
     void SpawnBossBar(float x, float y);              // 0x00435E50 (task 0x00435C80, world_st1b_boss.cpp)
     void SpawnDecor44(const SpawnRecord& r);          // actor 0x44 state 14 (0x004736D0 -> task 0x004758E0)
     int goOverCounter = 0;                            // 0x007DCCD4 (mode 6 sub-states 0xB / 0xC, world_player.cpp)
 
-    // ---------------------------------------------------------------- stage 5 (world_st5*.cpp, notes/agents/stage5.md)
+    // ---------------------------------------------------------------- stage 5 (world_st5*.cpp, the old stage5 note (removed))
     bool SpawnStage5(Task& t, SpawnTask& s);          // world_st5_actors.cpp: stage-5 actor types (first run)
     std::shared_ptr<St5State> st5;                    // stage-5 state (world_st5.h)
     bool AttachDraw4C(EnemyTask& e, int i, uint32_t def);  // 0x004198B0 / 0x00419B40 for skeleton 0x4C (attachment i)
@@ -1324,9 +1262,7 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
     // ---- the ending (world_ending.cpp): game mode 6 sub-states 7 (0x00431550), 8 (0x00431660), name entry 9 / 10
     bool endingRoot = false;                          // StartStage builds the ending root 0x00431740 (no rain / lock-on)
     void EndingFrame();
-    void NameEntryPlayer(Task& t);                    // player task functions 0x00414540 / 0x00414570
     bool SpawnEnding(Task& t, SpawnTask& s);          // actor types of event mode 9 (staff roll, results, the end)
-    std::shared_ptr<TaskData> ending;                 // ending / name-entry state (world_ending.cpp)
     std::shared_ptr<TaskData> credits;                // Typing of the Dead: the typed credits roll (credits_roll.cpp)
     std::shared_ptr<St6State> st6;                    // stage-6 state (world_st6.h)
     void EnemySetupKind18(EnemyTask& e);              // world_st6_enemy.cpp: Enemy_SetupKind 0x00452FD0 cases 9 / 0x12
@@ -1349,55 +1285,47 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
     // input already ran.
     bool frontEnd = false;
     bool inFrontStep = false;
-    struct FrontScreen {               // 0x0049E950 slot (0x007DDAA8 + i * 0x28)
-        std::string file;
-        float x = 0, y = 0, w = 0, h = 0, z = 0, u = 1, v = 1, alpha = 1;  // +4.. +0x20
-        bool visible = false;          // +0x24 (0x0049EB30)
-    };
     struct Front {
         int modeRequest = -1;          // 0x007C17A0 (Game_SetState 0x0040E850; Game_ApplyState 0x0040E860 commits it)
         int modeFrames = 0;            // 0x009A5C44
         uint32_t bootFrames = 0;       // 0x009A5C40
         int32_t blink = 0, blinkLast = 0;  // 0x005A4D44 / 0x005A4D48 (0x004067D0, reset by 0x004067A0)
         int demoIndex = 0;             // 0x009A3400
-        int demoActive = 0, demoFrames = 0;  // 0x007DC90C / 0x007DC910 (demo timer task 0x00426960)
         int gameType = 0;              // 0x009CA08C
         int menuCursor = 0;            // 0x009A2226
         int startPlayer = 0;           // 0x009A3790 (0x00404460: the player whose start was seen)
         bool menuConfirmed = false;    // 0x009A21C0 (a mode-select entry 0..3 was confirmed this frame)
-        int cheatLen = 0;              // 0x009C8FBC
-        uint8_t cheat[16] = {};        // 0x009A34E0 (title: L / R presses)
         int cheatFlag = 0;             // 0x009C87FC
-        int bootCounter = 0;           // 0x007DAC58
-        float bootFade = 0;            // 0x007DAC5C
-        std::vector<FrontScreen> screens;  // 0x007DDAA8 (count 0x007DE4A8)
         bool quit = false;             // 0x0049E930
         int dimCounter = 0;            // 0x007C1EB0 (mode-select dimming, 0x00413CC0)
-        // port only (WorldConfig::portFeatures, world_scene_select.cpp): the Scene Select entry was confirmed (the
-        // boss-mode game's actor 0x6C becomes the chapter list), and the stage a confirmed chapter starts at the next
-        // GameStartFrame (-1: the normal start)
-        bool sceneSelect = false;
-        int sceneStart = -1;
-        // port only (world_horde.cpp): the modern menu's "Horde Mode" entry was confirmed; the next GameStartFrame
-        // starts the Horde game (stage 1's street)
-        bool hordeStart = false;
-        bool randomizerStart = false;  // Original mode with a randomized campaign
-        int nightShiftPage = 0, nightShiftRow = 0, nightShiftTable = 0;
-        bool typingHome = false, menuSwitchTargetTyping = false;
+        int menuPage = 0, menuRow = 0;
+        int rankPage = 0;              // the Rankings screen's open page (original state 0xA37288: 2..7), 0 = the list
+        TypingScoreUi rankBook;        // pages 2 / 3 (the Arcade / Original score book, Todus 0x4A1720)
+        bool typingHome = false;
         // world_tod_front.cpp: the original TOD menu's carousel (entry 0..8), its turn animation and the rotation base
         int todCursor = 0, todPrev = 0, todDir = 0, todAnim = 0, todAge = 0;
         bool todTitleFull = false;    // the title follows the end of the story (mode 10): its camera path runs from tick 0 (Todus 0x496A92), else from 0x35C
         bool todOriginalEntry = false;  // the menu's Original entry started the Chapter Select (Arcade does not): reward flag 0x20 opens chapter 6 there
         bool todSelectStart = false;  // the next game start opens stage 0 scene 1 (the library hall) as the backdrop of the select screens
         bool todBackdrop = false;     // the library scene stays frozen behind the Mode / Chapter Select
-        int todSelect = 0;            // 1: the arcade's Mode Select is shown over that scene (world_nightshift.cpp TodModeSelectFrame)
+        int todSelect = 0;            // 1: the arcade's Mode Select is shown over that scene (world_tod_menu.cpp TodModeSelectFrame)
         int tutorialScene = -1;  // TOD Tutorial: the lesevtbl scene to start (-1: none)
-        // Options > "2 Player keyboard setup" (todScreen 6, as todi18n adds to the original): the host reads the keyboards and
-        // pushes what to show; kbStep 1 waits for player 1, 2 for player 2, 3 both set (shown for a moment, then back to Options)
-        struct KeyboardSetupScreen { int step = 1; std::string note; bool canForget = false; int doneFrames = 0; } kbSetup;
+        // Options > "Keyboard setup" (todScreen 6, world_keyboard_setup.cpp): an overview of the players' keyboards and layouts, and the layout list
+        struct KeyboardSetupScreen {
+            int sel = 0;                     // the selected row among the visible ones (a player's keyboard, then its layout once a keyboard is assigned)
+            int waiting = -1;                // the player whose keyboard the host is waiting for
+            bool listOpen = false;           // the layout list of `listPlayer` is shown
+            int listPlayer = 0;
+            World::KeyboardSetupView view;
+            std::vector<LanguageEntry> entries;   // the layout list: automatic first, then every layout (language_menu.h's filter works on them)
+            std::vector<int> shown;
+            std::string filter, typed;
+            ScrollList list;
+            std::vector<World::KeyboardSetupRequest> requests;
+        } kbSetup;
         // Password Entry (todScreen 4): the typed text (upper case only as typed with Shift), 0 = entry, 2 = the "VS CPU" paper
         struct PasswordEntry { std::string text, pending; int sub = 0, frame = 0; bool flagsLoaded = false; uint32_t flags = 0; bool resetRequest = false; int resetChoice = 1; } password;
-        int todScreen = 0, todSel = 1, todScreenAge = 0;  // 1: the arcade's Mode Select (Training / Story), world_nightshift.cpp TodScreenFrame
+        int todScreen = 0, todSel = 1, todScreenAge = 0;  // 1: the arcade's Mode Select (Training / Story), world_tod_menu.cpp TodScreenFrame
         float todScale[11] = {}, todLight[11] = {};
         // VS CPU opponent select (todScreen 10, world_tod_vscpu_select.cpp); counter = obj[0x1330], the paper runs while it is < 0x259.
         struct VsCpuSelect { int cursor = 0, prev = 0, counter = 0, agentStart = 0; float off = 0, fade = 1; bool visited = false, returning = false; } vsSel;   // returning: a chapter just ended, reopen the select
@@ -1415,7 +1343,7 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
             bool launch = false;                 // the laptop scene is started for the editor (controller kind 6), not for a lesson
         } cfgMenu;
         // Options > Language settings (todScreen 9, world_language_settings.cpp)
-        // Options > Sound settings (todScreen 11, world_nightshift.cpp; 10 is the VS CPU select)
+        // Options > Sound settings (todScreen 11, world_tod_menu.cpp; 10 is the VS CPU select)
         struct LanguageSettings {
             std::vector<LanguageEntry> entries;   // every selectable language, English (UK) first
             std::vector<std::pair<int, int>> nativeSize;   // per entry: size of its shaped native-name picture, {0, 0} = drawn as text
@@ -1426,36 +1354,19 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
         // Tutorial lesson select (event mode 8 front, Todus 0x49DEF0 / 0x49E000): cursor 0..4, unlocked count, slide state, intro/age counters
         struct LessonSelect { int cursor = 0, prev = 0, count = 2, age = 0, introTicks = 0, moveFrame = 0; bool locked = false; bool moved = false;
             float scroll = 0, fade = 0; uint8_t progress[4] = {}; bool loaded = false; } lesson;
-        int menuSwitchAge = -1;
         bool typingOptionsLoaded = false;
         int typingSoundEffect = 0, typingSoundMusic = 0;
-        int nightShiftAimX = -1, nightShiftAimY = -1;
+        int menuAimX = -1, menuAimY = -1;
         struct Recording { uint32_t id; std::string name; };
         std::vector<Recording> extrasMusic, extrasEffects;
         bool extrasLoaded = false;
-        int modelViewerRequests = 0;
-        int extrasPage = 0;  // 0 hub, 1 Music Player, 2 Sound Effects; Model Viewer is a separate port modal.
+        int extrasPage = 0;  // 0 hub, 1 Music Player, 2 Sound Effects.
         int extrasColumn = 0, extrasControl = 0, extrasRow[2] = {}, extrasTop[2] = {};
         int extrasWheel = 0, extrasWheelColumn = -1;
         int extrasAimX[2] = {-1,-1}, extrasAimY[2] = {-1,-1};
-        int portLobbyRequests = 0, portLobbyAction = 0;
-        uint32_t portLobbyRoom = 0;
-        std::vector<PortHomeRoom> homeRooms;
-        std::string homeRoomsStatus = "ROOMS UNAVAILABLE";
-        std::vector<HordeLeaderboardEntry> hordeLeaderboard;
-        std::vector<SharedLeaderboardEntry> typingLeaderboard;
-        bool nightShiftShared = false;
-        int portLeaderboardRequests = 0, sharedTable = -1;
-        std::vector<SharedLeaderboardEntry> sharedLeaderboard;
-        std::string sharedLeaderboardStatus;
-        int portLeaderboardPublishRequests = 0, publishCursor = 0;
-        bool leaderboardPublishable = false;
-        std::string leaderboardPublishStatus;
-        std::string leaderboardInitials;  // online name; never stored in the original three-letter save fields
-        int nightShiftDisplayRequests = 0, nightShiftDisplayPage = 0, nightShiftReturnPage = 0;
+        int returnPage = 0;
         // how-to-play (mode 9, 0x004996C0)
         int tutEnd = 0;                // 0x007DD164 (camera tick > 0xE6: end the mode)
-        int tutClock = 0;              // 0x007DD15C (script task 0x00499FE0)
         int tutHold = 0;               // 0x007DD154 (1: the camera holds)
         int tutPause = 0;              // 0x007DD16C (1: the zombies' motions hold)
         int todScript = 0;             // TOD how-to-play script counter (Tod_e 0x83956C)
@@ -1465,9 +1376,6 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
         int todShakeTimer = 0;
         bool todDemo = false;          // the idle loop's demo game (mode 5 hands over to a game in mode 6)
         int todDemoFrames = 0;
-        int tutLives = 3;              // 0x007DD160
-        int tutBullets = 6;            // 0x007DD150
-        int tutReload = 0;             // 0x007DD158 (1: RELOAD prompt, 2: done)
     } front;
     void FrontStep();                  // Game_Update 0x0040E730 with the mode dispatch Game_UpdateMode 0x004608A0
     void FrontStartStage(const WorldConfig& c);  // StartStage from a mode function (tracer rolls kept)
@@ -1478,17 +1386,11 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
     void FrontButtons();               // Game_UpdateInput's button part for mode 5 (the demo's guns are its own)
     void FrontResetBlink();            // 0x004067A0
     void FrontAfterStart();            // 0x0040AC10 (start pressed in the title / attract)
-    int FrontScreenAdd(uint32_t nameVa, int x, int y, int w, int h, float z, float u, float v, float alpha);  // 0x0049E950
-    void FrontScreensFree();           // 0x0049ED70
     void BootFrame();                  // game mode 16, 0x0041E1F0
     void TitleFrame();                 // game mode 3, 0x00495EB0
     void MenuFrame();                  // game mode 4, 0x00496200
-    void DemoFrame();                  // game mode 5, 0x00426800
     void GameStartFrame();             // game mode 6 sub-state 0, 0x0045FEF0
     void AdvFrame();                   // game modes 10 / 11, 0x0041F9B0 / 0x0041FB00
-    void TutorialFrame();              // game mode 9, 0x004996C0
-    void TaskTitleCamera(Task& t);     // 0x004961A0
-    void TaskTitleLogo(Task& t);       // 0x004960A0
     // world_tod_front.cpp (WorldConfig::portTodFront)
     bool TodFront() const { return cfg.portFeatures && cfg.portTodFront; }
     void TodTitleInit();
@@ -1514,29 +1416,12 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
     void TaskTodMenu(Task& t);
     void TodSprite(int raw, float x, float y, float depth, uint32_t flags, float alpha = 1.0f);
     void TaskMenu(Task& t);            // 0x00496960
-    void TaskScreens(Task& t);         // 0x00496840 -> 0x0049EAF0
-    void TaskDemoTimer(Task& t);       // 0x00426960
-    void TutorialInit();               // root 0x00499F90
     void TaskTutCamera(Task& t);       // 0x0049AE90
-    void TaskTutScript(Task& t);       // 0x00499FE0
-    void TaskTutLabel(Task& t);        // 0x0049AD70 / caption 0x0049ADC0
-    void TaskTutReload(Task& t);       // 0x0049AC40
-    void TaskTutTorches(Task& t);      // 0x0049AB80
-    void TaskTutBullets(Task& t);      // 0x0049AA00
     void TaskTutFloor(Task& t);        // 0x0049AE20
-    void TaskTutZombie(Task& t);       // 0x0049A210 / 0x0049A470 / 0x0049A680 / 0x0049A7F0 / 0x0049AFB0
-    void TaskTutFlash(Task& t);        // 0x0049AA90
-    void TaskTutShot(Task& t);         // 0x00416E90
-    void TutCaption(int kind, float x, float y, int duration);  // 0x0049A8C0
 
     // ---------------------------------------------------------------- alternate routes (world_routes.cpp, routes.md)
     bool SpawnRoutes(Task& t, SpawnTask& s);  // actor type 0x11, komono kinds 0 / 6 (stage-1 no-rescue route)
     std::shared_ptr<TaskData> routes;         // barrel table 0x007DCDD4 (world_routes.cpp)
-    // port only: the Horde mode's state (world_horde.cpp; null outside a Horde game) and its hold on the rail
-    std::shared_ptr<TaskData> horde;
-    std::shared_ptr<TaskData> prototype;  // hidden authored chapter
-    bool hordeHoldRail = false;
-    bool hordeBlackout = false;  // the store page: no sky / rain (the stage itself is off through 0x009A5900 bit 5)
     bool EnemyBehaviourRoutes(EnemyTask& e);  // behaviours first met on the alternate routes (false: not ported)
     void SpawnHangingCopy(const HangingProp& p);  // world.cpp: a hanging-prop task 0x00473CF0 from a prepared block
     bool SpawnFishSchool(Task& t, SpawnTask& s);  // actor 0x42 (world_routes_fish.cpp)
@@ -1546,57 +1431,14 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
 
     // ---------------------------------------------------------------- game types / menu modes (world_modes*.cpp)
     std::shared_ptr<ModesState> modes;  // persistent data, mode 8 / 12 / 15 state, select screens (world_modes.h)
-    // Presentation-only completion snapshot. Never serialized into lockstep / save data.
-    bool portLeaderboardRecording = false, portRunRecorded = false;
-    bool portRunOriginEligible = false;
-    bool portRunJoined[2] = {}; // this run's participation survives a player's continue/out state
-    int portRunParticipants = 0;
-    LeaderboardRunSnapshot portLeaderboardRun;
 };
 
 // 0x00425F40: boss-mode (game type 3) grade / record update when a boss is down (world_modes_boss.cpp; no-op otherwise)
 void BossRecords(World::Impl& w);
 // 0x004603B0 for game types 2 / 3 (world_modes_end.cpp): the next stage / scene, the name entry or the select again
 bool ModesStageEnd(World::Impl& w);
-// 0x009C8FB1: the training lesson chosen (world_modes_train.cpp; 0 without the persistent data)
-int TrainLesson(World::Impl& w);
 // 0x00453B30: an enemy's node callback in game type 2 while the lesson is not running (plain 0x00453AE0 draws)
 void TrainPlainNode(World::Impl& w, EnemyTask& e, int idx, const Mat4& m);
-// game type 1: player p's damage factor 0x009A224C + p * 0x14 and the item-0x1D boost 0x004C4CA0 (0 none); false without
-// the persistent data (world_modes_orig.cpp)
-bool ItemDamage(World::Impl& w, int p, float* factor, float* boost);
-// game type 1 pickups (world_modes_items.cpp): 0x004629C0 item pick, generic komono kinds 70..72, 0x00466B40 drop
-// (y, item slot, source position / area / area count / life), komono 69 (0x00470500), 0x00467B90
-void ItemPick(World::Impl& w, int slot, int16_t* item, int16_t* model, int16_t* model2, float* scale, uint32_t randSite = 0x004629DE);
-void SpawnChainItem(World::Impl& w, float y, int slot, const float x0z2[3], int area, int areaCount, int life);  // 0x004699C0
-void SpawnStageItem(World::Impl& w, const SpawnRecord& r);
-void SpawnDropItem(World::Impl& w, float y, int slot, const float pos[3], int area, int areaCount, int life);
-void SpawnKomono69(World::Impl& w, const SpawnRecord& r);
-void SpawnItemAt(World::Impl& w, const float pos[3], int area, int areaCount, int life, int slot);
-bool PlayerHasItem(World::Impl& w, int item);  // 0x00461C70
-void CivItemGiven(World::Impl& w, int kind);  // 0x0048DD60: a civilian's item handed over (inventory, caption)
-void ItemInventoryCaption(World::Impl& w, int item, int player = -1, bool randomized = false);
-// Actor type 0x44 state 17 (task 0x00474F30) in game type 1 (world_modes_items.cpp): the fields the two ports
-// (world_st1b.cpp MeshPropTask, world_st2_actors.cpp Prop17Task) share. Returns false when the object is destroyed.
-struct Prop17Type1 {
-    int8_t shot = 0;        // +0x192 (1: shot with the record's item, the swing table runs)
-    int8_t kind = 0;        // +0x194 swing table 0x005960B4[kind]
-    int16_t life = 1;       // +0x11C
-    int c1DC = 0;           // +0x1DC (< 1: mirrored swing)
-    int flag2A0 = -1;       // +0x2A0 event flag that sets the route branch 2 (then -1); item slot for 0x00467B90
-    int t2A8 = 0, t2AC = 0, t2B0 = 0;  // +0x2A8 swing frame, +0x2AC blink count, +0x2B0 stage-3 counter
-    int8_t items[4] = { -1, -1, -1, -1 };  // +0x1FC / +0x202 / +0x208 / +0x20E (P bytes 0x20..0x23)
-};
-bool Prop17GameType1(World::Impl& w, ActorTask& a, Prop17Type1& s, float pos[3], int rot[3]);
-void Prop17Created(World::Impl& w);  // the ctor 0x00473A70: 0x009A26EC = 0
-void SetItemTaken(World::Impl& w, int v);  // 0x007DCD14
-int ItemLivesMax(World::Impl& w, int p);
-int ItemMagazine(World::Impl& w, int p);
-void ItemsPlayerStart(World::Impl& w, int p, int row);  // 0x00414770 game type 1 part (world_modes_weapons.cpp)
-void ItemsFinalBoss(World::Impl& w);
-void ModesSaveItems(World::Impl& w);
-int ItemWeapon(World::Impl& w, int p);
-bool ItemFlag(World::Impl& w, int i);    // game type 1: 0x009C88A8 + i (items 0x15, 0x1D, 0x1E, 0x1F, 0xC / 0x14)  // game type 1: the special weapon type 0x009A2247 + p * 0x14 (0: none)  // game over in game type 1: inventory -> save, Game_Save  // 0x00428400 game type 1: item 0x18 + 1, save flags 0x009C9F5E | 1, 0x009C9F5F    // game type 1: (s8) 0x009A2248 + p * 0x14 (-1 infinite; 6 without the persistent data)    // game type 1: 0x009A2245 + p * 0x14 (5 without the persistent data)
 // 0x00401AE0: Euler angles of a rotation matrix from its y axis (world_npc.cpp)
 void MatrixToAnglesYAxis(const Mat4& top, int* ax, int* ay, int* az);
 

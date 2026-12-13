@@ -12,33 +12,33 @@ struct OriginalPickupTask : WTask { int player=0,age=0,delay=0,sprite=-1,model=-
 // Item id -> sprite of the original's pickup card (one 256x64 sprite per item in tex/scr_tod_itm_*.bin: icon, title and
 // effect line on a torn-paper strip). The ids are the English PC sprite ids (typing_reference.bank). Verified against the
 // original for 3 Tranquilizer (K), 4 Pendant (F), 6 Genre Dictionary (B) is by name only for the rest: see TOD-DIFFERENCES.md.
-// Item id -> icon model (tod_item.bin / tod_item2.bin, ids 23463..23483): read from Todus.exe, not guessed. The item-indexed
+// Item id -> icon model (tod_item.bin / tod_item2.bin, plain Tod model ids 0x1BA7..0x1BBB, the identity bank has no +0x4000 namespace): read from Todus.exe, not guessed. The item-indexed
 // table at 0x005B5DB8 (stride 12, first word = model id - 0x4000, items 17..21 also a y offset) matches the model list at
 // 0x00596AD8; the card sprites are the table at 0x00596A80 (22 words, item 0 first). Item 13 (hamburger) has no model in
 // the original, item 16 is the random-item marker. Only the size / offset tweaks below are the port's own.
 struct PickupIcon { int model; float scale; float dx = 0, dy = 0; };  // dx, dy: pixels to shift right / down (dx right, dy down) (the model's origin is off-centre)
 PickupIcon PickupIconModel(int item) {
     switch (item) {
-    case 1: return {23481, .75f};
-    case 2: return {23473, .75f};   // frog (Todus.exe 0x196AD8 table)
-    case 3: return {23482, 1.0f, 20.f, 2.f};  // pendant: gem on a chain, origin at the hang point (user: necklace with a diamond)
-    case 4: return {23469, .9f};    // diamond
-    case 5: return {23480, .6f, -16.f, 0.f};   // meat (a long skewer: scaled down and moved left so it stays on the card icon slot)
-    case 6: return {23470, .5f};    // blue book: genre dictionary
-    case 7: return {23465, .45f};   // pink syringe
-    case 8: return {23466, .45f};   // yellow syringe
-    case 9: return {23464, .45f};   // tranquilizer
-    case 10: return {23476, .6f};   // excitement pill bottle
-    case 11: return {23471, .5f};   // red book: alien dictionary
-    case 12: return {23475, .6f};   // gold: trophy bust on a pedestal
+    case 1: return {0x1BB9, .75f};
+    case 2: return {0x1BB1, .75f};   // frog (Todus.exe 0x196AD8 table)
+    case 3: return {0x1BBA, 1.0f, 20.f, 2.f};  // pendant: gem on a chain, origin at the hang point (user: necklace with a diamond)
+    case 4: return {0x1BAD, .9f};    // diamond
+    case 5: return {0x1BB8, .6f, -16.f, 0.f};   // meat (a long skewer: scaled down and moved left so it stays on the card icon slot)
+    case 6: return {0x1BAE, .5f};    // blue book: genre dictionary
+    case 7: return {0x1BA9, .45f};   // pink syringe
+    case 8: return {0x1BAA, .45f};   // yellow syringe
+    case 9: return {0x1BA8, .45f};   // tranquilizer
+    case 10: return {0x1BB4, .6f};   // excitement pill bottle
+    case 11: return {0x1BAF, .5f};   // red book: alien dictionary
+    case 12: return {0x1BB3, .6f};   // gold: trophy bust on a pedestal
     case 13: return {-1, .75f};     // hamburger: the table has no model (0), the card alone
-    case 14: return {23479, .75f};  // zombie
-    case 15: return {23478, .75f};  // citizen
-    case 17: return {23468, .45f};  // gold tranquilizer
-    case 18: return {23474, .6f};   // hand of god: golden hand
-    case 19: return {23472, .5f, 0.f, 8.f};   // flaming bottle: molotov
-    case 20: return {23463, .6f};   // sulphuric acid
-    case 21: return {23467, .6f};   // pain killer
+    case 14: return {0x1BB7, .75f};  // zombie
+    case 15: return {0x1BB6, .75f};  // citizen
+    case 17: return {0x1BAC, .45f};  // gold tranquilizer
+    case 18: return {0x1BB2, .6f};   // hand of god: golden hand
+    case 19: return {0x1BB0, .5f, 0.f, 8.f};   // flaming bottle: molotov
+    case 20: return {0x1BA7, .6f};   // sulphuric acid
+    case 21: return {0x1BAB, .6f};   // pain killer
     default: return {-1, .75f};
     }
 }
@@ -74,7 +74,7 @@ void PickupCaption(Task& task) {
     if (item.delay>0) { --item.delay;return; }
     if (++item.age>120) { world.ts.KillCurrent();return; }
     const bool pair=world.player[0].state==5 && world.player[1].state==5;
-    if (item.sprite>=0 && world.typingReferenceActive && world.typingReference.SourceSprite(0x4000+item.sprite)) {
+    if (item.sprite>=0 && world.typingReferenceActive && world.typingReference.SourceSprite(item.sprite)) {
         // The card stays about two seconds; it fades in and out over its first and last ten frames.
         const float alpha=std::min({1.f,float(item.age)/10.f,float(121-item.age)/10.f});
         const float cx=pair?float(160+320*item.player):320.f;
@@ -89,18 +89,19 @@ void PickupCaption(Task& task) {
             mx::Translate(matrix,((cx-320.f)-72.f+item.dx)/world.focal,-(140.f+item.dy)/world.focal,-1);
             mx::RotY(matrix,item.age*364-21840);
             mx::Scale(matrix,item.scale*.03f,item.scale*.03f,item.scale*.03f);
-            world.Draw(item.model,matrix,8,1,false,-1,true);
+            // hudLayer: with the output-resolution HUD (always on while typing) the card sprite is composited after the scene, so the icon must
+            // join it, in submission order, or the card paints over it (Direct3D 11 / SDL_GPU; GLES2 draws everything in one pass).
+            if (auto* draw=world.Draw(item.model,matrix,8,1,false,-1,true)) draw->hudLayer=true;
         }
         return;
     }
-    const float x=pair?float(18+320*item.player):18.f;
-    world.hud.menuText.push_back({x,374,item.text,.48f,0xFFF3D270});
+    world.ts.KillCurrent();   // no card art for this pickup: nothing to show
 }
 }
 
 uint32_t TypingOriginalSharedFlags(const World::Impl& world) {
     if (!world.cfg.portTyping || !world.cfg.typingOriginal) return 0;
-    static const uint32_t forced = std::getenv("HOTD2_FORCE_ITEMFLAGS") ? uint32_t(std::strtoul(std::getenv("HOTD2_FORCE_ITEMFLAGS"), nullptr, 0)) : 0u;  // debug: e.g. 2 = Meat
+    static const uint32_t forced = []{ const char* e = std::getenv("TOD_FORCE_ITEMFLAGS"); return e ? uint32_t(std::strtoul(e, nullptr, 0)) : 0u; }();  // debug: e.g. 2 = Meat
     return forced|world.TypingController(0).original().sourceFlags()|world.TypingController(1).original().sourceFlags();
 }
 
@@ -110,6 +111,7 @@ bool TypingOriginalPickup(World::Impl& world,int player,int item) {
     if (!world.cfg.portTyping || !world.cfg.typingOriginal) return false;
     player=std::clamp(player,0,1);
     auto& controller=world.TypingController(player);
+    if (std::getenv("TOD_ITEMLOG")) std::fprintf(stderr,"ITEM pickup player %d item %d frame %d slots %d %d %d %d\n",player,item,int(world.frame),int(controller.original().slots()[0]),int(controller.original().slots()[1]),int(controller.original().slots()[2]),int(controller.original().slots()[3]));
     if (item==14 || item==15) {
         // The source costume selection is shared; the most recently collected
         // costume replaces the earlier one even when the other player found it.
@@ -163,7 +165,6 @@ void TypingOriginalHud(World::Impl& world) {
     for (int& tail:world.typingCardTail) tail=std::max(tail-1,0);
     if (world.cfg.eventMode==8) return;  // the TOD lesson screens (tutorial) have no item holders
     if (!world.canShoot || (world.flags5900&0x18) || world.typingResultsActive || world.stageResults.shown) return;
-    const bool pair=world.player[0].state==5 && world.player[1].state==5;
     for (int player=0;player<2;++player) {
         if (world.player[player].state!=5) continue;
         const auto& controller=world.TypingController(player);
@@ -176,7 +177,14 @@ void TypingOriginalHud(World::Impl& world) {
             constexpr float scales[]={.675f,.75f,.525f,.825f,.9f};
             const float unit=-3.f/world.focal;
             const auto model=[&](int raw,float x,float y,float scale,int yaw) {
-                const int id=world.LoadTypingModel(world.typingReference.SourceModel(raw));
+                if (raw==0x1B9B||raw==0x1B7F||raw==0x1B81||raw==0x1B83||raw==0x1B84) {  // 0x004AEA86..AAD: 0x004AEB40 clears the specular exponent of these glyphs
+                    auto& current=world.modelEdits[raw];
+                    if (!current||!current->clearSpecular) {
+                        auto edit=current?std::make_shared<ModelEdit>(*current):std::make_shared<ModelEdit>();
+                        edit->clearSpecular=true;current=std::move(edit);
+                    }
+                }
+                const int id=world.LoadTypingModel((raw));
                 if (!id) return;
                 Mat4 matrix=Mat4::Identity();
                 mx::Translate(matrix,unit*x,unit*y,-3);
@@ -193,22 +201,11 @@ void TypingOriginalHud(World::Impl& world) {
                 model(0x1BA5,x,-175,1,0x8000);
                 const int item=int(items.slots()[slot])-17;
                 if (item>=0 && item<5) model(models[item],x+17,-182,scales[item],world.frameCounter2BAC<<8);
-                else { model(0x1B9B,x+21,-184,1,0);model(digits[slot],x+11,-184,1,0); }
+                else {  // the F-key label, 0x004ACB40: twice the size, white (the glyphs are in the flat material list of 0x004AEB40), centred on the holder
+                    model(0x1B9B,x+22,-183.5f,2,0);model(digits[slot],x+10,-183.5f,2,0);
+                }
             }
             continue;
-        }
-        const float x=pair?float(12+320*player):12.f;
-        const float width=pair?304.f:416.f;
-        world.hud.menuPanels.push_back({x-4,430,x+width,477,0xB8000000});
-        std::string heading=std::string(player?"2P ORIGINAL":"1P ORIGINAL")+
-            "  COINS "+std::to_string(controller.originalProgress().coins())+"/30";
-        if (items.anyKeyCorrect() || items.invulnerable()) heading+=std::string(items.anyKeyCorrect()?"  HAND ":"  PAIN ")+
-            std::to_string((items.remainingFrames()+59)/60)+"s";
-        world.hud.menuText.push_back({x,433,std::move(heading),.40f,0xFFF3D270});
-        for (unsigned slot=0;slot<4;++slot) {
-            world.hud.menuText.push_back({x+float(slot%2)*(width*.5f),447+float(slot/2)*13,
-                "F"+std::to_string(slot+1)+": "+std::string(TypingOriginalItemName(items.slots()[slot])),.37f,
-                items.slots()[slot]==TypingOriginalItem::None?0xFF909090u:0xFFFFFFFFu});
         }
     }
 }

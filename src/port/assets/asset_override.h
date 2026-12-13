@@ -1,9 +1,9 @@
 #pragma once
 
-// Optional asset pack ("remaster", tools/remaster.py, notes/agents/remaster.md): a directory whose files replace the
-// originals when present. Textures: <dir>/tex/<tex file stem>/<index>.png (AssetStore), BMP front screens:
-// <dir>/bmp/<file>.png (FrontScreens), sounds: <dir>/<game-relative path>.wav (audio backends). Selected by the
-// HOTD2_ASSET_DIR environment variable or SetAssetDir (play.exe: "assets=" in hotd2re_settings.ini; the environment
+// Optional asset pack ("remaster", tools/remaster.py, the old remaster note (removed)): a directory whose files replace the
+// originals when present. Textures: <dir>/tex/<tex file stem>/<index>.png (AssetStore),
+// sounds: <dir>/<game-relative path>.wav (audio backends). Selected by the
+// TOD_ASSET_DIR environment variable or SetAssetDir (play.exe: "assets=" in todi18n_settings.ini; the environment
 // variable wins). Without either, every lookup fails and the port behaves exactly as before.
 
 #include <string>
@@ -14,7 +14,7 @@ namespace port {
 const std::string& AssetDir();
 // A copy of the pack directory, safe to keep across SetAssetDir (AssetDir() refers to the live setting).
 std::string AssetDirSnapshot();
-// Sets the pack directory unless HOTD2_ASSET_DIR is set.
+// Sets the pack directory unless TOD_ASSET_DIR is set.
 void SetAssetDir(const std::string& dir);
 
 // Full path of <AssetDir()>/<rel> when it exists, else empty. rel may use '\\' or '/'.

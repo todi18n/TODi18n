@@ -1,0 +1,470 @@
+[
+ {
+  "name": "stage_sections_a_ptrs",
+  "hod2_va": "0x576A2C",
+  "tod_va": "0x5922FC",
+  "count": 12,
+  "stride": 4,
+  "notes": "ptr[stage] -> section table, 12 s16 + terminator per section (0x18 stride). Tod 14 entries; Hod2 mode 7/9/10/11 = Tod mode 9/11/12/13; Tod 6/7/8/10 TOD-only. Section lists equal for st1..st6 + ending/adv/adv2.",
+  "confidence": "proved"
+ },
+ {
+  "name": "stage_sections_b_ptrs",
+  "hod2_va": "0x576A5C",
+  "tod_va": "0x592334",
+  "count": 12,
+  "stride": 4,
+  "notes": "ptr[stage] -> object table {s16 model, s16 mode} 4 B/entry; model ids +180 (+61/+49/+60/+73/+178/+179 for some); names equal",
+  "confidence": "proved"
+ },
+ {
+  "name": "stage_sections_alt_a",
+  "hod2_va": "0x576A8C",
+  "tod_va": null,
+  "count": 12,
+  "stride": 4,
+  "notes": "Hod2 game-type-1 alt tables: NO Tod counterpart (Tod uses 0x59236C/0x591000 for game type 3 instead)",
+  "confidence": "n/a"
+ },
+ {
+  "name": "stage_sections_alt_b",
+  "hod2_va": "0x576ABC",
+  "tod_va": null,
+  "count": 12,
+  "stride": 4,
+  "notes": "see above",
+  "confidence": "n/a"
+ },
+ {
+  "name": "stage_sections_gametype3_a",
+  "hod2_va": null,
+  "tod_va": "0x59236C",
+  "count": 1,
+  "stride": 24,
+  "notes": "TOD-only: game type 3 (DAT 0xA37038==3, boss mode) fixed section list [1,2,3,34,46]",
+  "confidence": "likely"
+ },
+ {
+  "name": "stage_sections_gametype3_b",
+  "hod2_va": null,
+  "tod_va": "0x591000",
+  "count": 1,
+  "stride": 4,
+  "notes": "TOD-only: = stage 1 object table",
+  "confidence": "likely"
+ },
+ {
+  "name": "evt_mode_to_table",
+  "hod2_va": "0x579928",
+  "tod_va": "0x5B3F94",
+  "count": 14,
+  "stride": 4,
+  "notes": "mode -> index into evt name array; Hod2 12 entries, Tod 14 (modes 0..8 = st1..st6,tra,trn,les; 9,10=-1; 11,12,13 = end,adv,adv2)",
+  "confidence": "proved"
+ },
+ {
+  "name": "evt_name_array",
+  "hod2_va": "0x4D1C7C",
+  "tod_va": "0x4F0B0C",
+  "count": 13,
+  "stride": 4,
+  "notes": "Hod2 base is entry 9 of 0x4D1C58 (adv2evtbl). Tod index of st1evtbl = 4, same as Hod2. Tod: adv2,adv,com,end,st1..st6,tra,trn,les",
+  "confidence": "proved"
+ },
+ {
+  "name": "stage_subtitle_tex",
+  "hod2_va": "0x592630",
+  "tod_va": "0x59C900",
+  "count": 14,
+  "stride": 4,
+  "notes": "mode -> scr_jimaku* tex file number; values are tex file numbers, renumber via filemaps",
+  "confidence": "proved"
+ },
+ {
+  "name": "model_to_pol_file",
+  "hod2_va": "0x4E83B4",
+  "tod_va": "0x509370",
+  "count": null,
+  "stride": 2,
+  "notes": "u16 file index per model id; Tod table ~10300 models; file index renumbered by name",
+  "confidence": "proved"
+ },
+ {
+  "name": "pol_file_idlist_ptrs",
+  "hod2_va": "0x4E794C",
+  "tod_va": "0x508688",
+  "count": null,
+  "stride": 4,
+  "notes": "u32 ptr per pol file -> s16 model id list; Tod 550 entries",
+  "confidence": "proved"
+ },
+ {
+  "name": "pol_file_idlist_counts",
+  "hod2_va": "0x4E803C",
+  "tod_va": "0x508F20",
+  "count": null,
+  "stride": 2,
+  "notes": "s16 count per pol file (Tod 552 slots, 0x509370 follows)",
+  "confidence": "proved"
+ },
+ {
+  "name": "pol_file_names",
+  "hod2_va": "0x4D0EF4",
+  "tod_va": "0x4EFB78",
+  "count": 326,
+  "stride": 4,
+  "notes": "char* per pol file, 1-based (Hod2 326 files, Tod 355; Tod-only 29)",
+  "confidence": "proved"
+ },
+ {
+  "name": "tex_file_names",
+  "hod2_va": "0x4D1410",
+  "tod_va": "0x4F0108",
+  "count": 443,
+  "stride": 4,
+  "notes": "1-based; Tod 548; 5 Hod2 names absent in Tod; order differs",
+  "confidence": "proved"
+ },
+ {
+  "name": "res_type_handlers",
+  "hod2_va": "0x588C20",
+  "tod_va": "0x5E45E8",
+  "count": 12,
+  "stride": 4,
+  "notes": "resource request type -> handler (same shape)",
+  "confidence": "likely"
+ },
+ {
+  "name": "res_blood_files",
+  "hod2_va": "0x57A384",
+  "tod_va": "0x5BBF80",
+  "count": 2,
+  "stride": 4,
+  "notes": "tex file numbers of blood files 0x1BA/0x1BB -> 0x223/0x224",
+  "confidence": "likely"
+ },
+ {
+  "name": "actor_type_table",
+  "hod2_va": "0x593358",
+  "tod_va": "0x5A20D8",
+  "count": 56,
+  "stride": 8,
+  "notes": "(type,fn) pairs, type<0 ends; Tod 61 pairs: + types 104,105,106,107,111; default fn Hod2 0x41EBB0 -> Tod 0x4BD820; Actor_InitTypeTable Hod2 0x40AC90 -> Tod 0x44DE80 (caller 0x4517E0)",
+  "confidence": "proved"
+ },
+ {
+  "name": "actor_default_fn",
+  "hod2_va": "0x41EBB0",
+  "tod_va": "0x4BD820",
+  "count": 1,
+  "stride": 0,
+  "notes": "default actor type fn",
+  "confidence": "proved"
+ },
+ {
+  "name": "evt_opcode_table",
+  "hod2_va": "0x5931D8",
+  "tod_va": "0x59D700",
+  "count": 96,
+  "stride": 4,
+  "notes": "opcode -> handler; same first 96 opcodes (default positions 0,42,52,60,76 identical); Tod has 117 (0x60..0x74 TOD-only). 0x29 handler Hod2 0x401630 -> Tod 0x403460, 0x28 0x401670 -> 0x4034A0",
+  "confidence": "proved"
+ },
+ {
+  "name": "stage_select_tables_fn",
+  "hod2_va": "0x4014C0",
+  "tod_va": "0x403310",
+  "count": 1,
+  "stride": 0,
+  "notes": "Stage_SelectTables: Tod has no alt-table branch",
+  "confidence": "proved"
+ },
+ {
+  "name": "komono_ctor_table",
+  "hod2_va": "0x593580",
+  "tod_va": "0x5AFE58",
+  "count": 79,
+  "stride": 4,
+  "notes": "kind -> ctor; generic ctor Hod2 0x461CF0 -> Tod 0x4543E0; Hod2 kind 68 (0x463E50) is default in Tod",
+  "confidence": "proved"
+ },
+ {
+  "name": "komono_task_table",
+  "hod2_va": "0x5936BC",
+  "tod_va": "0x5AFF98",
+  "count": 79,
+  "stride": 4,
+  "notes": "generic ctor: kind -> task fn (second block of the same array, Tod base is 1 slot later); Hod2 kind 77 (0x4717A0) default in Tod; Tod 80 entries",
+  "confidence": "proved"
+ },
+ {
+  "name": "komono_extra_table",
+  "hod2_va": null,
+  "tod_va": "0x5B00D8",
+  "count": 80,
+  "stride": 4,
+  "notes": "TOD-only per-kind word read by generic ctor (+0x194 flag value)",
+  "confidence": "likely"
+ },
+ {
+  "name": "komono38_tab",
+  "hod2_va": "0x593E70",
+  "tod_va": "0x5B0890",
+  "count": 9,
+  "stride": 24,
+  "notes": "pos[3],rot[3] floats; byte-equal",
+  "confidence": "proved"
+ },
+ {
+  "name": "komono39_tab",
+  "hod2_va": "0x593F48",
+  "tod_va": "0x5B0968",
+  "count": 8,
+  "stride": 24,
+  "notes": "byte-equal",
+  "confidence": "proved"
+ },
+ {
+  "name": "komono40_k1_tab",
+  "hod2_va": "0x594038",
+  "tod_va": "0x5B0A58",
+  "count": 12,
+  "stride": 24,
+  "notes": "byte-equal",
+  "confidence": "proved"
+ },
+ {
+  "name": "komono40_k0_tab",
+  "hod2_va": "0x594158",
+  "tod_va": "0x5B0B78",
+  "count": 16,
+  "stride": 8,
+  "notes": "byte-equal",
+  "confidence": "proved"
+ },
+ {
+  "name": "komono40_counts",
+  "hod2_va": "0x5945D8",
+  "tod_va": "0x5B0FE8",
+  "count": 20,
+  "stride": 1,
+  "notes": "bytes (1 per k), byte-equal",
+  "confidence": "proved"
+ },
+ {
+  "name": "komono40_ptr_tab",
+  "hod2_va": "0x5945EC",
+  "tod_va": "0x5B1000",
+  "count": 16,
+  "stride": 4,
+  "notes": "k -> position table; Tod entries relocated, one slot later than Hod2+0x1CA10",
+  "confidence": "proved"
+ },
+ {
+  "name": "komono40_models",
+  "hod2_va": "0x594648",
+  "tod_va": "0x5B105C",
+  "count": null,
+  "stride": 2,
+  "notes": "s16 model per variant; values +180/+61 etc",
+  "confidence": "proved"
+ },
+ {
+  "name": "komono40_scale_a",
+  "hod2_va": "0x594664",
+  "tod_va": "0x5B1078",
+  "count": null,
+  "stride": 4,
+  "notes": "floats",
+  "confidence": "proved"
+ },
+ {
+  "name": "komono40_scale_b",
+  "hod2_va": "0x594670",
+  "tod_va": "0x5B1084",
+  "count": null,
+  "stride": 4,
+  "notes": "floats",
+  "confidence": "proved"
+ },
+ {
+  "name": "komono40_rot_a",
+  "hod2_va": "0x594680",
+  "tod_va": "0x5B1094",
+  "count": null,
+  "stride": 4,
+  "notes": "u32",
+  "confidence": "proved"
+ },
+ {
+  "name": "komono40_rot_b",
+  "hod2_va": "0x59468C",
+  "tod_va": "0x5B10A0",
+  "count": null,
+  "stride": 4,
+  "notes": "u32",
+  "confidence": "proved"
+ },
+ {
+  "name": "komono44_tab",
+  "hod2_va": "0x5946F8",
+  "tod_va": "0x5B1100",
+  "count": 7,
+  "stride": 20,
+  "notes": "byte-equal",
+  "confidence": "proved"
+ },
+ {
+  "name": "komono50_scale",
+  "hod2_va": "0x594EF0",
+  "tod_va": "0x5B18F8",
+  "count": null,
+  "stride": 4,
+  "notes": "floats",
+  "confidence": "proved"
+ },
+ {
+  "name": "komono50_ptrs",
+  "hod2_va": "0x594F08",
+  "tod_va": "0x5B1910",
+  "count": 6,
+  "stride": 4,
+  "notes": "sub -> record list, 0x1C stride {s16 model,..pos,rot}; model +180/+61",
+  "confidence": "proved"
+ },
+ {
+  "name": "komono50_counts",
+  "hod2_va": "0x594F20",
+  "tod_va": "0x5B1928",
+  "count": null,
+  "stride": 1,
+  "notes": "bytes, equal (07 0b 04 05 06 05 00 00)",
+  "confidence": "proved"
+ },
+ {
+  "name": "komono66_lamps_small",
+  "hod2_va": "0x595158",
+  "tod_va": "0x5B1C10",
+  "count": 20,
+  "stride": 32,
+  "notes": "model ids +180/+61 only",
+  "confidence": "proved"
+ },
+ {
+  "name": "komono66_lamps_big",
+  "hod2_va": "0x5953D8",
+  "tod_va": "0x5B1E90",
+  "count": 29,
+  "stride": 32,
+  "notes": "model ids +180/+61 only",
+  "confidence": "proved"
+ },
+ {
+  "name": "st1b_cb_table",
+  "hod2_va": "0x5926A8",
+  "tod_va": "0x59C980",
+  "count": 10,
+  "stride": 4,
+  "notes": "index = record P16(8); code pointers Hod2 0x442820.. -> Tod 0x42F8A0..",
+  "confidence": "proved"
+ },
+ {
+  "name": "car_path_end",
+  "hod2_va": "0x576D38",
+  "tod_va": "0x5931A0",
+  "count": null,
+  "stride": 4,
+  "notes": "path -> end tick; piecewise renumber (+16 from 18, +18 from 203, +34 at 0x17A..): Tod 0x19C..0x19F = Hod2 0x17A..0x17D",
+  "confidence": "proved"
+ },
+ {
+  "name": "wreck_points",
+  "hod2_va": "0x5960E0",
+  "tod_va": "0x5B2B88",
+  "count": 45,
+  "stride": 6,
+  "notes": "3 x s16 each; byte-equal; Tod reader 0x466750",
+  "confidence": "proved"
+ },
+ {
+  "name": "bat_wait_bytes",
+  "hod2_va": "0x592940",
+  "tod_va": "0x59CC18",
+  "count": 4,
+  "stride": 1,
+  "notes": "bytes 0..3 identity; followed by bat state fn table Hod2 0x592944 -> Tod 0x59CC1C (Tod state0 0x4337D0)",
+  "confidence": "proved"
+ },
+ {
+  "name": "bat_walls",
+  "hod2_va": "0x5928C8",
+  "tod_va": "0x59CBA0",
+  "count": 2,
+  "stride": 60,
+  "notes": "2 x 5 points x 3 floats; byte-equal",
+  "confidence": "proved"
+ },
+ {
+  "name": "bat_spline_paths",
+  "hod2_va": "0x564550",
+  "tod_va": "0x4E21D8",
+  "count": null,
+  "stride": 6,
+  "notes": "[variant][index][4 pts][3 s16]; byte-equal 384 B",
+  "confidence": "proved"
+ },
+ {
+  "name": "bird_ctl",
+  "hod2_va": "0x589944",
+  "tod_va": "0x593A60",
+  "count": 48,
+  "stride": 6,
+  "notes": "12 rows x 4 pts x 3 s16; first 288 B equal; Tod reader 0x41A8E0",
+  "confidence": "proved"
+ },
+ {
+  "name": "actor20_radius",
+  "hod2_va": "0x4C4D28",
+  "tod_va": "0x4E2438",
+  "count": 89,
+  "stride": 4,
+  "notes": "float per actor/kind; equal for first 89",
+  "confidence": "proved"
+ },
+ {
+  "name": "actor20_motions",
+  "hod2_va": "0x5647A4",
+  "tod_va": "0x4EC980",
+  "count": 4,
+  "stride": 4,
+  "notes": "motion ids: Hod2 1021,1023,1024,1025 -> Tod 1078,1080,1081,1082 (+57)",
+  "confidence": "proved"
+ },
+ {
+  "name": "npc_part_defs",
+  "hod2_va": "0x4EC748",
+  "tod_va": "0x5132C8",
+  "count": 81,
+  "stride": 4,
+  "notes": "id -> {node,model}* ; all 81 verified by model->file name; models renumbered",
+  "confidence": "proved"
+ },
+ {
+  "name": "deg_to_angle",
+  "hod2_va": "0x569010",
+  "tod_va": "0x4F4460",
+  "count": 1,
+  "stride": 4,
+  "notes": "182.0444 (+0x569014 0.926 -> 0x4F4464; 0x569018 9.29 -> 0x4F4468; 0x568FF8 7.35 -> 0x4F444C)",
+  "confidence": "proved"
+ },
+ {
+  "name": "half_fov",
+  "hod2_va": "0x4ED1D0",
+  "tod_va": "0x513CD0",
+  "count": 1,
+  "stride": 8,
+  "notes": "double 0.3587..., byte match only",
+  "confidence": "likely"
+ }
+]

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=todi18n
+GenericName=Typing game
+Comment=The Typing of the Dead, in 33 typing languages
+Exec=todi18n --fullscreen
+Icon=todi18n
+Terminal=false
+Categories=Game;
+Keywords=typing;zombie;

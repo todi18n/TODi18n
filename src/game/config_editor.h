@@ -49,7 +49,7 @@ class ConfigEditor {
 public:
     ConfigEditor();
     void Key(EditorKey key);
-    void Text(char32_t codepoint);        // a typed character (Editing only)
+    void Text(char32_t codepoint);        // a typed character (Editing); digits in a list jump to that row ("12" = the 12th entry)
     bool Done() const { return done_; }   // Escape at the top level
     EditorView View() const;
     EditorState State() const { return state_; }
@@ -86,6 +86,7 @@ private:
     int boundary_ = 0;                     // Split: the symbol whose end moves with Left / Right
     EditorAction action_ = EditorAction::Save;
     std::string typed_, message_;
+    std::string jump_;                     // the digits typed in a list (Key clears them)
     int button_ = 0;
     int sameReading_ = -1;                 // Confirm: another entry with these letters under other symbols (told, not refused)
     bool done_ = false, rejected_ = false;

@@ -28,7 +28,7 @@ screenshots (`ctl shotseq`).
 - ctl `state` "civ" string ends with `chal ACTIVE/STATE/TIMER` (challenge task; state 3 = success presentation, timer 60 = card).
 
 ## Recipe
-`HOTD2_WARP=1 HOTD2_AUTOTYPE=1 start_port.sh --arcade 1`: the chapter-1 alley has a 10-in-30 mission about a minute in. Original:
+`TOD_WARP=1 TOD_AUTOTYPE=1 start_port.sh --arcade 1`: the chapter-1 alley has a 10-in-30 mission about a minute in. Original:
 Wine game with the warp-patched `Todus.exe` (`warp=1 autotype=1` in todi18n.ini), Return x3 to the mode select, Return x2 starts
 chapter 1; grab `import -display :NNN7` continuously, find frames by the white MISSION letters.
 

@@ -23,7 +23,7 @@ void TypingKeyAudio(World::Impl&, bool mistake);
 void TypingRollLine(World::Impl& w, std::string_view text, float screenX, float screenY, size_t progress, float scale, float rowGap, float yOffset);
 namespace {
 
-// Todus.exe tables (the port's exe image is Hod2.exe, so they are copied). Set B (21 lines, 0x4DD9B0 / 0x4DDA7C / 0x4DDA20, names 0x58E2D8) is the Arcade
+// Todus.exe tables (copied into the port). Set B (21 lines, 0x4DD9B0 / 0x4DDA7C / 0x4DDA20, names 0x58E2D8) is the Arcade
 // ending and the Boss mode STAFF ROLL AC; set A (27 lines, 0x4DDAD8 / 0x4DDBD8 / 0x4DDB64, names 0x58E3D8) is STAFF ROLL DC.
 // frames per phase: 0 = intro, 1..count lines, count+1..count+4 scenes, count+5 the card; trigger: the line of a section that releases a capsule.
 // The port's own additions to set B: two single-line sections ("Port" / "Config Mode") before the last one (Director), each with its own capsule and man.
@@ -170,32 +170,10 @@ void TypeText(World::Impl& w, Roll& r) {
 void Sprite(World::Impl& w, int id, float x, float y, float alpha = 1.0f, float depth = 0.1f) { w.TypingSprite(id, x, y, alpha, depth, 0xA); }
 
 
-// One character of the typing name font (the sprites 0xF74 + (c - 32), the atlas cell of the character), centred at (x, y),
-// `pixels` high, filled with the colour (r, g, b); the outline stays black. As NameGlyph in world_typing_report.cpp.
-void Glyph(World::Impl& w, char c, float x, float y, float pixels, const float (&rgb)[3], float alpha) {
-    if (c < 33 || c > 126) return;
-    const int slot = c - 32;
-    const float a = 8000.f / (8000.f - .5f), z = a - .5f * a / 3;
-    const size_t before = w.hudSprites.size();
-    w.TypingSprite(0xF74 + slot, x, y, alpha, .9f / (1 - z), 0x200Au, 0x00498578);
-    if (w.hudSprites.size() == before) return;
-    auto& d = w.hudSprites.back();
-    d.sx = pixels / 512; d.sy = pixels / 256;
-    d.atlas = true; d.tinted = true;
-    d.tint[0] = rgb[0]; d.tint[1] = rgb[1]; d.tint[2] = rgb[2];
-    d.uv[0] = float((slot % 16) * 32) / 512;
-    d.uv[1] = float((slot / 16 + 1) * 32) / 256;
-    d.uv[2] = d.uv[0] + 32.f / 512;
-    d.uv[3] = d.uv[1] - 32.f / 256;
-}
 // the ten capsules share the hall stretch of the original eight (z 63 .. -63, spacing 18)
 constexpr float kFirstZ = 63.0f, kSpacing = 126.0f / float(kCapsules - 1);
 constexpr float kYellow[3] = {1, 1, 0}, kWhite[3] = {1, 1, 1};
 constexpr float kPixels = 21, kAdvance = 11.5f;
-void Text(World::Impl& w, const std::string& text, float x, float y, size_t whiteFrom, bool yellowRow) {
-    for (size_t i = 0; i < text.size(); ++i)
-        Glyph(w, text[i], x + kAdvance * (float(i) + .5f), y, kPixels, (yellowRow && i >= whiteFrom) ? kYellow : kWhite, 1.0f);
-}
 
 // 0x41F0FD (page 0, first 180 frames) and 0x41F1CA (page n+3, first 180 frames): the same block, forwards and backwards. 0x489480(320, y) moves the
 // projection centre and the black plane (model 0x96F, matrix: translate (0, ty, -11), scale 100, drawn in view space) slides: y = A*180 + B*240,
@@ -225,7 +203,7 @@ void DrawEnd(World::Impl& w, Roll& r) {
     const int last = Frames(r, r.phase);
     const float f = r.t < 30 ? float(r.t) / 30.0f : r.t < last - 30 ? 1.0f : float(last - r.t) / 30.0f;
     // 0x41F5A4..: model 0x17E4 at (0, 0, -30), turned 0x8000, scaled 2, drawn with the fade as its alpha
-    const int model = w.LoadTypingModel(w.typingReference.SourceModel(0x17E4));
+    const int model = w.LoadTypingModel((0x17E4));
     Mat4 m = Mat4::Identity();
     mx::Translate(m, 0.0f, 0.0f, -3.0f);
     mx::RotY(m, 0x8000);
@@ -251,7 +229,7 @@ void Draw(World::Impl& w, Roll& r) {
         const Plane plane = PlaneState(r.phase, n, r.t);
         w.projCenter[1] = plane.centreY + 0.65f;   // + the same sub-pixel offset as the x centre (320 -> 320.65, measured against the original)
         static CameraBank bank;
-        if (!bank.Has(0x4105)) {
+        if (!bank.Has(0x105)) {
             EventMemory unused;
             std::string error;
             w.typingReference.ApplyStage(0, unused, bank, &error);
@@ -260,8 +238,8 @@ void Draw(World::Impl& w, Roll& r) {
         int roll = 0;
         // 0x41F3F7: from the page n+3 on camera preset 0x10A runs from frame 0x79 to 0x217 (0xA12DB0), then holds
         const bool pan = r.phase >= n + 3;
-        if (bank.Evaluate(pan ? 0x410A : 0x4105, pan ? float(std::min(0x79 + (r.phase == n + 3 ? r.t : 1000), 0x217)) : float(std::min(r.frame, 120)), pos, target, &roll, false)) {
-            if (getenv("HOTD2_ROLL_CAMDBG") && pan) fprintf(stderr, "cam t=%d pos %.3f %.3f %.3f target %.3f %.3f %.3f\n", r.t, pos[0], pos[1], pos[2], target[0], target[1], target[2]);
+        if (bank.Evaluate(pan ? 0x10A : 0x105, pan ? float(std::min(0x79 + (r.phase == n + 3 ? r.t : 1000), 0x217)) : float(std::min(r.frame, 120)), pos, target, &roll, false)) {
+            if (getenv("TOD_ROLL_CAMDBG") && pan) fprintf(stderr, "cam t=%d pos %.3f %.3f %.3f target %.3f %.3f %.3f\n", r.t, pos[0], pos[1], pos[2], target[0], target[1], target[2]);
             w.cam = {};
             std::copy(pos, pos + 3, w.cam.pos);
             LookAngles(pos, target, &w.cam.pitch, &w.cam.yaw);
@@ -271,23 +249,22 @@ void Draw(World::Impl& w, Roll& r) {
             std::copy(pos, pos + 3, w.camState.pos);
             w.camState.pitch = w.cam.pitch; w.camState.yaw = w.cam.yaw; w.camState.roll = 0;
         }
-        const int hall = w.LoadTypingModel(w.typingReference.SourceModel(0x1b9a));
+        const int hall = w.LoadTypingModel((0x1b9a));
         if (auto* d = w.Draw(hall, Mat4::Identity())) d->noMips = true;  // the original's D3D textures have no mip levels
         for (int i = 0; i < kCapsules; ++i) {
             // 0x41FDA0: the glass is model 0x12A0 until the capsule is released, then one model per frame (0x1C29..0x1CA0, the shattering) that stays on the last
             int& flag = r.released[size_t(i)];
-            const int capsule = w.LoadTypingModel(w.typingReference.SourceModel(flag ? 0x1C28 + flag : 0x12A0));
+            const int capsule = w.LoadTypingModel((flag ? 0x1C28 + flag : 0x12A0));
             if (flag && flag < 0x78) ++flag;
             Mat4 m = Mat4::Identity();
             mx::Translate(m, -40.0f, 0, kFirstZ - kSpacing * float(i));
             mx::RotY(m, 0x4000);
             if (auto* d = w.Draw(capsule, m)) d->noMips = true;
             {  // the man (actor kind 7; the port's enemy skeleton machinery as the Drill scenes use it)
-                World::Impl::NativeModelDrawScope modelScope(w, -1);
                 const bool residency = w.residency;
                 w.residency = false;  // draw-only actors do not enter the resource queue (as the Drill scenes)
                 auto& man = r.men[size_t(i)];
-                const int idle = w.typingReference.MappedMotion(0x160);
+                const int idle = 0x160;
                 if (!man) {
                     man = std::make_unique<EnemyTask>();
                     man->flags34 = 0x8000000u | 0x40000u;
@@ -307,7 +284,7 @@ void Draw(World::Impl& w, Roll& r) {
                     int& counter = actor.anim.counter[0];
                     if (actor.anim.motion[0] == idle && counter < 119) ++counter;
                     else if (actor.anim.flags[0] & 1) ++counter;
-                    else if (actor.anim.motion[0] != w.typingReference.MappedMotion(kDance[r.dance])) {
+                    else if (actor.anim.motion[0] != (kDance[r.dance])) {
                         // 0x41F010: the dance five ticks ahead, blended in over 5 frames (0x475930)
                         int next = r.dance, tick = r.danceTick + 5;
                         const int length = kDanceLength24[next];
@@ -315,7 +292,7 @@ void Draw(World::Impl& w, Roll& r) {
                             next = next + 1 >= 24 ? 0 : next + 1;
                             tick -= length;
                         }
-                        w.AnimBlendTo(actor, w.typingReference.MappedMotion(kDance24[next]), tick, 5);
+                        w.AnimBlendTo(actor, (kDance24[next]), tick, 5);
                     } else {
                         counter = r.danceTick;
                     }
@@ -330,7 +307,7 @@ void Draw(World::Impl& w, Roll& r) {
     {  // the black plane 0x96F (see PlaneState): hides the lower part of the hall
         const Plane plane = PlaneState(r.phase, n, r.t);
         if (plane.draw) {
-            const int model = w.LoadTypingModel(w.typingReference.SourceModel(0x96F));
+            const int model = w.LoadTypingModel((0x96F));
             Mat4 m = Mat4::Identity();
             mx::Translate(m, 0.0f, plane.ty, -11.0f);
             mx::Scale(m, 100.0f, 100.0f, 100.0f);
@@ -368,7 +345,7 @@ void StartCreditsRoll(World::Impl& w) {
     auto r = std::make_shared<Roll>();
     r->card = w.Rand(0x0041ED9D) % 3;   // 0x41ED9D: rand() % 3 picks the password
     w.credits = r;
-    if (const char* ph = getenv("HOTD2_ROLL_PHASE")) { r->phase = atoi(ph); r->typed = r->set->count; }   // test shortcut: start at that phase as if every line was typed
+    if (const char* ph = getenv("TOD_ROLL_PHASE")) { r->phase = atoi(ph); r->typed = r->set->count; }   // test shortcut: start at that phase as if every line was typed
     w.SoundStopAll();   // port: only the roll's own sounds are heard (a stage's looping ambience, e.g. the chapter 1 rain, would otherwise run on when the roll is jumped into)
     w.TypingSound(0x80000000u); w.TypingSound(0x10000000u);   // 0x41EB65..75: the roll's music
     w.hud.menuText.clear(); w.hud.menuPanels.clear();

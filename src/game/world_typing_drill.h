@@ -30,5 +30,4 @@ struct TypingDrillUi {
 void TypingDrillMenuFrame(World::Impl& world);
 bool QueueTypingDrillText(World::Impl& world, const std::string& text, bool cancel);
 bool TypingDrillInputActive(const World::Impl& world);
-void DrawTypingDrillPrompt(World::Impl& world, std::string_view text, size_t progress, const char* record = nullptr);
 } // namespace game

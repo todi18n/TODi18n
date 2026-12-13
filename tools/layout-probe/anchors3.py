@@ -3,7 +3,7 @@ sys.path.insert(0,'/tmp/scripts')
 from pe import Exe
 from bankparse import parse
 R=Exe('/home/user/tod-work/The-Typing-of-the-Dead_Win_EN_RIP-Version/ttotd/Tod_e.exe')
-r=parse('/home/user/dl/hotd2re-1.9-data/hotd2re/game/typing_reference.bank')
+r=parse('/home/user/dl/todi18n-1.9-data/todi18n/game/typing_reference.bank')
 def u32(a):
     o=R.off(a); return struct.unpack_from('<I',R.d,o)[0] if o is not None else None
 def i16(a):
