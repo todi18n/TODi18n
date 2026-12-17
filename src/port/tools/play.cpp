@@ -23,6 +23,14 @@
 
 #include "game/tod_tables.h"
 #include "game/glyph_mip.h"
+#ifdef __ANDROID__
+#include <SDL3/SDL_main.h>   // main becomes SDL_main, which SDLActivity calls from libmain.so (android/)
+#include <SDL3/SDL_system.h>
+#include <android/log.h>
+#include "android_data.h"
+#include <pthread.h>
+#include <unistd.h>
+#endif
 #include <algorithm>
 #include <ctime>
 #include <cctype>
@@ -347,9 +355,39 @@ std::string FindGameDir(const char* argv0) {
     return {};
 }
 
+#ifdef __ANDROID__
+static std::filesystem::path g_androidHome;   // the app's external files dir: game/, lang/ and scenes/ are pushed there (docs/ANDROID-PORT.md)
+// stdout / stderr go to logcat (tag "todi18n"): Android discards them otherwise.
+static void* AndroidLogPump(void* arg) {
+    const int fd = static_cast<int>(reinterpret_cast<intptr_t>(arg));
+    char buf[1024];
+    std::string line;
+    for (ssize_t n; (n = read(fd, buf, sizeof buf)) > 0;) {
+        for (ssize_t i = 0; i < n; ++i) {
+            if (buf[i] == '\n') { __android_log_write(ANDROID_LOG_INFO, "todi18n", line.c_str()); line.clear(); }
+            else line += buf[i];
+        }
+    }
+    return nullptr;
+}
+static void AndroidRedirectLog() {
+    int fds[2];
+    if (pipe(fds) != 0) return;
+    setvbuf(stderr, nullptr, _IOLBF, 0);
+    setvbuf(stdout, nullptr, _IOLBF, 0);
+    dup2(fds[1], 1);
+    dup2(fds[1], 2);
+    pthread_t t;
+    if (pthread_create(&t, nullptr, AndroidLogPump, reinterpret_cast<void*>(static_cast<intptr_t>(fds[0]))) == 0) pthread_detach(t);
+}
+#endif
+
 // The folder of the running executable (the installer puts todi18n.ini, lang\ and scenes\ there).
 static std::filesystem::path ExecutableDir(const char* argv0) {
     std::error_code ec;
+#ifdef __ANDROID__
+    if (!g_androidHome.empty()) return g_androidHome;   // there is no executable file; the process is app_process
+#endif
 #ifdef _WIN32
     wchar_t buf[32768];
     const DWORD n = GetModuleFileNameW(nullptr, buf, 32768);
@@ -374,7 +412,31 @@ static int ShortcutNumber(int argc, char** argv, int i, long& value) {
 }
 
 int main(int argc, char** argv) {
+#ifdef __ANDROID__
+    AndroidRedirectLog();
+#endif
     fprintf(stderr, "todi18n %s (build %s)\n", kReleaseVersion, kBuildName);
+#ifdef __ANDROID__
+    {   // Android: game data in the external files dir (adb push), saves and settings in the internal storage, found through the .deb's per-user ini
+        const char* ext = SDL_GetAndroidExternalStoragePath();
+        const char* internal = SDL_GetAndroidInternalStoragePath();
+        if (ext && internal) {
+            std::error_code ec;
+            const std::filesystem::path in(internal);
+            setenv("XDG_CONFIG_HOME", (in / "config").c_str(), 1);
+            setenv("XDG_DATA_HOME", (in / "data").c_str(), 1);
+            g_androidHome = ext;
+            // Android keeps a US layout whatever the keyboard is (no system layout can be set on a TV box), so the keys are read by position and
+            // typed as the language's layout would (German ö, ä, ü, ß ...), the mode the development variable TOD_KEY_LAYOUT=language gives.
+            setenv("TOD_KEY_LAYOUT", "language", 0);
+            std::filesystem::create_directories(in / "config" / "todi18n", ec);
+            game::InstallConfig c;
+            if (!AndroidPrepareData(g_androidHome, in, c)) return 1;   // finds the game (USB stick, shared storage or adb push), prepares the bank
+            game::WriteInstallConfig(in / "config" / "todi18n" / "todi18n.ini", c);
+            fprintf(stderr, "Android: files %s, user data %s\n", ext, c.user.c_str());
+        }
+    }
+#endif
 #ifdef TOD_ONLY_LANGUAGE
     game::TypingLanguageRestrict(TOD_ONLY_LANGUAGE);   // single-language build: nothing else is offered or loaded
     fprintf(stderr, "Single-language build: %s only\n", TOD_ONLY_LANGUAGE);
@@ -1325,7 +1387,9 @@ int main(int argc, char** argv) {
                 std::string chosen;
                 if (plat.PollFileDialog(&status, &chosen)) world.ConfigFileDialogResult(status, chosen);
             }
-            plat.SetTextInput(active && (world.LanguageSettingsScreen() || world.KeyboardLayoutListActive() || ((typingInput || drillInput) && world.PortTypingNameActive()) || ((typingInput || drillInput) && game::TypingLanguageActive())));
+            // No text input in the position-based lessons: they ignore text events, and an input method (ibus / XIM on a real X session) takes
+            // dead keys such as the German ´ for itself, so the lesson never sees the key.
+            plat.SetTextInput(active && (world.LanguageSettingsScreen() || world.KeyboardLayoutListActive() || ((typingInput || drillInput) && world.PortTypingNameActive()) || ((typingInput || drillInput) && game::TypingLanguageActive() && !(world.PortTutorialActive() && !world.PortTutorialFreeWords()))));
             {   // Options > "Keyboard setup": tell the world what to show, and do what the screen asked for
                 game::World::KeyboardSetupView view;
                 for (int p = 0; p < 2; ++p) {
@@ -1566,6 +1630,9 @@ int main(int argc, char** argv) {
                 }
                 if (active && (typingInput || drillInput)) {
                     const int typingPlayer = physicalTypingPlayer;
+                    // The lessons read keys by position (their tiles are US positions). Lesson 5's free-words drill is the normal typing engine:
+                    // its words are typed like the arcade's, with the language's letters (ö, ü ...), not by key position.
+                    const bool tutorialKeys = world.PortTutorialActive() && !world.PortTutorialFreeWords();
                     if (ev.type == T::KeyDown) g_textRepeat = ev.repeat || (ev.scanCode >= 84 && ev.scanCode <= 99);  // their text is not typed again
                     auto queueTyping = [&](const std::string& text, bool cancel=false) {
                         if (cancel) { typingKeys[typingPlayer].clear(); typingCancel[typingPlayer] = true; }
@@ -1600,7 +1667,7 @@ int main(int argc, char** argv) {
                         }
                         return typed;
                     };
-                    if (ev.type == T::KeyDown && KeyLayoutByLanguage() && game::TypingLanguageActive() && !world.PortTypingNameActive() && !world.PortTutorialActive() &&
+                    if (ev.type == T::KeyDown && KeyLayoutByLanguage() && game::TypingLanguageActive() && !world.PortTypingNameActive() && !tutorialKeys &&
                         !(ev.scanCode >= 84 && ev.scanCode <= 99)) {
                         // The layout follows the language: the key is read by position and typed as that language's keyboard would
                         // (the OS layout, and the text events it produces, are ignored).
@@ -1623,7 +1690,7 @@ int main(int argc, char** argv) {
                             continue;
                         }
                     }
-                    if (ev.type == T::KeyDown && game::TypingLanguageActive() && !world.PortTypingNameActive() && !world.PortTutorialActive()) {
+                    if (ev.type == T::KeyDown && game::TypingLanguageActive() && !world.PortTypingNameActive() && !tutorialKeys) {
                         // A key that types a letter outside ASCII is read here; the text event that follows it (an input
                         // method delivers one, plain X11 only for Latin-1) must not type it a second time.
                         g_suppressText = 0;
@@ -1730,7 +1797,7 @@ int main(int argc, char** argv) {
                         // the OS layout instead of the game's selected layout.
                         // With a language active the text is what counts (dead keys, AltGr): letters of the language become
                         // their cell character, ASCII stays itself unless the language uses it as a cell.
-                        if (game::TypingLanguageActive() && !world.PortTypingNameActive() && !g_textRepeat && !KeyLayoutByLanguage() && !world.PortTutorialActive()) {
+                        if (game::TypingLanguageActive() && !world.PortTypingNameActive() && !g_textRepeat && !KeyLayoutByLanguage() && !tutorialKeys) {
                             std::string typed;
                             for (size_t at = 0; at < ev.text.size();) {
                                 const unsigned char lead = static_cast<unsigned char>(ev.text[at]);
@@ -1773,18 +1840,18 @@ int main(int argc, char** argv) {
                         continue;
                     }
                     // (the tutorial reads Backspace as a pad bit: lesson 3's "Delete a Letter", menu Back)
-                    if ((typingGameplay || drillInput) && ev.key == platform::Key::Backspace && !world.PortTutorialActive() &&
+                    if ((typingGameplay || drillInput) && ev.key == platform::Key::Backspace && !tutorialKeys &&
                         (ev.type == T::KeyDown || ev.type == T::KeyUp)) {
                         if (ev.type == T::KeyDown && !ev.repeat) queueTyping({},true);
                         g_keys &= ~KeyBit(ev.key);
                         continue;
                     }
                     if ((ev.type == T::KeyDown || ev.type == T::KeyUp) &&
-                        (TypingCharacterFor(ev, world.PortTypingOptions().keyboard, world.PortTutorialActive(), world.PortTutorialIsoKey(), typingKeyLayout(typingPlayer)) ||
-                         (ev.ch >= 32 && ev.ch < 127) || (ev.key == platform::Key::Backspace && !world.PortTutorialActive()) ||
+                        (TypingCharacterFor(ev, world.PortTypingOptions().keyboard, tutorialKeys, (tutorialKeys && world.PortTutorialIsoKey()), typingKeyLayout(typingPlayer)) ||
+                         (ev.ch >= 32 && ev.ch < 127) || (ev.key == platform::Key::Backspace && !tutorialKeys) ||
                          (world.PortTypingNameActive() && ev.scanCode == 43))) {
                         if (ev.type == T::KeyDown && !ev.repeat) {
-                            char typedKey = TypingCharacterFor(ev, world.PortTypingOptions().keyboard, world.PortTutorialActive(), world.PortTutorialIsoKey(), typingKeyLayout(typingPlayer));
+                            char typedKey = TypingCharacterFor(ev, world.PortTypingOptions().keyboard, tutorialKeys, (tutorialKeys && world.PortTutorialIsoKey()), typingKeyLayout(typingPlayer));
                             if (getenv("TOD_KEY_TRACE")) fprintf(stderr, "key: scancode %d keycode %d shift %d -> '%c' (%d)\n", ev.scanCode, int(ev.key), int(ev.shift), typedKey >= 32 ? typedKey : '?', int(typedKey));
                             // Name entry: the letters arrive as text events (any script); only Backspace is a key.
                             if (world.PortTypingNameActive()) typedKey = ev.key == platform::Key::Backspace ? '\b' : '\0';

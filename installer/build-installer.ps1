@@ -1,12 +1,12 @@
 # Builds todi18n.msi (x64, per user) with the WiX Toolset v7.
-#   installer\build-installer.ps1 -BuildDir C:\build\todi18n -VoiceDir C:\data\voice [-Version 0.1.0] [-Output todi18n.msi]
+#   installer\build-installer.ps1 -BuildDir C:\build\todi18n -VoiceDir C:\data\voice [-Version 0.2.0] [-Output todi18n.msi]
 # BuildDir is a CMake build tree (x64, Release) that contains src\port\todi18n.exe and todi18n_ca.dll (targets todi18n, todi18n_ca).
 # VoiceDir is the folder whose contents are installed into <install folder>\voice (voice\<language>\... as in the repository's game\voice).
 # Needs: dotnet tool install --global wix, wix eula accept wix7, wix extension add -g WixToolset.UI.wixext
 param(
     [Parameter(Mandatory)] [string] $BuildDir,
     [Parameter(Mandatory)] [string] $VoiceDir,
-    [string] $Version = '0.1.0',
+    [string] $Version = '0.2.0',
     [string] $Output = 'todi18n.msi'
 )
 $ErrorActionPreference = 'Stop'

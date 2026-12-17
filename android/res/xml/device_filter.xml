@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Keychron C3 Pro 8K (USB 3434:0531 = 13364:1329): lets the USB permission dialog offer "use by default" (key lights, docs/KEYCHRON-LEDS.md). -->
+<resources>
+    <usb-device vendor-id="13364" product-id="1329" />
+</resources>

@@ -476,6 +476,7 @@ public:
     bool PortSelectScreenActive() const;
     // The TOD tutorial (event mode 8) is running: its keys are read by physical position, not through the typing keyboard setting.
     bool PortTutorialActive() const;
+    bool PortTutorialFreeWords() const;  // lesson 5's free-words drill: the full-screen arcade scene, whose zombies take words from the normal typing engine (typed like the arcade, not by key position)
     bool PortTutorialIsoKey() const;  // the tutorial's keyboard has the extra ISO key (key_layout.h kIsoKeyChar)
     // Configuration Mode's import / export asks the host for a file dialog: `serial` changes for every new request, kind 1 = open a file,
     // 2 = save a file, 0 = none pending. The host answers once with the result (status 0 chosen + path, 1 cancelled, 2 no dialog available).

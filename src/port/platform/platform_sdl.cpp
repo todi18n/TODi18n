@@ -336,7 +336,12 @@ bool Platform::PollEvent(Event* e) {
             e->key = MapKey(ev.key.key);
             if (ev.key.key == SDLK_F2) e->key = Key::F2;
             if (ev.key.key == SDLK_F11) e->key = Key::F11;
-            e->scanCode = static_cast<uint16_t>(ev.key.scancode);
+            SDL_Scancode scancode = ev.key.scancode;
+#ifdef __ANDROID__
+            // TodActivity re-sends the ISO key (evdev 86) as ZENKAKU_HANKAKU = LANG5, because Android reports it as the backslash key.
+            if (scancode == SDL_SCANCODE_LANG5) scancode = SDL_SCANCODE_NONUSBACKSLASH;
+#endif
+            e->scanCode = static_cast<uint16_t>(scancode);
             e->keyboardId = ev.key.which;
 #ifdef TOD_HAVE_X11_KEYBOARDS
             if (!e->keyboardId && m.x11Keyboards) e->keyboardId = m.x11Keyboards->Lookup(ev.key.raw, down);
@@ -348,9 +353,9 @@ bool Platform::PollEvent(Event* e) {
                 // AltGr (ISO level 3: @ on German Q, { [ ] } \\ ~ | on the digit row ...) is part of the layout's text: ask for that level,
                 // and fall back to the Shift-only one when the layout has nothing there (a US keyboard's right Alt is a plain Alt).
                 const SDL_Keymod shiftMod = ev.key.mod & SDL_KMOD_SHIFT;
-                SDL_Keycode typed = SDL_GetKeyFromScancode(ev.key.scancode, shiftMod, false);
+                SDL_Keycode typed = SDL_GetKeyFromScancode(scancode, shiftMod, false);
                 if (ev.key.mod & (SDL_KMOD_MODE | SDL_KMOD_RALT)) {
-                    const SDL_Keycode level3 = SDL_GetKeyFromScancode(ev.key.scancode, shiftMod | SDL_KMOD_MODE, false);
+                    const SDL_Keycode level3 = SDL_GetKeyFromScancode(scancode, shiftMod | SDL_KMOD_MODE, false);
                     if (level3 != SDLK_UNKNOWN) typed = level3;
                 }
                 e->layoutChar = typed >= 32 && typed < 127 ? static_cast<char>(typed) : 0;

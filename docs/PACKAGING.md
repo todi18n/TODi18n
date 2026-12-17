@@ -89,7 +89,7 @@ wix extension add -g WixToolset.UI.wixext
 
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DTOD_ALLOW_64BIT=ON     # from an x64 Visual Studio prompt
 cmake --build build --target todi18n todi18n_ca todi18n-setup
-installer\build-installer.ps1 -BuildDir build -VoiceDir <folder holding de\org\*.wav, e.g. game\voice> -Version 0.1.0 -Output todi18n.msi
+installer\build-installer.ps1 -BuildDir build -VoiceDir <folder holding de\org\*.wav, e.g. game\voice> -Version 0.2.0 -Output todi18n.msi
 ```
 
 `installer\todi18n.wxs` is the package, `installer\ui.wxs` the wizard, `src/setup/setup_ca.cpp` the custom actions (path defaults, verification,
@@ -118,7 +118,7 @@ user's copy of the original game and it checks every original file against the s
 and happens at the first start, because a package cannot ask questions and the bank, saves and settings belong to a user.
 
 ```text
-sudo apt install ./todi18n_0.1.0_amd64.deb      installs the shared files (apt pulls the few dependencies)
+sudo apt install ./todi18n_0.2.0_amd64.deb      installs the shared files (apt pulls the few dependencies)
 todi18n                                          first start: asks for the game folder, checks it, prepares the user data, then plays
 todi18n --setup [GAMEDIR]                        run the setup again (game folder moved, or a damaged bank); GAMEDIR skips the question
 sudo apt remove todi18n                          removes the program; ~/.config/todi18n and ~/.local/share/todi18n stay (delete them by hand)
@@ -147,7 +147,7 @@ cross `STRIP=aarch64-linux-gnu-strip`):
 ```bash
 cmake -S . -B build-deb -DCMAKE_BUILD_TYPE=Release -DTOD_ALLOW_64BIT=ON
 cmake --build build-deb --target tod todi18n-setup
-installer/linux/build-deb.sh -b build-deb -v game/voice -V 0.1.0 -o todi18n_0.1.0_amd64.deb      # -a ARCH for another architecture
+installer/linux/build-deb.sh -b build-deb -v game/voice -V 0.2.0 -o todi18n_0.2.0_amd64.deb      # -a ARCH for another architecture
 ```
 
 `-v` is the folder holding `de/org/*.wav` (not in git, like the MSI). The script needs `dpkg-deb` and `fakeroot`. Checked in a clean `debian:13-slim`

@@ -65,6 +65,17 @@ Colours go back when the keys stop glowing and when the game exits.
 The Python script still works on Windows for debugging: `TOD_LEDS=25995` makes the game stream on a loopback TCP port instead
 (`python keychron_leds.py 25995`, needs `pip install hidapi`; the game then does not drive the keyboard itself).
 
+## Android (since 2026-12-17)
+
+The game lights the keys itself, as on Linux and Windows (`KeychronHid`, `src/port/tools/keychron_hid.h`), through the Android USB host API instead
+of a device node: `TodActivity.keychronOpen()` finds USB 3434:0531, asks for the permission once (a system dialog; "use by default" is offered
+because of the USB device filter in `android/res/xml/device_filter.xml`) and claims interface 1, the Raw HID interface, with
+`claimInterface(.., true)`: only that interface loses the kernel driver, the keyboard itself keeps typing. `keychronXfer(byte[32])` writes one
+command to the interrupt OUT endpoint and reads the 32-byte answer; the native worker thread calls both over JNI and, because the permission
+dialog can come late and the keyboard can be plugged in later, retries every 2 s until both are there. The colour protocol is the same as above.
+If the app is killed instead of closed the colours stay until the keyboard is replugged. Confirmed on the XGIMI projector.
+See [ANDROID-HANDOFF.md](ANDROID-HANDOFF.md).
+
 ## Raspberry Pi without a desktop (pi3)
 
 `uaccess` needs a logged-in desktop seat, which a console-only Pi does not have. Use `tools/udev/70-keychron-c3-pro-8k-rawhid-pi.rules`

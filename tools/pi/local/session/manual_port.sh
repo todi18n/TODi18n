@@ -6,12 +6,12 @@
 # (Options > Keyboard setup); the port then takes your real keyboard focus. --real --fullscreen starts the port's own borderless fullscreen.
 # Also starts the Keychron key-light daemon when it is not running (docs/KEYCHRON-LEDS.md). Owns session tag "manualport", display :627 (+ :628 unused), scratch ~/manualport-work. Touches no other session.
 d=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-export NO_ENV_LOCAL=1 S=manualport SD_ORIG=:627 SD_PORT=:628 SW=$HOME/manualport-work SB=$HOME/build/todi18n-new SR=$(cd "$d/../../../.." && pwd)
+export NO_ENV_LOCAL=1 S=manualport SD_ORIG=:627 SD_PORT=:628 SW=$HOME/manualport-work SB=$HOME/build/todi18n SR=$(cd "$d/../../../.." && pwd)
 mkdir -p "$SW"
 ln -sfn "$SR/game" "$SW/game"   # the repo's gitignored game folder: original files + generated bank + voice (tools/setup_game_data.sh)
 export TOD_BANK=${TOD_BANK:-$SR/game/typing_reference.bank}
-[ -e "$SW/scenes" ] || ln -s "$SR/scenes" "$SW/scenes"
-[ -e "$SW/lang" ] || ln -s "$SR/lang" "$SW/lang"
+ln -sfn "$SR/scenes" "$SW/scenes"   # always refreshed: a link to a moved project is dangling, and -e does not see dangling links
+ln -sfn "$SR/lang" "$SW/lang"
 . "$d/env.sh"
 [ "$1" = stop ] && exec "$d/stop.sh"
 # Key lights on the Keychron: the LED daemon (tools/keychron_leds.py) is started if it is not running yet and the port streams the glowing

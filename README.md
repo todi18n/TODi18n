@@ -10,7 +10,7 @@
 - **Two players:** two physical keyboards, one per player; Options > Keyboard setup assigns them and shows each keyboard's layout (detected, or chosen from a filterable list).
 - **Keyboard layouts:** the on-screen keyboard shows your layout (US, German, French, Italian, Spanish, Latin American, Georgian, Romanian, Turkish, Persian, Bengali, Arabic).
 - **Controls:** keyboard only; per-key lighting on Keychron keyboards ([docs/KEYCHRON-LEDS.md](docs/KEYCHRON-LEDS.md)).
-- **Platforms:** Windows (x86 / x64), Linux x86-64, ARM (aarch64, Raspberry Pi); WASM is planned ([docs/WASM-PORT.md](docs/WASM-PORT.md)).
+- **Platforms:** Windows (x86 / x64), Linux x86-64, ARM (aarch64, Raspberry Pi); WASM is planned ([docs/WASM-PORT.md](docs/WASM-PORT.md)); Android (armeabi-v7a, sideloaded APK: [docs/ANDROID-INSTALL.md](docs/ANDROID-INSTALL.md); background in [docs/ANDROID-PORT.md](docs/ANDROID-PORT.md)).
 
 ## Translate
 
@@ -44,7 +44,7 @@ and is not run. The game's data stays untouched.
 **Windows installer:** `todi18n.msi` installs the port next to an existing game folder, verifies the original files, builds the bank and keeps the
 user's data in `%APPDATA%\todi18n`; it also installs silently (`msiexec /i todi18n.msi /qn GAMEDIR=...`). Details: [docs/PACKAGING.md](docs/PACKAGING.md).
 
-**Linux package:** `sudo apt install ./todi18n_0.1.0_amd64.deb`, then `todi18n`: the first start asks for the game folder, verifies it and prepares your data
+**Linux package:** `sudo apt install ./todi18n_0.2.0_amd64.deb`, then `todi18n`: the first start asks for the game folder, verifies it and prepares your data
 in `~/.local/share/todi18n`. Details: [docs/PACKAGING.md](docs/PACKAGING.md#linux-the-deb-package).
 
 Everything the port reads lives in one gitignored folder, `game/` in the repository, and nowhere else: the original files (copied, never

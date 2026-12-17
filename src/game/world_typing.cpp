@@ -893,6 +893,7 @@ void World::Impl::TypingContinue(int p) {
 bool World::PortTypingActive() const { return impl_->cfg.portTyping && impl_->gameMode == 6; }
 bool World::PortSelectScreenActive() const { return impl_->gameMode == 6 && impl_->subState == 2 && (impl_->flags5900 & 0x18) == 0x18; }
 bool World::PortTutorialActive() const { return impl_->cfg.portTyping && impl_->cfg.eventMode == 8 && impl_->gameMode == 6; }
+bool World::PortTutorialFreeWords() const { return PortTutorialActive() && impl_->tutorial.fullScene; }
 bool World::PortTutorialIsoKey() const { return PortTutorialActive() && KeyLayoutHasIsoKey(KeyLayout(impl_->tutorial.layout)); }
 void World::SetKeyLayout(int layout) { impl_->tutorial.layout = layout; }
 void World::TodDemoAbort() {

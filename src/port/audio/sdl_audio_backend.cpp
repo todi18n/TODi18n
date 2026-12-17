@@ -65,8 +65,23 @@ bool SdlAudioBackend::Init(const std::string& gameDir) {
     dir_ = gameDir;
     if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) return false;
     init_ = true;
+#ifdef __ANDROID__
+    // The hardware runs at 48 kHz: a 44.1 kHz stream is resampled by AudioFlinger on the normal mixer path (about 300 ms latency,
+    // measured on the XGIMI projector); a matching rate and a small buffer qualify for a fast track. docs/ANDROID-PORT.md
+    SDL_SetHint(SDL_HINT_AUDIO_DEVICE_SAMPLE_FRAMES, "256");
+    const SDL_AudioSpec spec = { SDL_AUDIO_F32, 2, 48000 };
+#else
     const SDL_AudioSpec spec = { SDL_AUDIO_F32, 2, 44100 };
+#endif
     master_ = SDL_OpenAudioDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec);
+#ifdef __ANDROID__
+    if (master_) {
+        SDL_AudioSpec got = {};
+        int frames = 0;
+        SDL_GetAudioDeviceFormat(master_, &got, &frames);
+        SDL_Log("audio device: %d Hz, %d channels, %d frames per buffer", got.freq, got.channels, frames);
+    }
+#endif
     return master_ != 0;
 }
 

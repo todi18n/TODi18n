@@ -4,7 +4,8 @@
 // the keys over the keyboard's Raw HID interface (usage page 0xFF60; openable by any user on Windows, on Linux through the udev rule of docs/KEYCHRON-LEDS.md) with Keychron's per-key colour command
 // (0xA8 0x0A). RAM only, never the save command; the colours the keyboard had (and its own effect) are put back when the keys stop
 // glowing and when this object is destroyed. All keyboard traffic runs on a worker thread, the game thread only hands over the newest line.
-// Details and the protocol: docs/KEYCHRON-LEDS.md.
+// Android: the USB host API of TodActivity (keychronOpen / keychronXfer, android/), reached over JNI; the connection (and the permission dialog) is
+// handled on the worker thread, which retries until the keyboard is there. Details and the protocol: docs/KEYCHRON-LEDS.md.
 #ifdef _WIN32
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -19,6 +20,10 @@ extern "C" {
 #include <hidsdi.h>
 }
 #else
+#ifdef __ANDROID__
+#include <jni.h>
+#include <SDL3/SDL_system.h>
+#endif
 #include <fcntl.h>
 #include <poll.h>
 #include <unistd.h>
@@ -30,6 +35,7 @@ extern "C" {
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <condition_variable>
 #include <cstdint>
 #include <cstdlib>
@@ -61,6 +67,10 @@ public:
 
     // False when no such keyboard is plugged in or it does not answer Keychron's per-key colour command (other firmware).
     bool Open() {
+#ifdef __ANDROID__
+        thread_ = std::thread([this] { Run(); });   // connects (and waits for the USB permission) on the worker thread
+        return true;
+#endif
         if (!FindAndOpen()) return false;
 #ifdef _WIN32
         event_ = CreateEventW(nullptr, TRUE, FALSE, nullptr);
@@ -135,6 +145,39 @@ private:
         return found;
     }
 
+#elif defined(__ANDROID__)
+    // TodActivity.keychronOpen(): finds the keyboard, asks for the USB permission once, claims the Raw HID interface; false until all that is done.
+    bool FindAndOpen() { return CallActivity("keychronOpen", "()Z", nullptr) == 1; }
+
+    // Calls a method of the activity (TodActivity) from the worker thread. Returns 1 / 0 for a boolean method; for "([B)[B" the answer is in `answer`.
+    int CallActivity(const char* name, const char* signature, const std::vector<uint8_t>* request, std::vector<uint8_t>* answer = nullptr) {
+        JNIEnv* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+        jobject activity = static_cast<jobject>(SDL_GetAndroidActivity());
+        if (!env || !activity) return -1;
+        int result = 0;
+        jclass cls = env->GetObjectClass(activity);
+        jmethodID method = cls ? env->GetMethodID(cls, name, signature) : nullptr;
+        if (method) {
+            if (request) {
+                jbyteArray in = env->NewByteArray(jsize(request->size()));
+                env->SetByteArrayRegion(in, 0, jsize(request->size()), reinterpret_cast<const jbyte*>(request->data()));
+                jbyteArray out = static_cast<jbyteArray>(env->CallObjectMethod(activity, method, in));
+                if (out && answer) {
+                    answer->resize(size_t(env->GetArrayLength(out)));
+                    env->GetByteArrayRegion(out, 0, jsize(answer->size()), reinterpret_cast<jbyte*>(answer->data()));
+                    result = 1;
+                }
+                if (out) env->DeleteLocalRef(out);
+                env->DeleteLocalRef(in);
+            } else {
+                result = env->CallBooleanMethod(activity, method) ? 1 : 0;
+            }
+        }
+        if (env->ExceptionCheck()) { env->ExceptionClear(); result = 0; }
+        if (cls) env->DeleteLocalRef(cls);
+        env->DeleteLocalRef(activity);
+        return result;
+    }
 #else
     // The Raw HID interface (interface 1) of USB 3434:0531 among /dev/hidraw*; needs the udev rule of docs/KEYCHRON-LEDS.md (open read/write).
     bool FindAndOpen() {
@@ -182,6 +225,12 @@ private:
         if (WaitForSingleObject(event_, 1000) != WAIT_OBJECT_0) { CancelIo(dev_); return {}; }
         if (!GetOverlappedResult(dev_, &ov, &done, FALSE) || done < 33) return {};
         return std::vector<uint8_t>(in + 1, in + 33);   // drop the report id
+    }
+#elif defined(__ANDROID__)
+    std::vector<uint8_t> Query(const uint8_t* cmd, size_t size) {
+        std::vector<uint8_t> out(32, 0), in;   // no report id, 32 payload bytes (as hidraw)
+        std::copy(cmd, cmd + size, out.begin());
+        return CallActivity("keychronXfer", "([B)[B", &out, &in) == 1 && in.size() == 32 ? in : std::vector<uint8_t>{};
     }
 #else
     std::vector<uint8_t> Query(const uint8_t* cmd, size_t size) {
@@ -255,7 +304,25 @@ private:
         UseEffect(false);
     }
 
+#ifdef __ANDROID__
+    // Waits for the keyboard (plugged in, permission given), then reads its colours and effect as Open() does on the other systems.
+    bool Connect() {
+        for (;;) {
+            if (FindAndOpen() && ReadAll()) {
+                shown_ = base_;
+                effectBase_ = effect_ = GetEffect();
+                return true;
+            }
+            std::unique_lock<std::mutex> lock(mutex_);
+            if (cv_.wait_for(lock, std::chrono::seconds(2), [this] { return quit_; })) return false;
+        }
+    }
+#endif
+
     void Run() {
+#ifdef __ANDROID__
+        if (!Connect()) return;
+#endif
         for (;;) {
             std::string line;
             {

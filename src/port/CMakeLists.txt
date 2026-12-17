@@ -84,7 +84,13 @@ if(TOD_SDL3)
   add_test(NAME typing_shaper_test COMMAND typing_shaper_test ${CMAKE_SOURCE_DIR}/lang)
 
   # tod - the Typing of the Dead build: the same program without anything online (src/port/tod, root CMakeLists).
-  add_executable(tod tools/play.cpp)
+  if(ANDROID)   # the APK's native library: SDLActivity loads libmain.so and calls SDL_main (android/, docs/ANDROID-PORT.md)
+    add_library(tod SHARED tools/play.cpp tools/android_data.cpp)
+    set_target_properties(tod PROPERTIES OUTPUT_NAME main)
+    target_link_libraries(tod PRIVATE log android setup_core)
+  else()
+    add_executable(tod tools/play.cpp)
+  endif()
   add_executable(model_viewer tools/model_viewer.cpp)  # isolated model / posed character viewer (screenshot or interactive)
   target_link_libraries(model_viewer PRIVATE port_platform)
   # A single-language build: -DTOD_ONLY_LANGUAGE=de offers only that language (Options > Language settings, Configuration Mode).
