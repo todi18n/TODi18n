@@ -503,6 +503,7 @@ public:
         std::string layout[2];     // the layout chosen for each player (a key_layout.h code), "" = detected automatically
         int autoLayout = 0;        // the KeyLayout the host detects for the attached keyboards
         std::string note;          // the host's message while it waits for a keyboard
+        bool formKnown = true;     // false where the host cannot tell the keyboards' form (Android reports a US layout for any keyboard)
     };
     struct KeyboardSetupRequest {
         enum class Kind { Assign, ForgetKeyboard, SetLayout } kind = Kind::Assign;

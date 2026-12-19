@@ -61,14 +61,8 @@ Not measured yet: frame rate in a busy stage, input latency (the user finds it s
 
 ## Open
 
-1. **Black tutorial after F10.** Leave a tutorial with F10, start any tutorial again: black screen, F10 still returns to the menu. Not reproduced
-   under logging and no error in the log. Next: reproduce with `adb logcat -s todi18n` open, and check whether the laptop does the same
-   (`todi18n --real`, tutorial, F10, tutorial). `PortTutorialActive()` is `eventMode == 8 && gameMode == 6` (`world_typing.cpp`): look at what F10
-   leaves behind in the tutorial state (`world_front.cpp`, `world_tutorial.cpp`).
-2. **Escape rarely defocuses a zombie on Android.** In one logged session Java saw an Escape *release* and no press. Next: log `KeyEvent` for
-   `KEYCODE_ESCAPE` in `dispatchKeyEvent` and the Escape key events in `platform_sdl.cpp`, have the user press Escape ten times with a zombie
-   focused, compare the counts. If the press never reaches the app, the system takes it and only another key can be offered. (On desktop,
-   Escape queues the cancel code 0x1B at `play.cpp` `TypingEscapeDropped`.)
+2. ~~Escape rarely reaches the app~~ **Explained 2026-12-17:** the XGIMI firmware intercepts the Escape press (only the release arrives). F9 is mapped to
+   Escape on Android (`platform_sdl.cpp`); details in `ANDROID-PORT.md` section 8. The in-game hints still say "Esc".
 3. ~~Bundling `lang/` and `scenes/`, importing the game folder on the device~~ **Done 2026-12-17** (see "Start here"). Still untested: a game folder in the
    shared storage (`/sdcard/TOD`) instead of a stick, an exFAT stick, a stick unplugged during the first copy (it should continue at the next start), a full
    device (the message exists, not triggered), the install from the file manager on a device other than the XGIMI (it worked there, with no consent

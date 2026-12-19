@@ -4,6 +4,7 @@
 #include "game/typing_dictionary.h"
 #include "game/typing_language.h"
 #include "game/typing_names.h"
+#include "game/key_hints.h"
 
 namespace game {
 namespace {
@@ -341,7 +342,14 @@ EditorView ConfigEditor::View() const {
     EditorView v;
     v.state = state_;
     v.message = message_;
-    const EditorHelp select{"SELECT:", {"Up", "Down"}}, ok{"OK:", {"Enter"}}, back{"BACK:", {"Esc"}};
+    const EditorHelp select{"SELECT:", {"Up", "Down"}}, ok{"OK:", {"Enter"}}, back{"BACK:", {game::kEscapeName}};
+    // In the lists Backspace goes back too (while typing it deletes): there the other platforms show its wide cap, Android only the plain
+    // F9 cap (F9 stands in for Esc there).
+#ifdef __ANDROID__
+    const EditorHelp& listBack = back;
+#else
+    const EditorHelp listBack{"BACK:", {"BkspWide"}};
+#endif
     if (state_ == EditorState::Entries || state_ == EditorState::EntryView || state_ == EditorState::Editing || state_ == EditorState::Confirm)
         v.warning = DictQuizWarning(groupList_[size_t(groups_.cursor)].bank);
     switch (state_) {
@@ -356,7 +364,7 @@ EditorView ConfigEditor::View() const {
         if (overall_.banks > 0 && overall_.translatedBanks < overall_.banks)
             v.info = {std::to_string(DictPercent(overall_.translatedBanks, overall_.banks)) + " % translated", "Yellow = still English"};
         v.list = categories_;
-        v.help = {select, ok, back};
+        v.help = {select, ok, listBack};
         break;
     case EditorState::Groups: {
         v.title = DictCategoryTitle(category_);
@@ -369,7 +377,7 @@ EditorView ConfigEditor::View() const {
         }
         if (anyEnglish) v.info = {"EN: still the English text. Edit its entries to translate it."};
         v.list = groups_;
-        v.help = {select, ok, back};
+        v.help = {select, ok, listBack};
         break;
     }
     case EditorState::Entries: {
@@ -389,7 +397,7 @@ EditorView ConfigEditor::View() const {
         if (anyEnglish) v.info = {"EN: this entry still is the English text."};
         if (g.grows) v.items.push_back("Add new entry");
         v.list = entries_;
-        v.help = {select, ok, back};
+        v.help = {select, ok, listBack};
         break;
     }
     case EditorState::EntryView: case EditorState::Editing: case EditorState::Confirm: case EditorState::Symbols: case EditorState::Split: {
@@ -413,7 +421,7 @@ EditorView ConfigEditor::View() const {
             Append(resetCap, EditorHotKeyUpper(resetKey));
             if (have && DictionaryDeletable(g.bank, size_t(entries_.cursor))) v.help.push_back({"DELETE:", {deleteCap}});   // only your own additions
             v.help.push_back({"RESET:", {resetCap}});
-            v.help.push_back(back);
+            v.help.push_back(listBack);
         } else if (state_ == EditorState::Symbols) {
             v.lines.push_back(have && !r.symbols.empty() ? "Symbols now: " + SymbolText(r.symbols) : std::string(have ? "Symbols now: none" : "New entry"));
             v.lines.push_back("Type the new symbols");

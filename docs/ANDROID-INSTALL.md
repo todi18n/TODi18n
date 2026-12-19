@@ -55,7 +55,6 @@ as it is, without the check:
 
 ## Known problems
 
-- A tutorial can show a black screen after leaving a previous one with F10. F10 still returns to the menu.
 - Escape sometimes does not reach the game.
 - If the device is off or asleep, adb says "No route to host". Wake it and `adb connect` again.
 - The TV screensaver moves the app to the background after a few idle minutes.

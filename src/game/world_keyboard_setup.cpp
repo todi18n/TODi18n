@@ -6,6 +6,7 @@
 #include "game/typing_names.h"
 #include "game/world_internal.h"
 #include "game/world_language_settings.h"
+#include "game/key_hints.h"
 
 namespace game {
 namespace {
@@ -40,7 +41,7 @@ bool Chosen(const Screen& s, int player) { KeyLayout l; return KeyLayoutFromCode
 
 // "Some keys won't work: ISO layout on an ANSI keyboard", empty when the layout's form is the one of the detected keyboard.
 std::string FormNotice(const Screen& s, int player) {
-    if (!Chosen(s, player)) return {};
+    if (!Chosen(s, player) || !s.view.formKnown) return {};
     const KeyForm layout = KeyLayoutForm(LayoutOf(s, player)), keyboard = KeyLayoutForm(AutoLayout(s));
     if (layout == keyboard) return {};
     const std::string a = KeyFormName(keyboard);
@@ -227,11 +228,11 @@ bool KeyboardSetupFrame(World::Impl& w, uint32_t buttons) {
         const uint32_t color = waiting || selectedKeyboard ? kRed : kWhite;
         TodMenuText(w, kLeft, y, "Player " + std::to_string(p + 1), .85f, color);
         const float x = kLeft + kAdvance * .85f * 10.f;
-        if (waiting) ui::Text(w, x, y + 15.f, "press Enter on its keyboard (Esc: cancel)", 19, kRed, false);
+        if (waiting) ui::Text(w, x, y + 15.f, std::string("press Enter on its keyboard (") + kEscapeOrBackspace + ": cancel)", 19, kRed, false);
         else if (Assigned(s, p)) ui::Text(w, x, y + 15.f, Shorten(s.view.keyboard[p], 40), 19, color, false);
         else ui::Text(w, x, y + 15.f, "no keyboard assigned", 19, kGrey, false);
         y += 28.f;
-        if (waiting && !s.view.note.empty()) { ui::Text(w, x, y - 4.f, s.view.note, 18, kAmber, false); y += 22.f; }
+        if (waiting && !s.view.note.empty()) { ui::Text(w, x, y + 4.f, s.view.note, 18, kAmber, false); y += 28.f; }
         if (Assigned(s, p)) {
             const bool selected = s.waiting < 0 && rows[size_t(s.sel)].player == p && rows[size_t(s.sel)].layout;
             const uint32_t c = selected ? kRed : kWhite;
@@ -244,7 +245,7 @@ bool KeyboardSetupFrame(World::Impl& w, uint32_t buttons) {
         }
         y += 14.f;
     }
-    ui::Text(w, kLeft, 392.f, s.waiting >= 0 ? "Esc: cancel" : "Enter: change    Del: forget keyboard / automatic layout    Esc: back", 17, kGrey, false);
+    ui::Text(w, kLeft, 392.f, s.waiting >= 0 ? std::string(kEscapeOrBackspace) + ": cancel" : std::string("Enter: change    Del: forget keyboard / automatic layout    ") + kEscapeOrBackspace + ": back", 17, kGrey, false);
     return true;
 }
 

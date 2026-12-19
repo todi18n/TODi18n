@@ -35,7 +35,7 @@ struct CommonOptions {
 bool ParseCommonArg(int argc, char** argv, int& i, CommonOptions* o);
 const char* CommonUsage();
 
-enum class Key : uint8_t { Unknown, Escape, Enter, Space, Left, Right, Up, Down, PageUp, PageDown, Home, End, A, P, Backspace, F8, G, H, F10, F2, F11 };
+enum class Key : uint8_t { Unknown, Escape, Enter, Space, Left, Right, Up, Down, PageUp, PageDown, Home, End, A, P, Backspace, G, H, F10, F11 };
 
 struct Event {
     // Focus: the application was activated / deactivated (active). Windows: WM_ACTIVATEAPP, the message the original's

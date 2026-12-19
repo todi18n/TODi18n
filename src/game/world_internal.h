@@ -1033,6 +1033,9 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
         int freeAge = 0, freeSpawned = 0, freeSpot = 0, freeEnd = 0;  // 0x49A350: frames, zombies spawned (*0x836240), spawn spot (0x836320), end wait (0x83631C)
         int freeOpt[4] = {};        // lesson 5's options (player +0x13B4): word length, numbers (1 = OFF), shift keys (1 = OFF), zombie count index
         int type = 0;               // 0xA379F0: the lesson set's type (0 = lesson 1)
+        uint8_t paceKeys = 0;       // port: F6 (1) / F7 (2) edges since the last frame (WorldInput::typingItems bits 5 / 6)
+        int paceToast = 0;          // port: frames left of the "Pace: n %" toast
+        int promptFrame = -100;     // port: the last frame a timed prompt of lesson 2 was drawn (F6 / F7 only work then or in the set menu)
         int count = 0;              // 0x879CD4: keys answered
         int buckets[5] = {};        // 0x879CC0: answers by reaction time (< 90, < 180, < 270, < 360, slower frames)
         int reaction[256] = {};     // 0x836244: frames each key needed (the last answer)
@@ -1353,7 +1356,9 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
         } langSettings;
         // Tutorial lesson select (event mode 8 front, Todus 0x49DEF0 / 0x49E000): cursor 0..4, unlocked count, slide state, intro/age counters
         struct LessonSelect { int cursor = 0, prev = 0, count = 2, age = 0, introTicks = 0, moveFrame = 0; bool locked = false; bool moved = false;
-            float scroll = 0, fade = 0; uint8_t progress[4] = {}; bool loaded = false; } lesson;
+            float scroll = 0, fade = 0; uint8_t progress[4] = {}; bool loaded = false;
+            int paceEighths = 8;  // port: the pace of lesson 2's timed prompt in 1/8 steps (F6 / F7), 1 = 12.5 % .. 8 = 100 % (the original's); saved with the progress
+        } lesson;
         bool typingOptionsLoaded = false;
         int typingSoundEffect = 0, typingSoundMusic = 0;
         int menuAimX = -1, menuAimY = -1;

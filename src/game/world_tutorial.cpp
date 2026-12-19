@@ -685,7 +685,33 @@ struct KeyTask : WTask {
     int age = 0, phase = 0;
     uint8_t off[16] = {};  // the timed hint: keys of the group already switched off (0x836330)
     int blinkEvery = 1;
+    int frames = 0;        // frames since the prompt appeared (the key tile fades in on these, not on `age`, which runs at the lesson-2 pace)
+    float paceAcc = 0;     // lesson 2's pace (F6 / F7): `age` advances when this reaches 1
+    bool stalled = false;  // this frame did not advance `age` (nothing that counts ages may fire)
 };
+// The pace of lesson 2's timed prompt (1/8 steps, 8 = the original's); other lessons keep the original's.
+float PaceOf(World::Impl& w) { return w.tutorial.type == 1 ? float(w.front.lesson.paceEighths) * .125f : 1.f; }
+// The toast of F6 / F7: "Pace: 87.5%" on a dark pill, fading in, then out; `belowGauge` = while a timed prompt runs, else in the left panel above the instructor.
+void PaceToast(World::Impl& w, bool belowGauge) {
+    constexpr int kLife = 150, kFadeIn = 8, kFadeOut = 30;
+    const int left = w.tutorial.paceToast;
+    if (left <= 0) return;
+    const float alpha = std::min({1.f, float(kLife - left + 1) / float(kFadeIn), float(left) / float(kFadeOut)});
+    const int e = w.front.lesson.paceEighths;
+    const std::string label = HelpLabel(0x1006, "Pace:"), value = std::to_string(e * 125 / 10) + (e & 1 ? ".5" : "") + "%";
+    const uint32_t a = uint32_t(std::clamp(alpha, 0.f, 1.f) * 255.f) << 24, green = a | (ui::kGreen & 0xFFFFFFu);
+    if (!belowGauge) {  // a row of the key help: the label ends in its colon at x 100 like the others, the value starts at x 106 where the key caps do
+        constexpr float kRight = 100, kLeft = 106, kRoom = 60, kY = 152;  // the row after SELECT (y 80) and OK (y 116)
+        float size = 15;
+        const float tw = ui::TextWidth(label, size, true);
+        if (tw > kRoom) size = std::max(8.f, size * kRoom / tw);
+        ui::Text(w, kRight - ui::TextWidth(label, size, true), kY + 19, label, size, green);
+        ui::Text(w, kLeft, kY + 19, value, 15, green);
+        return;
+    }
+    // during a prompt: centred in the top part of the lesson screen, on the row of the n / m counter and in the size of a translated READY? (22 px)
+    ui::TextCentered(w, 376, 105, label + " " + value, 22, green, true);
+}
 // Sprite ids of the timer bar (0x58CB78): the colour of each 90-frame stage, green, yellow, orange, red.
 constexpr int kBarColour[4] = {0xDA7, 0xDAA, 0xDA8, 0xDA9};
 constexpr int kBarNext[4] = {0xDAA, 0xDA8, 0xDA9, 0};
@@ -708,8 +734,17 @@ void KeyFrame(Task& task) {
     auto& t = w.tutorial;
     auto die = [&] { --t.keyTasks; w.ts.KillCurrent(); };
     if (w.runner->flags[0xF1] == 0 && t.keyTasks > 0 && false) { die(); return; }
-    if (k.mode != 3) ++k.age;
+    k.stalled = false;
+    if (k.mode != 3) ++k.frames;
+    if (k.mode == 0 && t.type == 1) t.promptFrame = w.frame;
+    if (k.mode == 0 && t.type == 1 && k.phase == 0) {  // lesson 2's timed prompt runs at the player's pace (F6 / F7)
+        k.paceAcc += PaceOf(w);
+        if (k.paceAcc >= 1.f - 1e-4f) { k.paceAcc -= 1.f; ++k.age; } else k.stalled = true;
+    } else if (k.mode != 3) ++k.age;
     if (k.mode == 3) {  // 0x4A0610: the demonstration prompt (slow bar until flag 6, then faster with the hint, until flag 6 again)
+        // Port: the demonstration ends on two pulses of flag 6 that the script raises after James's lines. Skipping the dialogue rushes past them, the demonstration
+        // then waits for a pulse that never comes, and the practice that follows (flag 4, which needs every key task gone) waits for the demonstration: stuck.
+        if (w.runner->flags[4] == 1) { die(); return; }
         if (k.phase == 0) {
             if (w.frame % 6 == 0) ++k.age;
             TimedPrompt(w, k, false, false);
@@ -723,11 +758,11 @@ void KeyFrame(Task& task) {
     }
     if (k.mode == 0 && t.type != 0) {
         if (k.phase == 0) {
-            TimedPrompt(w, k);
-            if (k.age == 1 && getenv("TOD_TUT_TRACE")) fprintf(stderr, "frame %d prompt key %d\n", w.frame, k.key);
+            TimedPrompt(w, k, !k.stalled);
+            if (k.age == 1 && !k.stalled && getenv("TOD_TUT_TRACE")) fprintf(stderr, "frame %d prompt key %d\n", w.frame, k.key);
             std::string rest;
             bool done = false;
-            if (k.age == 40 && getenv("TOD_TUT_AUTO")) t.typed += char(k.key);  // test hook: types the prompt
+            if (k.age == 40 && !k.stalled && getenv("TOD_TUT_AUTO")) t.typed += char(k.key);  // test hook: types the prompt
             for (char ch : t.typed) {
                 const unsigned char u = (unsigned char)ch;
                 const bool same = u == k.key || (k.key >= 'A' && k.key <= 'Z' && u == k.key + 32);
@@ -771,7 +806,7 @@ void KeyFrame(Task& task) {
     }
 }
 void TimedPrompt(World::Impl& w, KeyTask& k, bool tick, bool hint) {
-    const float a = std::min(k.age, 10) * .1f;
+    const float a = std::min(k.mode == 3 ? k.age : k.frames, 10) * .1f;
     BigKey(w, k.key, 376, 152, 300, a);
     Spr(w, 0xD0B, 376, 159, 300, 0xA, a);
     Spr(w, 0xDA6, 376, 231, 300, 0xA, 1);
@@ -790,7 +825,7 @@ void TimedPrompt(World::Impl& w, KeyTask& k, bool tick, bool hint) {
         else if (k.age < 0x10e) LightGroup(w, g);
         else if (k.age < 0x168) {
             if (k.age == 0x10e) { memset(k.off, 0, sizeof(k.off)); k.blinkEvery = std::max(1, 90 / GroupSize(w, g)); }
-            if ((0x168 - k.age) % k.blinkEvery == 0) {
+            if (!k.stalled && (0x168 - k.age) % k.blinkEvery == 0) {
                 for (int tries = 0; tries < 0xff; ++tries) {
                     const int pick = w.Rand(0x0049FAF0) % GroupSize(w, g);
                     if (!k.off[pick]) { k.off[pick] = 1; break; }
@@ -1840,6 +1875,23 @@ void ControllerFrame(Task& task) {
     };
     // The screen content (instructor, lesson text, menus) shows only while the laptop's lid is open (keyboard state 4) or no laptop exists.
     const bool open = (world.tutorial.keyboardState < 0 || world.tutorial.keyboardState == 4) && !world.tutorial.fullScene;
+    {   // port: F6 / F7 set the pace of lesson 2's timed prompt (12.5 % steps, 12.5 %..100 %), in its set menu and while a prompt runs
+        auto& t = world.tutorial;
+        const uint8_t keys = t.paceKeys;
+        t.paceKeys = 0;
+        const bool menuShown = c.kind == 2 && c.state == 0 && open && c.lecture >= 0x2F8;
+        const bool promptLive = c.kind == 2 && world.frame - t.promptFrame <= 30;  // (also the short gap between two prompts)
+        if (keys && (menuShown || promptLive)) {
+            int& pace = world.front.lesson.paceEighths;
+            const int before = pace;
+            if (keys & 1) pace = std::max(1, pace - 1);
+            if (keys & 2) pace = std::min(8, pace + 1);
+            t.paceToast = 150;  // the value shows again (and the timer restarts) on every press, also at a limit
+            if (pace != before) TodLessonProgressSave(world);
+        }
+        if (t.paceToast > 0) --t.paceToast;
+        if (promptLive) PaceToast(world, true);
+    }
     bool inputUsed = false;  // a press already handled this frame (the result screen's NO)
     {   // diagnosis: who raised flag 6 (the script's "go on") while the Final Test (flag 2) was still running?
         static int prev6 = 0;
@@ -2101,6 +2153,7 @@ void ControllerFrame(Task& task) {
     if (c.help) { const float off = getenv("TOD_TUT_GALLERY") ? -400.f : 0.f; ui::KeyHelp(world, 80 + off, HelpLabel(0x1001, "SELECT:"), {"Up", "Down"}); ui::KeyHelp(world, 116 + off, HelpLabel(0x1002, "OK:"), {"Enter"}); }  // SELECT / OK
     Box(world, 186, 56, 570, 264);
     Box(world, 186, 80, 570, 0);
+    if (c.kind == 2) PaceToast(world, false);
     const uint32_t b = inputUsed ? 0u : world.pressed;
     uint32_t buttons = (b & 0xFFF) | ((b >> 16) & 0xFFF);
     if (c.state == 0) {

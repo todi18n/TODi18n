@@ -1,0 +1,29 @@
+name: Fetch the voice WAVs
+description: Clones the private TODi18n-voice repository at a tag with a read-only deploy key and copies de/org/*.wav to game/voice. Run after checkout.
+inputs:
+  key:
+    description: Private half of the read-only deploy key
+    required: true
+  ref:
+    description: Tag of TODi18n-voice to use
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        VOICE_KEY: ${{ inputs.key }}
+        VOICE_REF: ${{ inputs.ref }}
+      run: |
+        set -euo pipefail
+        tmp=$(mktemp -d)
+        trap 'rm -rf "$tmp"' EXIT
+        printf '%s\n' "$VOICE_KEY" > "$tmp/key"
+        chmod 600 "$tmp/key"
+        GIT_SSH_COMMAND="ssh -i $tmp/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
+          git clone --quiet --depth 1 --branch "$VOICE_REF" git@github.com:todi18n/TODi18n-voice.git "$tmp/voice"
+        mkdir -p game/voice/de/org
+        cp "$tmp/voice/de/org/"*.wav game/voice/de/org/
+        n=$(ls game/voice/de/org/*.wav | wc -l)
+        [ "$n" -eq 256 ] || { echo "expected 256 voice WAVs, found $n" >&2; exit 1; }
+        echo "voice: $n WAVs from $VOICE_REF"

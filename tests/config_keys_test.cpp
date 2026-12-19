@@ -32,7 +32,7 @@ static bool Press(ConfigEditor& e, const std::string& cap) {
     else if (cap == "Left") e.Key(EditorKey::Left);
     else if (cap == "Right") e.Key(EditorKey::Right);
     else if (cap == "Enter") e.Key(EditorKey::Enter);
-    else if (cap == "Bksp") e.Key(EditorKey::Backspace);
+    else if (cap == "Bksp" || cap == "BkspWide") e.Key(EditorKey::Backspace);   // BkspWide: the wide Backspace cap that shows BACK in the lists
     else if (cap.size() >= 1 && cap.size() <= 4) {   // a letter cap (Delete / Reset): the character is typed
         char32_t cp = static_cast<unsigned char>(cap[0]);
         if (cp >= 'A' && cp <= 'Z') cp += 32;

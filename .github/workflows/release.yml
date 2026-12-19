@@ -1,0 +1,184 @@
+# Builds the release packages when a tag vX.Y.Z is pushed and attaches them to a DRAFT release (description = the tag message).
+# A person reads the draft and publishes it. docs/RELEASE-CI-PLAN.md. Tags must be annotated: git tag -a vX.Y.Z -m "notes".
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+env:
+  VOICE_TAG: voice-1   # tag of the private TODi18n-voice repository
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      base: ${{ steps.v.outputs.base }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: v
+        name: Tag matches the versions in the sources
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "tag $GITHUB_REF_NAME is not vX.Y.Z[-suffix]" >&2; exit 1; }
+          base=${version%%-*}   # a CI test tag such as v0.2.0-ci1 is checked against 0.2.0
+          grep -q "android:versionName=\"$base\"" android/AndroidManifest.xml || { echo "android/AndroidManifest.xml versionName is not $base" >&2; exit 1; }
+          grep -q "\[string\] \$Version = '$base'" installer/build-installer.ps1 || { echo "installer/build-installer.ps1 default is not $base" >&2; exit 1; }
+          grep -q "^version=$base " installer/linux/build-deb.sh || { echo "installer/linux/build-deb.sh default is not $base" >&2; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+
+  deb-amd64:
+    needs: verify
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/fetch-voice
+        with:
+          key: ${{ secrets.VOICE_DEPLOY_KEY }}
+          ref: ${{ env.VOICE_TAG }}
+      - name: Build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential cmake pkg-config fakeroot dpkg-dev \
+            libx11-dev libxext-dev libxi-dev libxrandr-dev libxcursor-dev libxfixes-dev libxss-dev libxtst-dev libxkbcommon-dev \
+            libasound2-dev libdrm-dev libgbm-dev libgl1-mesa-dev libegl1-mesa-dev libdbus-1-dev libudev-dev
+      - name: Build
+        run: |
+          cmake -S . -B build-deb -DCMAKE_BUILD_TYPE=Release -DTOD_ALLOW_64BIT=ON
+          cmake --build build-deb --target tod todi18n-setup -j"$(nproc)"
+      - name: Package
+        run: installer/linux/build-deb.sh -b build-deb -v game/voice -V "${{ needs.verify.outputs.version }}" -a amd64 -o "todi18n_${{ needs.verify.outputs.version }}_amd64.deb"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: deb-amd64
+          path: todi18n_*_amd64.deb
+          if-no-files-found: error
+
+  deb-arm64:
+    needs: verify
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/fetch-voice
+        with:
+          key: ${{ secrets.VOICE_DEPLOY_KEY }}
+          ref: ${{ env.VOICE_TAG }}
+      - name: Build dependencies (console build, KMS/DRM and GLES and ALSA, no window system)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential cmake pkg-config fakeroot dpkg-dev \
+            libasound2-dev libdrm-dev libgbm-dev libegl1-mesa-dev libgles2-mesa-dev libdbus-1-dev libudev-dev libxkbcommon-dev
+      - name: Build (the Pi console configuration; libstdc++ and libgcc static, like the local cross build)
+        run: |
+          cmake -S . -B build-deb -DCMAKE_BUILD_TYPE=Release -DTOD_ALLOW_64BIT=ON \
+            -DSDL_KMSDRM=ON -DSDL_X11=OFF -DSDL_WAYLAND=OFF -DSDL_UNIX_CONSOLE_BUILD=ON -DTOD_SDL_GPU=OFF \
+            -DCMAKE_EXE_LINKER_FLAGS="-static-libstdc++ -static-libgcc"
+          cmake --build build-deb --target tod todi18n-setup -j"$(nproc)"
+      - name: Package
+        run: installer/linux/build-deb.sh -b build-deb -v game/voice -V "${{ needs.verify.outputs.version }}" -a arm64 -o "todi18n_${{ needs.verify.outputs.version }}_arm64.deb"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: deb-arm64
+          path: todi18n_*_arm64.deb
+          if-no-files-found: error
+
+  msi:
+    needs: verify
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/fetch-voice
+        with:
+          key: ${{ secrets.VOICE_DEPLOY_KEY }}
+          ref: ${{ env.VOICE_TAG }}
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+        with:
+          arch: x64
+      - name: Build
+        shell: pwsh
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DTOD_ALLOW_64BIT=ON
+          cmake --build build --target todi18n todi18n_ca todi18n-setup
+      - name: WiX
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version "7.*"
+          wix eula accept wix7
+          wix extension add -g WixToolset.UI.wixext
+      - name: Package (an MSI version is numeric, so the suffix of a CI test tag is dropped)
+        shell: pwsh
+        run: installer\build-installer.ps1 -BuildDir build -VoiceDir game\voice -Version "${{ needs.verify.outputs.base }}" -Output "todi18n_${{ needs.verify.outputs.version }}.msi"
+      - name: The MSI must contain the voice lines (they are about 45 MB of the 56 MB of 0.2.0)
+        shell: pwsh
+        run: |
+          $f = Get-Item todi18n_*.msi
+          "$($f.Name): $([math]::Round($f.Length / 1MB, 1)) MB"
+          if ($f.Length -lt 40MB) { throw "MSI is smaller than 40 MB: the voice lines are missing" }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: msi
+          path: todi18n_*.msi
+          if-no-files-found: error
+
+  apk:
+    needs: verify
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/fetch-voice
+        with:
+          key: ${{ secrets.VOICE_DEPLOY_KEY }}
+          ref: ${{ env.VOICE_TAG }}
+      - name: Android SDK pieces (versions as in tools/android/build-apk.sh)
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" "build-tools;36.0.0" "platforms;android-34"
+      - name: Build and sign with the release key
+        env:
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          export ANDROID_SDK="$ANDROID_HOME"   # set by the runner image
+          export KEYSTORE="$RUNNER_TEMP/release.keystore"
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$KEYSTORE"
+          tools/android/build-apk.sh "$RUNNER_TEMP/apk"
+          rm -f "$KEYSTORE"
+          cp "$RUNNER_TEMP/apk/todi18n.apk" "todi18n_${{ needs.verify.outputs.version }}.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "todi18n_${{ needs.verify.outputs.version }}.apk" | grep SHA-256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apk
+          path: todi18n_*.apk
+          if-no-files-found: error
+
+  release:
+    needs: [verify, deb-amd64, deb-arm64, msi, apk]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Make sure the annotated tag object is here (gh reads the notes from it)
+        run: git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums and draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          ls -l
+          [ "$(ls | wc -l)" -eq 4 ] || { echo "expected 4 packages" >&2; exit 1; }
+          sha256sum todi18n_* > SHA256SUMS
+          cat SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" --notes-from-tag todi18n_* SHA256SUMS

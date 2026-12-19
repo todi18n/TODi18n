@@ -1836,6 +1836,7 @@ void World::SetInput(int player, const WorldInput& in) {
         static int last = -1;
         if (in.typingMods != last) { last = in.typingMods; std::fprintf(stderr, "frame %d tutorial mods %02X eventMode %d portTyping %d\n", impl_->frame, unsigned(in.typingMods), int(impl_->cfg.eventMode), int(impl_->cfg.portTyping)); }
     }
+    if (impl_->cfg.portTyping && impl_->cfg.eventMode == 8) impl_->tutorial.paceKeys |= uint8_t((in.typingItems >> 5) & 3);
     if (impl_->cfg.portTyping) impl_->typingItemKeys[player] |= in.typingItems & 15;
     impl_->input[player] = in;
     impl_->inputEdge[player] = true;

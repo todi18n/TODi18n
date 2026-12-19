@@ -5,6 +5,7 @@
 
 #include "game/world_internal.h"
 #include "game/world_language_settings.h"
+#include "game/key_hints.h"
 
 namespace game {
 namespace {
@@ -64,7 +65,7 @@ void TypingPauseDraw(World::Impl& w, const std::string& activity, bool twoPlayer
     if (!p.confirm) {
         CentredText(w, 52, "Paused", 1.25f, kWhite);
         if (twoPlayers) CentredText(w, 100, pausePlayer == 1 ? "Paused by player 2" : "Paused by player 1", .72f, kGrey);
-        Row(w, 0, p.sel == 0, RowLabel(false, 0), "Esc");
+        Row(w, 0, p.sel == 0, RowLabel(false, 0), kEscapeName);
         Row(w, 1, p.sel == 1, RowLabel(false, 1), "F10");
     } else {
         CentredText(w, 52, "Exit to main menu?", 1.25f, kWhite);
@@ -72,7 +73,7 @@ void TypingPauseDraw(World::Impl& w, const std::string& activity, bool twoPlayer
         CentredText(w, 126, activity, .85f, kWhite);
         CentredText(w, 154, "Nothing will be saved.", .72f, kGrey);
         Row(w, 0, p.sel == 0, RowLabel(true, 0), "");
-        Row(w, 1, p.sel == 1, RowLabel(true, 1), "Esc");
+        Row(w, 1, p.sel == 1, RowLabel(true, 1), kEscapeName);
     }
     TodFinishSprites(w, first, false);
 }

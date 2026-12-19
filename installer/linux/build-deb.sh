@@ -6,7 +6,7 @@
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 root=$(cd "$here/../.." && pwd)
-version=0.2.0 arch=$(dpkg --print-architecture) build= voice= out=
+version=0.3.0 arch=$(dpkg --print-architecture) build= voice= out=
 while getopts b:v:V:a:o: o; do
   case $o in b) build=$OPTARG;; v) voice=$OPTARG;; V) version=$OPTARG;; a) arch=$OPTARG;; o) out=$OPTARG;; *) exit 2;; esac
 done

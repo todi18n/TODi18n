@@ -7,6 +7,7 @@
 #include "game/typing_dictionary.h"
 #include "game/typing_names.h"
 #include "game/config_ui_layout.h"
+#include "game/key_hints.h"
 
 namespace game::ui {
 void Text(World::Impl& w, float x, float baseline, std::string_view text, float size, uint32_t argb, bool bold, bool italic) {
@@ -226,7 +227,7 @@ void CapPiece(World::Impl& w, float tx0, float ty0, float tx1, float ty1, float 
 // rectangle (the same green; where the sprite does draw it, it lands on the same pixels).
 void CapTopLine(World::Impl& w, float x, float y, float width) { Fill(w, x + 3, y, x + width - 6, y + 1, kGreen); }
 
-// Enter and Esc are two keycap widths wide (a plain cap is 34 px, the gap between caps 2 px); their icon / word is centred on the cap
+// Enter and Esc (and "BkspWide", the Backspace icon on a wide cap) are two keycap widths wide (a plain cap is 34 px, the gap between caps 2 px); their icon / word is centred on the cap
 constexpr float kWideCap = 2 * 34.f + 2;
 
 // One keycap with its top-left corner at (x, y); returns its right edge.
@@ -234,9 +235,9 @@ float KeyCap(World::Impl& w, float x, float y, const std::string& name) {
     if (name == "Up") { CapPiece(w, 58, 36, 88, 64, x, y, 30); return x + 30; }
     if (name == "Down") { CapPiece(w, 88, 36, 119, 64, x, y, 31); return x + 31; }
     // Enter, Left, Right and Backspace carry an icon (lang/flags/key-*.png, Bootstrap Icons rasterised offline) instead of a word
-    const char* icon = name == "Enter" ? "key-enter" : name == "Left" ? "key-left" : name == "Right" ? "key-right" : name == "Bksp" ? "key-backspace" : nullptr;
+    const char* icon = name == "Enter" ? "key-enter" : name == "Left" ? "key-left" : name == "Right" ? "key-right" : name == "Bksp" || name == "BkspWide" ? "key-backspace" : nullptr;
     if (icon) {
-        const float width = name == "Enter" ? kWideCap : 34.f, side = 22.f;
+        const float width = name == "Enter" || name == "BkspWide" ? kWideCap : 34.f, side = 22.f;
         CapPiece(w, 58, 0, 64, 28, x, y, 6);
         CapPiece(w, 64, 0, 66, 28, x + 6, y, width - 6 - 8);
         CapPiece(w, 111, 0, 119, 28, x + width - 8, y, 8);
@@ -247,7 +248,7 @@ float KeyCap(World::Impl& w, float x, float y, const std::string& name) {
         w.hud.icons.push_back({icon, x + (width - side) * .5f - 1, y + (kCapHeight - side) * .5f + 1 - lift, side, side, kGreen});
         return x + width;
     }
-    const float width = name == "Esc" ? kWideCap : std::max(34.f, TextWidth(name, 15) + 30);
+    const float width = name == kEscapeName ? kWideCap : std::max(34.f, TextWidth(name, 15) + 30);
     CapPiece(w, 58, 0, 64, 28, x, y, 6);
     CapPiece(w, 64, 0, 66, 28, x + 6, y, width - 6 - 8);
     CapPiece(w, 111, 0, 119, 28, x + width - 8, y, 8);

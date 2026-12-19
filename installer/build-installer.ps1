@@ -1,20 +1,26 @@
 # Builds todi18n.msi (x64, per user) with the WiX Toolset v7.
-#   installer\build-installer.ps1 -BuildDir C:\build\todi18n -VoiceDir C:\data\voice [-Version 0.2.0] [-Output todi18n.msi]
+#   installer\build-installer.ps1 -BuildDir C:\build\todi18n -VoiceDir C:\data\voice [-Version 0.3.0] [-Output todi18n.msi]
 # BuildDir is a CMake build tree (x64, Release) that contains src\port\todi18n.exe and todi18n_ca.dll (targets todi18n, todi18n_ca).
 # VoiceDir is the folder whose contents are installed into <install folder>\voice (voice\<language>\... as in the repository's game\voice).
 # Needs: dotnet tool install --global wix, wix eula accept wix7, wix extension add -g WixToolset.UI.wixext
 param(
     [Parameter(Mandatory)] [string] $BuildDir,
     [Parameter(Mandatory)] [string] $VoiceDir,
-    [string] $Version = '0.2.0',
+    [string] $Version = '0.3.0',
     [string] $Output = 'todi18n.msi'
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 $wix = Join-Path $env:USERPROFILE '.dotnet\tools\wix.exe'
 if (-not (Test-Path $wix)) { $wix = 'wix' }
+foreach ($p in @($BuildDir, $VoiceDir)) { if (-not (Test-Path $p)) { throw "missing: $p" } }
+# WiX resolves a relative path in <Files Include=...> against installer\, not the working directory, and an empty match is no error:
+# a relative -VoiceDir once produced an MSI without the voice lines. So both folders become absolute here.
+$BuildDir = (Resolve-Path $BuildDir).Path
+$VoiceDir = (Resolve-Path $VoiceDir).Path
+if (-not (Get-ChildItem $VoiceDir -Recurse -Filter *.wav -File | Select-Object -First 1)) { throw "no .wav files below $VoiceDir" }
 $ca = Join-Path $BuildDir 'todi18n_ca.dll'
-foreach ($p in @((Join-Path $BuildDir 'src\port\todi18n.exe'), $ca, $VoiceDir)) { if (-not (Test-Path $p)) { throw "missing: $p" } }
+foreach ($p in @((Join-Path $BuildDir 'src\port\todi18n.exe'), $ca)) { if (-not (Test-Path $p)) { throw "missing: $p" } }
 
 # The license page shows the repository's own license texts: a short notice, LICENSE (MIT) and THIRD_PARTY_NOTICES.txt, as RTF.
 function ConvertTo-Rtf([string] $text) {

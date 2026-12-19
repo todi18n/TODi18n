@@ -15,6 +15,7 @@
 #include "game/world_internal.h"
 #include "game/world_modes.h"
 #include "game/world_typing_drill_visuals.h"
+#include "game/key_hints.h"
 
 namespace game {
 
@@ -119,7 +120,7 @@ int Strip(World::Impl& w, const std::vector<Item>& items, const char* heading, u
     }
     int result = 0;
     if (c.waiting) {   // a file dialog is open: only Escape (give up waiting) is read
-        ui::TextCentered(w, 407, 438, "Waiting for the file dialog ... (Esc: cancel)", 18, 0xFFFFD060u, true);
+        ui::TextCentered(w, 407, 438, (std::string("Waiting for the file dialog ... (") + kEscapeName + ": cancel)"), 18, 0xFFFFD060u, true);
         if (buttons & 2) { c.waiting = 0; c.message = "Cancelled"; c.messageAge = 120; }
     } else if (c.scroll == 0) {
         bool moved = false;

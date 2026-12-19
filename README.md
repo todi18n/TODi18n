@@ -44,7 +44,7 @@ and is not run. The game's data stays untouched.
 **Windows installer:** `todi18n.msi` installs the port next to an existing game folder, verifies the original files, builds the bank and keeps the
 user's data in `%APPDATA%\todi18n`; it also installs silently (`msiexec /i todi18n.msi /qn GAMEDIR=...`). Details: [docs/PACKAGING.md](docs/PACKAGING.md).
 
-**Linux package:** `sudo apt install ./todi18n_0.2.0_amd64.deb`, then `todi18n`: the first start asks for the game folder, verifies it and prepares your data
+**Linux package:** `sudo apt install ./todi18n_0.3.0_amd64.deb`, then `todi18n`: the first start asks for the game folder, verifies it and prepares your data
 in `~/.local/share/todi18n`. Details: [docs/PACKAGING.md](docs/PACKAGING.md#linux-the-deb-package).
 
 Everything the port reads lives in one gitignored folder, `game/` in the repository, and nowhere else: the original files (copied, never
@@ -60,7 +60,7 @@ Typing gameplay uses the keyboard to enter the displayed words. The controls bel
 | --- | --- |
 | Confirm / start | Enter |
 | Skip ending credits | Enter |
-| Pause / resume | Esc |
+| Pause / resume | Esc (F9 on Android) |
 | Navigate menus | Arrow keys |
 | Back | Esc or Backspace |
 | Fullscreen on / off | F11 or Alt+Enter |

@@ -241,16 +241,19 @@ void TodLessonProgressLoad(World::Impl& w) {
     const std::string path = LessonProgressPath(w);
     if (path.empty()) return;
     std::ifstream f(path, std::ios::binary);
-    char g[4];
-    if (f.read(g, 4))
+    char g[5];
+    f.read(g, 5);
+    if (f.gcount() >= 4)
         for (int i = 0; i < 4; ++i) l.progress[i] = uint8_t(g[i]);
+    if (f.gcount() >= 5 && g[4] >= 1 && g[4] <= 8) l.paceEighths = g[4];  // (older files have the four progress bytes only)
 }
 void TodLessonProgressSave(World::Impl& w) {
     const std::string path = LessonProgressPath(w);
     if (path.empty()) return;
-    char g[4];
+    char g[5];
     for (int i = 0; i < 4; ++i) g[i] = char(w.front.lesson.progress[i]);
-    std::ofstream(path, std::ios::binary | std::ios::trunc).write(g, 4);
+    g[4] = char(w.front.lesson.paceEighths);
+    std::ofstream(path, std::ios::binary | std::ios::trunc).write(g, 5);
 }
 
 void TodLessonSelectInit(World::Impl& w) {

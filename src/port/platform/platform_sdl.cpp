@@ -3,6 +3,9 @@
 #include "platform.h"
 
 #include <SDL3/SDL.h>
+#ifdef __ANDROID__
+#include <jni.h>
+#endif
 
 #include <algorithm>
 #include <array>
@@ -76,6 +79,67 @@ const char* CommonUsage() { return "[--renderer d3d11|sdlgpu|gles2] [--audio-bac
 
 namespace {
 
+#ifdef __ANDROID__
+// SDL's Android backend reports every key with the same keyboard id; TodActivity (static methods) knows the Android input device.
+jclass ActivityClass(JNIEnv* env) {
+    jobject activity = static_cast<jobject>(SDL_GetAndroidActivity());
+    if (!activity) return nullptr;
+    jclass cls = env->GetObjectClass(activity);
+    env->DeleteLocalRef(activity);
+    return cls;
+}
+uint32_t AndroidKeyboardDevice() {
+    JNIEnv* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+    jclass cls = env ? ActivityClass(env) : nullptr;
+    jint id = 0;
+    if (cls) {
+        if (jmethodID m = env->GetStaticMethodID(cls, "keyboardDevice", "()I")) id = env->CallStaticIntMethod(cls, m);
+        env->DeleteLocalRef(cls);
+    }
+    if (env && env->ExceptionCheck()) env->ExceptionClear();
+    return id > 0 ? static_cast<uint32_t>(id) : 0;
+}
+void AndroidHideSoftKeyboard() {
+    JNIEnv* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+    jclass cls = env ? ActivityClass(env) : nullptr;
+    if (cls) {
+        if (jmethodID m = env->GetStaticMethodID(cls, "hideSoftKeyboard", "()V")) env->CallStaticVoidMethod(cls, m);
+        env->DeleteLocalRef(cls);
+    }
+    if (env && env->ExceptionCheck()) env->ExceptionClear();
+}
+int AndroidKeyboardCount() {
+    JNIEnv* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+    jclass cls = env ? ActivityClass(env) : nullptr;
+    jint n = 0;
+    if (cls) {
+        if (jmethodID m = env->GetStaticMethodID(cls, "keyboardCount", "()I")) n = env->CallStaticIntMethod(cls, m);
+        env->DeleteLocalRef(cls);
+    }
+    if (env && env->ExceptionCheck()) env->ExceptionClear();
+    return n;
+}
+std::string AndroidKeyboardName(uint32_t id) {
+    JNIEnv* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+    jclass cls = env && id ? ActivityClass(env) : nullptr;
+    std::string name;
+    if (cls) {
+        if (jmethodID m = env->GetStaticMethodID(cls, "keyboardName", "(I)Ljava/lang/String;")) {
+            jstring js = static_cast<jstring>(env->CallStaticObjectMethod(cls, m, static_cast<jint>(id)));
+            if (js) {
+                const char* c = env->GetStringUTFChars(js, nullptr);
+                if (c) name = c;
+                env->ReleaseStringUTFChars(js, c);
+                env->DeleteLocalRef(js);
+            }
+        }
+        env->DeleteLocalRef(cls);
+    }
+    if (env && env->ExceptionCheck()) env->ExceptionClear();
+    return name;
+}
+#endif
+
 Key MapKey(SDL_Keycode k) {
     switch (k) {
     case SDLK_ESCAPE: return Key::Escape;
@@ -92,7 +156,6 @@ Key MapKey(SDL_Keycode k) {
     case SDLK_END: return Key::End;
     case SDLK_A: return Key::A;
     case SDLK_P: return Key::P;
-    case SDLK_F8: return Key::F8;
     case SDLK_F10: case SDLK_PAUSE: return Key::F10;
     case SDLK_G: return Key::G;
     case SDLK_H: return Key::H;
@@ -334,7 +397,10 @@ bool Platform::PollEvent(Event* e) {
             }
             e->type = down ? Event::Type::KeyDown : Event::Type::KeyUp;
             e->key = MapKey(ev.key.key);
-            if (ev.key.key == SDLK_F2) e->key = Key::F2;
+#ifdef __ANDROID__
+            // The XGIMI's firmware takes the Escape press before the app sees it (only the release arrives): F9 stands in for Escape.
+            if (ev.key.key == SDLK_F9) e->key = Key::Escape;
+#endif
             if (ev.key.key == SDLK_F11) e->key = Key::F11;
             SDL_Scancode scancode = ev.key.scancode;
 #ifdef __ANDROID__
@@ -343,6 +409,9 @@ bool Platform::PollEvent(Event* e) {
 #endif
             e->scanCode = static_cast<uint16_t>(scancode);
             e->keyboardId = ev.key.which;
+#ifdef __ANDROID__
+            e->keyboardId = AndroidKeyboardDevice();  // SDL gives all keys on Android the same id; TodActivity knows the real device
+#endif
 #ifdef TOD_HAVE_X11_KEYBOARDS
             if (!e->keyboardId && m.x11Keyboards) e->keyboardId = m.x11Keyboards->Lookup(ev.key.raw, down);
 #endif
@@ -417,11 +486,19 @@ bool Platform::PollFileDialog(int* status, std::string* path) {
 void Platform::SetTextInput(bool enabled) {
     if (!impl_->window) return;
     const bool active = SDL_TextInputActive(impl_->window);
-    if (enabled && !active) SDL_StartTextInput(impl_->window);
+    if (enabled && !active) {
+        SDL_StartTextInput(impl_->window);
+#ifdef __ANDROID__
+        AndroidHideSoftKeyboard();   // SDL opens the on-screen keyboard; the typing comes from the attached ones
+#endif
+    }
     else if (!enabled && active) SDL_StopTextInput(impl_->window);
 }
 
 int Platform::KeyboardCount() const {
+#ifdef __ANDROID__
+    return AndroidKeyboardCount();
+#endif
     int n = 0;
     SDL_KeyboardID* ids = SDL_GetKeyboards(&n);
     SDL_free(ids);
@@ -431,6 +508,9 @@ int Platform::KeyboardCount() const {
     return n;
 }
 std::string Platform::KeyboardName(uint32_t keyboardId) const {
+#ifdef __ANDROID__
+    return AndroidKeyboardName(keyboardId);
+#endif
     const char* name = keyboardId ? SDL_GetKeyboardNameForID(static_cast<SDL_KeyboardID>(keyboardId)) : nullptr;
 #ifdef TOD_HAVE_X11_KEYBOARDS
     if (!name && impl_->x11Keyboards) return impl_->x11Keyboards->Name(keyboardId);

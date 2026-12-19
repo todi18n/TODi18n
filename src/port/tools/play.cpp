@@ -177,8 +177,6 @@ uint32_t KeyBit(platform::Key k) {
             return 0x4u;
         case platform::Key::Backspace:
             return 0x2u;
-        case platform::Key::F8:
-            return 0x400u;
         case platform::Key::G:
             return 0x800u;
         case platform::Key::H:
@@ -1399,6 +1397,9 @@ int main(int argc, char** argv) {
                     view.layout[p] = volumes.typingLayout[p];
                 }
                 view.autoLayout = detectedLayout();
+#ifdef __ANDROID__
+                view.formKnown = false;   // Android reports a US layout whatever keyboard is attached: the ISO / ANSI remark would be wrong
+#endif
                 view.note = keyboardSetup.Note();
                 world.SetKeyboardSetupView(view);
                 const auto commit = [&](const auto& change) {
@@ -1439,7 +1440,8 @@ int main(int argc, char** argv) {
                     g_keys &= ~KeyBit(ev.key);
                     if (ev.type == T::KeyDown && !ev.repeat && active) {
                         const auto result = keyboardSetup.Press(ev.keyboardId, plat.KeyboardName(ev.keyboardId),
-                                                                ev.key == platform::Key::Enter, ev.key == platform::Key::Escape);
+                                                                ev.key == platform::Key::Enter,
+                                                                ev.key == platform::Key::Escape || ev.key == platform::Key::Backspace);   // Android's input method swallows Esc
                         if (result == play::KeyboardSetup::Result::Done) {
                             const int p = keyboardSetup.Player();
                             typingKeyboardIds[p] = keyboardSetup.Id();
@@ -1459,7 +1461,7 @@ int main(int argc, char** argv) {
                     world.KeyboardSetupDelete();   // Delete: forget the row's keyboard, or its layout back to automatic
                 if (world.LanguageSettingsScreen() || world.KeyboardLayoutListActive()) {
                     // Options > Language settings, and the layout list of Keyboard setup: what the OS layout types (any script) filters the list. Space, Backspace and the
-                    // letters that are menu keys (G, H, F8) belong to the filter; the arrows, Enter and Esc stay pad keys.
+                    // letters that are menu keys (G, H) belong to the filter; the arrows, Enter and Esc stay pad keys.
                     if (ev.type == T::Text) {
                         std::string typed;
                         for (size_t at = 0, n; !g_textRepeat && at < ev.text.size(); at += n) {
@@ -1481,7 +1483,7 @@ int main(int argc, char** argv) {
                         const bool down = ev.type == T::KeyDown;
                         if (down) g_textRepeat = ev.repeat || (ev.scanCode >= 84 && ev.scanCode <= 99);
                         const auto k = ev.key;
-                        if (k == platform::Key::Backspace || k == platform::Key::Space || k == platform::Key::G || k == platform::Key::H || k == platform::Key::F8) {
+                        if (k == platform::Key::Backspace || k == platform::Key::Space || k == platform::Key::G || k == platform::Key::H) {
                             g_keys &= ~KeyBit(k);
                             if (down && active && k == platform::Key::Backspace) world.LanguageSettingsType("\b");
                             else if (down && active && !ev.repeat && ev.layoutCodepoint && !game::TypingIsDeadAccent(ev.layoutCodepoint)) {   // plain X11 sends text for Latin-1 only
@@ -1581,9 +1583,6 @@ int main(int argc, char** argv) {
                     continue;
                 }
                 if (ev.type == T::Quit) quit = true;
-                if(active&&drillInput&&world.PortTypingDrillPlaying()&&ev.type==T::KeyDown&&!ev.repeat&&ev.alt&&ev.scanCode==60) {
-                    world.ReturnToTypingDrillMenu();g_keys=menuPrevKeys=0;continue;
-                }
                 // The typing build's pause screen (world_typing_pause.cpp): F10 opens it (below: the start bit; the drill's own
                 // request), Escape no longer pauses. While it is up its keys go to the world: Up / Down move, Enter selects,
                 // Escape resumes (or backs out of the confirmation), F10 asks "return to main menu?".
@@ -1614,12 +1613,6 @@ int main(int argc, char** argv) {
                 if(active&&drillInput&&ev.key==platform::Key::F10&&
                     (ev.type==T::KeyDown||ev.type==T::KeyUp)) {
                     if(ev.type==T::KeyDown&&!ev.repeat)world.PauseTypingDrill();
-                    continue;
-                }
-                if (active && (world.PortTypingActive()||drillInput||world.Hud().menuPage==12) && ev.type == T::KeyDown && !ev.repeat &&
-                    ev.alt && (ev.key == platform::Key::F2 || ev.scanCode==59)) {
-                    {if(world.Hud().menuPage==12)world.ReturnToTypingDrillMenu();world.RequestTitle();}
-                    g_keys = menuPrevKeys = 0;
                     continue;
                 }
                 if (active && (typingGameplay || (world.PortTypingActive() && world.Hud().paused)) && ev.key == platform::Key::F10 &&
@@ -1759,6 +1752,10 @@ int main(int argc, char** argv) {
                             g_keys &= ~KeyBit(ev.key);
                             continue;
                         }
+                    }
+                    if (tutorialKeys && (ev.scanCode == 63 || ev.scanCode == 64)) {  // F6 / F7: the pace of lesson 2's timed prompt (World: tutorial.paceKeys)
+                        if (ev.type == T::KeyDown && !ev.repeat) typingItems[typingPlayer] |= uint8_t(1u << (ev.scanCode - 58));
+                        continue;
                     }
                     if (typingGameplay && ev.scanCode >= 58 && ev.scanCode <= 61) {
                         if (ev.type == T::KeyDown && !ev.repeat) typingItems[typingPlayer] |= uint8_t(1u << (ev.scanCode - 58));

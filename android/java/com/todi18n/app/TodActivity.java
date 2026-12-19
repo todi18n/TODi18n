@@ -13,6 +13,7 @@ import android.content.pm.PackageInfo;
 import android.content.res.AssetManager;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.InputDevice;
 import android.view.KeyEvent;
 import org.libsdl.app.SDLActivity;
 
@@ -147,12 +148,52 @@ public class TodActivity extends SDLActivity {
      */
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        lastKeyDevice = event.getDeviceId();
         if (event.getScanCode() == KEY_102ND && event.getKeyCode() != KeyEvent.KEYCODE_ZENKAKU_HANKAKU) {
             event = new KeyEvent(event.getDownTime(), event.getEventTime(), event.getAction(), KeyEvent.KEYCODE_ZENKAKU_HANKAKU,
                                  event.getRepeatCount(), event.getMetaState(), event.getDeviceId(), event.getScanCode(),
                                  event.getFlags(), event.getSource());
         }
         return super.dispatchKeyEvent(event);
+    }
+
+    /**
+     * SDL's Android backend gives every key the same keyboard id, so the two-player setup cannot tell two keyboards apart. The native
+     * side asks for the Android device of the key it is handling (the one dispatchKeyEvent saw last) and for its name.
+     */
+    private static volatile int lastKeyDevice;
+
+    /**
+     * SDL's StartTextInput also opens the on-screen keyboard, which then swallows Escape. Text from an attached keyboard reaches SDL
+     * without it, so close it again (posted after SDL's own show request, which runs on the same handler).
+     */
+    public static void hideSoftKeyboard() {
+        final SDLActivity a = (SDLActivity) SDLActivity.getContext();
+        if (a == null) return;
+        a.runOnUiThread(new Runnable() {
+            public void run() {
+                android.view.inputmethod.InputMethodManager imm =
+                    (android.view.inputmethod.InputMethodManager) a.getSystemService(Context.INPUT_METHOD_SERVICE);
+                imm.hideSoftInputFromWindow(a.getWindow().getDecorView().getWindowToken(), 0);
+            }
+        });
+    }
+
+    public static int keyboardDevice() { return lastKeyDevice; }
+
+    public static int keyboardCount() {
+        int n = 0;
+        for (int id : InputDevice.getDeviceIds()) {
+            InputDevice d = InputDevice.getDevice(id);
+            if (d != null && !d.isVirtual() && d.isEnabled() && d.getKeyboardType() == InputDevice.KEYBOARD_TYPE_ALPHABETIC
+                && (d.getSources() & InputDevice.SOURCE_KEYBOARD) == InputDevice.SOURCE_KEYBOARD) ++n;
+        }
+        return n;
+    }
+
+    public static String keyboardName(int id) {
+        InputDevice d = InputDevice.getDevice(id);
+        return d == null ? "" : d.getName();
     }
 
     /**

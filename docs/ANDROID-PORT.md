@@ -99,6 +99,12 @@ banner and icon (`tools/android/make-icons.sh`).
 **Build and install (all on the laptop):** `tools/android/build-apk.sh [BUILD_DIR]` (default `~/build/todi18n-android`; `/tmp` is cleared between sessions), then `adb connect <device-ip>:5555`, `adb install -r
 BUILD_DIR/todi18n.apk`, `adb shell am start -n com.todi18n.app/.TodActivity`. The APK is signed with a debug key kept in
 `~/.android/todi18n-debug.keystore` (a key in `/tmp` was lost once; Android then refuses the update and only an uninstall helps).
+**Voice lines:** `build-apk.sh` bundles `game/voice/<lang>` (git-ignored, generated; `VOICE_DIR` to point elsewhere, `NO_VOICE=1` to skip) as `assets/lang/<lang>/voice`; `TodActivity` unpacks it with `lang/` into the external files dir, where the game finds it after `GAME/voice`. The APK is about 64 MB with them, 14 MB without; each installed APK unpacks them again on its first start.
+**Release key:** `~/.android/todi18n-release.keystore` (PKCS12, alias `todi18n`, one password for store and key, valid until 2054-05-05; kept
+outside the repository and backed up off the laptop). Certificate SHA-256:
+`60:A4:C4:26:89:34:62:C6:45:A6:26:61:78:7A:2F:8A:C3:12:92:DA:46:48:A0:9F:AD:90:3E:D6:0C:82:9E:86`. Build with it:
+`KEYSTORE=~/.android/todi18n-release.keystore KS_ALIAS=todi18n KS_PASS=... tools/android/build-apk.sh`; check an APK with
+`apksigner verify --print-certs todi18n.apk`. Switching from the debug key needs one uninstall on every device (see above).
 **An uninstall deletes the game data** in `/sdcard/Android/data/com.todi18n.app/files/` (and the saves): push `game`, `lang` and `scenes` again
 (`adb push game /sdcard/Android/data/com.todi18n.app/files/`, about 40 s). The adb connection drops when the device sleeps: reconnect first.
 The device is a `user` build, no root: system keyboard layouts (`SET_KEYBOARD_LAYOUT`, signature permission) cannot be changed, and Gboard's
@@ -113,17 +119,14 @@ language does not affect a hardware keyboard.
   every platform. Fixed: `World::PortTutorialFreeWords()`, the host types it like the arcade.
 - **Dead keys in the lessons (`´`)** failed on a real X session: ibus/XIM takes the key once SDL text input is on. The position-based
   lessons ignore text events, so text input is off there now.
-- **Escape.** The log of one session showed a single Escape *release* reaching the Java layer and no press at all. The press seems to be
-  consumed by the system before the app. Not confirmed (see section 8).
+- **Escape.** The log of one session showed a single Escape *release* reaching the Java layer and no press at all. The system's window manager takes the press (section 8, item 2): F9 stands in for Escape.
 
 ## 8. Open
 
-1. **Black tutorial after F10 (Android).** Leaving a tutorial with F10 and starting any tutorial again shows a black screen; F10 returns to
-   the menu. Not reproduced under logging, no error in the log. Next: reproduce with logcat (`adb logcat -s todi18n`), check whether it also
-   happens on the laptop (`todi18n --real`, tutorial, F10, tutorial).
-2. **Escape on Android** does not defocus a zombie most of the time. The tracing used so far is gone: log `KeyEvent` of `KEYCODE_ESCAPE` in
-   `TodActivity.dispatchKeyEvent` (action, scan code, device) and `SDL_Log` the Escape key events in `platform_sdl.cpp`. Test: press Escape ten times with a zombie focused and compare the count with
-   the log. If the press never reaches the app, it is the system's and cannot be fixed in the app (a different key would have to cancel).
+2. ~~Escape on Android~~ **Explained 2026-12-17.** Only the Escape *release* reaches the app (ten presses, ten `action=1`, no `action=0`, device = the
+   Keychron). The XGIMI's `XgimiWindowManager` ("interceptKeyBeforeDispatching Have to intercept for Factory adjust", `KEYCODE_ENVELOPE->KEYCODE_BACK`
+   in the system log) takes the press first; an app cannot stop that. **F9 is Escape on Android** (`platform_sdl.cpp`), Backspace also cancels the
+   Keyboard setup wait. In-game hints still say "Esc".
 3. ~~Keychron key lights on Android~~ **Done 2026-12-17.** `KeychronHid` has an Android branch: `TodActivity.keychronOpen()` finds the keyboard (USB
    `3434:0531`), asks for the USB permission once (system dialog; a device filter offers "use by default") and claims the Raw HID interface 1
    (`claimInterface(.., true)`: only that interface loses the kernel driver, typing keeps working); `keychronXfer(byte[32])` writes the command to

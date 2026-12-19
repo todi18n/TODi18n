@@ -140,7 +140,7 @@ INVENTORY = [
     (0xC34, "slide", "1. Of course, learn to type correctly.\n2. Leave work early and go to karaoke\n3. You'll look as cool as James.", False, "Lesson 1 lecture, the merits list",
      "1. Natürlich: richtig tippen lernen.\n2. Früher Feierabend und ab zum Karaoke\n3. Du wirkst so cool wie James."),
     (0xC35, "slidec", "From your left little finger to your right little finger\n[A] [S] [D] [F] [J] [K] [L] [;]", False, "Lesson 1 lecture, the home row",
-     "Vom kleinen Finger links bis zum kleinen Finger rechts\n[A] [S] [D] [F] [J] [K] [L] [;]"),
+     "Vom kleinen Finger links bis zum kleinen Finger rechts\n[A] [S] [D] [F] [J] [K] [L] [Ö]"),
     (0xC37, "slide", "Your left and right index fingers should always\nbe touching the marks on the [F] and [J] keys.", False, "Lesson 1 lecture, the index fingers",
      "Beide Zeigefinger sollten immer die Markierungen auf den Tasten [F] und [J] berühren."),
     (0xC51, "result", "If you can't touch-type...", False, "Lesson 1 lecture, Shift keys page", "Wenn du nicht blind tippen kannst..."),
