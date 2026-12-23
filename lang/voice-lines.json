@@ -31,7 +31,7 @@
     "file": "voice/org/tod_h_004.wav",
     "english": "You still haven't done it? Stop wasting my time and choose one.",
     "language": "de",
-    "translation": "Immer noch nicht entschieden? Hör auf meine Zeit zu verschwenden und entscheide dich endlich.",
+    "translation": "Immer noch nicht entschieden? Hör auf, meine Zeit zu verschwenden und entscheide dich endlich.",
     "description": "Instructor comment 4 outside the lectures: lesson-select prompts and nagging, retry / explain-again questions, comments after a lesson or test (pass, fail, supplementary drill, 'press Enter')",
     "seconds": 3.78
   },
@@ -553,7 +553,7 @@
     "file": "voice/org/tod_l1r_2_011.wav",
     "english": "This is the end of the left hand finger movement training. I'm sure that you're feeling tired, but you'll have to practice these basics hard in order to master touch typing.",
     "language": "de",
-    "translation": "Dies ist das Ende des Trainings für die Finger der linken Hand. Ich bin mir sicher, dass du dich ausgelaugt fühlst, aber du wirst diese Grundlagen oft üben müssen um das Zehnfingersystem zu meistern.",
+    "translation": "Dies ist das Ende des Trainings für die Finger der linken Hand. Ich bin mir sicher, dass du dich ausgelaugt fühlst, aber du wirst diese Grundlagen oft üben müssen, um das Zehnfingersystem zu meistern.",
     "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 2, line 11, spoken during the laptop demonstration while the text sprites appear",
     "seconds": 10.1
   },
@@ -652,7 +652,7 @@
     "file": "voice/org/tod_l1r_3_011.wav",
     "english": "Let's practice the eight important keys.",
     "language": "de",
-    "translation": "Lass uns die acht wichtigen Tasten üben.",
+    "translation": "Lass uns die acht wichtigsten Tasten üben.",
     "description": "Lesson 1 (Basic Tutorial: The Road to Touch-Typing, Left/Right Hand Finger Training, Shift Special Keys): lecture part 3, line 11, spoken during the laptop demonstration while the text sprites appear",
     "seconds": 3.26
   },
@@ -985,7 +985,7 @@
     "file": "voice/org/tod_l2r_2_002.wav",
     "english": "You should try to memorize the positions of the numbers as well as the letters in. Mastering the normal keys. Advanced version. You'll be tested on difficult-to-remember letters, so pay attention.",
     "language": "de",
-    "translation": "In 'Normale Tasten meistern - fortgeschrittene Version' solltest du versuchen dir die Positionen der Zahlen und Buchstaben merken. Du wirst zu schwer-zu-merkenden Buchstaben geprüft, also gib Acht.",
+    "translation": "In 'Normale Tasten meistern - fortgeschrittene Version' solltest du versuchen, dir die Positionen der Zahlen und Buchstaben zu merken. Du wirst zu schwer-zu-merkenden Buchstaben geprüft, also gib Acht.",
     "description": "Lesson 2 (key positions): lecture part 2, line 2, spoken during the laptop demonstration while the text sprites appear",
     "seconds": 12.37
   },
@@ -1003,7 +1003,7 @@
     "file": "voice/org/tod_l2r_3_001.wav",
     "english": "You will be trained how to type the comma, period, hyphen, slash, etc. All the special keys that you type without pressing the shift key in Mastering the Special Keys Basic Version.",
     "language": "de",
-    "translation": "Du wirst nun trainiert, wie man das Komma, den Punkt, den Bindestrich, das ß etc. tippt. All die Sonderzeichen, die getippt werden ohne die Umschalttaste zu drücken, finden sich in 'Sonderzeichen meistern - einfache Version'.",
+    "translation": "Du wirst nun trainiert, wie man das Komma, den Punkt, den Bindestrich, das ß, et cetera tippt. All die Sonderzeichen, die getippt werden ohne die Umschalttaste zu drücken, finden sich in 'Sonderzeichen meistern - einfache Version'.",
     "description": "Lesson 2 (key positions): lecture part 3, line 1, spoken during the laptop demonstration while the text sprites appear",
     "seconds": 12.06
   },
@@ -1102,7 +1102,7 @@
     "file": "voice/org/tod_l3r_m_003.wav",
     "english": "Now for the next technique. To touch type quickly, you should try to move the palms of your hands as little as possible. Keep your palms in the position they are in when you assume the home position and only move your fingers. You will be able to type all of the keys. If you move your palms while you are typing, you will lose the home position and will start to make typing errors. Always be aware of where your palms are and keep them fixed to the home position. Let's continue.",
     "language": "de",
-    "translation": "Nun zur nächsten Technik. Um schnell blind zu tippen, solltest du versuchen, deine Handinnenflächen so wenig wie möglich zu bewegen. Behalte deine Handflächen in der Position, in der sie sich befinden, wenn du die Grundstellung einnimmst und ausschließlich deine Finger bewegst. Du wirst in der Lage sein, alle Tasten zu tippen. Bewegt du deine Handflächen während du tippst, wirst du die Grundstellung verlieren und wirst anfangen, Fehler zu machen. Mach dir immer bewusst, wo deine Handflächen sich befinden und behalte sie in der Grundstellung. Lass uns weitermachen.",
+    "translation": "Nun zur nächsten Technik. Um schnell blind zu tippen, solltest du versuchen, deine Handinnenflächen so wenig wie möglich zu bewegen. Behalte deine Handflächen in der Position, in der sie sich befinden, wenn du die Grundstellung einnimmst und ausschließlich deine Finger bewegst. Du wirst in der Lage sein, alle Tasten zu tippen. Bewegst du deine Handflächen während du tippst, wirst du die Grundstellung verlieren und wirst anfangen, Fehler zu machen. Mach dir immer bewusst, wo deine Handflächen sich befinden und behalte sie in der Grundstellung. Lass uns weitermachen.",
     "description": "Lesson 3: instructor comment on the lesson's menu / entry screen, line 3 (spoken when the lesson menu or an item is entered)",
     "seconds": 28.99
   },

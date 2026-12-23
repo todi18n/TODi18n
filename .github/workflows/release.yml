@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  VOICE_TAG: voice-1   # tag of the private TODi18n-voice repository
+  VOICE_TAG: voice-2   # tag of the private TODi18n-voice repository
 
 jobs:
   verify:

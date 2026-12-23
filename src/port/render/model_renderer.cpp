@@ -581,9 +581,10 @@ void ModelRenderer::Draw(int width, int height, const Camera& cam) {
     GpuDrawList list;
     list.width = width;
     list.height = height;
-    const GpuState st = StateOf(false, 2, 1, 2, true, false, 1, 1);  // no blending, LESS + write, point / wrap
     for (const Batch& b : batches_) {
         if (b.mesh->dynamic) continue;  // dynamic geometry: DrawGame only
+        // no blending, LESS + write, point; the material's own U / V address mode (flip U mirrors the half-face textures, e.g. the cat's head)
+        const GpuState st = StateOf(false, 2, 1, 2, true, false, b.mesh->addrU, b.mesh->addrV);
         // Match the offline reference renderer: texture colour only, untextured meshes grey (material diffuse unused for now).
         memcpy(fc.world, itemWorld_[b.item].data(), sizeof(fc.world));
         const float grey = b.mesh->tex ? 1.0f : 0.7f;
@@ -606,9 +607,10 @@ void ModelRenderer::DrawWithMatrix(int width, int height, const float viewProj[1
     GpuDrawList list;
     list.width = width;
     list.height = height;
-    const GpuState st = StateOf(false, 2, 1, 2, true, false, 1, 1);
     for (const Batch& b : batches_) {
         if (b.mesh->dynamic) continue;  // dynamic geometry: DrawGame only
+        // no blending, LESS + write, point; the material's own U / V address mode (flip U mirrors the half-face textures, e.g. the cat's head)
+        const GpuState st = StateOf(false, 2, 1, 2, true, false, b.mesh->addrU, b.mesh->addrV);
         memcpy(fc.world, itemWorld_[b.item].data(), sizeof(fc.world));
         const float grey = b.mesh->tex ? 1.0f : 0.7f;
         fc.diffuse[0] = fc.diffuse[1] = fc.diffuse[2] = grey;

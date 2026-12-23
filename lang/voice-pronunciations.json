@@ -1,5 +1,10 @@
 {
  "de": {
+  "das Komma,": "das Komma,|",
+  "ß, et cetera": "ß,|75 [[ ɛt seːteːrˈaː ]]",
+  "üben müssen,": "üben müssen:",
+  "Zehnfingersystem zu": "Zehn-Finger-[[ zyːsˈteːeːm ]], zu",
+  "so zu bewegen": "so [[ tsˈuː ]] bewegen",
   "Tastatur": "/tastatˈuːɐ/",
   "Zehnfingerschreiben": "Zehn-Finger-Schreiben",
   "Eingabetaste": "/ˈaɪnɡaːbəˌtastə/",
@@ -7,6 +12,8 @@
   "Zehnfingersystems": "Zehn-Finger-[[ zyːsˈteːeːms ]]",
   "orange": {
    "clip": "voice-clips/orange.wav"
-  }
+  },
+  "Handinnenflächen": "Hand innen flächen",
+  "bewegst": "/bəvˈeːɡst/"
  }
 }

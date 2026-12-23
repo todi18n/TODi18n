@@ -236,7 +236,10 @@ void World::Impl::TodMenuInit() {
         front.todScale[i] = i == front.todCursor ? 1.6f : 1.0f;
         front.todLight[i] = i == front.todCursor ? 1.0f : 0.5f;
     }
-    Sound(0x20000131u | kTypingSoundFlag);
+    // Back from a lesson (the controller reopened the lesson select, then asked for this mode): the mode's init stopped the lesson select's
+    // music, which plays again instead of the title voice.
+    if (front.todScreen == TodScreen::kLessonSelect) TypingSound(0x10000028);   // 0x49DEF0
+    else Sound(0x20000131u | kTypingSoundFlag);
     front.todPrev = front.todCursor;
     front.todDir = 0;
     front.todAnim = 0;

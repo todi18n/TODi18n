@@ -121,6 +121,8 @@ export LD_LIBRARY_PATH=$(ls -d ~/voice-env/lib/python3.13/site-packages/nvidia/{
   the score of a line with a number never reaches 0; the ranking still works.
 - `lang/voice-pronunciations.json` (`{"de": {"Tastatur": "/tastatˈuːɐ/", "Zehnfingerschreiben": "Zehn-Finger-Schreiben"}}`) changes what Piper is given for a
   word: a plain value is a respelling, `/.../` is IPA. The translation in the catalogue keeps normal spelling. Add words you hear wrong.
+- Sentences are joined with `--sentence-pause` (default 0.5 s); Piper's own gap is only ~0.2 s. A full stop right after a `[[ IPA ]]` entry used to be
+  dropped by espeak (the next sentence ran on); `spoken_text()` now puts a newline behind it. Lines rendered before this change keep the old pauses until redone.
 - Conversion is not reproducible (Piper has no seed), so keep the chosen WAV; `--seed` only affects `clone` mode.
 
 ### Route `--vc-backend seedvc`: the conversion stage trained on the speaker (closest to James)

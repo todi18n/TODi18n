@@ -16,13 +16,16 @@ Two routes (--mode):
 or to IPA phonemes written /tastatˈuːɐ/; only the text given to Piper changes, the catalogue keeps normal spelling. An entry
 {"clip": "voice-clips/orange.wav"} instead cuts a prepared recording of that word into the finished take (tools/voice_clips.py).
 
+--mark-pause S (default 0.15): extra silence where a pronunciation entry contains "|" (e.g. "das Komma,|"; "|75" = 75 ms); Piper's own comma gap is fixed at ~0.25 s.
+--sentence-pause S (default 0.5) is the silence between the sentences of a line in vc mode (Piper's own gap is only ~0.2 s).
+
 A line is only synthesized again when its translation, the reference clip or the settings changed (WORK_DIR/LANG/manifest.json).
 
 Runs on a CUDA machine, in a venv with `pip install chatterbox-tts` (see docs/VOICE-TRANSLATION.md). Chatterbox Multilingual speaks
 23 languages; --language is the ISO 639-1 code of the catalogue row. The reference clip is 5-15 s of clean speech of the voice to clone:
 use a long, quiet original line (voice_catalog.py --export-wavs writes them all).
 """
-import argparse, hashlib, json, sys, time
+import argparse, hashlib, json, re, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -40,8 +43,9 @@ def spoken_text(text, pron):
             if not spoken:
                 continue
         spoken = f"[[ {spoken[1:-1]} ]]" if len(spoken) > 2 and spoken[0] == spoken[-1] == "/" else spoken
-        text = re.sub(rf"\b{re.escape(word)}\b", lambda m: spoken, text)
-    return text
+        text = re.sub(rf"(?<!\w){re.escape(word)}(?!\w)", lambda m: spoken, text)   # not \b: a key may end in punctuation ("müssen,")
+    # espeak drops punctuation right behind a [[ IPA ]] block and the next word runs on ("...zyːsˈteːeːmfˈals"); a newline keeps it
+    return re.sub(r"(\]\])\s*([.!?,;:])[ \t]+", r"\1\2\n", text)
 
 
 def squash(text):
@@ -76,6 +80,11 @@ def main():
     ap.add_argument("--seedvc-cfg-rate", type=float, default=0.7)
     ap.add_argument("--pronunciations", default=str(Path(__file__).resolve().parent.parent / "lang" / "voice-pronunciations.json"))
     ap.add_argument("--takes", type=int, default=1, help="renders per line; the one closest to the translation (Whisper back-transcription) is kept")
+    ap.add_argument("--sentence-pause", type=float, default=0.5,
+                    help="vc mode: seconds of silence Piper's sentence chunks are joined with (default 0.5); Piper itself leaves only ~0.2 s, "
+                         "so sentences ran together. Not part of the manifest stamp: lines rendered earlier stay as they are until --force or an edit")
+    ap.add_argument("--mark-pause", type=float, default=0.15,
+                    help="vc mode: seconds of silence at a | in a pronunciation entry (\"das Komma,|\"); Piper's own comma pause is fixed at ~0.25 s (default 0.15)")
     ap.add_argument("--check-model", default="small", help="faster-whisper model for --takes (default small)")
     args = ap.parse_args()
 
@@ -134,8 +143,19 @@ def main():
 
         def render(r, take):
             src = tmp / "src.wav"
-            with wave.open(str(src), "wb") as w:
-                piper.synthesize_wav(spoken_text(r["translation"], pron), w)
+            with wave.open(str(src), "wb") as w:      # one chunk per sentence; join them with a real pause
+                w.setnchannels(1); w.setsampwidth(2)
+                n = 0
+                bits = re.split(r"\|(\d*)", spoken_text(r["translation"], pron))     # text, ms, text, ms, ...: "|" or "|75" = longer pause
+                for k in range(0, len(bits), 2):
+                    mark = int(bits[k - 1]) / 1000 if k and bits[k - 1] else args.mark_pause
+                    for j, chunk in enumerate(piper.synthesize(bits[k])):
+                        if n == 0:
+                            w.setframerate(chunk.sample_rate)
+                        else:
+                            w.writeframes(bytes(2 * int((mark if (j == 0 and k) else args.sentence_pause) * chunk.sample_rate)))
+                        w.writeframes(chunk.audio_int16_bytes)
+                        n += 1
             if args.vc_backend == "seedvc":
                 return model.generate(src).cpu()
             return model.generate(str(src), target_voice_path=args.reference).cpu()

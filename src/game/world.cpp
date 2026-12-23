@@ -843,6 +843,15 @@ void World::Impl::StartStage(const WorldConfig& c) {
         NewTask<WTask>(Tramp<&Impl::TaskEvent>, fn::kEvtInit);
         runner = std::make_unique<EventRunner>(mem, *this, &env, &exe);
         tutorial.cameraHeld = false;  // the lesson controller sets it again at its first frame; left over from a lesson it froze every later stage's camera queue
+        // Leaving a lesson through the pause menu skips the normal ending, so what the tasks of that lesson kept must not reach the next
+        // stage: fullScene left set from lesson 5's drill hid the laptop in every later lesson (black screen).
+        tutorial.fullScene = false;
+        tutorial.freeAge = tutorial.freeSpawned = tutorial.freeSpot = tutorial.freeEnd = 0;
+        tutorial.resultState = tutorial.resultAge = 0;
+        tutorial.zombieList.clear();   // the tasks are gone
+        tutorial.keyTasks = tutorial.modWaits = tutorial.pauseActors = 0;
+        tutorial.keyboardState = -1;
+        tutorial.closing = false;
         EventRunner::Config rc;
         rc.gameMode = cfg.gameMode;
         rc.demoIndex = cfg.demoIndex;
