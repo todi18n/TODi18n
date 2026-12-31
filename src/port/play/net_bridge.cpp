@@ -74,6 +74,18 @@ bool NetBridge::Join(const std::string& address) {
     return session_->Join(address);
 }
 
+bool NetBridge::Search() {
+    End();
+    return finder_.Start();
+}
+
+bool NetBridge::SearchPoll(std::vector<std::string>& hosts) {
+    if (finder_.Poll()) return false;
+    hosts.clear();
+    for (const net::FoundHost& h : finder_.hosts()) hosts.push_back(h.Address());
+    return true;
+}
+
 game::WorldNetwork::State NetBridge::Poll() {
     if (!session_) return State::Idle;
     session_->Poll();

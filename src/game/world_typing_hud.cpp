@@ -1140,6 +1140,31 @@ void TodTutorialPoster(World::Impl& w, std::array<float, 3> view, const std::str
     DrawWord(w, word, false);
 }
 
+// The Final Test's zombie tiles go through the same two steps as the arcade's word posters: each one follows its zombie's head point at
+// a pace (MovePoster: a tile of a zombie that drops in trails above it) and tiles that come close push each other apart until every
+// letter can be read (SpreadPosters, 0x004AD7F0, in task order). `out` = where the tile ended up (view space).
+void TodTutorialTiles(World::Impl& w, std::vector<TodTutorialTile>& tiles) {
+    std::vector<WordVisual> words;
+    words.reserve(tiles.size());
+    for (auto& t : tiles) {
+        MovePoster(*t.state, t.target, 0, w.frame);
+        WordVisual word{&t.state->view, t.text};
+        word.flags = 0x34120008u;
+        word.cells = int(TextWidth(t.text) + 2.3f);
+        word.source = 0x004B2A30;
+        words.push_back(word);
+    }
+    // port: a tile may be pushed aside or up, never down (pushed down it sank below its zombie and out of the lid)
+    std::vector<float> before;
+    for (const auto& t : tiles) before.push_back(t.state->view[1]);
+    SpreadPosters(words, w.focal);
+    for (size_t i = 0; i < tiles.size(); ++i) {
+        tiles[i].state->view[1] = std::max(tiles[i].state->view[1], before[i]);  // view space: y grows upward
+        tiles[i].out = tiles[i].state->view;
+        DrawWord(w, words[i], false);
+    }
+}
+
 // Where DrawWord puts the poster of `cells` cells (after the clamp to the screen), as a point of the 640 x 480 view.
 std::array<float, 2> TodTutorialPosterScreen(World::Impl& w, std::array<float, 3> view, int cells) {
     const Poster p = ClampPoster({view[0], view[1], view[2], 1, cells}, false, w.focal);

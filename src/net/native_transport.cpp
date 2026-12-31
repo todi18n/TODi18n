@@ -2,6 +2,7 @@
 
 #include <chrono>
 
+#include "net/discovery.h"
 #include "net/socket.h"
 
 namespace net {
@@ -71,6 +72,7 @@ NativeTransport::NativeTransport(const NativeOptions& o) : p_(new Impl) { p_->op
 NativeTransport::~NativeTransport() { Close(); }
 
 uint16_t NativeTransport::LocalPort() const { return p_->tcpPort; }
+uint16_t NativeTransport::LocalUdpPort() const { return p_->udpPort; }
 
 bool NativeTransport::Host() {
     Close();
@@ -101,6 +103,7 @@ Transport::Status NativeTransport::Poll() {
     if (!(s.host && !s.connected) && Impl::Now() - s.since > s.opt.connectTimeoutMs) { s.Fail(); return s.status; }
     if (!s.connected) {
         if (s.host) {
+            if (s.opt.answerProbes) AnswerProbes(s.udp, s.tcpPort);   // the UDP socket is idle until the session is up: it answers searching clients first
             if (!s.listen.Accept(s.tcp, &s.peerIp)) return s.status;
             s.listen.Close();  // one peer only: later connects are refused
             s.since = Impl::Now();

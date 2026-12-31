@@ -1,4 +1,5 @@
 // src/net session layer over loopback: handshake, settings, lock-step exchange (also with lost datagrams), time-out, disconnect, one client only.
+#include "net/discovery.h"
 #include "net/memory_transport.h"
 #include "net/native_transport.h"
 #include "net/session.h"
@@ -106,6 +107,42 @@ int main() {
         CHECK(!ParseAddress("1.2.3.4:0", &ip, &p, 2300));
         CHECK(!ParseAddress("1.2.3.4:x", &ip, &p, 2300));
         CHECK(!ParseAddress("localhost", &ip, &p, 2300));
+    }
+    {  // host discovery: a waiting host answers a probe of the same version only, and not once someone has connected
+        NativeOptions no;
+        no.port = 0;
+        NativeTransport host(no);
+        CHECK(host.Host());
+        Finder::Options fo;
+        fo.port = host.LocalUdpPort();   // a free port, not 2300: a game on this machine must not interfere
+        fo.windowMs = 600;
+        Finder f;
+        CHECK(f.Start(fo));
+        while (f.Poll()) { host.Poll(); Sleep1(); }
+        // the broadcasts reach this machine too, so the same host may also answer from its LAN address: look for the loopback one
+        bool loop = false;
+        for (const FoundHost& h : f.hosts()) {
+            CHECK(h.port == host.LocalPort());
+            if (h.ip == 0x7F000001u) { loop = true; CHECK(h.Address() == "127.0.0.1:" + std::to_string(host.LocalPort())); }
+        }
+        CHECK(loop);
+        FoundHost d;
+        d.ip = 0xC0A80101u; d.port = kDefaultPort;
+        CHECK(d.Address() == "192.168.1.1");
+        Finder g;   // another protocol version finds nothing
+        fo.version = kProtocolVersion + 1;
+        CHECK(g.Start(fo));
+        while (g.Poll()) { host.Poll(); Sleep1(); }
+        CHECK(g.hosts().empty());
+        // connected: the host is busy
+        NativeTransport peer;
+        CHECK(peer.Join("127.0.0.1:" + std::to_string(host.LocalPort())));
+        for (int i = 0; i < 2000 && host.Poll() != Transport::Status::Ready; ++i) { peer.Poll(); Sleep1(); }
+        fo.version = kProtocolVersion;
+        Finder h;
+        CHECK(h.Start(fo));
+        while (h.Poll()) Sleep1();
+        CHECK(h.hosts().empty());
     }
     {  // native sockets: handshake, settings, 600 frames
         Native n;

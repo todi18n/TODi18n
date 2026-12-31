@@ -86,6 +86,7 @@ On Windows (the Linux build of the WiX tool cannot create packages):
 dotnet tool install --global wix
 wix eula accept wix7                      # read https://wixtoolset.org/osmf/ first
 wix extension add -g WixToolset.UI.wixext
+wix extension add -g WixToolset.Firewall.wixext      # the network-play firewall rules
 
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DTOD_ALLOW_64BIT=ON     # from an x64 Visual Studio prompt
 cmake --build build --target todi18n todi18n_ca todi18n-setup

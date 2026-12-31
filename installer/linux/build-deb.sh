@@ -6,7 +6,7 @@
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 root=$(cd "$here/../.." && pwd)
-version=0.5.0 arch=$(dpkg --print-architecture) build= voice= out=
+version=0.6.0 arch=$(dpkg --print-architecture) build= voice= out=
 while getopts b:v:V:a:o: o; do
   case $o in b) build=$OPTARG;; v) voice=$OPTARG;; V) version=$OPTARG;; a) arch=$OPTARG;; o) out=$OPTARG;; *) exit 2;; esac
 done
@@ -19,7 +19,7 @@ stage=$(mktemp -d "${TMPDIR:-/tmp}/todi18n-deb.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 chmod 755 "$stage"
 lib=$stage/usr/lib/todi18n doc=$stage/usr/share/doc/todi18n
-install -d "$lib" "$doc" "$stage/usr/lib/udev/rules.d" "$stage/usr/bin" "$stage/usr/share/applications" "$stage/usr/share/icons/hicolor/256x256/apps" "$stage/DEBIAN"
+install -d "$lib" "$doc" "$stage/usr/lib/udev/rules.d" "$stage/etc/ufw/applications.d" "$stage/usr/lib/firewalld/services" "$stage/usr/bin" "$stage/usr/share/applications" "$stage/usr/share/icons/hicolor/256x256/apps" "$stage/DEBIAN"
 
 strip="${STRIP:-strip}"
 install -m 755 "$build/src/port/tod" "$lib/todi18n"
@@ -32,6 +32,11 @@ find "$lib" -type d -exec chmod 755 {} + && find "$lib" -type f ! -perm -u+x -ex
 
 install -m 755 "$here/todi18n" "$stage/usr/bin/todi18n"
 install -m 644 "$here/70-todi18n-keychron.rules" "$stage/usr/lib/udev/rules.d/70-todi18n-keychron.rules"
+# Firewall profiles for hosting a network game (docs/NETWORK.md): installed, never switched on. `sudo ufw allow from 192.168.0.0/16 to any app todi18n`
+# or `sudo firewall-cmd --add-service=todi18n` opens exactly TCP and UDP 2300. A machine that only joins needs nothing.
+install -m 644 "$here/ufw-todi18n" "$stage/etc/ufw/applications.d/todi18n"
+install -m 644 "$here/todi18n-firewalld.xml" "$stage/usr/lib/firewalld/services/todi18n.xml"
+echo /etc/ufw/applications.d/todi18n > "$stage/DEBIAN/conffiles"
 install -m 755 "$here/postinst" "$stage/DEBIAN/postinst"
 install -m 644 "$here/todi18n.desktop" "$stage/usr/share/applications/todi18n.desktop"
 install -m 644 "$here/todi18n.png" "$stage/usr/share/icons/hicolor/256x256/apps/todi18n.png"

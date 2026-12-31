@@ -1,12 +1,12 @@
 # Builds todi18n.msi (x64, per user) with the WiX Toolset v7.
-#   installer\build-installer.ps1 -BuildDir C:\build\todi18n -VoiceDir C:\data\voice [-Version 0.5.0] [-Output todi18n.msi]
+#   installer\build-installer.ps1 -BuildDir C:\build\todi18n -VoiceDir C:\data\voice [-Version 0.6.0] [-Output todi18n.msi]
 # BuildDir is a CMake build tree (x64, Release) that contains src\port\todi18n.exe and todi18n_ca.dll (targets todi18n, todi18n_ca).
 # VoiceDir is the folder whose contents are installed into <install folder>\voice (voice\<language>\... as in the repository's game\voice).
-# Needs: dotnet tool install --global wix, wix eula accept wix7, wix extension add -g WixToolset.UI.wixext
+# Needs: dotnet tool install --global wix, wix eula accept wix7, wix extension add -g WixToolset.UI.wixext, wix extension add -g WixToolset.Firewall.wixext
 param(
     [Parameter(Mandatory)] [string] $BuildDir,
     [Parameter(Mandatory)] [string] $VoiceDir,
-    [string] $Version = '0.5.0',
+    [string] $Version = '0.6.0',
     [string] $Output = 'todi18n.msi'
 )
 $ErrorActionPreference = 'Stop'
@@ -39,7 +39,7 @@ $licenseText = $notice + [IO.File]::ReadAllText((Join-Path $repo 'LICENSE'), [Te
 $licenseRtf = Join-Path ([IO.Path]::GetTempPath()) 'todi18n-license.rtf'
 [IO.File]::WriteAllText($licenseRtf, "{\rtf1\ansi\ansicpg1252\deff0{\fonttbl{\f0\fmodern Courier New;}}\f0\fs17`r`n" + (ConvertTo-Rtf $licenseText) + "`r`n}", [Text.Encoding]::ASCII)
 
-& $wix build -arch x64 -ext WixToolset.UI.wixext `
+& $wix build -arch x64 -ext WixToolset.UI.wixext -ext WixToolset.Firewall.wixext `
     -d "LicenseRtf=$licenseRtf" -d "Banner=$(Join-Path $PSScriptRoot 'banner.bmp')" -d "Version=$Version" -d "RepoDir=$repo" -d "BuildDir=$BuildDir" -d "CaDll=$ca" -d "VoiceSource=$VoiceDir" `
     (Join-Path $PSScriptRoot 'todi18n.wxs') (Join-Path $PSScriptRoot 'ui.wxs') -o $Output
 if ($LASTEXITCODE -ne 0) { throw "wix build failed ($LASTEXITCODE)" }

@@ -77,6 +77,29 @@ is a display difference.
 In a network game a word is not locked to the player who started it (as in the original's VS CPU mode). Both players may type it; the
 first to finish scores it and it retires for the other, who loses the progress on it. Active words never share a first letter. Coop still locks.
 
+## Finding a host
+
+Join Session first looks for a host on the local network (`src/net/discovery.*`), so nobody has to type an address. The client broadcasts a
+probe (`TODQ` + its protocol version, `net::kProtocolVersion`) to UDP port 2300, the session's default port: the limited broadcast, the
+directed broadcast of every up interface, and 127.0.0.1. A host that waits for a joiner answers the sender with `TODR`, its protocol version
+and its TCP session port, from the same UDP socket that carries the frames once the session is up (`AnswerProbes`, called from
+`NativeTransport::Poll` until someone connects; a host that already has a peer answers nobody). The client keeps the answers of its own
+version and takes the host's address from the datagram's source address. Builds with another protocol version (bumped for every wire or simulation-rule change) are not offered and refuse a handshake with
+DIFFERENT VERSION. Probes repeat every 250 ms; the search ends 300 ms after the
+first answer or after 1.5 s.
+
+One host found: the screen connects at once. None: the INPUT IP ADDRESS screen, as before (broadcast does not cross routers, and Wi-Fi
+access points may isolate clients). Several: the same screen with the first host's address prefilled. A host on another port
+(`--net-port`) is not found, because clients probe 2300 only; its players type the address with the port (`a.b.c.d:port`).
+
+The Windows installer adds two inbound firewall rules, one for TCP and one for UDP, each only for `todi18n.exe`, only port 2300 and only from
+the local subnet (all profiles), so that a host is reachable without a prompt (`installer/todi18n.wxs`, WiX Firewall extension). A host on
+another `--net-port` is not covered. A machine that only joins needs no rule: Windows lets the replies to its own connection and datagrams in. A run of the plain exe from a build folder gets
+Windows' own prompt instead. The .deb does not open anything by itself (Debian and Ubuntu ship no active firewall, and a package does not
+change one), but installs the profiles `/etc/ufw/applications.d/todi18n` and `/usr/lib/firewalld/services/todi18n.xml`, so a host behind ufw
+or firewalld opens exactly TCP and UDP 2300 with one command: `sudo ufw allow from 192.168.0.0/16 to any app todi18n` (use your own subnet) or
+`sudo firewall-cmd --add-service=todi18n` (`--permanent` to keep it). A machine that only joins needs no rule.
+
 ## NAT
 
 A NAT rewrites the UDP source port. `NativeTransport::RecvDatagram` therefore sends to the port the peer's datagrams come from (from the

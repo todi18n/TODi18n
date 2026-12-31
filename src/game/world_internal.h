@@ -1026,6 +1026,8 @@ struct World::Impl : public EventHost, public CrtRand::Observer {
         int keyTasks = 0;           // 0xA378C6 minus the controller: key prompts / highlights alive
         int practiceIndex = 0;      // 0x836248: the position in the variant's key list
         uint8_t mods = 0;           // physical Shift keys held (WorldInput::typingMods)
+        std::array<uint8_t, 32> held = {};  // every physical key held, bit n = USB usage n (WorldInput::typingHeld)
+        std::vector<int> pressed;           // the lit ids (kKeys0 ids) of the laptop keys held this frame: drawn pushed in
         bool voiceCut = false;      // a skip stopped the voice: the instructor drops his voice-cued gestures
         int voiceUntil = 0;         // frame at which the last voice line ends (op 0x74 waits for the voice stream)
         float waitScale = 1.f;      // translated recording / English recording of the voice that started last: scales the timed waits (op 0x42) under it
@@ -1465,6 +1467,14 @@ void WaterReset(World::Impl& w);
 void SpawnSplashRing(World::Impl& w, const float pos[3], float base);
 
 World::Impl* CurrentWorld();  // the world whose tasks are running
+// The Tutorial's Final Test: one letter tile per zombie (world_typing_hud.cpp TodTutorialTiles). `state` is kept by the zombie between frames.
+struct TodTutorialTile {
+    World::Impl::TypingHudPresentation::PosterState* state = nullptr;
+    std::array<float, 3> target{};  // the zombie's head point, view space
+    std::string text;
+    std::array<float, 3> out{};     // where the tile was drawn
+};
+void TodTutorialTiles(World::Impl& w, std::vector<TodTutorialTile>& tiles);
 bool TypingNativeProp(World::Impl&, ActorTask&, TypingTargetSpec&, bool complete);
 bool TypingBoss1(World::Impl&, ActorTask&, TypingTargetSpec&, bool complete);
 bool TypingBoss2(World::Impl&, ActorTask&, TypingTargetSpec&, bool complete);

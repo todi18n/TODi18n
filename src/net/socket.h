@@ -3,6 +3,7 @@
 #pragma once
 #include <cstddef>
 #include <cstdint>
+#include <vector>
 
 namespace net {
 
@@ -31,6 +32,7 @@ public:
 
     // UDP
     bool OpenUdp(uint16_t port, uint16_t* bound);
+    bool SetBroadcast();   // allow sends to broadcast addresses
     bool SendTo(uint32_t ip, uint16_t port, const void* data, size_t n);
     int RecvFrom(void* data, size_t n, uint32_t* ip, uint16_t* port);  // datagram size, 0 = none, -1 = error
 
@@ -45,6 +47,9 @@ private:
     bool Prepare();  // non-blocking
     Handle h_ = kNone;
 };
+
+// Directed broadcast addresses of this machine's up IPv4 interfaces (host byte order), loopback excluded. Empty when they cannot be listed.
+std::vector<uint32_t> BroadcastAddresses();
 
 bool ParseAddress(const char* text, uint32_t* ip, uint16_t* port, uint16_t defaultPort);  // "a.b.c.d" or "a.b.c.d:port"
 

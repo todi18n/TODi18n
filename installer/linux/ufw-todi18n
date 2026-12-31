@@ -1,0 +1,4 @@
+[todi18n]
+title=todi18n network game
+description=Host a todi18n network game: other players on your local network connect to TCP 2300 and use UDP 2300 (the game, and finding the host).
+ports=2300/tcp|2300/udp

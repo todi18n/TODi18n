@@ -12,6 +12,7 @@
 #include "game/world_internal.h"
 #include "game/key_layout.h"
 #include "game/typing_language.h"
+#include "game/typing_rules.h"
 #include "game/mstack.h"
 #include "game/menu_text.h"
 #include "game/tutorial_text.h"
@@ -193,7 +194,7 @@ void SceneLight(World::Impl& w) {
 // and counts as key index 53 of the group tables (the left hand's lower rows, next to Z).
 constexpr int kIsoLitId = 0x2000, kIsoIndex = 53;
 bool IsKeyModel(int id) { return id >= 0x1bc2 && id <= 0x1c24; }
-void DrawSource(World::Impl& w, int id, const Mat4& m) {
+void DrawSource(World::Impl& w, int id, const Mat4& m, int litId = 0) {  // litId: the key's glow is kept under the plain list's id (the shifted list has other models)
     const WorldLight saved = w.light;
     struct Restore { World::Impl& w; WorldLight l; ~Restore() { w.light = l; } } restore{w, saved};
     if (IsKeyModel(id)) {
@@ -207,7 +208,7 @@ void DrawSource(World::Impl& w, int id, const Mat4& m) {
             // and its scene light is brighter; .55 fitted against the original's panel (40, 36, 33)
             auto edit = std::make_shared<ModelEdit>(); edit->clearSpecular = true; edit->diffuseScale = .55f; d->edit = edit;
         }
-        auto it = w.tutorial.lit.find(id);
+        auto it = w.tutorial.lit.find(litId ? litId : id);
         if (it != w.tutorial.lit.end()) {  // FUN_00489250: the key's material colour
             auto edit = std::make_shared<ModelEdit>();
             edit->diffuseRgb = true;
@@ -216,6 +217,67 @@ void DrawSource(World::Impl& w, int id, const Mat4& m) {
         }
     }
 }
+// ---- the keys under the player's fingers (Todus 0x49E560, found in Tod_e.exe at 0x49E560: the key the player holds glows with colour 1 of the table
+// 0x588FD8 = (1, .3, .3), the red of the lesson hints' pulse, and is drawn pushed in by 0.022 (_DAT_00589040); the original only knows the
+// character keys, so Enter, Shift, Ctrl, Alt and Backspace stayed dark there). The port lights every key that is down, at any time the laptop is
+// drawn, whether or not a lesson asks for a key.
+constexpr float kPressDepth = 0.022f;
+bool HeldKey(const World::Impl& w, int usage) { return usage >= 0 && usage < 256 && ((w.tutorial.held[size_t(usage >> 3)] >> (usage & 7)) & 1); }
+bool ShiftHeld(const World::Impl& w) { return (w.tutorial.mods & 0x22) != 0; }  // either Shift swaps the whole keyboard to the shifted model list (0x49E6D0)
+// The keys that never change with Shift (kKeysFixed, and the Backspace of the list) by USB usage; 0 for none.
+int FixedKeyOfUsage(int usage) {
+    // measured on the port's render (each model lit alone): the bottom row is Ctrl, S1, Alt, Space, Alt, S2, S3, Ctrl - S1 / S2 / S3 sit where the
+    // Windows keys and the menu key are
+    switch (usage) {
+    case 42: return 0x1BD3;   // Backspace (the narrow ANSI key; an ISO keyboard's wide one is drawn over it by IsoShape)
+    case 43: return 0x1C1D;   // Tab
+    case 44: return 0x1C1B;   // Space
+    case 57: return 0x1BD5;   // Caps Lock
+    case 224: return 0x1BD8;  // left Ctrl
+    case 227: return 0x1BFA;  // left GUI = S1
+    case 226: return 0x1BCD;  // left Alt
+    case 230: return 0x1BCE;  // right Alt / AltGr
+    case 231: return 0x1BFB;  // right GUI = S2
+    case 101: return 0x1BFC;  // menu = S3
+    case 228: return 0x1BD9;  // right Ctrl
+    default: return 0;
+    }
+}
+// The key's glow id (the plain list's model id) for a USB usage, 0 when the laptop has no key there.
+int LitIdOfUsage(const World::Impl& w, int usage) {
+    switch (usage) {
+    case 225: return 0x1C17;  // left Shift
+    case 229: return 0x1C18;  // right Shift
+    case 40: case 88: return 0x1BDF;  // Enter, keypad Enter
+    case 100: return KeyLayoutHasIsoKey(KeyLayout(w.tutorial.layout)) ? kIsoLitId : 0;
+    default: break;
+    }
+    if (const int fixed = FixedKeyOfUsage(usage)) return fixed;
+    const char ch = TypingKeyCharacter(uint16_t(usage), false, TypingKeyboard::US);
+    if (ch <= 0x20 || ch >= 0x7F) return 0;
+    const int index = kKeyIndex[ch - 0x20];
+    return index >= 0 && index < 47 ? kKeys0[index] : 0;
+}
+void HeldKeyLights(World::Impl& w) {
+    // test hook: TOD_TUT_HOLD="225,20,230" holds these USB usages as if they were down on the keyboard (screenshots of the key lights)
+    if (static const char* hold = getenv("TOD_TUT_HOLD"); hold)
+        for (const char* p = hold; *p;) {
+            char* end; const long usage = strtol(p, &end, 10);
+            if (end == p) break;
+            if (usage >= 0 && usage < 256) w.tutorial.held[size_t(usage >> 3)] |= uint8_t(1u << (usage & 7));
+            if (usage == 225) w.tutorial.mods |= 0x02;
+            if (usage == 229) w.tutorial.mods |= 0x20;
+            p = *end ? end + 1 : end;
+        }
+    w.tutorial.pressed.clear();
+    const float pulse = (float(w.frame % 30) * .033333335f + 1.f) * .75f;
+    const auto press = [&](int id) {
+        w.tutorial.lit[id] = {pulse, .3f * pulse, .3f * pulse};
+        w.tutorial.pressed.push_back(id);
+    };
+    for (int usage = 4; usage < 256; ++usage) if (HeldKey(w, usage)) if (const int id = LitIdOfUsage(w, usage)) press(id);
+}
+bool IsPressed(const World::Impl& w, int litId) { return std::find(w.tutorial.pressed.begin(), w.tutorial.pressed.end(), litId) != w.tutorial.pressed.end(); }
 // The caps of the laptop (lid open, state 4) in the 640 x 480 view, measured from the port's render: the US character of the
 // position and the centre of the cap's top face. Used to put the labels of another physical layout over the US art.
 struct Cap { char us; float x, y; };
@@ -229,7 +291,40 @@ constexpr Cap kCaps[] = {
     {'z', 163.f, 416}, {'x', 195.5f, 416}, {'c', 227.5f, 416}, {'v', 260.5f, 416}, {'b', 292.5f, 416}, {'n', 325.f, 416}, {'m', 357.5f, 416},
     {',', 390.f, 416}, {'.', 422.f, 416}, {'/', 454.5f, 416},
 };
-constexpr float kShiftDx = -8.f, kShiftDy = -7.f, kShiftHeight = 9.f;  // the small shifted label: offset from the cap's centre, glyph height
+// The USB usage of the key at the position of a cap's US character (the held keys are by position, like the lessons).
+int UsageOfCap(unsigned char us) {
+    for (int usage = 4; usage <= 56; ++usage) if (TypingKeyCharacter(uint16_t(usage), false, TypingKeyboard::US) == char(us)) return usage;
+    return 0;
+}
+// The character the US art shows on the cap while Shift is held (the shifted model list; letters stay capitals).
+uint32_t UsShiftedChar(unsigned char us) {
+    static const char kPlain[] = "`1234567890-=[]\\;',./", kShifted[] = "~!@#$%^&*()_+{}|:\"<>?";
+    if (us >= 'a' && us <= 'z') return uint32_t(us - 32);
+    for (int i = 0; kPlain[i]; ++i) if (kPlain[i] == char(us)) return uint32_t(kShifted[i]);
+    return us;
+}
+// The label of the unshifted level as printed on the caps (capitals for the letters the art has to be patched with).
+uint32_t CapPlainLabel(KeyLayout layout, unsigned char us) {
+    uint32_t capLabel = KeyLabelFor(layout, us);
+    if (capLabel == 0xE4 || capLabel == 0xF6 || capLabel == 0xFC || capLabel == 0xF1) capLabel -= 0x20;  // printed as capitals on the caps
+    if ((layout == KeyLayout::PT || layout == KeyLayout::PTBR) && capLabel == 0xE7) capLabel = 0xC7;  // Ç on the caps
+    if (layout == KeyLayout::RO && (capLabel == 0xE2 || capLabel == 0xEE)) capLabel -= 0x20;  // Romanian: Â Î
+    if (layout == KeyLayout::RO && (capLabel == 0x103 || capLabel == 0x219 || capLabel == 0x21B)) capLabel -= 1;  // Ă Ș Ț
+    if (layout == KeyLayout::TR && (capLabel == 0xE7 || capLabel == 0x15F || capLabel == 0x11F)) capLabel = capLabel == 0xE7 ? 0xC7 : capLabel - 1;  // c-cedilla, s-cedilla, g-breve: capitals on the caps
+    return capLabel;
+}
+// While AltGr (the right Alt key) is held, the keys that type something with it show that character (German Q: @); 0 = the key keeps its label.
+uint32_t AltGrLabel(const World::Impl& w, KeyLayout layout, int usage, bool shift) {
+    if (!usage || !HeldKey(w, 230)) return 0;
+    return uint32_t((unsigned char)KeyAltGrAsciiFor(layout, uint16_t(usage), shift));
+}
+// The label of the cap at `us` for the level held now (plain, Shift, AltGr), for the flat caps of the ISO shape.
+uint32_t CapLevelLabel(const World::Impl& w, KeyLayout layout, unsigned char us, int usage, uint32_t plain) {
+    uint32_t label = plain;
+    if (ShiftHeld(w)) if (const uint32_t shifted = KeyShiftLabelFor(layout, us)) label = shifted;
+    if (const uint32_t altGr = AltGrLabel(w, layout, usage, ShiftHeld(w))) label = altGr;
+    return label;
+}
 // The right edge of an ISO keyboard (the art is ANSI): Backspace is wide (the top row has no key of the backslash's place), Enter is tall with
 // the wide part on top, and the key of the ANSI backslash sits right of the apostrophe key (German "#"). Drawn as flat caps over the deck.
 void IsoShape(World::Impl& w, KeyLayout layout) {
@@ -250,7 +345,7 @@ void IsoShape(World::Impl& w, KeyLayout layout) {
     rect(489.f, 369.f, 562.f, 400.f, kDeck);
     // Backspace over the old backslash and Backspace keys
     rect(499.f, 305.f, 561.f, 335.f, kEdge);
-    rect(500.f, 306.f, 560.f, 334.f, capColour(-1));
+    rect(500.f, 306.f, 560.f, 334.f, capColour(0x1BD3));
     w.hud.keyLabels.push_back({530.f, 320.f, 15.f, 0x2190, kInk, 0, 0, 0});
     // Enter: wide top part, narrower bottom part
     const uint32_t enter = capColour(0x1BDF);
@@ -264,21 +359,28 @@ void IsoShape(World::Impl& w, KeyLayout layout) {
     const int index = kKeyIndex[us - 0x20];
     rect(488.f, 370.f, 517.f, 399.f, kEdge);
     rect(489.f, 371.f, 516.f, 398.f, capColour(kKeys0[index]));
-    w.hud.keyLabels.push_back({502.5f, 385.f, 15.f, KeyLabelFor(layout, us), kInk, 0, 0, 0});
-    if (const uint32_t shifted = KeyShiftLabelFor(layout, us)) w.hud.keyLabels.push_back({502.5f + kShiftDx, 385.f + kShiftDy, kShiftHeight, shifted, 0xFF5A5A5Au, 0, 0, 0});
+    w.hud.keyLabels.push_back({502.5f, 385.f, 15.f, CapLevelLabel(w, layout, us, 49, KeyLabelFor(layout, us)), kInk, 0, 0, 0});
 }
 void CapLabels(World::Impl& w) {
     const auto layout = KeyLayout(w.tutorial.layout);
     if (layout == KeyLayout::US) return;
+    const bool shift = ShiftHeld(w);
     for (const Cap& cap : kCaps) {
         const unsigned char us = (unsigned char)cap.us;
         if (us == '\\' && KeyLayoutHasIsoKey(layout)) continue;  // drawn in its ISO place by IsoShape
-        // the shifted level, small in the upper left corner of the cap (the main label stays as it is; nothing for plain capitals)
-        const uint32_t shifted = KeyShiftLabelFor(layout, us);
-        const auto drawShifted = [&] {
-            if (shifted) w.hud.keyLabels.push_back({cap.x + kShiftDx, cap.y + kShiftDy, kShiftHeight, shifted, 0xFF5A5A5Au, 0, 0, 0});
-        };
-        if (!KeyLabelDiffers(layout, us)) { drawShifted(); continue; }
+        // The level the keys show: plain, or - while a Shift is held - the shifted one, and AltGr's (the original has no small second label on a cap,
+        // the caps change with Shift: the shifted model list; the layouts' own labels are patched over the art the same way).
+        // The art is the US one: unshifted it shows the US character, shifted the US shifted character (letters: the capital either way).
+        const uint32_t plain = CapPlainLabel(layout, us);
+        uint32_t label = plain;
+        bool patch = KeyLabelDiffers(layout, us);
+        if (shift) {
+            const uint32_t shifted = KeyShiftLabelFor(layout, us);
+            if (shifted) label = shifted;
+            patch = label != UsShiftedChar(us);
+        }
+        if (const uint32_t altGr = AltGrLabel(w, layout, UsageOfCap(us), shift)) { label = altGr; patch = true; }
+        if (!patch) continue;
         // the cap is white (250) and takes the glow colour of FUN_00489250 when lit: cover the US label with that colour
         std::array<float, 3> c = {1.f, 1.f, 1.f};
         const int index = kKeyIndex[us - 0x20];
@@ -287,16 +389,7 @@ void CapLabels(World::Impl& w) {
             if (it != w.tutorial.lit.end()) for (int k = 0; k < 3; ++k) c[size_t(k)] = std::min(1.f, it->second[size_t(k)]);
         }
         const uint32_t bg = 0xFF000000u | (uint32_t(250 * c[0]) << 16) | (uint32_t(250 * c[1]) << 8) | uint32_t(250 * c[2]);
-        uint32_t capLabel = KeyLabelFor(layout, us);
-        if (capLabel == 0xE4 || capLabel == 0xF6 || capLabel == 0xFC || capLabel == 0xF1) capLabel -= 0x20;  // printed as capitals on the caps
-        if ((layout == KeyLayout::PT || layout == KeyLayout::PTBR) && capLabel == 0xE7) capLabel = 0xC7;  // Ç on the caps
-        if (layout == KeyLayout::RO && (capLabel == 0xE2 || capLabel == 0xEE)) capLabel -= 0x20;  // Romanian: Â Î
-        if (layout == KeyLayout::RO && (capLabel == 0x103 || capLabel == 0x219 || capLabel == 0x21B)) capLabel -= 1;  // Ă Ș Ț
-        if (layout == KeyLayout::TR && (capLabel == 0xE7 || capLabel == 0x15F || capLabel == 0x11F)) capLabel = capLabel == 0xE7 ? 0xC7 : capLabel - 1;  // c-cedilla, s-cedilla, g-breve: capitals on the caps  // printed as capitals on the caps
-        // Devanagari: the main label (often a sign on a dotted circle) fills the cap and would collide with the shifted label: nudge it down
-        const float nudge = shifted && layout == KeyLayout::DEVA ? 2.5f : 0.f;
-        w.hud.keyLabels.push_back({cap.x + nudge, cap.y + nudge, 15.f, capLabel, 0xFF1E1E1Eu, 22.f, 20.f, bg});
-        drawShifted();
+        w.hud.keyLabels.push_back({cap.x, cap.y, 15.f, label, 0xFF1E1E1Eu, 22.f, 20.f, bg});
     }
     // The ISO keyboards of Germany and France have a key between the left Shift and the Y / W key, which the US laptop lacks (the ANSI-shaped
     // layouts - Arabic, Persian, Urdu, the Indian ones, JIS, Korean, Yoruba - are drawn on the US art): Shift shrinks to a short key with its
@@ -321,7 +414,10 @@ void CapLabels(World::Impl& w) {
     rect(111.5f, 113.f, 402.f, 430.f, 0xFFCCCCCCu);                                       // and its fade
     rect(116.f, 145.f, 403.f, 428.f, isoCap);                                             // the "< >" cap
     w.hud.keyLabels.push_back({95.f, 416.f, 15.f, 0x21E7, kInk, 0, 0, 0});               // the arrow
-    w.hud.keyLabels.push_back({130.5f, 416.f, 15.f, KeyLabelFor(layout, kIsoKeyChar), kInk, 0, 0, 0});
+    uint32_t isoLabel = KeyLabelFor(layout, kIsoKeyChar);
+    if (ShiftHeld(w)) isoLabel = layout == KeyLayout::PTBR ? uint32_t('|') : uint32_t('>');
+    if (const uint32_t altGr = AltGrLabel(w, layout, 100, ShiftHeld(w))) isoLabel = altGr;
+    w.hud.keyLabels.push_back({130.5f, 416.f, 15.f, isoLabel, kInk, 0, 0, 0});
     IsoShape(w, layout);
 }
 // Screen y of the lid's front edge while it opens / closes (the lid hinges at the back and uncovers the keys from the front row up), measured on the port:
@@ -354,10 +450,11 @@ void KeyboardFrame(Task& task) {
     w.tutorial.lit.swap(w.tutorial.litNext);
     w.tutorial.litFrame = w.frame;
     w.tutorial.litNext.clear();
+    HeldKeyLights(w);
     Mat4 m;
-    auto place = [&](int rx) {
+    auto place = [&](int rx, float dz = 0.f) {
         m = Mat4::Identity();
-        mx::Translate(m, 0.0f, 2.6934f, k.z);
+        mx::Translate(m, 0.0f, 2.6934f, k.z + dz);
         mx::RotX(m, -rx); mx::RotY(m, 0); mx::RotZ(m, -k.rotZ);
     };
     if (w.tutorial.closing && k.state < 5) k.state = 5;  // 0x49F160: flag 0xF4
@@ -407,9 +504,13 @@ void KeyboardFrame(Task& task) {
     if (k.z < -3.0f) {  // 0x49F8D0 base + screen, 0x49F5C0 the keys
         place(k.rotX); DrawSource(w, 0x14AA, m);
         place(k.rotX - k.open); DrawSource(w, 0x14AB, m);
+        // 0x49E6D0: while either Shift is held the keys are the models of the shifted list (the caps show ! @ # ... instead of 1 2 3 ...)
+        const uint16_t* list = ShiftHeld(w) ? kKeys1 : kKeys0;
+        place(k.rotX, kPressDepth);
+        const Mat4 mDown = m;
         place(k.rotX);
-        for (const uint16_t* id = kKeys0; *id; ++id) DrawSource(w, *id, m);
-        for (const uint16_t* id = kKeysFixed; *id; ++id) DrawSource(w, *id, m);
+        for (int i = 0; kKeys0[i]; ++i) DrawSource(w, list[i], IsPressed(w, kKeys0[i]) ? mDown : m, kKeys0[i]);
+        for (const uint16_t* id = kKeysFixed; *id; ++id) DrawSource(w, *id, IsPressed(w, *id) ? mDown : m);
         // the labels of a non-US layout also while the lid opens and closes, for the rows it has uncovered (not only when fully open)
         if (k.state == 4 || k.state == 3 || k.state == 2 || k.state == 5) CapLabelsUncovered(w, k.open);
     }
@@ -967,6 +1068,10 @@ struct ZombieTask : EnemyTask {
     bool landed = false;
     std::array<float, 3> anchor{};
     int finger = 0;
+    float paceAcc = 0;   // lesson 2's pace (F6 / F7): `age` (which decides the rank) advances when this reaches 1
+    World::Impl::TypingHudPresentation::PosterState tile;  // the letter tile's own position (it follows the head at a pace, see TodTutorialTiles)
+    uint32_t tileOverlay = 0;  // the key's label when the poster font has no glyph for it (drawn over an empty frame)
+    bool tileOn = false;  // this frame the head point is in front of the camera: `anchor` is valid
 };
 void ZombieFrame(Task& task) {
     auto& w = *CurrentWorld();
@@ -978,11 +1083,15 @@ void ZombieFrame(Task& task) {
         if (z.phase == 0) ForgetFinger(w, z.finger);  // a corpse's lane was freed when it died
         w.ts.KillCurrent(); return;
     }
-    if (z.phase == 0) ++z.age;
+    bool stalled = false;  // this frame did not advance `age`
+    if (z.phase == 0) {
+        z.paceAcc += PaceOf(w);  // the same pace as the timed prompts: a slower pace gives more time for each rank
+        if (z.paceAcc >= 1.f - 1e-4f) { z.paceAcc -= 1.f; ++z.age; } else stalled = true;
+    }
     {   // test hook: TOD_TUT_AUTODELAY=N answers N frames late until the first FAILED, so a failed Final Test and its retry can be reproduced
         const char* late = getenv("TOD_TUT_AUTODELAY");
         const int base = (late && g_tutFailures == 0) ? atoi(late) : 40;
-        if (z.phase == 0 && z.age == base + 25 * (z.finger & 3) && getenv("TOD_TUT_AUTO")) t.typed += char(z.key);
+        if (z.phase == 0 && !stalled && z.age == base + 25 * (z.finger & 3) && getenv("TOD_TUT_AUTO")) t.typed += char(z.key);
     }
     if (!z.landed) {  // the zombies fall in from above; one shot down mid-air keeps falling, so every corpse lies on the same floor line
         z.fall += 0.05f;  // the original zombie is in view ~0.45 s before it lands crouched
@@ -1005,30 +1114,51 @@ void ZombieFrame(Task& task) {
     w.EnemyShadow(z);
     // the death motion plays once and stays on its last frame
     if (z.phase == 0 || z.anim.counter[0] < w.MotionTicks(z.anim.motion[0]) - 1) ++z.anim.counter[0];
-    if (z.phase == 0) {  // the letter tile: the zombie's head point projected into view space (as the how-to-play zombies)
+    z.tileOn = false;
+    if (z.phase == 0) {  // the letter tile: the zombie's head point projected into view space (as the how-to-play zombies); DrawZombieTiles draws it
         float world[3] = {z.body[0], z.pos[1] + 2.0f, z.body[2]}, view[3];
         mx::Transform(w.cam.view, world, view);
-        if (view[2] < -1.0f) {
-            z.anchor = {view[0], view[1], view[2]};
-            // the poster font has glyphs for ASCII only (and not for + ; < = > ^ ` { | } ~; its model for _ is drawn as a slash): show the label of the key's position, and
-            // draw what the font lacks (ä ö ü ß § ...) over an empty frame
-            const auto layout = KeyLayout(w.tutorial.layout);
-            std::string text(1, char(z.key));
-            if (z.key > 0x20 && z.key <= kIsoKeyChar) {
-                uint32_t label = KeyLabelFor(layout, z.key);
-                if (label >= 'A' && label <= 'Z' && z.key >= 'a' && z.key <= 'z') label += 'a' - 'A';
-                if (label < 0x7F && !std::strchr("+;<=>^_`{|}~", int(label))) text = std::string(1, char(label));
-                else {
-                    text = "+";  // no glyph model, same width as a letter: an empty frame
-                    const auto at = TodTutorialPosterScreen(w, z.anchor, 3);  // the frame of one letter is three cells wide
-                    w.hud.keyLabels.push_back({at[0], at[1], 24.f, label, 0xFFFFFFFFu, 0, 0, 0});
-                }
+        if (view[2] < -1.0f) { z.anchor = {view[0], view[1], view[2]}; z.tileOn = true; }
+    }
+}
+// The letter tiles of all living zombies, together: they ease toward their zombie's head and push each other apart like the arcade's word
+// posters (the original keeps moving tiles of zombies that stand close until each one is legible; they come to rest at different heights).
+void DrawZombieTiles(World::Impl& w) {
+    auto& t = w.tutorial;
+    std::vector<TodTutorialTile> tiles;
+    std::vector<ZombieTask*> owners;
+    for (EnemyTask* e : t.zombieList) {
+        auto* z = static_cast<ZombieTask*>(e);
+        if (z->phase != 0 || !z->tileOn) continue;
+        TodTutorialTile tile;
+        tile.state = &z->tile;
+        tile.target = z->anchor;
+        // the poster font has glyphs for ASCII only (and not for + ; < = > ^ ` { | } ~; its model for _ is drawn as a slash): show the label of the key's position, and
+        // draw what the font lacks (ä ö ü ß § ...) over an empty frame
+        const auto layout = KeyLayout(t.layout);
+        tile.text = std::string(1, char(z->key));
+        uint32_t overlay = 0;
+        if (z->key > 0x20 && z->key <= kIsoKeyChar) {
+            uint32_t label = KeyLabelFor(layout, z->key);
+            if (label >= 'A' && label <= 'Z' && z->key >= 'a' && z->key <= 'z') label += 'a' - 'A';
+            if (label < 0x7F && !std::strchr("+;<=>^_`{|}~", int(label))) tile.text = std::string(1, char(label));
+            else {
+                tile.text = "+";  // no glyph model, same width as a letter: an empty frame
+                overlay = label;
             }
-            if (z.age == 60 && getenv("TOD_TUT_TRACE")) fprintf(stderr, "frame %d zombie key %d text '%s' overlays %d\n", w.frame, z.key, text.c_str(), int(w.hud.keyLabels.size()));
-            TodPosterPlainAscii(true);  // the tile is the key's own character, not a cell of the active language (German drew "/" as ö, "$" as Ä)
-            TodTutorialPoster(w, z.anchor, text, 0, false, 1.f, 1.f);
-            TodPosterPlainAscii(false);
         }
+        tiles.push_back(std::move(tile));
+        owners.push_back(z);
+        owners.back()->tileOverlay = overlay;
+    }
+    if (tiles.empty()) return;
+    TodPosterPlainAscii(true);  // the tile is the key's own character, not a cell of the active language (German drew "/" as ö, "$" as Ä)
+    TodTutorialTiles(w, tiles);
+    TodPosterPlainAscii(false);
+    for (size_t i = 0; i < tiles.size(); ++i) {
+        if (!owners[i]->tileOverlay) continue;
+        const auto at = TodTutorialPosterScreen(w, tiles[i].out, 3);  // the frame of one letter is three cells wide
+        w.hud.keyLabels.push_back({at[0], at[1], 24.f, owners[i]->tileOverlay, 0xFFFFFFFFu, 0, 0, 0});
     }
 }
 // 0x49A2F0 / 0x49A330: the fingers of the last five spawned zombies (no two lanes alike).
@@ -1050,6 +1180,7 @@ void FinalTest(World::Impl& w, int a0, const char* pool, int n) {
     int alive = 0;
     for (EnemyTask* e : t.zombieList) alive += static_cast<ZombieTask*>(e)->phase == 0;
     DrawWarehouse(w);
+    if (t.type == 1) t.promptFrame = w.frame;  // port: F6 / F7 work during the test too
     const int tasks = 1 + alive;  // DAT_00a378c6: the controller and the living zombies (corpses are no longer tasks of the count)
     // the 10-frame pause after every change of the task count (DAT_0083631A / DAT_00836318)
     if (t.lastTasks == tasks) { if (t.spawnDelay > 0) --t.spawnDelay; } else { t.lastTasks = tasks; t.spawnDelay = 10; }
@@ -1080,6 +1211,7 @@ void FinalTest(World::Impl& w, int a0, const char* pool, int n) {
         else { const float floor[3] = {hit->body[0], 2.f, hit->body[2]}; w.SpawnBloodPoolAt(floor, hit->rot[1], 1.0f); }  // shot while falling: the pool lies on the floor
     }
     t.typed.clear();
+    DrawZombieTiles(w);
     if (r.flags[3] == 1) {  // all spawned: wait for the last zombie, then 180 frames
         if (tasks == 1 && t.endTimer > 0x78) {  // the black curtain (model 0x96F) sinks down the screen over the last 60 frames
             const int model = 0x96F;

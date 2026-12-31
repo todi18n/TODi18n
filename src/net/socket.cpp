@@ -15,6 +15,8 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <netinet/in.h>
+#include <ifaddrs.h>
+#include <net/if.h>
 #include <netinet/tcp.h>
 #include <sys/select.h>
 #include <sys/socket.h>
@@ -178,6 +180,11 @@ bool Socket::OpenUdp(uint16_t port, uint16_t* bound) {
     return true;
 }
 
+bool Socket::SetBroadcast() {
+    const int one = 1;
+    return setsockopt(h_, SOL_SOCKET, SO_BROADCAST, reinterpret_cast<const char*>(&one), sizeof one) == 0;
+}
+
 bool Socket::SendTo(uint32_t ip, uint16_t port, const void* data, size_t n) {
     const sockaddr_in a = Addr(ip, port);
     return ::sendto(h_, static_cast<const char*>(data), static_cast<int>(n), 0, reinterpret_cast<const sockaddr*>(&a), sizeof a) == static_cast<int>(n);
@@ -191,6 +198,38 @@ int Socket::RecvFrom(void* data, size_t n, uint32_t* ip, uint16_t* port) {
     if (ip) *ip = ntohl(a.sin_addr.s_addr);
     if (port) *port = ntohs(a.sin_port);
     return r;
+}
+
+std::vector<uint32_t> BroadcastAddresses() {
+    std::vector<uint32_t> out;
+#ifdef _WIN32
+    if (!Socket::Startup()) return out;
+    const SOCKET s = ::socket(AF_INET, SOCK_DGRAM, 0);
+    if (s == INVALID_SOCKET) return out;
+    INTERFACE_INFO info[32];
+    DWORD n = 0;
+    if (WSAIoctl(s, SIO_GET_INTERFACE_LIST, nullptr, 0, info, sizeof info, &n, nullptr, nullptr) == 0) {
+        for (DWORD i = 0; i < n / sizeof(INTERFACE_INFO); ++i) {
+            const INTERFACE_INFO& f = info[i];
+            if (!(f.iiFlags & IFF_UP) || (f.iiFlags & IFF_LOOPBACK) || !(f.iiFlags & IFF_BROADCAST) || f.iiAddress.Address.sa_family != AF_INET) continue;
+            const uint32_t ip = ntohl(f.iiAddress.AddressIn.sin_addr.s_addr), mask = ntohl(f.iiNetmask.AddressIn.sin_addr.s_addr);
+            if (mask) out.push_back(ip | ~mask);
+        }
+    }
+    closesocket(s);
+#else
+    ifaddrs* list = nullptr;
+    if (getifaddrs(&list) != 0) return out;
+    for (const ifaddrs* a = list; a; a = a->ifa_next) {
+        if (!a->ifa_addr || !a->ifa_netmask || a->ifa_addr->sa_family != AF_INET) continue;
+        if (!(a->ifa_flags & IFF_UP) || (a->ifa_flags & IFF_LOOPBACK) || !(a->ifa_flags & IFF_BROADCAST)) continue;
+        const uint32_t ip = ntohl(reinterpret_cast<const sockaddr_in*>(a->ifa_addr)->sin_addr.s_addr);
+        const uint32_t mask = ntohl(reinterpret_cast<const sockaddr_in*>(a->ifa_netmask)->sin_addr.s_addr);
+        if (mask) out.push_back(ip | ~mask);
+    }
+    freeifaddrs(list);
+#endif
+    return out;
 }
 
 bool ParseAddress(const char* text, uint32_t* ip, uint16_t* port, uint16_t defaultPort) {

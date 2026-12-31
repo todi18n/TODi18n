@@ -4,15 +4,15 @@
 #pragma once
 #include <memory>
 
+#include "net/protocol.h"
 #include "net/transport.h"
 
 namespace net {
 
-constexpr uint16_t kDefaultPort = 2300;
-
 struct NativeOptions {
     uint16_t port = kDefaultPort;   // host: 0 = any free port (see LocalPort())
     int connectTimeoutMs = 10000;   // TCP connect plus the port exchange
+    bool answerProbes = true;       // host: answer the discovery probes of clients looking for a host (discovery.h) while waiting
 };
 
 class NativeTransport : public Transport {
@@ -28,7 +28,8 @@ public:
     int RecvDatagram(uint8_t* buf, size_t cap) override;
     void Close() override;
 
-    uint16_t LocalPort() const;  // the host's TCP port once Host() succeeded
+    uint16_t LocalPort() const;     // the host's TCP port once Host() succeeded
+    uint16_t LocalUdpPort() const;  // the UDP port: the same number while the host's port is fixed, a free one for port 0 (tests)
 
 private:
     struct Impl;

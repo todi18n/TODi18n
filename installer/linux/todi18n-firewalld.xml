@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>todi18n</short>
+  <description>Host a todi18n network game: other players on your local network connect to TCP 2300 and use UDP 2300 (the game, and finding the host).</description>
+  <port protocol="tcp" port="2300"/>
+  <port protocol="udp" port="2300"/>
+</service>

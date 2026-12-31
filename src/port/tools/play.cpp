@@ -816,6 +816,7 @@ int main(int argc, char** argv) {
     std::string netPauseKeys;   // network game: pause screen keys pressed here, sent with the next frame's input
     const bool netCli = netHost || !netJoin.empty();   // --net-host / --net-join: the session starts with the program
     bool netGame = false;                              // the next startGame() boots a network game
+    int netEndedSlot = -1;                             // the session broke off but the game goes on locally: the slot of this machine's player (every keyboard types for it), else -1
     game::WorldNetSettings netRules;
     if (!world.Load(dir, configPath.empty() ? 0 : loaded.eventMode, &err)) {
         fprintf(stderr, "world: %s\n", err.c_str());
@@ -909,6 +910,7 @@ int main(int argc, char** argv) {
     auto netMe = [&](int p) { return p == 0 && net.Playing() ? net.Slot() : p; };   // the world slot a local keyboard input belongs to
     std::string typingKeys[2];
     uint8_t shiftMods = 0, sentShiftMods = 0;  // physical Shift state for the tutorial's Shift pages
+    std::array<uint8_t, 32> heldKeys = {};     // every physical key held (bit = USB usage), for the tutorial laptop's key lights
     bool typingCancel[2] = {};
     uint8_t typingItems[2] = {};
     uint32_t typingKeyboardIds[2] = {};
@@ -936,7 +938,7 @@ int main(int argc, char** argv) {
             scriptFrame(direct ? cfg.startFrame : 0);
             for (int q = 0; q < 2; ++q) world.SetInput(q, in[q]);
         }
-        if (direct) {
+        if (direct && !netGame) {   // a network game always boots the Arcade entry below, also under --typing (which implies --direct): a single-player stage here would not be the host's game
             if (typingMode) {
                 // Keep the native front end available after the campaign ends
                 // or the pause menu returns to the title.
@@ -1202,6 +1204,7 @@ int main(int argc, char** argv) {
     auto startNetworkGame = [&]() -> bool {
         netRules = net.Rules();
         netGame = true;
+        netEndedSlot = -1;
         world.~World();
         new (&world) game::World();
         if (!world.Load(dir, configPath.empty() ? 0 : loaded.eventMode, &err) || !startGame()) {
@@ -1556,6 +1559,10 @@ int main(int argc, char** argv) {
                     const uint8_t bit = ev.scanCode == 225 ? 0x02 : 0x20;
                     if (ev.type == T::KeyDown) shiftMods |= bit; else shiftMods &= uint8_t(~bit);
                 }
+                if ((ev.type == T::KeyDown || ev.type == T::KeyUp) && ev.scanCode < 256) {
+                    if (ev.type == T::KeyDown) heldKeys[ev.scanCode >> 3] |= uint8_t(1u << (ev.scanCode & 7));
+                    else heldKeys[ev.scanCode >> 3] &= uint8_t(~(1u << (ev.scanCode & 7)));
+                }
                 if (ev.type == T::KeyDown && !ev.repeat && active &&
                     (ev.key == platform::Key::F11 || (ev.key == platform::Key::Enter && ev.alt))) {  // F11 / Alt+Enter: window <-> fullscreen
                     volumes.display.fullscreen = !plat.IsFullscreen();
@@ -1699,6 +1706,7 @@ int main(int argc, char** argv) {
                 // keyboard saved as player 2, would type into a slot whose input the exchange overwrites.
                 const int layoutPlayer = physicalTypingPlayer;
                 if (net.Playing()) physicalTypingPlayer = 0;
+                else if (netEndedSlot >= 0) physicalTypingPlayer = netEndedSlot;   // the peer is gone: Keyboard setup would send the first keyboard to the departed host's slot
                 if (static const bool kbdTrace = getenv("TOD_KBD_TRACE") != nullptr; kbdTrace && ev.type == T::KeyDown && !ev.repeat)
                     fprintf(stderr, "kbd: id %u '%s' scan %d -> player %d (saved %u / %u, names '%s' / '%s')\n", ev.keyboardId,
                             plat.KeyboardName(ev.keyboardId).c_str(), int(ev.scanCode), physicalTypingPlayer + 1, typingKeyboardIds[0],
@@ -1718,7 +1726,7 @@ int main(int argc, char** argv) {
                     if (ev.type == T::KeyDown && !ev.repeat) {
                         // A player who is not in the game (9: never joined / out, 4: continue prompt) joins with this Enter instead of
                         // skipping: the world shows PLEASE WAIT (state 10) until the cut scene ends (PlayerStartCheck).
-                        const int state = world.Hud().player[physicalTypingPlayer].state;
+                        const int state = world.Hud().player[netMe(physicalTypingPlayer)].state;   // a network guest's own player is slot 1, not player 0
                         if (static const bool kbdTrace = getenv("TOD_KBD_TRACE") != nullptr; kbdTrace)
                             fprintf(stderr, "enter in skippable cut scene: player %d state %d -> %s\n", physicalTypingPlayer + 1, state,
                                     state == 9 || state == 4 ? "join" : "skip");
@@ -2018,6 +2026,7 @@ int main(int argc, char** argv) {
                     // Keep the simulation and sound running in the background. Focus only controls local input;
                     // pausing is an explicit player action through Start / Escape.
                     active = ev.active;
+                    if (!active) heldKeys = {};  // a key released while another window had the focus never reports its release
                     printf("play: %s at game frame %d (manual pause %s)\n", active ? "active" : "inactive (background play)", world.Frame(),
                            world.Hud().paused ? "on" : "off");
                     fflush(stdout);
@@ -2279,10 +2288,11 @@ int main(int argc, char** argv) {
                     typingKeys[p].erase(0,count);
                     in[p].typingCancel = typingCancel[p]; in[p].typingItems = typingItems[p];
                     in[p].typingMods = shiftMods;
+                    in[p].typingHeld = heldKeys;
                     if (shiftMods != sentShiftMods) { netPresent[p] = true; sentShiftMods = shiftMods; }
                     in[p].pressed |= typingButtons[p];
                     if (count || typingCancel[p] || typingItems[p] || typingButtons[p]) netPresent[p] = true;
-                } else typingKeys[p].clear();
+                } else { typingKeys[p].clear(); in[p].typingHeld = {}; }
                 typingCancel[p] = false; typingItems[p] = 0; typingButtons[p] = 0;
             }
             if (replaying) {   // the recording replaces the live input (lock-step test)
@@ -2312,6 +2322,7 @@ int main(int argc, char** argv) {
                     std::string why = net.Error();
                     if (why == "PLAYER DISCONNECTED.") why = client ? "PLAYER1 DISCONNECTED." : "PLAYER2 DISCONNECTED.";
                     else if (why != "TIME OUT. DISCONNECTED." && why != "OUT OF SYNC.") why = "FAILED. DISCONNECTED.";
+                    netEndedSlot = client ? 1 : 0;
                     net.End();
                     world.EndNetwork();
                     world.ShowNetworkMessage(why, client);
@@ -2332,6 +2343,7 @@ int main(int argc, char** argv) {
                 // The original tears the network down when the game is left or reaches the title (0x4775C0 skips scene 3): both machines see it on the same frame.
                 if (world.NetworkGameLeft() || world.GameMode() == 3) { net.End(); world.EndNetwork(); }
             }
+            if (netEndedSlot >= 0 && world.GameMode() == 3) netEndedSlot = -1;   // back at the title: Keyboard setup rules again
             if (stateLog) detharness::WriteState(stateLog, world);
             if (trace) {
                 static int lastMode = -1, lastSub = -1;

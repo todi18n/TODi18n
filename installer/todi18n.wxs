@@ -8,7 +8,7 @@
   keeps them unless REMOVEUSERDATA=1 is given.
   Build: installer\build-installer.ps1 (docs/PACKAGING.md).
 -->
-<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:fire="http://wixtoolset.org/schemas/v4/wxs/firewall">
   <Package Name="todi18n" Manufacturer="todi18n" Version="$(Version)" UpgradeCode="8C4025A4-D4BA-467C-B3E3-DAD6E2541626" Scope="perMachine" InstallerVersion="500" Language="1033">
     <MajorUpgrade DowngradeErrorMessage="A newer version of todi18n is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
@@ -78,6 +78,13 @@
     <ComponentGroup Id="Program" Directory="INSTALLDIR">
       <Component Id="ProgramExe">
         <File Id="todi18n.exe" Source="$(BuildDir)\src\port\todi18n.exe" KeyPath="yes" />
+        <!-- Network play (docs/NETWORK.md): a waiting host takes a TCP connection on port 2300 and answers UDP on port 2300 (the frames, and
+             the host discovery probes) from the local network. Without these rules Windows asks on the first Create Session (a standard user
+             cannot answer) or silently blocks it. Exactly that port, for this program, from the local subnet only: internet play is not a goal.
+             A host on another port is not covered; its players open that port themselves. A joining machine only connects out, and Windows lets
+             the replies to its own datagrams and connection back in. -->
+        <fire:FirewallException Id="NetworkTcp" Name="todi18n network game (TCP)" Description="Lets another todi18n on the local network join a game you create" Program="[#todi18n.exe]" Protocol="tcp" Port="2300" Scope="localSubnet" Profile="all" IgnoreFailure="yes" />
+        <fire:FirewallException Id="NetworkUdp" Name="todi18n network game (UDP)" Description="Lets another todi18n on the local network find and play a game you create" Program="[#todi18n.exe]" Protocol="udp" Port="2300" Scope="localSubnet" Profile="all" IgnoreFailure="yes" />
       </Component>
       <Component Id="LicenseFile">
         <File Source="$(RepoDir)\LICENSE" Name="LICENSE.todi18n.txt" KeyPath="yes" />

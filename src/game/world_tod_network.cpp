@@ -24,7 +24,7 @@ constexpr int kSpriteBase = 0xFD5;   // bank sprite of network record 0
 constexpr int kTitle = 0, kCreate = 1, kJoin = 2, kExit = 3, kCreateSel = 4, kJoinSel = 5, kExitSel = 6, kPleaseWait = 7, kFailed = 8,
               kInputIp = 9, kCancel = 10, kBackground = 13, kStrip = 14, kDigit0 = 15, kDot = 25, kUnderline = 26;
 // the original's state numbers
-constexpr int kMenu = 1, kInput = 4, kConnecting = 5, kWait = 6, kStarting = 7, kReview = 8, kFailedState = 9, kCancelState = 10;
+constexpr int kMenu = 1, kInput = 4, kConnecting = 5, kWait = 6, kStarting = 7, kReview = 8, kFailedState = 9, kCancelState = 10, kSearching = 11;
 constexpr size_t kMaxIp = 15;                 // "255.255.255.255": the edit control refuses a character from the 16th on (0x477250)
 constexpr int kConnectFrames = 90;            // without a session: how long the connecting screen runs before FAILED!!
 constexpr int kSoundMove = 0x3E16A9, kSoundConfirm = 0x3416A9, kSoundBack = 0x500A9;
@@ -93,7 +93,11 @@ bool TodNetworkFrame(World::Impl& w, uint32_t buttons) {
                 if (w.net->Host(mine)) { w.Sound(kSoundConfirm); go(kWait); }
                 else { w.Sound(kSoundBack); go(kFailedState); }
             }
-            else { w.Sound(kSoundConfirm); n.ip.clear(); n.pending.clear(); go(item == 0 ? kInput : kWait); }
+            else {
+                w.Sound(kSoundConfirm); n.ip.clear(); n.pending.clear();
+                // Join Session looks for a host on the local network first; the typed address is the fallback (and the way without a session)
+                go(item == 0 ? (w.net && w.net->Search() ? kSearching : kInput) : kWait);
+            }
         }
         break;
     }
@@ -111,6 +115,20 @@ bool TodNetworkFrame(World::Impl& w, uint32_t buttons) {
             else if (w.net && !w.net->Join(n.ip)) { w.Sound(kSoundBack); go(kFailedState); }   // not an address
             else { w.Sound(kSoundConfirm); go(kConnecting); }
         } else if (cancel) { w.Sound(kSoundBack); n.cursor = 0; go(kMenu); }
+        break;
+    }
+    case kSearching: {   // (todi18n) PLEASE WAIT while the local network is asked for hosts
+        Sprite(w, kPleaseWait, 160, 192, 50.0f);
+        if (cancel) { w.net->SearchCancel(); w.Sound(kSoundBack); n.cursor = 0; go(kMenu); break; }
+        std::vector<std::string> hosts;
+        if (!w.net->SearchPoll(hosts)) break;
+        if (hosts.size() == 1) {   // exactly one: connect at once
+            if (w.net->Join(hosts[0])) { w.Sound(kSoundConfirm); go(kConnecting); }
+            else { w.Sound(kSoundBack); go(kFailedState); }
+        } else {   // none: type the address; several: the first one is offered, the player may type another
+            if (!hosts.empty()) n.ip = hosts[0].substr(0, hosts[0].find(':'));
+            go(kInput);
+        }
         break;
     }
     case kConnecting:   // 0x476e90 phase 2: PLEASE WAIT while the host answers, then the join or FAILED!!

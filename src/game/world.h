@@ -304,6 +304,7 @@ struct WorldInput {
     uint8_t typingItems = 0;  // F1..F4 edges.
     std::string pauseKeys;    // network game: the pause screen's keys (World::PauseKey codes, or typed ASCII) of the player who paused, applied with this frame
     uint8_t typingMods = 0;   // physical Shift keys held: 0x02 left, 0x20 right (Todus 0x453EE0; the lesson's Shift pages tell the two apart)
+    std::array<uint8_t, 32> typingHeld = {};  // every physical key held (bit n = USB usage n): the tutorial laptop lights them; a view of the keyboard only, not part of the network frame
 };
 
 // State a stage inherits from the previous one when it starts in the middle of a game (game mode 6 sub-state 1,
@@ -353,6 +354,11 @@ public:
     virtual ~WorldNetwork() = default;
     virtual bool Host(const WorldNetSettings& mine) = 0;   // Create Session: wait for one other player
     virtual bool Join(const std::string& address) = 0;     // Join Session: the text typed on INPUT IP ADDRESS
+    // Join Session first looks for hosts on the local network. Search() starts it (false: cannot search), SearchPoll() runs every frame
+    // until it returns true, with the addresses found (Join() syntax, the host's own port when it is not the default).
+    virtual bool Search() { return false; }
+    virtual bool SearchPoll(std::vector<std::string>& hosts) { hosts.clear(); return true; }
+    virtual void SearchCancel() {}
     virtual State Poll() = 0;                              // every frame while the screen waits
     virtual void Cancel() = 0;                             // leave without playing
     virtual bool Accept() = 0;                             // after Review: use the host's word lists and go on

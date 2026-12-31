@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <cmath>
 #include "net/session.h"
+#include "net/protocol.h"
 
 #include <chrono>
 #include <random>
@@ -9,7 +10,7 @@ namespace net {
 namespace {
 
 constexpr uint32_t kMagic = 0x4E444F54;  // "TODN"
-constexpr uint16_t kVersion = 6;
+constexpr uint16_t kVersion = kProtocolVersion;
 // reliable messages
 enum : uint8_t { kHello = 1, kSettings = 2, kDigest = 3, kDesync = 4, kDict = 5, kDictAck = 6, kGo = 7, kPing = 8, kPong = 9 };
 constexpr uint32_t kPings = 5;          // round trips measured for the input delay

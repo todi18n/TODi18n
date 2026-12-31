@@ -83,7 +83,10 @@ void World::Impl::PauseFrame() {
             const bool typingGameplayPause=cfg.portTyping && !TypingDrillGameActive(*this) && !typingResultsActive && !stageResults.shown &&
                 !(modes && frame - modes->bossSelectFrame <= 1);   // the boss select's own confirm (Enter = the start bit) is not a pause
             // 0x0040EAB0: game mode 6, sub-state 2, 0x009A5900 & 0x1C == 0
-            if (gameMode == 6 && subState == 2 && ((flags5900 & 0x1C) == 0 || typingGameplayPause)) {
+            // The TOD Mode Select takes Enter as its confirm (the start bit). A network game has both players seated before it (a local game has
+            // not seated anybody yet), and a seated player's start press would open the pause screen over the Mode Select.
+            const bool modeSelectShown = cfg.portTyping && front.todSelect == 1 && todFrozen;
+            if (gameMode == 6 && subState == 2 && !modeSelectShown && ((flags5900 & 0x1C) == 0 || typingGameplayPause)) {
                 // Escape must also pause a typing intro before its automatic
                 // player join, or while a story card hides the shooting HUD.
                 // (not for a player on the continue prompt, GAME OVER or out of the game: their start bit is continue / join - with the

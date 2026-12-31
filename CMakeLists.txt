@@ -125,7 +125,7 @@ add_executable(dmath_test tests/dmath_test.cpp src/game/dmath.cpp src/game/fdlib
 target_include_directories(dmath_test PRIVATE src)
 add_test(NAME dmath_test COMMAND dmath_test)
 # Network session layer (two todi18n clients, lock-step): src/net, docs/NETWORK.md
-add_library(tod_net STATIC src/net/socket.cpp src/net/native_transport.cpp src/net/memory_transport.cpp src/net/session.cpp)
+add_library(tod_net STATIC src/net/socket.cpp src/net/discovery.cpp src/net/native_transport.cpp src/net/memory_transport.cpp src/net/session.cpp)
 target_include_directories(tod_net PUBLIC src)
 if(WIN32)
   target_link_libraries(tod_net PUBLIC ws2_32)

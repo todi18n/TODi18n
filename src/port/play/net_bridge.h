@@ -6,6 +6,7 @@
 #include <string>
 
 #include "game/world.h"
+#include "net/discovery.h"
 #include "net/native_transport.h"
 #include "net/session.h"
 
@@ -21,6 +22,9 @@ public:
     // game::WorldNetwork (the Network screen)
     bool Host(const game::WorldNetSettings& mine) override;
     bool Join(const std::string& address) override;
+    bool Search() override;
+    bool SearchPoll(std::vector<std::string>& hosts) override;
+    void SearchCancel() override { finder_.Cancel(); }
     State Poll() override;
     void Cancel() override;
     bool Accept() override;
@@ -47,6 +51,7 @@ public:
 
 private:
     std::unique_ptr<net::Session> session_;
+    net::Finder finder_;
     uint16_t port_;
     std::string language_, previousLanguage_;   // previousLanguage_: the guest's own language, back at End() when the host's was loaded
     bool languageSwitched_ = false;
