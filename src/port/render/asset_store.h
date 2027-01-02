@@ -24,6 +24,20 @@
 
 namespace port {
 
+struct RgbaImage;
+// Mip chains built ahead of the upload (by a prefetch worker), for the pixels of the image they are in: plain (levels averaged per colour channel)
+// and alpha-weighted. A copy of the image does not carry them: its pixels may be edited (RecolorBlood), and a chain of the old pixels would be wrong.
+struct PrecomputedMips {
+    PrecomputedMips();
+    PrecomputedMips(const PrecomputedMips&);
+    PrecomputedMips& operator=(const PrecomputedMips&);
+    PrecomputedMips(PrecomputedMips&&) noexcept;
+    PrecomputedMips& operator=(PrecomputedMips&&) noexcept;
+    ~PrecomputedMips();
+    std::vector<RgbaImage> level[2];   // [0] plain, [1] alpha-weighted
+    bool has[2] = {false, false};
+};
+
 struct RgbaImage {
     int width = 0, height = 0;
     std::vector<uint8_t> pixels;  // RGBA8, rows in the game's stored order (v = 0 is row 0)
@@ -33,7 +47,15 @@ struct RgbaImage {
     bool noMips = false;  // the GPU texture gets no mip chain (glyph pictures: they are sampled at the level they were filtered to)
     int LogicalWidth() const { return logicalWidth ? logicalWidth : width; }
     int LogicalHeight() const { return logicalHeight ? logicalHeight : height; }
+    PrecomputedMips mips;  // filled by AssetStore's prefetch workers; BuildTextureMips (texture_mips.h) is the fallback
 };
+
+inline PrecomputedMips::PrecomputedMips() = default;
+inline PrecomputedMips::PrecomputedMips(const PrecomputedMips&) {}                 // a copy starts empty
+inline PrecomputedMips& PrecomputedMips::operator=(const PrecomputedMips&) { level[0].clear(); level[1].clear(); has[0] = has[1] = false; return *this; }
+inline PrecomputedMips::PrecomputedMips(PrecomputedMips&&) noexcept = default;
+inline PrecomputedMips& PrecomputedMips::operator=(PrecomputedMips&&) noexcept = default;
+inline PrecomputedMips::~PrecomputedMips() = default;
 
 // Read-only installed visual-pack catalogue. Discovery never selects a pack or mutates its
 // files. A legacy tex/<bank>/<index>.png or bmp/<file>.png pack needs no manifest; an optional
@@ -85,16 +107,20 @@ public:
     // the game loads with the models (WorldHud::polFileLoads).
     void PrefetchPolFile(const std::string& polName);
     // The same for a texture file by name (tex\<name>).
-    void PrefetchTexFile(const std::string& texName) {
-        if (!AssetDirSet()) return;
-        PrefetchTexName(texName);
-    }
+    // A prediction (not a request by the game): not recorded in the request log.
+    void PrefetchTexFile(const std::string& texName) { PrefetchTexName(texName, false); }
+    // The texture files the game has asked for since the last call (first request only), for the learned prefetch plan.
+    std::vector<std::string> TakeRequestedTexFiles() { std::vector<std::string> out; out.swap(requestedLog_); return out; }
     // Up to max prefetched images, moved into the texture cache: the caller creates their GPU textures ahead of use
     // (ModelRenderer::WarmTexture). Images without an override (nullptr results) are dropped on the way.
     std::vector<const RgbaImage*> DrainPrefetched(int max);
     // Statistics: overrides decoded on the calling (main) thread / by the prefetch.
     int OverridesDecodedInline() const { return inlineDecodes_; }
     int OverridesPrefetched() const { return prefetchDecodes_; }
+    // How the textures asked for on the main thread were served (cumulative): ready = taken from the workers' results, waited = a worker
+    // was on it, stolen = still queued, decoded here, missed = never prefetched, decoded here; polMs = pol files read/decompressed here.
+    struct TakeStats { int ready = 0, waited = 0, stolen = 0, missed = 0, pols = 0; double polMs = 0, decodeMs = 0, waitMs = 0; };
+    TakeStats takeStats;
 
     // Matches the original global blood texture override by texture ID. Rendering only.
     void SetBloodColor(BloodColor color) { bloodColor_ = color; }
@@ -147,6 +173,9 @@ private:
     };
     using TexKey = std::pair<std::string, uint32_t>;  // texture file name, descriptor index
     std::unique_ptr<RgbaImage> Decode(const TexRef& r);
+    // The game's own texture r from the bytes of its file: palette, texels, RGBA. Pure (reads exe_, banks_, typing_; never written after Open), so the
+    // prefetch workers run it too. nullptr if the descriptor cannot be decoded.
+    std::unique_ptr<RgbaImage> DecodeOriginal(const TexRef& r, const std::vector<uint8_t>& data) const;
     const RgbaImage* ResolvedTexture(const TexRef& r);
     std::map<uint32_t, TexRef> redBloodTextures_;
     std::map<std::pair<BloodColor, uint32_t>, std::unique_ptr<RgbaImage>> recoloredBloodTextures_;
@@ -156,7 +185,8 @@ private:
     std::unique_ptr<RgbaImage> LoadOverride(const TexRef& r);
     // The prefetch's result for r if it has one (or is making one: waits), else nullptr with *checked = false.
     std::unique_ptr<RgbaImage> TakePrefetched(const TexRef& r, bool* checked);
-    void PrefetchTexName(const std::string& texName);
+    void PrefetchTexName(const std::string& texName, bool record = true);
+    std::vector<std::string> requestedLog_;   // main thread only
     static bool AssetDirSet();
     void WorkerLoop();
 
@@ -174,11 +204,23 @@ private:
     std::set<uint32_t> refinementModels_;
     std::map<std::string, std::unique_ptr<RgbaImage>> generated_;
 
-    // prefetch (asset pack): queue_ -> workers -> ready_ (nullptr = no override for that texture)
+    // prefetch: queue_ -> workers -> ready_. A job is an asset-pack override or, without one, the game's own texture with its mip chains
+    // (nullptr in ready_ = nothing was decoded for that texture). Workers touch nothing but the job, the read-only tables and ready_ (under mu_).
     std::mutex mu_;
     std::condition_variable cv_;
-    std::deque<TexRef> queue_;
-    std::set<TexKey> queued_, inFlight_;
+    // A game file requested ahead: read on the calling thread, decompressed once by whichever thread needs it first.
+    struct FileState {
+        std::vector<uint8_t> raw, out;
+        std::once_flag once;
+        const std::vector<uint8_t>& Get();
+    };
+    struct Job { TexRef ref; std::shared_ptr<FileState> data; };
+    std::map<std::string, std::shared_ptr<FileState>> prefetchFiles_;   // main thread only
+    std::set<std::string> carriedFiles_;      // prefetchFiles_ entries that have already survived one scene change (main thread)
+    std::set<TexKey> carriedReady_;           // the same for ready_/queued_/inFlight_ (guarded by mu_)
+    std::vector<uint8_t> ReadRaw(const std::string& relPath);
+    std::deque<Job> queue_;
+    std::set<TexKey> queued_, inFlight_, warm_;   // warm_: ready_ entries of an asset pack (DrainPrefetched uploads them)
     std::map<TexKey, std::unique_ptr<RgbaImage>> ready_;
     std::vector<std::thread> workers_;
     bool stop_ = false;

@@ -1,0 +1,18 @@
+# Static site with what the wasm build needs: the two cross-origin isolation headers (threads, the audio worklet and the network code panel
+# use SharedArrayBuffer, which browsers allow only in an isolated page served from a secure context), the wasm MIME type (Caddy knows it),
+# compression, and revalidation instead of stale copies. SITE_ADDRESS decides the TLS behaviour:
+#   localhost                 Caddy's own certificate for localhost (trust it with `caddy trust`, or accept the warning)
+#   game.example.org          a public name: Caddy fetches a Let's Encrypt certificate (ports 80 and 443 must reach this container)
+#   :80                       plain HTTP, for a reverse proxy in front that does the TLS (it must add the two headers below itself)
+{$SITE_ADDRESS:localhost} {
+	root * /srv
+	encode zstd gzip
+	header {
+		Cross-Origin-Opener-Policy same-origin
+		Cross-Origin-Embedder-Policy require-corp
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Cache-Control "no-cache"
+	}
+	file_server
+}

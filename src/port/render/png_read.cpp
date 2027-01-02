@@ -1,3 +1,4 @@
+#include "game/read_file.h"
 #include "render/png_read.h"
 
 #include <algorithm>
@@ -421,7 +422,7 @@ bool ReadPngLimited(const uint8_t* data, size_t size, size_t maxRgbaBytes, PngIm
 bool ReadPngFile(const std::string& path, PngImage& out, std::string* error) {
     std::ifstream f(path, std::ios::binary);
     if (!f) return Fail(error, "cannot open");
-    std::vector<uint8_t> d((std::istreambuf_iterator<char>(f)), {});
+    std::vector<uint8_t> d = game::ReadRest(f);
     return ReadPng(d.data(), d.size(), out, error);
 }
 

@@ -2,6 +2,7 @@
 #include "game/dmath.h"
 
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
 
 #include "game/camera.h"

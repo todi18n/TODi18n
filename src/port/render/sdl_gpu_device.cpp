@@ -1071,7 +1071,8 @@ void SdlGpuDevice::EnsureBuffer(SDL_GPUBuffer*& buf, uint32_t& capacity, uint32_
 
 GpuTexture SdlGpuDevice::CreateTexture(const RgbaImage& img, bool alphaWeighted) {
     if (img.width <= 0 || img.height <= 0 || img.pixels.size() != static_cast<size_t>(img.width) * img.height * 4) return 0;
-    const auto mips = BuildTextureMips(img, alphaWeighted);
+    std::vector<RgbaImage> builtMips;
+    const auto& mips = TextureMipsFor(img, alphaWeighted, builtMips);
     std::vector<const RgbaImage*> levels = {&img};
     for (const auto& mip : mips) levels.push_back(&mip);
     SDL_GPUTextureCreateInfo ti = {};

@@ -1,3 +1,4 @@
+#include "game/read_file.h"
 #include "exe_image.h"
 
 #include "tod_tables.h"
@@ -15,7 +16,7 @@ constexpr int kLastTexFile = 548;  // Tod_e texture file names are n = 1..548 (5
 bool ExeImage::Load(const std::string& path) {
     std::ifstream f(path, std::ios::binary);
     if (!f) return false;
-    file_.assign(std::istreambuf_iterator<char>(f), {});
+    file_ = game::ReadRest(f);
     if (file_.size() < 0x200) return false;
     uint32_t peOff;
     memcpy(&peOff, &file_[0x3C], 4);

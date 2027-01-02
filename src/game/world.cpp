@@ -1,3 +1,4 @@
+#include "game/read_file.h"
 #include "game/world.h"
 #include "game/dmath.h"
 #include "game/world_tod_menu.h"
@@ -40,7 +41,7 @@ thread_local World::Impl* g_cur = nullptr;  // the world whose tasks are running
 
 std::vector<uint8_t> ReadAll(const fs::path& p) {
     std::ifstream f(p, std::ios::binary);
-    return std::vector<uint8_t>((std::istreambuf_iterator<char>(f)), {});
+    return game::ReadRest(f);
 }
 
 // Task trampolines (Task_Run calls fn(task); the original passes the task block).
@@ -469,7 +470,7 @@ const std::vector<std::array<uint32_t, 8>>& World::Impl::InlineRecords(int id) {
     for (int i = 0; i < count && index < 0; ++i)
         if (static_cast<uint16_t>(exe.S16(list + static_cast<uint32_t>(i) * 2)) == id) index = i;
     std::ifstream f(std::filesystem::path(gameDir) / "pol" / name, std::ios::binary);
-    std::vector<uint8_t> raw((std::istreambuf_iterator<char>(f)), {});
+    std::vector<uint8_t> raw = game::ReadRest(f);
     if (index < 0 || raw.size() < 8) return out;
     uint32_t want = 0;
     memcpy(&want, raw.data(), 4);

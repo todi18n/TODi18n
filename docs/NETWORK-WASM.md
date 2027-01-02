@@ -1,6 +1,7 @@
 # Network play in a browser (wasm): what it needs
 
-Status 2026-12-28: **no wasm port exists and none of this is implemented.** This note records what a browser build of the network layer needs, so
+Status 2027-01-02: the wasm port exists (docs/WASM-PORT.md) and **the WebRTC transport is built and tested (section "Implementation status" at the end)**; the page's signalling UI, the game screens and the
+connection to the game's network bridge are not. Originally this note recorded what a browser build of the network layer needs, so
 the work can start from here once there is a wasm port. `src/net` was shaped for it: `Session` (handshake, settings, lock-step, resend,
 time-out) talks only to the `Transport` interface (`src/net/transport.h`); a browser build adds one more `Transport`.
 
@@ -79,3 +80,33 @@ desktop's state log. The digest exchange (planned step 2) is the safety net.
 4. Run the determinism replay in wasm and in two browsers.
 5. A `net_test` variant that runs the same session tests over the WebRTC transport (headless Chromium), after the memory-transport tests in
    `tests/net_test.cpp` already pin down the `Session` behaviour.
+
+## Implementation status (2027-01-02)
+
+Built: `src/net/webrtc_transport.{h,cpp}` (`net::WebRtcTransport`, wasm only) and `src/net/webrtc_library.js` (an Emscripten `--js-library`, linked into every wasm program that links `tod_net`).
+- One `RTCPeerConnection` per transport with the two channels: `rel` (ordered, reliable) and `dg` (`ordered: false, maxRetransmits: 0`). Messages are whole, received into queues by the event callbacks,
+  drained by `Recv*`; `Poll()` is Pending until both channels are open, Failed on a failed or closed connection or when the peer's reliable channel closed; the receive after a close reports -1.
+  `Close()` followed by `Host()`/`Join()` opens a new peer (the session layer resets its transport between games).
+- **Signalling is the page's job, not the transport's**, through `Module.todNet` (plain JS, usable from any page code or a test): `offer(id)` (host) -> code, `answer(id, offerCode)` (client) -> code, `accept(id, answerCode)` (host).
+  A code is the session description with all ICE candidates already gathered (no trickle), deflated (`CompressionStream`, `deflate-raw`) and base64url-encoded: about 670 characters each, one paste. `Module.todNet.onOpen(id, role)`
+  is called whenever a transport opens a peer, so a page can show its UI at that moment. `Module.todNetIceServers` holds the STUN/TURN servers: the page sets `stun:stun.cloudflare.com:3478` (free, unlimited; the browser asks it for its public address and sends nothing else), `?stun=none` turns it off, `?stun=stun:host:port` picks another. The library itself defaults to none. The panel says which server is asked. A TURN relay (symmetric NATs) is not set up; Cloudflare's costs $0.05/GB after 1,000 GB a month and needs a small Worker to issue credentials.
+- **Test**: `webrtc_transport_test` (wasm target, run in headless Chromium: `tools/wasm/serve.py build-wasm 8766`, then `node tools/wasm/browser_run.mjs http://localhost:8766/webrtc_transport_test.html 25 out.png`).
+  Two peers in one page, the codes swapped by the test: ordered reliable messages both ways up to 4000 bytes (and the 4001-byte refusal), a burst of 20 datagrams, close seen by the peer as -1, and **a full `net::Session`
+  handshake plus 300 frames of lock-step with input checks over it**. Passes (3 of 3 runs). It is a single page, so it does not show two real browsers or machines, and Chromium's mDNS candidate hiding was not the problem on one page.
+- **In the game** (2027-01-02): `play::NetBridge` creates a `WebRtcTransport` under `__EMSCRIPTEN__` (`Search()` is false: no broadcast in a browser). `WorldNetwork::NeedsAddress()` (false in the browser build) sends
+  Join Session straight to PLEASE WAIT instead of INPUT IP ADDRESS; Create Session waits as before. The page (`src/wasm/index.html`, `netPanel`) shows a panel when the game opens a peer: the host gets its code with a
+  Copy button and a box for the reply; the guest pastes the host's code, presses Create reply and gets the reply code to send back. The panel closes when the connection is up, failed, or Cancel is pressed
+  (`Module.todNet.cancel(id)`; the game then shows FAILED!!).
+- **Two pages, one Chromium** (`tools/wasm/net_two.mjs`: two windows, the script carries the codes between them as two players would, keys through DevTools): Create / Join, a 669-character offer and 671-character reply,
+  the handshake, "network game started: slot 0 / slot 1", the intro skipped on both, and **60 s of the Arcade stage running on both pages with the same state on screen (same tiles and zombies, CONTINUE? 9)
+  and no desync report** (the digest check runs every 300 frames). Each page needs a window of its own: a background tab stops its animation frames and with them the game loop.
+- **Determinism replay in wasm against the desktop** (2027-01-02, `tools/wasm/check_determinism.sh`): the x86-64 Linux recording replayed in the wasm build gives the same state digest on **all 19,870 frames**
+  (details in NETWORK-DETERMINISM.md). A wasm page and a native client could therefore agree, should a native WebRTC client ever exist.
+- Not done: a run across two machines or through
+  a NAT (STUN), a wasm page against a native client (impossible by design), the page panel's look on a phone, a QR code instead of a long paste, a room-code server, text on the game screen telling
+  the player to use the page's panel (the screen shows PLEASE WAIT; the panel is on top of the canvas).
+
+**The other browser leaves mid-game** (found by trying Firefox host against a Chromium guest, 2027-01-02): closing the guest's window used to freeze the host for the ICE time-outs plus the session's 3 x 10 s.
+Now (1) a page that goes away (`pagehide`, `beforeunload`) closes its peers, so the other side's channel closes at once: **0.3 s** until the host shows `PLAYER2 DISCONNECTED.`; (2) a link that stays in the
+ICE state `disconnected` for 4 s counts as broken: a **crashed page** (`Page.crash`, no unload event) is noticed after **9.4 s** instead of about 30 s. `LEAVE=close|crash node tools/wasm/net_two.mjs ...` measures both.
+Still no on-screen text while the game waits for the peer (the screen just stops); 9 s of that after a crash or a lost connection.

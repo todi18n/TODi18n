@@ -8,6 +8,7 @@
 // 18 words each: plane (a, b, c, d), dominant axis (s32 0 / 1 / 2 = x / y / z), 4 vertices (x, y, z), material
 // (non-zero word; the segment test returns it). Ops 0x10 / 0x11 give -1-terminated lists of mesh addresses.
 
+#include "game/read_file.h"
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -54,7 +55,7 @@ bool World::Impl::CollLoad() {
             Note(std::string("collision file ") + names[i] + " missing");
             continue;
         }
-        coli[i].assign(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>());
+        coli[i] = game::ReadRest(f);
     }
     return true;
 }

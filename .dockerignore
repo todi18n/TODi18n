@@ -1,0 +1,17 @@
+# The build context of deploy/wasm/Dockerfile is the repository: keep the game data, every build tree and the private working files out of it.
+/game
+/build
+# (the prebuilt target serves build-wasm/site)
+/build-*
+!/build-wasm/site
+/ghidra
+/notes
+/android
+/demo
+/dict
+/installer
+.git
+todi18n_save.bin*
+todi18n_settings.ini
+*.iso
+*.exe

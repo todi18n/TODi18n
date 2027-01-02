@@ -149,6 +149,9 @@ public:
     // Opaque materials can contain meaningful RGB beneath zero alpha. Only
     // alpha-blended material variants weight smaller levels by alpha coverage.
     virtual GpuTexture CreateTexture(const RgbaImage& img, bool alphaWeighted = false) = 0;
+    // Like CreateTexture, but the device may upload later (paced, a few per frame); until then draws using the handle are skipped.
+    // `img` must stay alive until ClearTextures.
+    virtual GpuTexture CreateTextureDeferred(const RgbaImage& img, bool alphaWeighted = false) { return CreateTexture(img, alphaWeighted); }
     // Between frames: invalidate every texture handle when the owning scene cache is discarded.
     virtual void ClearTextures() = 0;
     // Vertex streams. Static: the model cache (replaced whole when it grows); Dynamic: this frame's CPU-skinned

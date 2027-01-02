@@ -46,6 +46,13 @@ call sites in `src/game`), Sun's fdlibm taken from SDL (`src/game/fdlibm`, plain
 | Windows 10 x64, MSVC | `67c63cba27d1fd2b` | identical |
 | Android TV box, ARM32 NEON, clang, bionic | `67c63cba27d1fd2b` | **not run** (the replay on the device was not run for this table) |
 
+| **WebAssembly** (Emscripten 7.0.5, Chromium 1xx headless, wasm32, `-ffp-contract=off` is moot: no FMA in wasm) | not run (no native binary; the check is the replay below) | **identical, all 19,870 frames** (2027-01-02) |
+
+The wasm row is `tools/wasm/check_determinism.sh`: the recording made by the native `tod` on the laptop (x86-64 Linux, GCC, Intel) is replayed by the wasm build in headless Chromium
+(`TOD_INPUT_REPLAY`, `TOD_STATE_LOG` in the virtual FS; the page compares the two logs line by line): **every line is equal**, that is the game mode, the rand state, both players' state / lives / score,
+and the hashes of the task list, of every bit of every draw matrix, and of the HUD sprites, for all 19,870 frames of a two-player Arcade game (final score 12971, as natively).
+WebAssembly has no fused multiply-add and no extended precision, and `dmath` supplies the transcendental functions, which is why it is expected; now it is measured.
+
 On x86-64 the portable functions reproduce the glibc results exactly in this run: the whole recording is byte-identical before and after.
 
 ## Still open

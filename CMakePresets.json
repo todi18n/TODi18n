@@ -1,0 +1,52 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "build-wasm",
+      "displayName": "WebAssembly (Emscripten, docs/WASM-PORT.md)",
+      "binaryDir": "${sourceDir}/build-wasm",
+      "toolchainFile": "$env{EMSDK}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "TOD_WASM": "ON",
+        "TOD_SDL_GPU": "OFF",
+        "CMAKE_C_FLAGS": "-pthread",
+        "CMAKE_CXX_FLAGS": "-pthread",
+        "CMAKE_EXE_LINKER_FLAGS": "-pthread -sPTHREAD_POOL_SIZE=4"
+      }
+    },
+    {
+      "name": "build-wasm-node",
+      "displayName": "WebAssembly unit tests run by Node (ctest --preset build-wasm-node)",
+      "inherits": "build-wasm",
+      "binaryDir": "${sourceDir}/build-wasm-node",
+      "cacheVariables": {
+        "TOD_WASM_NODE": "ON",
+        "TOD_SDL3": "OFF",
+        "CMAKE_CROSSCOMPILING_EMULATOR": "node",
+        "CMAKE_EXE_LINKER_FLAGS": "-sNODERAWFS=1 -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1048576",
+        "CMAKE_C_FLAGS": "",
+        "CMAKE_CXX_FLAGS": ""
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "build-wasm",
+      "configurePreset": "build-wasm"
+    },
+    {
+      "name": "build-wasm-node",
+      "configurePreset": "build-wasm-node"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "build-wasm-node",
+      "configurePreset": "build-wasm-node",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

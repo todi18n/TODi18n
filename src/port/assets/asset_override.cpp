@@ -15,12 +15,8 @@ namespace port {
 namespace {
 
 std::string& Dir() {
-    static std::string dir;
-    static bool init = false;
-    if (!init) {
-        init = true;
-        if (const char* e = getenv("TOD_ASSET_DIR"); e && *e) dir = e;
-    }
+    // Thread-safe first use: AssetStore's prefetch workers call AssetDir() (LoadOverride) while the main thread does. SetAssetDir runs once at start-up.
+    static std::string dir = [] { const char* e = getenv("TOD_ASSET_DIR"); return std::string(e && *e ? e : ""); }();
     return dir;
 }
 

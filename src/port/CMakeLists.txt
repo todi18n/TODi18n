@@ -18,9 +18,12 @@ target_include_directories(port_assets PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${PROJ
 
 # Asset loading + the backend-neutral model / sprite renderer on top of the native decoders in src/game.
 add_library(port_render STATIC render/asset_store.cpp render/model_renderer.cpp render/render_pose.cpp scene/scene.cpp
-                               render/ui_font.cpp render/key_label_font.cpp)
+                               render/ui_font.cpp render/key_label_font.cpp render/prefetch_plan.cpp)
 target_include_directories(port_render PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(port_render PUBLIC game port_assets)
+add_executable(prefetch_plan_test ${CMAKE_SOURCE_DIR}/tests/prefetch_plan_test.cpp)
+target_link_libraries(prefetch_plan_test PRIVATE port_render)
+add_test(NAME prefetch_plan_test COMMAND prefetch_plan_test)
 
 if(WIN32)
   target_link_libraries(port_render PUBLIC gdi32)
@@ -37,7 +40,7 @@ if(WIN32)
 endif()
 
 if(TOD_SDL3)
-  add_library(port_audio_sdl STATIC audio/sdl_audio_backend.cpp)
+  add_library(port_audio_sdl STATIC audio/sdl_audio_backend.cpp audio/worklet_audio_backend.cpp)
   target_include_directories(port_audio_sdl PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
   target_link_libraries(port_audio_sdl PUBLIC game_sound port_assets tod_sdl3)
 
@@ -99,6 +102,17 @@ if(TOD_SDL3)
     target_compile_definitions(tod PRIVATE TOD_ONLY_LANGUAGE="${TOD_ONLY_LANGUAGE}")
   endif()
   target_link_libraries(tod PRIVATE port_platform game_hud port_play port_text)
+  if(EMSCRIPTEN AND NOT TOD_WASM_NODE)   # the browser build (docs/WASM-PORT.md): page shell; play.cpp's loop runs from requestAnimationFrame (no Asyncify)
+    tod_wasm_link_options(tod)
+    # main() never returns here: emscripten_set_main_loop_arg unwinds out of it and keeps its frame for the frame callback. With
+    # exceptions enabled that unwind would run main's destructors, so play.cpp (which has no try/catch) is built without them.
+    set_source_files_properties(tools/play.cpp PROPERTIES COMPILE_OPTIONS "-fno-exceptions")
+    option(TOD_WASM_PROFILING "wasm tod: keep function names for the browser's profiler (browser_run.mjs CPU_PROFILE)" OFF)
+    if(TOD_WASM_PROFILING)
+      target_link_options(tod PRIVATE --profiling-funcs)
+    endif()
+    target_link_options(tod PRIVATE -sSTACK_SIZE=2097152 -sINITIAL_MEMORY=256mb)   # tod.js is started by src/wasm/index.html
+  endif()
 
   # todi18n.exe - the same program as a Windows GUI app (no console window when double-clicked). tod stays a console
   # program for scripts and headless runs (callers wait for it and read its output).

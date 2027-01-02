@@ -14,5 +14,9 @@
 namespace port {
 
 std::unique_ptr<AudioOutput> CreateSdlAudio();
+#ifdef __EMSCRIPTEN__
+// Browser: mixed in an AudioWorklet (worklet_audio_backend.cpp); CreateSdlAudio returns it unless TOD_SDL_AUDIO is set.
+std::unique_ptr<AudioOutput> CreateWorkletAudio();
+#endif
 
 }  // namespace port

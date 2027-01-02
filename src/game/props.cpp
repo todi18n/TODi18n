@@ -1,3 +1,4 @@
+#include "game/read_file.h"
 #include "props.h"
 #include "game/dmath.h"
 #include "tod_tables.h"
@@ -33,7 +34,7 @@ Mat4 Scale(float x, float y, float z) {
 
 std::vector<uint8_t> ReadFile(const std::string& path) {
     std::ifstream f(path, std::ios::binary);
-    return std::vector<uint8_t>((std::istreambuf_iterator<char>(f)), {});
+    return game::ReadRest(f);
 }
 }  // namespace
 

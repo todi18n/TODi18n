@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>todi18n</title>
+<style>
+html,body{margin:0;background:#000;color:#ccc;font:15px/1.4 sans-serif}
+#setup{max-width:42em;margin:3em auto;padding:0 1em}
+#setup h1{font-size:1.4em}
+button,label.button{display:inline-block;padding:.5em 1em;background:#333;color:#eee;border:1px solid #777;border-radius:4px;cursor:pointer;font:inherit}
+button:disabled{opacity:.5}
+#log{white-space:pre-wrap;font:12px monospace;color:#999;max-height:14em;overflow:auto;margin-top:1em}
+#status{margin-top:1em}
+canvas{display:block;margin:0 auto;outline:0;max-width:100vw;max-height:100vh;object-fit:contain}
+.hidden{display:none}
+#net{position:fixed;left:50%;top:1em;transform:translateX(-50%);width:min(36em,94vw);background:#111;color:#ddd;border:1px solid #888;border-radius:6px;padding:1em;z-index:10;box-shadow:0 0 20px #000}
+#net textarea{width:100%;box-sizing:border-box;height:5em;font:11px monospace;background:#000;color:#ccc;border:1px solid #555;word-break:break-all}
+#net p{margin:.5em 0}
+#keys{position:fixed;right:.5em;bottom:.5em;z-index:5;opacity:.6;font-size:12px;padding:.3em .6em}
+#keys:hover{opacity:1}
+</style></head>
+<body>
+<div id="setup">
+  <h1>todi18n in your browser</h1>
+  <p>This page needs your own, unmodified copy of the game: the folder of a US install of <i>The Typing of the Dead</i>
+  (the one that contains <code>Tod_e.exe</code>). The files are copied into this browser's storage once and never leave your computer.
+  The game data belongs to its owner and is not part of this page.</p>
+  <p id="choose">
+    <label class="button">Choose the game folder<input id="pick" type="file" webkitdirectory multiple hidden></label>
+    <span id="have" class="hidden"> &nbsp; <button id="forget">Remove the imported files</button></span>
+  </p>
+  <p><button id="start" class="hidden">Start</button></p>
+  <div id="status"></div>
+  <div id="log"></div>
+</div>
+<div id="net" class="hidden"></div>
+<button id="keys" class="hidden" title="Light the keys to press on a Keychron C3 Pro 8K (Chromium only)">Keychron lights</button>
+<canvas id="canvas" class="hidden" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
+<script>
+// docs/WASM-PORT.md phase 3. The user's original files go into IndexedDB once (database todi18n-game, one record per file, written in
+// small batches: IDBFS put all 2800 files into one 674 MB transaction, which Chromium often refused with InvalidBlob), after the same tool the
+// installers use (todi18n-setup, built as setup.js): it verifies the files against the pristine manifest, writes typing_reference.bank
+// and todi18n.ini. Settings, scores and profiles live in an IDBFS mount (/home/web_user, HOME), synced on a timer and on page hide.
+// Then tod.js starts; it finds everything through the ini, as the Linux package does. Development: ?devimport=1 imports the files
+// listed in manifest.json (tools/wasm/make_site.sh --dev) instead of asking for a folder; ?args=a,b and ?stats=1 as before.
+const $ = id => document.getElementById(id);
+const query = new URLSearchParams(location.search);
+const STATE = '/home/web_user', GAME = '/game', GAME_DB = 'todi18n-game';
+function log(t) { const l = $('log'); l.textContent += t + '\n'; l.scrollTop = l.scrollHeight; console.log(t); }
+function status(t) { $('status').textContent = t; }
+
+async function idbExists(name) { return !(indexedDB.databases) || (await indexedDB.databases()).some(d => d.name === name); }
+async function idbHasKey(name, store, key) {
+  if (!(await idbExists(name))) return false;
+  return new Promise(res => {
+    const open = indexedDB.open(name);
+    open.onerror = () => res(false);
+    open.onsuccess = () => {
+      const db = open.result;
+      if (!db.objectStoreNames.contains(store)) { db.close(); return res(false); }
+      const g = db.transaction(store).objectStore(store).count(IDBKeyRange.only(key));
+      g.onsuccess = () => { db.close(); res(g.result > 0); };
+      g.onerror = () => { db.close(); res(false); };
+    };
+  });
+}
+function mountIdb(M, dirs) { for (const d of dirs) { M.FS.mkdirTree(d); M.FS.mount(M.IDBFS, {}, d); } }
+const syncfs = (M, populate) => new Promise((res, rej) => M.FS.syncfs(populate, e => e ? rej(e) : res()));
+// Only one mount: IDBFS.syncfs(mount, ...), so the timer does not rescan the 2800 game files.
+const syncMount = (M, path) => new Promise((res, rej) => M.IDBFS.syncfs(M.FS.lookupPath(path).node.mount, false, e => e ? rej(e) : res()));
+
+async function installed() {
+  return await idbHasKey(GAME_DB, 'files', 'Tod_e.exe') && await idbHasKey(STATE, 'FILE_DATA', STATE + '/.config/todi18n/todi18n.ini');
+}
+
+const openGameDb = () => new Promise((res, rej) => { const r = indexedDB.open(GAME_DB, 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const idbReq = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+async function putBatch(db, batch) {
+  for (let attempt = 1; ; ++attempt) {
+    try { await new Promise((res, rej) => { const t = db.transaction('files', 'readwrite'), st = t.objectStore('files'); for (const [k, v] of batch) st.put(v, k); t.oncomplete = res; t.onabort = () => rej(t.error); }); return; }
+    catch (e) { log('saving failed (' + e + '), attempt ' + attempt); if (attempt >= 4) throw e; }
+  }
+}
+async function storeGameFiles(M) {   // the verified files of the setup module's /game -> IndexedDB, in batches of about 8 MB
+  const db = await openGameDb();
+  await new Promise((res, rej) => { const t = db.transaction('files', 'readwrite'); t.objectStore('files').clear(); t.oncomplete = res; t.onabort = () => rej(t.error); });
+  let batch = [], bytes = 0, n = 0;
+  const walk = async dir => {
+    for (const name of M.FS.readdir(dir)) {
+      if (name == '.' || name == '..') continue;
+      const p = dir + '/' + name;
+      if (M.FS.isDir(M.FS.stat(p).mode)) { await walk(p); continue; }
+      const data = M.FS.readFile(p);
+      batch.push([p.substring(GAME.length + 1), data]); bytes += data.length; ++n;
+      if (bytes >= 8 << 20) { await putBatch(db, batch); batch = []; bytes = 0; status('Saving into the browser storage: ' + n + ' files'); }
+    }
+  };
+  await walk(GAME);
+  if (batch.length) await putBatch(db, batch);
+  db.close();
+  return n;
+}
+async function loadGameFiles(M) {   // IndexedDB -> the game's /game in memory
+  const db = await openGameDb(), store = () => db.transaction('files').objectStore('files');
+  const keys = await idbReq(store().getAllKeys());
+  for (let i = 0; i < keys.length; i += 48) {
+    const part = keys.slice(i, i + 48);
+    const vals = await Promise.all(part.map(k => idbReq(store().get(k))));
+    part.forEach((k, j) => { const dir = k.includes('/') ? GAME + '/' + k.substring(0, k.lastIndexOf('/')) : GAME; M.FS.mkdirTree(dir); M.FS.writeFile(GAME + '/' + k, vals[j]); });
+    if ((i / 48) % 10 == 0) status('Loading the game files: ' + i + ' of ' + keys.length);
+  }
+  db.close();
+}
+// files: [{path: 'Tod_e.exe', data: () => Promise<Uint8Array>}] relative to the game folder
+async function importGame(files) {
+  $('choose').classList.add('hidden');
+  status('Preparing...');
+  if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); log('browser storage: ' + (e.usage / 1048576).toFixed(0) + ' MB used of ' + (e.quota / 1048576).toFixed(0) + ' MB'); }
+  const M = await createSetup({ print: log, printErr: log, noInitialRun: true });
+  mountIdb(M, [STATE]);
+  await syncfs(M, true);
+  M.FS.mkdirTree(GAME);
+  let done = 0;
+  for (const f of files) {
+    const dir = f.path.includes('/') ? f.path.substring(0, f.path.lastIndexOf('/')) : '';
+    if (dir) M.FS.mkdirTree(GAME + '/' + dir);
+    M.FS.writeFile(GAME + '/' + f.path, await f.data());
+    if (++done % 50 == 0) status('Copying ' + done + ' of ' + files.length + ' files');
+  }
+  status('Checking the files against the original game (a minute or two)...');
+  await new Promise(r => setTimeout(r, 50));
+  const code = M.callMain(['setup', GAME]);
+  if (code) { status('These files are not a complete, unmodified US install of the game (see the log). Nothing was kept.'); await forget(true); $('choose').classList.remove('hidden'); return false; }
+  status('Saving into the browser storage...');
+  await syncMount(M, STATE);
+  log('settings folder saved');
+  log(await storeGameFiles(M) + ' game files saved');
+  return true;
+}
+
+async function forget(quiet) {
+  for (const n of [GAME_DB, STATE]) await new Promise(r => { const q = indexedDB.deleteDatabase(n); q.onsuccess = q.onerror = q.onblocked = r; });
+  if (!quiet) { status('Removed.'); $('have').classList.add('hidden'); }
+}
+
+async function pickerFiles(list) {
+  const all = [...list].map(f => ({ rel: f.webkitRelativePath || f.name, file: f }));
+  const exe = all.find(a => /(^|\/)tod_e\.exe$/i.test(a.rel));
+  if (!exe) return null;
+  const prefix = exe.rel.substring(0, exe.rel.length - 'Tod_e.exe'.length);   // everything below the folder that holds Tod_e.exe
+  return all.filter(a => a.rel.startsWith(prefix) && !/\.dec7$/.test(a.rel))
+            .map(a => ({ path: a.rel.substring(prefix.length), data: async () => new Uint8Array(await a.file.arrayBuffer()) }));
+}
+async function devFiles() {
+  const list = await (await fetch('manifest.json')).json();
+  return list.map(e => ({ path: e.path.replace(/^data\//, ''), data: async () => new Uint8Array(await (await fetch(e.url)).arrayBuffer()), dev: e.path.startsWith('data/') })).filter(e => e.dev);
+}
+
+// Browsers keep the sound off until the page has been clicked: a button starts the game (which also opens the audio device).
+function ready() {
+  if (query.get('autostart')) return startGame();   // tests: no click in headless runs
+  $('choose').classList.add('hidden'); status('Ready.');
+  const b = $('start'); b.classList.remove('hidden'); b.focus();
+  b.onclick = () => { b.classList.add('hidden'); startGame(); };
+}
+// Network play (docs/NETWORK-WASM.md): the game opens a WebRTC peer when a player chooses Create or Join Session; the two players swap one
+// text code each way (copy and paste through any chat), which this panel shows and takes. The game itself shows PLEASE WAIT meanwhile.
+function netPanel(id, role) {
+  const box = $('net'), N = window.Module.todNet;
+  const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+  const copyBtn = ta => el('button', { textContent: 'Copy', onclick: () => { ta.select(); (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.resolve()).catch(() => document.execCommand('copy')); } });
+  const note = el('p', { style: 'color:#f88' });
+  const fail = e => { note.textContent = 'That did not work: ' + (e && e.message || e); };
+  box.replaceChildren();
+  box.classList.remove('hidden');
+  box.append(el('b', { textContent: role === 0 ? 'Create Session: you are the host' : 'Join Session' }));
+  if (window.Module.todNetIceServers.length) box.append(el('p', { style: 'opacity:.7', textContent: 'To find a way through home routers, your browser asks a STUN server (stun.cloudflare.com) for its public address. Add ?stun=none to the site address to turn this off.' }));
+  if (role === 0) {
+    const mine = el('textarea', { readOnly: true, value: 'preparing...' }), reply = el('textarea', { placeholder: 'paste the other player\'s reply code here' });
+    box.append(el('p', { textContent: '1. Send this code to the other player (any chat will do):' }), mine, el('p', {}, copyBtn(mine)),
+               el('p', { textContent: '2. Paste the code they send back, then press Connect:' }), reply,
+               el('p', {}, el('button', { textContent: 'Connect', onclick: () => N.accept(id, reply.value).catch(fail) })));
+    N.offer(id).then(c => { mine.value = c; }).catch(fail);
+  } else {
+    const theirs = el('textarea', { placeholder: 'paste the host\'s code here' }), mine = el('textarea', { readOnly: true, value: '' });
+    const mineRow = el('div', { className: 'hidden' }, el('p', { textContent: '2. Send this reply code back to the host; the game starts when they paste it:' }), mine, el('p', {}, copyBtn(mine)));
+    box.append(el('p', { textContent: '1. Paste the code the host sent you, then press Create reply:' }), theirs,
+               el('p', {}, el('button', { textContent: 'Create reply', onclick: () => { note.textContent = ''; N.answer(id, theirs.value).then(c => { mine.value = c; mineRow.classList.remove('hidden'); }).catch(fail); } })), mineRow);
+  }
+  box.append(note, el('p', {}, el('button', { textContent: 'Cancel', onclick: () => { N.cancel(id); } })));
+  const timer = setInterval(() => {
+    if (N.state(id) !== 0) { clearInterval(timer); box.classList.add('hidden'); $('canvas').focus(); }
+  }, 300);
+}
+
+// Translated voice lines: voice/<lang>/ on the site goes to /lang/<lang>/voice (where the game looks), once per language, when the saved
+// language setting (<save>.typing.ini in the state folder) names one. Checked again with every state save, so a language chosen in the game
+// gets its voices a moment later; a language without a folder on the site (English) simply plays the original recordings.
+const voiceFetched = new Set();
+function savedLanguage(M) {
+  const find = dir => {
+    for (const n of M.FS.readdir(dir)) {
+      if (n === '.' || n === '..') continue;
+      const p = dir + '/' + n, st = M.FS.stat(p);
+      if (M.FS.isDir(st.mode)) { const r = find(p); if (r) return r; }
+      else if (n.endsWith('.typing.ini')) { const m = /^language=(\S+)/m.exec(M.FS.readFile(p, { encoding: 'utf8' })); return m && m[1]; }
+    }
+  };
+  try { return find(STATE); } catch { return null; }
+}
+async function fetchVoice(M) {
+  const lang = savedLanguage(M);
+  if (!lang || !/^[A-Za-z0-9_-]+$/.test(lang) || voiceFetched.has(lang)) return;
+  voiceFetched.add(lang);
+  let list;
+  try { const r = await fetch('voice/' + lang + '/index.json'); if (!r.ok) return; list = await r.json(); } catch { return; }
+  if (!Array.isArray(list)) return;
+  const queue = list.slice(), base = '/lang/' + lang + '/voice/';
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    for (let n; (n = queue.pop()) !== undefined;) {
+      try {
+        const r = await fetch('voice/' + lang + '/' + n); if (!r.ok) continue;
+        const bytes = new Uint8Array(await r.arrayBuffer()), dir = base + n.substring(0, Math.max(0, n.lastIndexOf('/')));
+        M.FS.mkdirTree(dir); M.FS.writeFile(base + n, bytes);
+      } catch (e) { log('voice ' + n + ': ' + e); }
+    }
+  }));
+}
+// Key lights (keychron.js, docs/KEYCHRON-LEDS.md): WebHID exists in Chromium only, and a page may open a device only after the user picks it in the
+// browser's dialog (the button). A device picked before is opened again at start without a dialog. The game reads Module.todKeys.connected and
+// sends its key light lines to Module.todKeys.set.
+const todKeys = { connected: false, kb: null, set(line) { if (this.kb) this.kb.set(line); } };
+async function keysUse(dev) {
+  const b = $('keys'), kb = new TodKeychron.Keyboard(dev);
+  try { await kb.start(); } catch (e) { log('Keychron lights: ' + e.message); b.textContent = 'Keychron lights: no answer'; try { await dev.close(); } catch {} return; }
+  todKeys.kb = kb; todKeys.connected = true; b.textContent = 'Keychron lights: on';
+}
+async function keysSetup() {
+  const b = $('keys');
+  if (!navigator.hid || !window.TodKeychron) return;   // Firefox, Safari: no WebHID
+  b.classList.remove('hidden');
+  b.onclick = async () => {
+    try { const [dev] = await navigator.hid.requestDevice({ filters: [TodKeychron.FILTER] }); if (dev && !todKeys.connected) await keysUse(dev); }
+    catch (e) { log('Keychron lights: ' + e.message); }
+    $('canvas').focus();
+  };
+  navigator.hid.addEventListener('disconnect', e => { if (todKeys.kb && e.device === todKeys.kb.dev) { todKeys.connected = false; todKeys.kb = null; b.textContent = 'Keychron lights'; } });
+  addEventListener('pagehide', () => { if (todKeys.kb) todKeys.kb.restore(); });
+  for (const dev of await navigator.hid.getDevices()) if (dev.vendorId === TodKeychron.FILTER.vendorId && dev.productId === TodKeychron.FILTER.productId && dev.collections.some(c => c.usagePage === 0xFF60)) { await keysUse(dev); break; }
+}
+// The keyboard layout, for the game's automatic choice (SDL's key table is US in a browser, whatever the keyboard is). In order: the Keyboard Layout Map
+// (Chromium: the real layout, read with the same tests as platform_sdl.cpp), else the first language of the browser (navigator.languages, the
+// Accept-Language list) as a guess, and whatever the first keys typed show (Y giving z: QWERTZ, Q giving a: AZERTY) corrects either. The
+// player's own choice in Keyboard Setup wins over all of this. Returns an xkb-style name for KeyboardLayoutFamily.
+async function detectLayout() {
+  try {
+    const m = await navigator.keyboard.getLayoutMap(), k = c => m.get(c) || '';
+    if (k('KeyQ') === 'й') return 'ru';
+    if (k('KeyQ') === 'ქ') return 'ge';
+    if (k('KeyQ') === 'ض' && k('KeyW') === 'ص') return k('Semicolon') === 'ك' ? 'ar' : 'fa';
+    if (k('KeyQ') === 'a' && k('KeyW') === 'z') return 'fr';
+    if (k('BracketLeft') === 'è' && k('Semicolon') === 'ò') return 'it';
+    if (k('BracketLeft') === '@' && k('Quote') === ':') return 'jp';
+    if (k('BracketLeft') === 'ă' && k('Semicolon') === 'ș') return 'ro';
+    if (k('KeyI') === 'ı' && k('Semicolon') === 'ş') return 'tr';
+    if (k('Semicolon') === 'ñ') return k('Backslash') === 'ç' ? 'es' : 'latam';
+    if (k('Semicolon') === 'ç') return k('BracketLeft') === '+' ? 'pt' : 'ptbr';
+    if (k('KeyY') === 'z' && (k('BracketLeft') === 'ü' || k('Semicolon') === 'ö')) return 'de';
+    return 'us';
+  } catch (e) { /* no Keyboard Layout Map (Firefox, Safari) */ }
+  const tag = (navigator.languages && navigator.languages[0] || navigator.language || 'en').toLowerCase(), lang = tag.split('-')[0];
+  if (lang === 'es') return tag === 'es-es' ? 'es' : 'latam';
+  if (lang === 'pt') return tag === 'pt-br' ? 'ptbr' : 'pt';
+  return { de: 'de', fr: 'fr', it: 'it', ru: 'ru', ro: 'ro', tr: 'tr', ar: 'ar', fa: 'fa', ja: 'jp', ko: 'ko', ka: 'ge' }[lang] || 'us';
+}
+function layoutSniff(M) {
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.key.length !== 1) return;
+    const key = e.key.toLowerCase();
+    if (e.code === 'KeyY' && key === 'z' && M.todLayout !== 'de') M.todLayout = 'de';
+    else if (e.code === 'KeyY' && key === 'y' && M.todLayout === 'de') M.todLayout = 'us';
+    else if (e.code === 'KeyQ' && key === 'a' && M.todLayout !== 'fr') M.todLayout = 'fr';
+    else if (e.code === 'KeyQ' && key === 'q' && M.todLayout === 'fr') M.todLayout = 'us';
+  }, true);
+}
+function startGame() {
+  $('setup').classList.add('hidden');
+  const canvas = $('canvas'); canvas.classList.remove('hidden');
+  keysSetup();
+  let busy = false;
+  const saveState = async () => { if (busy || !window.Module.FS) return; busy = true; try { await syncMount(window.Module, STATE); } catch (e) { log('save failed: ' + e); } busy = false; };
+  window.Module = {
+    todKeys,
+    todNet: { onOpen: (id, role) => netPanel(id, role) },
+    // STUN lets two players behind different routers find each other; the browser then asks this server for its public address (nothing else
+    // is sent). ?stun=none turns it off (same-network play and the tests), ?stun=stun:host:port picks another server.
+    todNetIceServers: query.get('stun') === 'none' ? [] : [{ urls: query.get('stun') || 'stun:stun.cloudflare.com:3478' }],
+    canvas, arguments: (query.get('args') || '').split(',').filter(Boolean),
+    print: t => console.log(t), printErr: t => console.log('[err] ' + t),
+    preRun: [function () {
+      const M = window.Module;
+      M.addRunDependency('state');
+      for (const kv of (query.get('env') || '').split(',').filter(Boolean)) { const i = kv.indexOf('='); M.ENV[kv.substring(0, i)] = kv.substring(i + 1); }   // tests: ?env=TOD_WORDLOG=/w.log
+      (async () => {
+        mountIdb(M, [STATE]);
+        await syncfs(M, true);
+        await loadGameFiles(M);
+        M.todLayout = await detectLayout(); layoutSniff(M);
+        for (const set of ['lang', 'scenes']) {   // the port's own files, next to the program (cwd is /)
+          const list = await (await fetch(set + '/index.json')).json();
+          M.FS.mkdirTree('/' + set);
+          await Promise.all(list.map(async n => { const dir = n.includes('/') ? '/' + set + '/' + n.substring(0, n.lastIndexOf('/')) : '/' + set; M.FS.mkdirTree(dir); M.FS.writeFile('/' + set + '/' + n, new Uint8Array(await (await fetch(set + '/' + n)).arrayBuffer())); }));
+        }
+        for (const kv of (query.get('fetch') || '').split(',').filter(Boolean)) {   // tests: ?fetch=inputs.txt:/inputs.txt copies a file of the site into the virtual FS
+          const [url, path] = kv.split(':'); M.FS.writeFile(path, new Uint8Array(await (await fetch(url)).arrayBuffer()));
+        }
+        setInterval(saveState, 5000);
+        setInterval(() => fetchVoice(M), 2000); fetchVoice(M);
+        document.addEventListener('visibilitychange', () => { if (document.hidden) saveState(); });
+        addEventListener('pagehide', saveState);
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+        M.removeRunDependency('state');
+      })();
+    }]
+  };
+  if (query.get('stats')) {
+    let frames = 0, last = performance.now(), lastPresented = 0, lastBusy = 0;
+    (function tick() { frames++; requestAnimationFrame(tick); })();
+    setInterval(() => {
+      const M = window.Module, now = performance.now(), dp = (M.presented || 0) - lastPresented;
+      console.log('stats: ' + (frames * 1000 / (now - last)).toFixed(1) + ' raf/s, game ' + (dp * 1000 / (now - last)).toFixed(1) + ' presented/s, cpu ' +
+        (((M.busyMs || 0) - lastBusy) / Math.max(1, dp)).toFixed(1) + ' ms/frame, heap ' + (M.HEAPU8 ? (M.HEAPU8.length / 1048576).toFixed(0) : 0) + ' MB');
+      lastBusy = M.busyMs || 0; lastPresented = M.presented || 0; frames = 0; last = now;
+    }, 2000);
+  }
+  const s = document.createElement('script'); s.src = 'tod.js'; document.body.appendChild(s);
+}
+
+addEventListener('load', async function main() {
+  $('forget').onclick = async () => { await forget(false); };
+  $('pick').onchange = async e => {
+    const files = await pickerFiles(e.target.files);
+    if (!files) { status('There is no Tod_e.exe in that folder. Choose the folder of the game installation.'); return; }
+    if (await importGame(files)) ready();
+  };
+  if (await installed()) {
+    $('have').classList.remove('hidden'); $('forget').onclick = async () => { await forget(false); location.reload(); };
+    if (!query.get('noauto')) return ready();
+  } else if (query.get('devimport')) {
+    if (await importGame(await devFiles())) ready();
+  } else status('Choose the folder once; it is remembered by this browser.');
+});
+</script>
+<script src="keychron.js"></script>
+<script src="setup.js"></script>
+</body></html>

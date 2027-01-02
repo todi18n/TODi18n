@@ -3,6 +3,13 @@ project(todi18n LANGUAGES C CXX)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)   # compile_commands.json for clang-tidy (tools/static-analysis)
 enable_testing()   # the add_test() entries below; ctest (tools/static-analysis/sanitize.sh)
 
+# WebAssembly (docs/WASM-PORT.md): configure with `cmake --preset build-wasm` after sourcing emsdk_env.sh.
+option(TOD_WASM "Build for the browser with Emscripten (no Windows / D3D / SDL_GPU / hidapi targets)" OFF)
+if(TOD_WASM AND NOT EMSCRIPTEN)
+  message(FATAL_ERROR "TOD_WASM needs the Emscripten toolchain: cmake --preset build-wasm")
+endif()
+
+option(TOD_WASM_NODE "With TOD_WASM: build the unit tests to run under Node (-sNODERAWFS) instead of for the browser" OFF)
 option(TOD_ALLOW_64BIT "Experimental: allow a 64-bit build (port / tests only, no hook; the old platform note (removed))" OFF)
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4 AND NOT TOD_ALLOW_64BIT)
   message(FATAL_ERROR "todi18n must be built as 32-bit: cmake -A Win32 ...")
@@ -85,6 +92,13 @@ if(TOD_SDL3)
   target_compile_definitions(tod_harfbuzz PRIVATE HB_NO_PRAGMA_GCC_DIAGNOSTIC_ERROR)
 endif()
 
+if(TOD_WASM)   # docs/WASM-PORT.md: the skeleton, and the unit tests under Node (preset build-wasm-node, ctest)
+  include(cmake/emscripten.cmake)
+  if(NOT TOD_WASM_NODE)
+    add_subdirectory(src/wasm)
+  endif()
+endif()
+
 if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)
 # Microsoft Detours, built from the submodule as a static lib (hook only).
 set(DETOURS_SRC ${CMAKE_SOURCE_DIR}/src/hook/third_party/Detours/src)
@@ -127,6 +141,17 @@ add_test(NAME dmath_test COMMAND dmath_test)
 # Network session layer (two todi18n clients, lock-step): src/net, docs/NETWORK.md
 add_library(tod_net STATIC src/net/socket.cpp src/net/discovery.cpp src/net/native_transport.cpp src/net/memory_transport.cpp src/net/session.cpp)
 target_include_directories(tod_net PUBLIC src)
+if(EMSCRIPTEN AND NOT TOD_WASM_NODE)
+  # the browser's transport: WebRTC data channels (docs/NETWORK-WASM.md); every program that links tod_net gets the JavaScript side
+  target_sources(tod_net PRIVATE src/net/webrtc_transport.cpp)
+  target_link_options(tod_net PUBLIC --js-library ${CMAKE_CURRENT_SOURCE_DIR}/src/net/webrtc_library.js)
+  set_property(TARGET tod_net APPEND PROPERTY INTERFACE_LINK_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/net/webrtc_library.js)
+  add_executable(webrtc_transport_test tests/webrtc_transport_test.cpp)
+  target_link_libraries(webrtc_transport_test PRIVATE tod_net)
+  target_link_options(webrtc_transport_test PRIVATE -pthread -fwasm-exceptions)
+  target_compile_options(webrtc_transport_test PRIVATE -pthread)
+  set_target_properties(webrtc_transport_test PROPERTIES SUFFIX ".html")
+endif()
 if(WIN32)
   target_link_libraries(tod_net PUBLIC ws2_32)
 endif()
@@ -258,6 +283,11 @@ add_library(setup_core STATIC src/setup/verify.cpp src/setup/mkbank.cpp src/game
 target_include_directories(setup_core PUBLIC src src/setup)
 add_executable(todi18n-setup src/setup/todi18n_setup.cpp)
 target_link_libraries(todi18n-setup PRIVATE setup_core)
+if(TOD_WASM AND NOT TOD_WASM_NODE)   # the page's import step (src/wasm/index.html): a module that runs `setup /game` on the user's files
+  tod_wasm_link_options(todi18n-setup)
+  target_link_options(todi18n-setup PRIVATE -sMODULARIZE=1 -sEXPORT_NAME=createSetup -sINVOKE_RUN=0 -sEXIT_RUNTIME=0 -sEXPORTED_RUNTIME_METHODS=FS,IDBFS,callMain)
+  set_target_properties(todi18n-setup PROPERTIES OUTPUT_NAME setup SUFFIX .js)
+endif()
 if(WIN32)
   # The MSI's custom actions (immediate: paths, verification, folder picker; deferred: bank + todi18n.ini). Static CRT (see above).
   add_library(todi18n_ca SHARED src/setup/setup_ca.cpp src/setup/setup_ca.def)
@@ -276,4 +306,8 @@ target_include_directories(tod_tables_test PRIVATE src)
 set(TOD_EXE "" CACHE FILEPATH "pristine Tod_e.exe for tod_tables_test")
 if(TOD_EXE)
     add_test(NAME tod_tables_test COMMAND tod_tables_test ${TOD_EXE})
+endif()
+
+if(TOD_WASM)   # no raw sockets in the browser (docs/NETWORK-WASM.md); the bake check runs the tool as a native program from Python
+  set_tests_properties(net_test bake_translations PROPERTIES DISABLED TRUE)
 endif()

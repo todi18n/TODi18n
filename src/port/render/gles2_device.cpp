@@ -58,6 +58,7 @@ public:
     bool Init(const GpuDeviceDesc& desc, std::string* error);
     const char* Name() const override { return "gles2"; }
     GpuTexture CreateTexture(const RgbaImage& img, bool alphaWeighted = false) override;
+    GpuTexture CreateTextureDeferred(const RgbaImage& img, bool alphaWeighted = false) override;
     void ClearTextures() override;
     void SetStaticVertices(const game::ModelVertex* v, size_t count) override;
     void SetDynamicVertices(const game::ModelVertex* v, size_t count) override;
@@ -102,7 +103,10 @@ private:
         bool mips = false;      // a full mip chain was uploaded
         bool npotLimited = false;  // non-power-of-two without OES_texture_npot: clamp, no mips
         GLint minF = 0, magF = 0, wrapS = 0, wrapT = 0;
+        const RgbaImage* pending = nullptr;  // not uploaded yet (deferred creation); the image outlives the handle
+        bool pendingWeighted = false;
     };
+    bool UploadTexture(Tex& t, const RgbaImage& img, bool alphaWeighted);
 
     bool CompileProgram(Program& p, const char* vs, const char* fs, const char* const* attribs, int attribCount,
                         std::string* error, const char* define = nullptr);
@@ -148,6 +152,8 @@ private:
     std::vector<uint8_t> dynData_, spriteData_;
     bool dynPending_ = false, spritePending_ = false;
     std::vector<Tex> textures_;
+    int uploadedThisFrame_ = 0;
+    double uploadDeadline_ = 0;
     Tex white_;
     bool needClear_ = false;
     float clear_[4] = {};
@@ -434,25 +440,58 @@ void Gles2Device::ClearTextures() {
     curTex_ = 0;
 }
 
-GpuTexture Gles2Device::CreateTexture(const RgbaImage& img, bool alphaWeighted) {
-    if (!ThreadOk()) return 0;
-    if (img.width <= 0 || img.height <= 0 || img.pixels.size() != static_cast<size_t>(img.width) * img.height * 4) return 0;
-    Tex t;
-    t.width = img.width;
-    t.height = img.height;
+static double UploadBudgetMs() {
+    static const double ms = [] {
+        if (const char* v = getenv("TOD_UPLOAD_BUDGET_MS")) return atof(v);
+#ifdef __EMSCRIPTEN__
+        return 4.0;   // the page's main thread also mixes the audio: a scene change must not upload hundreds of textures in one frame
+#else
+        return 0.0;
+#endif
+    }();
+    return ms;
+}
+
+bool Gles2Device::UploadTexture(Tex& t, const RgbaImage& img, bool alphaWeighted) {
     t.npotLimited = !npot_ && (!IsPow2(img.width) || !IsPow2(img.height));
     gl_.glGenTextures(1, &t.id);
     gl_.glBindTexture(GL_TEXTURE_2D, t.id);
     gl_.glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
     gl_.glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, img.width, img.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, img.pixels.data());
     if (!t.npotLimited) {
-        const auto mips = BuildTextureMips(img, alphaWeighted);
+        std::vector<RgbaImage> builtMips;
+        const auto& mips = TextureMipsFor(img, alphaWeighted, builtMips);
         int level = 1;
         for (const auto& m : mips)
             gl_.glTexImage2D(GL_TEXTURE_2D, level++, GL_RGBA, m.width, m.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, m.pixels.data());
         t.mips = !mips.empty();
     }
     curTex_ = 0;  // the bind above changed the cached binding
+    t.minF = t.magF = t.wrapS = t.wrapT = 0;
+    t.pending = nullptr;
+    return true;
+}
+
+GpuTexture Gles2Device::CreateTexture(const RgbaImage& img, bool alphaWeighted) {
+    if (!ThreadOk()) return 0;
+    if (img.width <= 0 || img.height <= 0 || img.pixels.size() != static_cast<size_t>(img.width) * img.height * 4) return 0;
+    Tex t;
+    t.width = img.width;
+    t.height = img.height;
+    UploadTexture(t, img, alphaWeighted);
+    textures_.push_back(t);
+    return textures_.size();
+}
+
+GpuTexture Gles2Device::CreateTextureDeferred(const RgbaImage& img, bool alphaWeighted) {
+    if (UploadBudgetMs() <= 0 || ownWindow_) return CreateTexture(img, alphaWeighted);   // headless captures need every texture at once
+    if (!ThreadOk()) return 0;
+    if (img.width <= 0 || img.height <= 0 || img.pixels.size() != static_cast<size_t>(img.width) * img.height * 4) return 0;
+    Tex t;
+    t.width = img.width;
+    t.height = img.height;
+    t.pending = &img;
+    t.pendingWeighted = alphaWeighted;
     textures_.push_back(t);
     return textures_.size();
 }
@@ -591,6 +630,8 @@ void Gles2Device::Upload(Program& p, const void* constants, size_t localFloats) 
 void Gles2Device::Submit(const GpuDrawList& list) {
     if (!ThreadOk()) return;
     const double t0 = stats_ ? Now() : 0;
+    uploadedThisFrame_ = 0;
+    uploadDeadline_ = captureWanted_ ? 1e300 : Now() + UploadBudgetMs();   // a capture must show every texture
     if (dynPending_) {
         gl_.glBindBuffer(GL_ARRAY_BUFFER, dynVb_);
         gl_.glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(dynData_.size()), dynData_.data(), GL_STREAM_DRAW);
@@ -731,6 +772,11 @@ void Gles2Device::Run(const GpuDrawList& list, double t0) {
         if (stats_) { m1 = Now(); tBind_ += m1 - m0; m0 = m1; }
         // Texture: 1-based handle, 0 = none (white).
         Tex* t = d.texture && d.texture <= textures_.size() ? &textures_[d.texture - 1] : &white_;
+        if (t->pending) {   // deferred upload: a few per frame (at least one); the draws of the others wait for a later frame
+            if (uploadedThisFrame_ > 0 && Now() > uploadDeadline_) continue;
+            UploadTexture(*t, *t->pending, t->pendingWeighted);
+            ++uploadedThisFrame_;
+        }
         if (curTex_ != t->id) {
             gl_.glBindTexture(GL_TEXTURE_2D, t->id);
             curTex_ = t->id;

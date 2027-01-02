@@ -357,6 +357,8 @@ public:
     // Join Session first looks for hosts on the local network. Search() starts it (false: cannot search), SearchPoll() runs every frame
     // until it returns true, with the addresses found (Join() syntax, the host's own port when it is not the default).
     virtual bool Search() { return false; }
+    // false: joining needs no typed address (the browser build: the page swaps connection codes), the screen goes to PLEASE WAIT at once
+    virtual bool NeedsAddress() const { return true; }
     virtual bool SearchPoll(std::vector<std::string>& hosts) { hosts.clear(); return true; }
     virtual void SearchCancel() {}
     virtual State Poll() = 0;                              // every frame while the screen waits

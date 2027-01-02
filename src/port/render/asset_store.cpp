@@ -1,5 +1,8 @@
+#include "game/read_file.h"
 #include "asset_store.h"
+#include "texture_mips.h"
 
+#include <chrono>
 #include <algorithm>
 #include <cctype>
 #include <charconv>
@@ -283,9 +286,29 @@ TexturePackInfo AssetStore::ActivePackInfo() const {
     return original;
 }
 
-const std::vector<uint8_t>& AssetStore::File(const std::string& relPath) {
-    auto it = files_.find(relPath);
-    if (it != files_.end()) return it->second;
+// A game file is a 4-byte size and a PRS stream; anything else is used as it is.
+static std::vector<uint8_t> DecompressGameFile(std::vector<uint8_t> raw) {
+    if (raw.size() >= 8) {
+        uint32_t want;
+        memcpy(&want, raw.data(), 4);
+        if (want > 0 && want < (64u << 20)) {
+            std::vector<uint8_t> dec(want);
+            if (game::DecompressPrsSafe(raw.data() + 4, raw.size() - 4, dec.data(), dec.size()) == static_cast<int>(want))
+                return dec;
+        }
+    }
+    return raw;
+}
+
+const std::vector<uint8_t>& AssetStore::FileState::Get() {
+    std::call_once(once, [this] {
+        out = DecompressGameFile(std::move(raw));
+        raw = {};
+    });
+    return out;
+}
+
+std::vector<uint8_t> AssetStore::ReadRaw(const std::string& relPath) {
     std::vector<uint8_t> raw;
     if (typing_) for (const auto& resource : typing_->Resources()) {
         if ((resource.kind == 0 ? "pol/" : "tex/") + resource.name == relPath) {
@@ -295,23 +318,24 @@ const std::vector<uint8_t>& AssetStore::File(const std::string& relPath) {
     }
     if (raw.empty()) {
         std::ifstream f(dir_ / relPath, std::ios::binary);
-        raw.assign(std::istreambuf_iterator<char>(f), {});
+        raw = game::ReadRest(f);
     }
-    std::vector<uint8_t> out = raw;
-    if (raw.size() >= 8) {
-        uint32_t want;
-        memcpy(&want, raw.data(), 4);
-        if (want > 0 && want < (64u << 20)) {
-            std::vector<uint8_t> dec(want);
-            if (game::DecompressPrsSafe(raw.data() + 4, raw.size() - 4, dec.data(), dec.size()) == static_cast<int>(want))
-                out = std::move(dec);
-        }
-    }
-    return files_.emplace(relPath, std::move(out)).first->second;
+    return raw;
+}
+
+const std::vector<uint8_t>& AssetStore::File(const std::string& relPath) {
+    auto it = files_.find(relPath);
+    if (it != files_.end()) return it->second;
+    auto pre = prefetchFiles_.find(relPath);   // requested ahead: the workers decompress it, or do it here once
+    if (pre != prefetchFiles_.end()) return files_.emplace(relPath, pre->second->Get()).first->second;
+    return files_.emplace(relPath, DecompressGameFile(ReadRaw(relPath))).first->second;
 }
 
 std::vector<game::Model> AssetStore::LoadPolFile(const std::string& name, int* failures) {
+    const auto p0 = std::chrono::steady_clock::now();
     const std::vector<uint8_t>& data = File("pol/" + name);
+    ++takeStats.pols;
+    takeStats.polMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - p0).count();
     std::vector<game::Model> models;
     int bad = 0;
     for (const game::PolEntry& e : game::ReadPolHeader(data.data(), data.size())) {
@@ -531,44 +555,77 @@ AssetStore::~AssetStore() {
 bool AssetStore::AssetDirSet() { return !AssetDir().empty(); }
 
 void AssetStore::ClearCache() {
+    // A scene change. What the workers have decoded or are decoding for the next scene (the prefetch runs ahead of the change)
+    // survives the change, and is dropped at the one after when nobody took it; the workers keep running.
     {
         std::lock_guard<std::mutex> lk(mu_);
-        stop_ = true;
-        queue_.clear();
+        for (auto it = ready_.begin(); it != ready_.end();) {
+            if (carriedReady_.count(it->first)) {
+                warm_.erase(it->first);
+                it = ready_.erase(it);
+            } else ++it;
+        }
+        carriedReady_.clear();
+        for (const auto& [key, img] : ready_) carriedReady_.insert(key);
+        for (const auto& key : queued_) carriedReady_.insert(key);
+        for (const auto& key : inFlight_) carriedReady_.insert(key);
     }
-    cv_.notify_all();
-    for (auto& worker : workers_) worker.join();
-    workers_.clear();
-    queued_.clear(); inFlight_.clear(); ready_.clear();
+    for (auto it = prefetchFiles_.begin(); it != prefetchFiles_.end();)
+        it = carriedFiles_.count(it->first) ? prefetchFiles_.erase(it) : std::next(it);
+    carriedFiles_.clear();
+    for (const auto& [name, state] : prefetchFiles_) carriedFiles_.insert(name);
     recoloredBloodTextures_.clear();
     textures_.clear(); normalRoughness_.clear(); normalRoughnessMode_=-1; files_.clear();
     refinementSelectionRead_=false;refinementModels_.clear();
-    stop_ = false;
 }
 
 void AssetStore::PrefetchFile(int fileIndex) {
-    if (AssetDir().empty()) return;
     for (const auto& [name, list] : byFile_)
         if (!list.empty() && list[0].fileIndex == fileIndex) PrefetchTexName(name);
 }
 
 void AssetStore::PrefetchPolFile(const std::string& polName) {
-    if (AssetDir().empty()) return;
     const std::string tex = TextureFileFor(polName);
     if (!tex.empty()) PrefetchTexName(tex);
 }
 
-void AssetStore::PrefetchTexName(const std::string& name) {
+void AssetStore::PrefetchTexName(const std::string& name, bool record) {
+    if (record) requestedLog_.push_back(name);
     static const bool log = getenv("TOD_PLAY_TIMING") != nullptr;
+    static const bool disabled = getenv("TOD_NO_PREFETCH") != nullptr;   // A/B switch for timing runs
+    if (disabled) return;
     auto found = byFile_.find(name);
     if (found == byFile_.end()) return;
     const std::vector<TexRef>& list = found->second;
+    // The game's own textures: the file is read and decompressed here, on the calling thread (the workers must not touch the file system: on
+    // WebAssembly it lives on the main thread), and the workers decode the textures from those bytes.
+    std::shared_ptr<FileState> data;
+    if (!list.empty()) {
+        const std::string rel = "tex/" + name;
+        auto have = prefetchFiles_.find(rel);
+        if (have != prefetchFiles_.end()) data = have->second;
+        else if (files_.count(rel)) {   // already decompressed here
+            data = std::make_shared<FileState>();
+            data->out = files_[rel];
+            std::call_once(data->once, [] {});
+        } else {
+            const auto* typingResource = typing_ ? typing_->Resource(uint32_t(list[0].fileIndex), 1) : nullptr;
+            if (typingResource || std::filesystem::exists(dir_ / "tex" / name)) {
+                auto raw = ReadRaw(rel);
+                if (!raw.empty()) {
+                    data = std::make_shared<FileState>();
+                    data->raw = std::move(raw);
+                    prefetchFiles_[rel] = data;
+                }
+            }
+        }
+    }
     std::lock_guard<std::mutex> lk(mu_);
     int added = 0;
     for (size_t i = 0; i < list.size(); ++i) {
         const TexKey key(name, static_cast<uint32_t>(i));
         if (textures_.count(key) || ready_.count(key) || queued_.count(key) || inFlight_.count(key)) continue;
-        queue_.push_back(list[i]);
+        queue_.push_back(Job{list[i], data});
         queued_.insert(key);
         ++added;
     }
@@ -583,23 +640,29 @@ void AssetStore::PrefetchTexName(const std::string& name) {
 
 void AssetStore::WorkerLoop() {
     for (;;) {
-        TexRef r;
+        Job job;
         {
             std::unique_lock<std::mutex> lk(mu_);
             cv_.wait(lk, [this] { return stop_ || !queue_.empty(); });
             if (stop_) return;
-            r = queue_.front();
+            job = queue_.front();
             queue_.pop_front();
+            const TexRef& r = job.ref;
             const TexKey key(r.fileName, static_cast<uint32_t>(r.texIndex));
             queued_.erase(key);
             inFlight_.insert(key);
         }
+        const TexRef& r = job.ref;
         std::unique_ptr<RgbaImage> img = LoadOverride(r);
+        const bool fromPack = img != nullptr;
+        if (!img && job.data) img = DecodeOriginal(r, job.data->Get());
+        if (img) PrecomputeMips(*img);
         {
             std::lock_guard<std::mutex> lk(mu_);
             const TexKey key(r.fileName, static_cast<uint32_t>(r.texIndex));
             inFlight_.erase(key);
             ready_[key] = std::move(img);
+            if (fromPack) warm_.insert(key);   // a pack's picture gets its GPU texture ahead of use; the game's own ones only when drawn
             ++prefetchDecodes_;
         }
         cv_.notify_all();
@@ -610,11 +673,12 @@ std::vector<const RgbaImage*> AssetStore::DrainPrefetched(int max) {
     std::vector<const RgbaImage*> out;
     std::lock_guard<std::mutex> lk(mu_);
     for (auto it = ready_.begin(); it != ready_.end() && static_cast<int>(out.size()) < max;) {
-        if (!it->second) {  // no override: stays here, Texture() then decodes the game's own texture when asked
+        if (!it->second || !warm_.count(it->first)) {  // not a pack picture: stays here until Texture() asks for it
             ++it;
             continue;
         }
         const RgbaImage* p = it->second.get();
+        warm_.erase(it->first);
         textures_[it->first] = std::move(it->second);
         out.push_back(p);
         it = ready_.erase(it);
@@ -624,30 +688,45 @@ std::vector<const RgbaImage*> AssetStore::DrainPrefetched(int max) {
 
 std::unique_ptr<RgbaImage> AssetStore::TakePrefetched(const TexRef& r, bool* checked) {
     *checked = false;
-    if (AssetDir().empty() || workers_.empty()) return nullptr;
+    if (workers_.empty()) return nullptr;
     const TexKey key(r.fileName, static_cast<uint32_t>(r.texIndex));
     std::unique_lock<std::mutex> lk(mu_);
     if (queued_.count(key)) {  // not started: decode it here, so a worker does not duplicate the work
+        ++takeStats.stolen;
         queued_.erase(key);
         for (auto it = queue_.begin(); it != queue_.end(); ++it)
-            if (it->fileName == r.fileName && it->texIndex == r.texIndex) {
+            if (it->ref.fileName == r.fileName && it->ref.texIndex == r.texIndex) {
                 queue_.erase(it);
                 break;
             }
         return nullptr;
     }
+    const bool working = inFlight_.count(key) != 0;
+    const auto w0 = std::chrono::steady_clock::now();
     cv_.wait(lk, [&] { return !inFlight_.count(key); });
+    if (working) {
+        ++takeStats.waited;
+        takeStats.waitMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - w0).count();
+    }
     auto it = ready_.find(key);
-    if (it == ready_.end()) return nullptr;
+    if (it == ready_.end()) { ++takeStats.missed; return nullptr; }
+    if (!working) ++takeStats.ready;
     *checked = true;
     std::unique_ptr<RgbaImage> img = std::move(it->second);
     ready_.erase(it);
+    warm_.erase(key);
     return img;
 }
 
 std::unique_ptr<RgbaImage> AssetStore::Decode(const TexRef& r) {
     bool checked = false;
+    const auto d0 = std::chrono::steady_clock::now();
+    struct Timer { AssetStore* s; std::chrono::steady_clock::time_point t; ~Timer() { s->takeStats.decodeMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t).count(); } } timer{this, d0};
+    const int stolen0 = takeStats.stolen;
     if (auto o = TakePrefetched(r, &checked)) return o;
+    // Nobody asked for this file ahead (a screen's bitmaps, a file the game loads without a load event): decode the rest of it on the
+    // workers from now on, and let the request log (the learned plan) know the file.
+    if (!checked && takeStats.stolen == stolen0) PrefetchTexName(r.fileName);
     if (!checked && !AssetDir().empty()) {
         if (auto o = LoadOverride(r)) {
             ++inlineDecodes_;
@@ -658,7 +737,13 @@ std::unique_ptr<RgbaImage> AssetStore::Decode(const TexRef& r) {
     }
     const auto* typingResource = typing_ ? typing_->Resource(uint32_t(r.fileIndex), 1) : nullptr;
     if (!typingResource && !std::filesystem::exists(dir_ / "tex" / r.fileName)) return nullptr;
-    const std::vector<uint8_t>& data = File("tex/" + r.fileName);
+    auto pre = prefetchFiles_.find("tex/" + r.fileName);
+    if (pre != prefetchFiles_.end()) return DecodeOriginal(r, pre->second->Get());   // no second copy of the file
+    return DecodeOriginal(r, File("tex/" + r.fileName));
+}
+
+std::unique_ptr<RgbaImage> AssetStore::DecodeOriginal(const TexRef& r, const std::vector<uint8_t>& data) const {
+    const auto* typingResource = typing_ ? typing_->Resource(uint32_t(r.fileIndex), 1) : nullptr;
     uint16_t palette[16] = {};
     const uint16_t* pal = nullptr;
     if (game::LayoutOf(r.desc) == game::TexLayout::Pal4Twiddled) {

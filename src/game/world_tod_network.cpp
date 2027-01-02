@@ -96,6 +96,9 @@ bool TodNetworkFrame(World::Impl& w, uint32_t buttons) {
             else {
                 w.Sound(kSoundConfirm); n.ip.clear(); n.pending.clear();
                 // Join Session looks for a host on the local network first; the typed address is the fallback (and the way without a session)
+                if (item == 0 && w.net && !w.net->NeedsAddress()) {
+                    if (w.net->Join("")) go(kConnecting); else { w.Sound(kSoundBack); go(kFailedState); }
+                } else
                 go(item == 0 ? (w.net && w.net->Search() ? kSearching : kInput) : kWait);
             }
         }

@@ -2,6 +2,7 @@
 
 // Private implementation of game::World (world.cpp, world_enemy.cpp). Not part of the renderer API.
 
+#include <cstdlib>   // getenv, strtoul, atoi (libc++ on Emscripten does not pull them in)
 #include "typing_vscpu_driver.h"
 #include <array>
 #include <cstdint>

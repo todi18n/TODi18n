@@ -98,12 +98,12 @@ bool ModelRenderer::Init(GpuDevice* device, std::string* error) {
     return true;
 }
 
-GpuTexture ModelRenderer::TextureView(const RgbaImage* img, bool alphaWeighted) {
+GpuTexture ModelRenderer::TextureView(const RgbaImage* img, bool alphaWeighted, bool deferred) {
     if (!img) return 0;
     const auto key = std::make_pair(img, alphaWeighted);
     auto it = textures_.find(key);
     if (it != textures_.end()) return it->second;
-    const GpuTexture t = device_->CreateTexture(*img, alphaWeighted);
+    const GpuTexture t = deferred ? device_->CreateTextureDeferred(*img, alphaWeighted) : device_->CreateTexture(*img, alphaWeighted);
     if (t) textureBytes_ += uint64_t(img->width) * uint64_t(img->height) * 4 * 4 / 3;   // RGBA with the mip chain
     if (t) textures_[key] = t;  // failures are retried (like the D3D11 renderer did)
     return t;
@@ -246,7 +246,7 @@ void ModelRenderer::BuildMeshes(AssetStore& assets, const game::Model* model, co
         memcpy(m.diffuse, d, sizeof(d));
         if (mesh.material.Textured()) {
             const std::string& textureBank=mesh.textureBank.empty()?polName:mesh.textureBank;
-            m.tex = TextureView(assets.Texture(textureBank, mesh.material.TextureRef()), m.translucent);
+            m.tex = TextureView(assets.Texture(textureBank, mesh.material.TextureRef()), m.translucent, true);
             m.textured = true;
             if (!m.translucent) m.normalRoughness = TextureView(assets.NormalRoughness(textureBank, mesh.material.TextureRef()));
         }

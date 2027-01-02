@@ -23,6 +23,13 @@
 
 #include "game/tod_tables.h"
 #include "game/glyph_mip.h"
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+// WASM-PORT.md section 4: the browser drives the loop (emscripten_set_main_loop_arg, once per animation frame). These only keep the
+// page's stats=1 counters (presented frames, CPU time per frame).
+EM_JS(void, WasmFrameBegin, (), { Module.resumeAt = performance.now(); });
+EM_JS(void, WasmFramePresented, (), { if (Module.resumeAt) Module.busyMs = (Module.busyMs || 0) + (performance.now() - Module.resumeAt); Module.presented = (Module.presented || 0) + 1; });
+#endif
 #ifdef __ANDROID__
 #include <SDL3/SDL_main.h>   // main becomes SDL_main, which SDLActivity calls from libmain.so (android/)
 #include <SDL3/SDL_system.h>
@@ -103,6 +110,8 @@
 #include "platform/platform.h"
 #include "render/asset_store.h"
 #include "render/model_renderer.h"
+#include "render/texture_mips.h"
+#include "render/prefetch_plan.h"
 #include "scene/scene.h"
 
 namespace {
@@ -792,8 +801,8 @@ int main(int argc, char** argv) {
         return 1;
     }
     g_subtitles.Load(assets.Exe());
-    if (!port::AssetDir().empty() && screenshot.empty()) {
-        // Asset pack: the front end's textures decode during the boot logos (10 s of idle): the title flythrough's
+    if (screenshot.empty()) {
+        // The front end's textures decode during the boot logos (10 s of idle): the title flythrough's
         // section objects (Tod_e title object table 0x591000: 4-byte records {s16 model, s16 flag}; the title's list
         // {1, 2, 3, 0x22, 0x2E} is built in code, see TodTitleInit), the title and menu sprite files.
         const game::ExeImage& exe = assets.Exe();
@@ -1011,7 +1020,11 @@ int main(int argc, char** argv) {
     const bool headless = !screenshot.empty();
     platform::Platform plat;
     platform::Options po;
+#ifdef __EMSCRIPTEN__
+    po.title = "todi18n";  // the browser tab title; the version means little there
+#else
     po.title = std::string("todi18n") + " - " + kReleaseVersion;
+#endif
     po.width = width;
     po.height = height;
     po.window = !headless;
@@ -1493,7 +1506,20 @@ int main(int argc, char** argv) {
         return "error unknown command";
     };
 #endif
-    for (;;) {
+    // Waiting for the next try: a short sleep natively, nothing in the browser (the next animation frame is the wait).
+    auto Idle = [&](int ms) {
+#ifndef __EMSCRIPTEN__
+        plat.Delay(ms);
+#else
+        (void)ms;
+#endif
+    };
+    // One pass of the main loop: -1 = go on with the next frame, otherwise the exit code of the program.
+    // Native builds call it in a loop; the browser build hands it to requestAnimationFrame.
+    auto iterate = [&]() -> int {
+#ifdef __EMSCRIPTEN__
+        WasmFrameBegin();
+#endif
         int steps = 1;
         if (!headless) {
             const bool typingGameplay = play::TypingGameplayKeyboard(world.PortTypingActive(),world.PortTypingReportActive(),
@@ -2043,7 +2069,7 @@ int main(int argc, char** argv) {
                     }  // key-ups are not seen while inactive
                 }
             }
-            if (quit) break;
+            if (quit) return 0;
             int windowW = width, windowH = height;
             plat.ClientSize(&windowW, &windowH);
             if (play::DisplayViewportAspect(volumes.display.viewport, windowW, windowH) != viewportAspect ||
@@ -2062,13 +2088,13 @@ int main(int argc, char** argv) {
             if (runFrames > 0 && gameFrames >= runFrames) {
                 const double t = plat.Seconds() - runStart;
                 printf("play: %lld game frames in %.3f s (%.2f per s), %lld frames presented\n", gameFrames, t, gameFrames / t, presented);
-                break;
+                return 0;
             }
         } else if (pace) {  // --pace: headless at the game clock
             steps = clock.Advance(plat.Seconds());
             if (steps == 0) {
-                plat.Delay(1);
-                continue;
+                Idle(1);
+                return -1;
             }
         }
         if (leds.Active()) {
@@ -2107,7 +2133,7 @@ int main(int argc, char** argv) {
             } else netUp = world.NetworkStartRequested();
             if (netUp && !startNetworkGame()) { if (netCli) return 1; }
             if (netUp) { keyScript.clear(); keyScriptPos = 0; ctlNextKeyFrame = 0; }   // the new world counts frames from 0: pending test keys are stale
-            if (netCli && !netUp && headless) { plat.Delay(2); continue; }   // a headless run does not play on its own while the other player is not there
+            if (netCli && !netUp && headless) { Idle(2); return -1; }   // a headless run does not play on its own while the other player is not there
         }
         for (int step = 0; step < steps; ++step) {
             // --- input for this game frame ---
@@ -2312,7 +2338,7 @@ int main(int argc, char** argv) {
                 netPauseKeys.clear();
                 game::WorldInput both[2];
                 const auto got = net.Exchange(in[0], both);
-                if (got == play::NetBridge::Frame::Wait) { plat.Delay(1); break; }
+                if (got == play::NetBridge::Frame::Wait) { Idle(1); break; }
                 if (got == play::NetBridge::Frame::Ended) {
                     fprintf(stderr, "network: %s (exchanged frame %u, desync frame %u)\n", net.Error().c_str(), world.Frame(), net.DesyncFrame());
                     if (netCli) return 1;
@@ -2344,7 +2370,12 @@ int main(int argc, char** argv) {
                 if (world.NetworkGameLeft() || world.GameMode() == 3) { net.End(); world.EndNetwork(); }
             }
             if (netEndedSlot >= 0 && world.GameMode() == 3) netEndedSlot = -1;   // back at the title: Keyboard setup rules again
-            if (stateLog) detharness::WriteState(stateLog, world);
+            if (stateLog) {
+                detharness::WriteState(stateLog, world);
+#ifdef __EMSCRIPTEN__
+                fflush(stateLog);   // the page reads the file while the program is still running / exits without flushing
+#endif
+            }
             if (trace) {
                 static int lastMode = -1, lastSub = -1;
                 const auto& h = world.Hud();
@@ -2425,6 +2456,39 @@ int main(int argc, char** argv) {
                 static std::vector<uint8_t> prevTexFiles;
                 const game::World& renderedWorld = attract.Get() ? *attract.Get() : world;
                 if (scene.PrepareWorld(renderer, renderedWorld)) prevTexFiles.clear();
+                {
+                    // the learned plan: what each scene asks for early and what follows it; at a scene change the early files of the
+                    // likely next scenes start decoding on the workers, so that they are ready at the change after it
+                    static port::PrefetchPlan plan;
+                    static const bool planOn = screenshot.empty() && !getenv("TOD_NO_PREFETCH");
+                    static const std::string planPath = savePath + ".prefetch";
+                    static bool planLoaded = false;
+                    static port::PrefetchPlan::Key planScene = -1;
+                    static int planSceneFrame = 0;
+                    if (planOn) {
+                        if (!planLoaded) { planLoaded = true; plan.Load(planPath); }
+                        const auto key = port::PrefetchPlan::MakeKey(renderedWorld.GameMode(), renderedWorld.Hud().titleChapter, renderedWorld.Hud().texFiles);
+                        if (key != planScene) {
+                            const auto ahead = plan.Enter(planScene, key);
+                            if (static const bool log = getenv("TOD_PLAY_TIMING") != nullptr; log)
+                                fprintf(stderr, "scene %llx -> %llx: plan prefetches %zu files\n", (unsigned long long)planScene, (unsigned long long)key, ahead.size());
+                            if (static const bool log2 = getenv("TOD_PLAY_TIMING") != nullptr; log2) {
+                                static port::AssetStore::TakeStats last;
+                                const auto& t = assets.takeStats;
+                                fprintf(stderr, "take stats before the change (frame %d): ready %d, waited %d (%.0f ms), stolen %d, missed %d; decode total %.0f ms; pol files %d (%.0f ms)\n",
+                                        world.Frame(), t.ready - last.ready, t.waited - last.waited, t.waitMs - last.waitMs, t.stolen - last.stolen,
+                                        t.missed - last.missed, t.decodeMs - last.decodeMs, t.pols - last.pols, t.polMs - last.polMs);
+                                last = t;
+                            }
+                            for (const std::string& f : ahead) assets.PrefetchTexFile(f);
+                            if (planScene >= 0 && plan.Dirty()) plan.Save(planPath);
+                            planScene = key;
+                            planSceneFrame = 0;
+                        }
+                        for (const std::string& f : assets.TakeRequestedTexFiles()) plan.Observe(key, f, planSceneFrame);
+                        ++planSceneFrame;
+                    }
+                }
                 const auto& tf = renderedWorld.Hud().texFiles;
                 for (size_t f = 0; f < tf.size(); ++f)
                     if (tf[f] != 0 && (f >= prevTexFiles.size() || prevTexFiles[f] == 0)) assets.PrefetchFile(static_cast<int>(f));
@@ -2432,7 +2496,7 @@ int main(int argc, char** argv) {
                 // the mode select: the usual next stop is arcade stage 1, whose section files, agents and the stage's
                 // own file decode while the player is choosing (the stage-start frame draws them at once otherwise)
                 static bool stage1Prefetched = false;
-                if (!stage1Prefetched && world.GameMode() == 4 && !port::AssetDir().empty()) {
+                if (!stage1Prefetched && world.GameMode() == 4) {
                     stage1Prefetched = true;
                     game::StageSections s1;
                     if (s1.Load(assets.Exe(), 0, false))
@@ -2466,9 +2530,9 @@ int main(int argc, char** argv) {
                 const int inl = assets.OverridesDecodedInline();
                 const size_t gpu = renderer.TextureCount();
                 if (ms > 30.0 && modeAge > 1) {
-                    printf("slow frame %d: %.1f ms (mode %d, inline texture decodes %d, prefetched %d, gpu textures +%d, draws %d)\n",
+                    printf("slow frame %d: %.1f ms (mode %d, inline texture decodes %d, prefetched %d, gpu textures +%d, draws %d, mips: %d precomputed, %d built here)\n",
                            world.Frame(), ms, world.GameMode(), inl - lastInline, assets.OverridesPrefetched(),
-                           static_cast<int>(gpu - lastGpu), static_cast<int>(world.Draws().size()));
+                           static_cast<int>(gpu - lastGpu), static_cast<int>(world.Draws().size()), port::g_mipsPrecomputedUsed.load(), port::g_mipsBuiltInline.load());
                     fflush(stdout);
                 }
                 last = now;
@@ -2510,11 +2574,11 @@ int main(int argc, char** argv) {
         // --- render ---
         const bool everyShot =
             headless && shotEvery > 0 && world.Frame() % shotEvery == shotPhase && world.Frame() >= shotFrom && world.Frame() < shotFrame;
-        if (headless && world.Frame() < shotFrame && !everyShot) continue;
+        if (headless && world.Frame() < shotFrame && !everyShot) return -1;
         const int renderFrameCap = volumes.display.frameCap;
         if (!headless && !presentClock.Due(plat.Seconds(), renderFrameCap)) {
-            plat.Delay(1);
-            continue;
+            Idle(1);
+            return -1;
         }
         if (!world.Hud().paused) blink = world.Hud().frameCounter;
         scene.SetRenderInterpolation(false, static_cast<float>(clock.Alpha()));
@@ -2795,8 +2859,8 @@ int main(int argc, char** argv) {
         gpu->SetMenuOverlay(outputResolutionMenu);
         const bool beganFrame = gpu->BeginFrame(clear);
         if (!beganFrame) {
-            if (!headless) plat.Delay(1);
-            continue;
+            if (!headless) Idle(1);
+            return -1;
         }
         port::TemporalFrameInfo temporal;
         const double renderSeconds = plat.Seconds();
@@ -2822,6 +2886,9 @@ int main(int argc, char** argv) {
         }
         auto finishFrame = [&] {
             gpu->EndFrame();
+#ifdef __EMSCRIPTEN__
+            WasmFramePresented();   // the browser shows the frame when iterate returns
+#endif
             return true;
         };
         if (world.Hud().stageResults.active && !resultsPresented) {
@@ -2855,7 +2922,7 @@ int main(int argc, char** argv) {
             }
             if (everyShot) {
                 if (!finishFrame()) return 1;
-                continue;
+                return -1;
             }
             const auto& h = world.Hud();
             const size_t stageModels =
@@ -2881,6 +2948,18 @@ int main(int argc, char** argv) {
         }
         if (!finishFrame()) return 1;  // only presentation can wait; gameplay uses the fixed 60 Hz clock
         ++presented;
+        return -1;   // the next frame
+    };
+#ifdef __EMSCRIPTEN__
+    // The browser calls iterate once per animation frame (no Asyncify). main's frame stays alive because this file is built
+    // with -fno-exceptions (src/port/CMakeLists.txt): the unwind that leaves main would otherwise run the destructors.
+    emscripten_set_main_loop_arg([](void* arg) {
+        if ((*static_cast<decltype(iterate)*>(arg))() >= 0) emscripten_cancel_main_loop();
+    }, &iterate, 0, 1);
+#endif
+    for (;;) {
+        const int rc = iterate();
+        if (rc >= 0) return rc;
     }
     return 0;
 }

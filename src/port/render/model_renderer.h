@@ -201,7 +201,7 @@ private:
     static void AddModelDraw(GpuDrawList& list, const Mesh& m, const ModelConstants& fc, const GpuState& st);
     void AddSpriteDraw(GpuDrawList& list, int width, int height, const SpriteDraw& s, size_t index);
     static GpuState StateOf(bool blend, int src, int dst, int zfunc, bool zwrite, bool linear, int addrU, int addrV);
-    GpuTexture TextureView(const RgbaImage* img, bool alphaWeighted = false);
+    GpuTexture TextureView(const RgbaImage* img, bool alphaWeighted = false, bool deferred = false);
     bool BeginTemporal(int width, int height, const float* view, const float* projection);
     void AddMotionDraw(GpuDrawList& list, const Batch& batch, const GpuDraw& draw);
     void SubmitGame(GpuDrawList& list);

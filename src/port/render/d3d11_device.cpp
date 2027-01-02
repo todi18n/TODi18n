@@ -899,7 +899,8 @@ ID3D11ShaderResourceView* D3D11Device::PostSource(int outW,int outH,int* w,int* 
 
 GpuTexture D3D11Device::CreateTexture(const RgbaImage& img, bool alphaWeighted) {
     if (img.width <= 0 || img.height <= 0 || img.pixels.size() != static_cast<size_t>(img.width) * img.height * 4) return 0;
-    const auto mips = BuildTextureMips(img, alphaWeighted);
+    std::vector<RgbaImage> builtMips;
+    const auto& mips = TextureMipsFor(img, alphaWeighted, builtMips);
     D3D11_TEXTURE2D_DESC td = {};
     td.Width = img.width;
     td.Height = img.height;

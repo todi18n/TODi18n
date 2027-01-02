@@ -1,11 +1,15 @@
 #pragma once
 
 #include <algorithm>
+#include <atomic>
 #include <cstdint>
 #include <vector>
 #include "asset_store.h"
 
 namespace port {
+
+// Statistics for the timing log (TOD_PLAY_TIMING): mip chains taken from a prefetch worker / built on the uploading thread.
+inline std::atomic<int> g_mipsPrecomputedUsed{0}, g_mipsBuiltInline{0};
 
 // Smaller texture levels for minified 3D surfaces. Leave level zero byte-for-byte
 // intact. Weight RGB by coverage so transparent border colours cannot turn small
@@ -41,6 +45,28 @@ inline std::vector<RgbaImage> BuildTextureMips(const RgbaImage& base, bool alpha
         src = &levels.back();
     }
     return levels;
+}
+
+// The mip chain a backend uploads: the one a prefetch worker built for these pixels if there is one, else built now into scratch.
+inline const std::vector<RgbaImage>& TextureMipsFor(const RgbaImage& base, bool alphaWeighted, std::vector<RgbaImage>& scratch) {
+    if (base.mips.has[alphaWeighted ? 1 : 0]) { ++g_mipsPrecomputedUsed; return base.mips.level[alphaWeighted ? 1 : 0]; }
+    ++g_mipsBuiltInline;
+    scratch = BuildTextureMips(base, alphaWeighted);
+    return scratch;
+}
+
+// Worker side: build the chains the renderer is going to ask for. The plain one always; the alpha-weighted one (translucent materials) only for an
+// image with a pixel that is not opaque - for an opaque one the two differ at most in rounding, and a translucent material that uses it builds its own.
+inline void PrecomputeMips(RgbaImage& image) {
+    if (image.noMips || image.width <= 0 || image.height <= 0) return;
+    image.mips.level[0] = BuildTextureMips(image, false);
+    image.mips.has[0] = true;
+    bool translucent = false;
+    for (size_t i = 3; i < image.pixels.size() && !translucent; i += 4) translucent = image.pixels[i] != 255;
+    if (translucent) {
+        image.mips.level[1] = BuildTextureMips(image, true);
+        image.mips.has[1] = true;
+    }
 }
 
 } // namespace port

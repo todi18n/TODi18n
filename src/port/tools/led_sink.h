@@ -115,6 +115,13 @@ private:
 
 #include "keychron_hid.h"
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+// The browser: the page (src/wasm/keychron.js) talks WebHID to a Keychron the user connected with its button; the lines of the stream go there.
+EM_JS(int, TodKeysConnected, (), { return Module.todKeys && Module.todKeys.connected ? 1 : 0; });
+EM_JS(void, TodKeysSet, (const char* line), { if (Module.todKeys) Module.todKeys.set(UTF8ToString(line)); });
+#endif
+
 namespace port {
 
 class LedSink {
@@ -150,17 +157,20 @@ public:
         kb_ = std::move(kb);
         return true;
     }
-    bool Active() const { return fd_ >= 0 || kb_; }
-    bool HasClients() const { return !clients_.empty() || kb_; }  // (a client that connected since the last Update is not counted yet)
+    bool Active() const { return fd_ >= 0 || kb_ || BrowserKeyboard(); }
+    bool HasClients() const { return !clients_.empty() || kb_ || BrowserKeyboard(); }  // (a client that connected since the last Update is not counted yet)
     // Call once per frame with the glowing keys (index, level): accepts new clients and sends the line when the set changed.
     void Update(bool active, const std::vector<std::pair<int, float>>& lit) {
-        if (kb_) {
+        if (kb_ || BrowserKeyboard()) {
             std::string line = active ? "K" : "-";
             if (active) for (const auto& [index, level] : lit) line += " " + std::to_string(index) + ":" + std::to_string(int(level * 100.f + .5f));
             line += "\n";
             if (line != kbLast_) {
                 kbLast_ = line;
-                kb_->Set(line);
+                if (kb_) kb_->Set(line);
+#ifdef __EMSCRIPTEN__
+                else TodKeysSet(line.c_str());
+#endif
             }
         }
         if (fd_ < 0) return;
@@ -189,6 +199,13 @@ public:
     }
 
 private:
+    static bool BrowserKeyboard() {
+#ifdef __EMSCRIPTEN__
+        return TodKeysConnected() != 0;
+#else
+        return false;
+#endif
+    }
     static bool Send(int fd, const std::string& s) { return send(fd, s.data(), s.size(), MSG_NOSIGNAL | MSG_DONTWAIT) == ssize_t(s.size()); }
     int fd_ = -1;
     std::string path_, last_ = "-\n", kbLast_;

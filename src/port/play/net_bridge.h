@@ -9,6 +9,9 @@
 #include "net/discovery.h"
 #include "net/native_transport.h"
 #include "net/session.h"
+#ifdef __EMSCRIPTEN__
+#include "net/webrtc_transport.h"
+#endif
 
 namespace play {
 
@@ -23,6 +26,13 @@ public:
     bool Host(const game::WorldNetSettings& mine) override;
     bool Join(const std::string& address) override;
     bool Search() override;
+    bool NeedsAddress() const override {
+#ifdef __EMSCRIPTEN__
+        return false;   // the page swaps connection codes; there is no address to type
+#else
+        return true;
+#endif
+    }
     bool SearchPoll(std::vector<std::string>& hosts) override;
     void SearchCancel() override { finder_.Cancel(); }
     State Poll() override;

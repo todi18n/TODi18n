@@ -4,6 +4,7 @@
 #include <SDL3/SDL.h>
 
 #include <algorithm>
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <vector>
@@ -252,6 +253,12 @@ void SdlAudioBackend::SetGain(int ch, float gain) {
 
 }  // namespace
 
-std::unique_ptr<AudioOutput> CreateSdlAudio() { return std::make_unique<SdlAudioBackend>(); }
+std::unique_ptr<AudioOutput> CreateSdlAudio() {
+#ifdef __EMSCRIPTEN__
+    // The main thread of a page also draws and loads: any stall there stops a mixer that runs on it (SDL's ScriptProcessor).
+    if (!getenv("TOD_SDL_AUDIO")) return CreateWorkletAudio();
+#endif
+    return std::make_unique<SdlAudioBackend>();
+}
 
 }  // namespace port

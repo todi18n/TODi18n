@@ -121,3 +121,20 @@ Without the udev rule the script says so and stops; the game is not affected.
 - The game's key table indices 47-49 are not identified yet (they light nothing on the real keyboard). Enter (index 50), both Shift
   keys and the ISO key are mapped by LED position: Enter = LED 46 (the tall key's upper part), `#` (backslash position) = LED 62.
 - The game's pulse is shown as a threshold: a key is red while its glow level is at least 0.9 (about two thirds of each 30-frame pulse).
+
+## Browser (WebHID, Chromium only)
+
+The wasm build lights the keys too (`src/wasm/keychron.js`, a JavaScript port of `keychron_hid.h`; the same protocol and LED table). The game sends the lines of the key light stream to the
+page (`led_sink.h`, `Module.todKeys`), the page writes the colours over WebHID. What the browser allows:
+
+- Only Chromium-based browsers have WebHID. Firefox and Safari do not, and the "Keychron lights" button (bottom right of the page) does not appear there.
+- A page may open a HID device only after the user picks it in the browser's dialog: the button. A keyboard picked once is opened again at the next start without a dialog
+  (`navigator.hid.getDevices()`), until the user revokes it in the site settings.
+- The Raw HID interface (usage page 0xFF60) is allowed; the keyboard interface is blocked, so the page cannot read keystrokes from the device. HTTPS or `localhost` is required.
+- Same safety as native: RAM only, never the save command; the keyboard's colours and effect are restored when the keys stop glowing, when it is unplugged, and on page hide (best effort:
+  replugging restores them anyway).
+- Browsers cannot tell keyboards apart: key events carry no device. Keyboard Setup shows one "Keyboard" and two players on two keyboards are not possible in the browser.
+
+`node tests/wasm/keychron_test.mjs` runs `keychron.js` against a mock device (colours, effect switch, unchanged state sends nothing, merging, restore). Checked in Chromium: the stream reaches
+`Module.todKeys` from the game (tutorial). **Not checked with a real keyboard.**
+

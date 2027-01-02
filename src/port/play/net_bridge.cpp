@@ -48,6 +48,16 @@ void Merge(game::WorldInput& into, const game::WorldInput& more) {
     if (into.pauseKeys.size() > 16) into.pauseKeys.resize(16);
 }
 
+// The browser has WebRTC data channels only (the page swaps the connection codes); everything else uses sockets.
+std::unique_ptr<net::Transport> MakeTransport(const net::NativeOptions* no) {
+#ifdef __EMSCRIPTEN__
+    (void)no;
+    return std::unique_ptr<net::Transport>(new net::WebRtcTransport());
+#else
+    return std::unique_ptr<net::Transport>(no ? new net::NativeTransport(*no) : new net::NativeTransport());
+#endif
+}
+
 }  // namespace
 
 NetBridge::NetBridge(uint16_t port) : port_(port) {}
@@ -57,7 +67,7 @@ bool NetBridge::Host(const game::WorldNetSettings& mine) {
     net::NativeOptions no;
     no.port = port_;
     net::Options options;
-    session_.reset(new net::Session(std::unique_ptr<net::Transport>(new net::NativeTransport(no)), options));
+    session_.reset(new net::Session(MakeTransport(&no), options));
     net::Settings s;
     s.difficulty = static_cast<uint8_t>(mine.difficulty);
     s.life = static_cast<uint8_t>(mine.lives);
@@ -70,11 +80,14 @@ bool NetBridge::Host(const game::WorldNetSettings& mine) {
 
 bool NetBridge::Join(const std::string& address) {
     End();
-    session_.reset(new net::Session(std::unique_ptr<net::Transport>(new net::NativeTransport())));
+    session_.reset(new net::Session(MakeTransport(nullptr)));
     return session_->Join(address);
 }
 
 bool NetBridge::Search() {
+#ifdef __EMSCRIPTEN__
+    return false;   // no broadcast in a browser
+#endif
     End();
     return finder_.Start();
 }

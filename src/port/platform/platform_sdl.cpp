@@ -14,6 +14,11 @@
 #include <string>
 #include <cstdio>
 #include <cstring>
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+// The page's guess of the keyboard layout (src/wasm/index.html detectLayout): SDL's key table is US in a browser, whatever the layout. An xkb-style name ("de", "fr", "us"...).
+EM_JS(int, TodBrowserLayoutName, (char* out, int size), { const s = String(Module.todLayout || ''); let n = 0; for (; n < s.length && n < size - 1; n++) HEAPU8[out + n] = s.charCodeAt(n) & 127; HEAPU8[out + n] = 0; return n; });
+#endif
 
 #include "audio/sdl_audio_backend.h"
 #ifdef TOD_HAVE_X11_KEYBOARDS
@@ -556,6 +561,9 @@ int SystemLayoutFamily() {
 
 int Platform::KeyboardLayoutFamily() const {
     if (const char* forced = std::getenv("TOD_KEY_LAYOUT"); forced && std::string(forced) != "language") return FamilyFromLayoutName(forced);
+#ifdef __EMSCRIPTEN__
+    if (char name[16]; TodBrowserLayoutName(name, sizeof(name)) > 0) return FamilyFromLayoutName(name);
+#endif
     // Ask the OS layout what its keys give, so every German variant (de, de-CH, ...) with these letters is covered: Z on the Y position
     // and the umlauts on the keys right of P and L.
     const SDL_Keycode y = SDL_GetKeyFromScancode(SDL_SCANCODE_Y, 0, false), bracket = SDL_GetKeyFromScancode(SDL_SCANCODE_LEFTBRACKET, 0, false);
